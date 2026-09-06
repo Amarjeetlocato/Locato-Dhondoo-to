@@ -1,0 +1,34 @@
+{
+  "API_URL": "https://api.dhondoto.com",
+  "WS_URL": "wss://api.dhondoto.com/ws",
+  "ENV": "production",
+  "APP_VERSION": "1.0.0",
+  "BUILD_NUMBER": "1",
+
+  "YOUTUBE_LOGIN_GUIDE": "https://youtube.com/@whoami-amarjeet",
+  "YOUTUBE_REGISTER_GUIDE": "https://youtube.com/@whoami-amarjeet",
+  "YOUTUBE_FORGOT_PASSWORD_GUIDE": "https://youtube.com/@whoami-amarjeet",
+
+  "YOUTUBE_EXPLORE_GUIDE": "https://youtube.com/@whoami-amarjeet",
+  "YOUTUBE_PRODUCT_DETAIL_GUIDE": "https://youtube.com/@whoami-amarjeet",
+  "YOUTUBE_SERVICE_DETAIL_GUIDE": "https://youtube.com/@whoami-amarjeet",
+  "YOUTUBE_PUBLIC_SHOP_GUIDE": "https://youtube.com/@whoami-amarjeet",
+  "YOUTUBE_SHOPPING_LIST_GUIDE": "https://youtube.com/@whoami-amarjeet",
+
+  "YOUTUBE_CREATE_SHOP_GUIDE": "https://youtube.com/@whoami-amarjeet",
+  "YOUTUBE_MY_SHOP_GUIDE": "https://youtube.com/@whoami-amarjeet",
+  "YOUTUBE_ADD_PRODUCT_GUIDE": "https://youtube.com/@whoami-amarjeet",
+  "YOUTUBE_ADD_SERVICE_GUIDE": "https://youtube.com/@whoami-amarjeet",
+  "YOUTUBE_ADD_REEL_GUIDE": "https://youtube.com/@whoami-amarjeet",
+  "YOUTUBE_ANALYTICS_GUIDE": "https://youtube.com/@whoami-amarjeet",
+  "YOUTUBE_PROFILE_QR_GUIDE": "https://youtube.com/@whoami-amarjeet",
+
+  "YOUTUBE_REELS_FEED_GUIDE": "https://youtube.com/@whoami-amarjeet",
+  "YOUTUBE_CHAT_LIST_GUIDE": "https://youtube.com/@whoami-amarjeet",
+  "YOUTUBE_CHAT_CONVERSATION_GUIDE": "https://youtube.com/@whoami-amarjeet",
+
+  "YOUTUBE_CART_GUIDE": "https://youtube.com/@whoami-amarjeet",
+  "YOUTUBE_ORDERS_GUIDE": "https://youtube.com/@whoami-amarjeet",
+  "YOUTUBE_NOTIFICATIONS_GUIDE": "https://youtube.com/@whoami-amarjeet",
+  "YOUTUBE_SETTINGS_GUIDE": "https://youtube.com/@whoami-amarjeet"
+}

@@ -1,0 +1,496 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:locato/features/chat/presentation/pages/chat_profile_page.dart';
+import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:locato/features/auth/presentation/pages/login_page.dart';
+import 'package:locato/features/auth/presentation/pages/register_page.dart';
+import 'package:locato/features/auth/presentation/pages/forgot_password_page.dart';
+import 'package:locato/features/chat/presentation/pages/chat_detail_page.dart';
+import 'package:locato/features/chat/presentation/pages/chat_list_page.dart';
+import 'package:locato/features/chat/presentation/pages/media_viewer_page.dart';
+import 'package:locato/features/chat/presentation/pages/share_to_chat_page.dart';
+import 'package:locato/features/reels/presentation/pages/interactions/comments_page.dart';
+import 'package:locato/features/reels/presentation/pages/interactions/share_page.dart';
+import 'package:locato/features/reels/presentation/pages/reels_page.dart';
+import 'package:locato/features/shell/presentation/pages/shell_page.dart';
+import 'package:locato/features/cart/presentation/pages/cart_page.dart';
+import 'package:locato/features/orders/presentation/pages/orders_page.dart';
+import 'package:locato/features/shop/presentation/pages/account_page.dart';
+import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
+import 'package:locato/features/shop/presentation/pages/add_product_page.dart';
+import 'package:locato/features/shop/presentation/pages/add_service_page.dart';
+import 'package:locato/features/shop/presentation/pages/add_reels_page.dart';
+import 'package:locato/features/shop/presentation/pages/product_detail_page.dart';
+import 'package:locato/features/shop/presentation/pages/service_detail_page.dart';
+import 'package:locato/features/shop/presentation/pages/explore_feed_page.dart';
+import 'package:locato/features/shop/presentation/pages/shop_page.dart';
+import 'package:locato/features/shop/presentation/pages/create_shop_page.dart';
+import 'package:locato/features/shop/presentation/pages/profile_qr_page.dart';
+import 'package:locato/features/shop/presentation/pages/analytics_page.dart';
+import 'package:locato/features/notifications/presentation/screens/notification_screen.dart';
+import 'package:locato/features/notifications/presentation/screens/notification_settings_screen.dart';
+import 'package:locato/features/notifications/presentation/screens/activity_feed_screen.dart';
+import 'package:locato/features/settings/presentation/pages/language_selection_screen.dart';
+import 'package:locato/features/settings/presentation/pages/settings_page.dart';
+import 'package:locato/features/developer/presentation/pages/developer_tools_page.dart';
+import 'package:locato/features/developer/presentation/pages/camera_test_screen.dart';
+import 'package:locato/features/developer/presentation/pages/video_test_screen.dart';
+import 'package:locato/features/developer/presentation/pages/gallery_test_screen.dart';
+import 'package:locato/features/developer/presentation/pages/cloudinary_test_screen.dart';
+import 'package:locato/features/developer/presentation/pages/diagnostics_screen.dart';
+import 'package:locato/features/shopping_list/presentation/pages/list_manual_entry_page.dart';
+import 'package:locato/features/shopping_list/presentation/pages/list_review_page.dart';
+import 'package:locato/features/shopping_list/presentation/pages/list_search_results_page.dart';
+import 'package:locato/features/shop/presentation/pages/public_shop_screen.dart';
+import 'package:locato/features/splash/presentation/screens/splash_screen.dart';
+import 'package:locato/core/config/environment_config.dart';
+import 'package:locato/l10n/app_localizations.dart';
+import 'route_names.dart';
+
+final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+
+final appRouterProvider = Provider<GoRouter>((ref) {
+  // Use read instead of watch for the notifier to keep the router instance stable.
+  // The router will still refresh when the notifier notifies because it's passed as refreshListenable.
+  final notifier = ref.read(routerNotifierProvider.notifier);
+
+  final router = GoRouter(
+    navigatorKey: rootNavigatorKey,
+    initialLocation: AppRoutes.login,
+    refreshListenable: notifier,
+    redirect: (context, state) {
+      final loggedIn = ref.read(isLoggedInProvider);
+      final isSplash = state.matchedLocation == AppRoutes.splash;
+      final isAuthPage =
+          state.matchedLocation == AppRoutes.login ||
+              state.matchedLocation == AppRoutes.register ||
+              state.matchedLocation == AppRoutes.forgotPassword;
+
+      final isPublicPage = state.matchedLocation.startsWith('/s/');
+
+      if (isSplash) {
+        return loggedIn ? AppRoutes.explore : AppRoutes.login;
+      }
+
+      if (!loggedIn && !isAuthPage && !isPublicPage) {
+        return AppRoutes.login;
+      }
+
+      if (loggedIn && isAuthPage) {
+        return AppRoutes.explore;
+      }
+
+      final isDevRoute = state.matchedLocation.startsWith('/dev');
+      if (isDevRoute && EnvironmentConfig.isProduction) {
+        return AppRoutes.explore;
+      }
+
+      return null;
+    },
+    errorBuilder: (context, state) {
+      final l10n = AppLocalizations.of(context)!;
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.error_outline, size: 64, color: Colors.red),
+              const SizedBox(height: 16),
+              Text('${l10n.pageNotFound}: ${state.uri.path}', style: const TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: () => context.go(AppRoutes.explore),
+                child: Text(l10n.goHome),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+    routes: [
+      GoRoute(
+        path: AppRoutes.splash,
+        name: 'splash',
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: '/s/:slug',
+        name: 'public-shop',
+        builder: (context, state) {
+          final slug = state.pathParameters['slug'] ?? '';
+          return PublicShopScreen(slug: slug);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        name: 'login',
+        builder: (context, state) => const LoginPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        name: 'register',
+        builder: (context, state) => const RegisterPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        name: 'forgotPassword',
+        builder: (context, state) => const ForgotPasswordPage(),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navShell) {
+          return ShellPage(navigationShell: navShell);
+        },
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.explore,
+                name: 'explore',
+                builder: (context, state) => const ExploreFeedPage(),
+                routes: [
+                  GoRoute(
+                    path: 'detail',
+                    name: 'product-detail',
+                    builder: (context, state) {
+                      final l10n = AppLocalizations.of(context)!;
+                      final data = state.extra;
+                      if (data == null) return Scaffold(body: Center(child: Text(l10n.noData)));
+                      
+                      final map = data as Map<String, dynamic>;
+                      final isService = map['duration'] != null || map['serviceName'] != null;
+                      
+                      if (isService) {
+                        return ServiceDetailPage(service: map);
+                      }
+                      
+                      return ProductDetailPage(product: map);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.reels,
+                name: 'reels',
+                pageBuilder: (context, state) {
+                  final reelId = state.uri.queryParameters['reelId'];
+                  return CustomTransitionPage(
+                    child: ReelsPage(initialReelId: reelId),
+                    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                      return SlideTransition(
+                        position: animation.drive(
+                          Tween<Offset>(
+                            begin: const Offset(0, 1),
+                            end: Offset.zero,
+                          ).chain(CurveTween(curve: Curves.easeOut)),
+                        ),
+                        child: child,
+                      );
+                    },
+                  );
+                },
+                routes: [
+                  GoRoute(
+                    path: '${AppRoutes.comments}/:reelId',
+                    name: 'reel-comments',
+                    builder: (context, state) => CommentsPage(reelId: state.pathParameters['reelId'] ?? ''),
+                  ),
+                  GoRoute(
+                    path: '${AppRoutes.share}/:reelId',
+                    name: 'reel-share',
+                    builder: (context, state) => SharePage(reelId: state.pathParameters['reelId'] ?? ''),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.chat,
+                name: 'chat',
+                builder: (context, state) => const ChatListPage(),
+                routes: [
+                  GoRoute(
+                    path: 'detail/:id',
+                    name: 'chat-detail',
+                    pageBuilder: (context, state) {
+                      final id = state.pathParameters['id'] ?? '';
+                      final extra = state.extra as Map<String, dynamic>?;
+                      return CustomTransitionPage(
+                        key: ValueKey('chat_$id'),
+                        child: ChatDetailPage(
+                          conversationId: id,
+                          receiverId: extra?['receiverId'],
+                          name: extra?['name'] ?? id.split('@')[0],
+                          imageUrl: extra?['image'] ?? '',
+                          prefilledItem: extra?['product'] ?? extra?['service'] ?? extra?['order'] ?? extra?['reel'] ?? extra?['shop'],
+                        ),
+                        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                          return SlideTransition(
+                            position: animation.drive(Tween(begin: const Offset(1, 0), end: Offset.zero).chain(CurveTween(curve: Curves.easeOut))),
+                            child: child,
+                          );
+                        },
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path: 'profile/:userId',
+                    name: 'chat-profile',
+                    builder: (context, state) {
+                      final userId = state.pathParameters['userId'] ?? '';
+                      final extra = state.extra as Map<String, dynamic>?;
+                      return ChatProfilePage(
+                        userId: userId,
+                        name: extra?['name'],
+                        imageUrl: extra?['image'],
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path: 'media/image',
+                    name: 'chat-image-viewer',
+                    builder: (context, state) {
+                      final extra = state.extra as Map<String, dynamic>;
+                      return FullScreenImageViewer(
+                        url: extra['url'],
+                        messageId: extra['messageId'],
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path: 'media/video',
+                    name: 'chat-video-player',
+                    builder: (context, state) {
+                      final extra = state.extra as Map<String, dynamic>;
+                      return VideoPlayerPage(url: extra['url']);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.account,
+                name: 'account',
+                builder: (context, state) => const AccountPage(),
+                routes: [
+                  GoRoute(
+                    path: AppRoutes.dashboard,
+                    name: 'dashboard',
+                    builder: (context, state) => const ShopPage(),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.analytics,
+                    name: 'analytics',
+                    builder: (context, state) => const AnalyticsPage(),
+                    redirect: (context, state) {
+                      final dashboard = ref.read(shopkeeperDashboardControllerProvider).value;
+                      if (dashboard == null || dashboard['shopId'] == null) {
+                        return AppRoutes.account;
+                      }
+                      return null;
+                    },
+                  ),
+                  GoRoute(
+                    path: AppRoutes.createShop,
+                    name: 'create-shop',
+                    builder: (context, state) => CreateShopPage(initialData: state.extra as Map<String, dynamic>?),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.addProduct,
+                    name: 'add-product',
+                    builder: (context, state) => const AddProductPage(),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.addService,
+                    name: 'add-service',
+                    builder: (context, state) => const AddServicePage(),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.addReel,
+                    name: 'add-reel',
+                    builder: (context, state) => const AddReelsPage(),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.editReel,
+                    name: 'edit-reel',
+                    builder: (context, state) => AddReelsPage(initialData: state.extra as Map<String, dynamic>?),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.editProduct,
+                    name: 'edit-product',
+                    builder: (context, state) => AddProductPage(initialData: state.extra as Map<String, dynamic>?),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.editService,
+                    name: 'edit-service',
+                    builder: (context, state) => AddServicePage(initialData: state.extra as Map<String, dynamic>?),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.profileQr,
+                    name: 'profile-qr',
+                    builder: (context, state) {
+                      final data = state.extra as Map<String, dynamic>;
+                      return ProfileQrPage(
+                        name: data['name'],
+                        shopId: data['shopId'],
+                        slug: data['slug'],
+                        logoUrl: data['logoUrl'],
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '${AppRoutes.shop}/:shopId',
+        name: 'shop-detail',
+        pageBuilder: (context, state) {
+          final shopId = state.pathParameters['shopId'] ?? '';
+          final tab = state.uri.queryParameters['tab'];
+          int index = 0;
+          if (tab == 'products') index = 1;
+          if (tab == 'services') index = 2;
+          if (tab == 'reviews') index = 3;
+          
+          return CustomTransitionPage(
+            key: ValueKey('shop_$shopId'),
+            child: ShopPage(shopId: shopId, initialTab: index),
+            transitionsBuilder: (context, animation, secondaryAnimation, child) {
+              return FadeTransition(opacity: animation, child: child);
+            },
+          );
+        },
+      ),
+      GoRoute(
+        path: '/chat/${AppRoutes.shareToChat}',
+        name: 'share-to-chat',
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>;
+          return ShareToChatPage(
+            item: extra['item'],
+            type: extra['type'],
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.cart,
+        name: 'cart',
+        builder: (context, state) => const CartPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.orders,
+        name: 'orders',
+        builder: (context, state) => const OrdersPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        name: 'notifications',
+        builder: (context, state) => const NotificationScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.notificationSettings,
+        name: 'notification-settings',
+        builder: (context, state) => const NotificationSettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.activityFeed,
+        name: 'activity-feed',
+        builder: (context, state) => const ActivityFeedScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.settings,
+        name: 'settings',
+        builder: (context, state) => const SettingsPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.languageSelection,
+        name: 'language-selection',
+        builder: (context, state) => const LanguageSelectionScreen(),
+      ),
+      // Developer Tools Routes
+      GoRoute(
+        path: AppRoutes.devTools,
+        name: 'dev-tools',
+        builder: (context, state) => const DeveloperToolsPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.devCameraTest,
+        name: 'dev-camera-test',
+        builder: (context, state) => const CameraTestScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.devVideoTest,
+        name: 'dev-video-test',
+        builder: (context, state) => const VideoTestScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.devGalleryImageTest,
+        name: 'dev-gallery-image-test',
+        builder: (context, state) => const GalleryTestScreen(isVideo: false),
+      ),
+      GoRoute(
+        path: AppRoutes.devGalleryVideoTest,
+        name: 'dev-gallery-video-test',
+        builder: (context, state) => const GalleryTestScreen(isVideo: true),
+      ),
+      GoRoute(
+        path: AppRoutes.devCloudinaryTest,
+        name: 'dev-cloudinary-test',
+        builder: (context, state) => const CloudinaryTestScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.devDiagnostics,
+        name: 'dev-diagnostics',
+        builder: (context, state) => const DiagnosticsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.shoppingListManual,
+        name: 'shopping-list-manual',
+        builder: (context, state) => const ListManualEntryPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.shoppingListReview,
+        name: 'shopping-list-review',
+        builder: (context, state) => const ListReviewPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.shoppingListResults,
+        name: 'shopping-list-results',
+        builder: (context, state) => const ListSearchResultsPage(),
+      ),
+    ],
+  );
+
+  ref.onDispose(() => router.dispose());
+  return router;
+});
+
+final routerNotifierProvider = NotifierProvider<RouterNotifier, void>(RouterNotifier.new);
+
+class RouterNotifier extends Notifier<void> implements Listenable {
+  VoidCallback? _listener;
+
+  @override
+  void build() {
+    ref.listen(isLoggedInProvider, (previous, next) => _listener?.call());
+  }
+
+  @override
+  void addListener(VoidCallback listener) => _listener = listener;
+
+  @override
+  void removeListener(VoidCallback listener) => _listener = null;
+}

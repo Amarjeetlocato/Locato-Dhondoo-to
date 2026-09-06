@@ -1,0 +1,775 @@
+{
+  "@@locale": "ta",
+  "otp": "OTP",
+  "today": "இன்று",
+  "yesterday": "நேற்று",
+  "buyProduct": "பொருளை வாங்கு",
+  "bookService": "சேவையை முன்பதிவு செய்",
+  "justNow": "சற்று முன்",
+  "mAgo": "{count} நிமி முன்",
+  "@mAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hAgo": "{count} மணி முன்",
+  "@hAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "buyNow": "இப்போதே வாங்கு",
+  "watchNow": "இப்போதே பார்",
+  "trackOrder": "ஆர்டரைக் கவனி",
+  "dismiss": "விலக்கு",
+  "login": "உள்நுழை",
+  "logout": "வெளியேறு",
+  "save": "சேமி",
+  "saveSomething": "{name} சேமி",
+  "@saveSomething": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "search": "தேடு",
+  "home": "முகப்பு",
+  "settings": "அமைப்புகள்",
+  "notifications": "அறிவிப்புகள்",
+  "profile": "சுயவிவரம்",
+  "followers": "பின்தொடர்பவர்கள்",
+  "following": "பின்தொடர்கிறீர்கள்",
+  "follow": "பின்தொடர்",
+  "viewShop": "கடையைப் பார்",
+  "addProduct": "பொருளைச் சேர்",
+  "editProduct": "பொருளைத் திருத்து",
+  "addReel": "ரீல் சேர்",
+  "editReel": "ரீலைத் திருத்து",
+  "addService": "சேவையைச் சேர்",
+  "editService": "சேவையைத் திருத்து",
+  "chat": "அரட்டை",
+  "orders": "ஆர்டர்கள்",
+  "dashboard": "டாஷ்போர்டு",
+  "reels": "ரீல்ஸ்",
+  "services": "சேவைகள்",
+  "products": "பொருட்கள்",
+  "shops": "கடைகள்",
+  "electronics": "மின்சாதனங்கள்",
+  "groceries": "மளிகைப் பொருட்கள்",
+  "vegetables": "காய்கறிகள்",
+  "fruits": "பழங்கள்",
+  "dairy": "பால் பொருட்கள்",
+  "bakery": "பேக்கரி",
+  "medicines": "மருந்துகள்",
+  "fashion": "ஃபேஷன்",
+  "homeAppliances": "வீட்டு உபயோகப் பொருட்கள்",
+  "repairs": "பழுதுபார்ப்பு",
+  "cancel": "ரத்துசெய்",
+  "delete": "நீக்கு",
+  "copy": "நகலெடு",
+  "retry": "மீண்டும் முயற்சி",
+  "loading": "ஏற்றப்படுகிறது...",
+  "pleaseWait": "காத்திருக்கவும்",
+  "fetchingData": "தரவு பெறப்படுகிறது...",
+  "processing": "செயலாக்கப்படுகிறது...",
+  "uploading": "பதிவேற்றப்படுகிறது...",
+  "downloading": "பதிவிறக்கப்படுகிறது...",
+  "searching": "தேடப்படுகிறது...",
+  "creatingShop": "கடை உருவாக்கப்படுகிறது...",
+  "creatingProduct": "பொருள் உருவாக்கப்படுகிறது...",
+  "saving": "சேமிக்கப்படுகிறது...",
+  "updating": "புதுப்பிக்கப்படுகிறது...",
+  "deleting": "நீக்கப்படுகிறது...",
+  "noDataFound": "தரவு எதுவும் இல்லை",
+  "somethingWentWrong": "ஏதோ தவறு நடந்துவிட்டது",
+  "successfullyUpdated": "வெற்றிகரமாக புதுப்பிக்கப்பட்டது",
+  "hello": "வணக்கம் {name}",
+  "@hello": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "followersCount": "{count, plural, =0{பின்தொடர்பவர்கள் இல்லை} =1{1 பின்தொடர்பவர்} other{{count} பின்தொடர்பவர்கள்}}",
+  "@followersCount": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "compact"
+      }
+    }
+  },
+  "productName": "பொருள் பெயர்",
+  "quantity": "அளவு",
+  "unit": "அலகு",
+  "username": "பயனர் பெயர்",
+  "email": "மின்னஞ்சல்",
+  "password": "கடவுச்சொல்",
+  "confirmPassword": "கடவுச்சொல்லை உறுதிப்படுத்து",
+  "createAccount": "கணக்கை உருவாக்கு",
+  "alreadyHaveAccount": "ஏற்கனவே கணக்கு உள்ளதா? உள்நுழைக",
+  "verification": "சரிபார்ப்பு",
+  "registration": "பதிவு",
+  "otpSent": "OTP மின்னஞ்சலுக்கு அனுப்பப்பட்டது",
+  "verify": "சரிபார்",
+  "editDetails": "விவரங்களைத் திருத்து",
+  "forgotPassword": "கடவுச்சொல்லை மறந்துவிட்டீர்களா?",
+  "sendResetCode": "மீட்டமைப்பு குறியீட்டை அனுப்பு",
+  "otpCode": "OTP குறியீடு",
+  "selectLanguage": "மொழியைத் தேர்ந்தெடு",
+  "shoppingCart": "கூடை",
+  "startShopping": "வாங்கத் தொடங்கு",
+  "totalAmount": "மொத்தத் தொகை",
+  "deliveryAddress": "டெலிவரி முகவரி",
+  "placeOrder": "ஆர்டர் செய்",
+  "clearCart": "கூடையை காலி செய்",
+  "createShoppingList": "ஷாப்பிங் பட்டியலை உருவாக்கு",
+  "manualEntry": "கைமுறை உள்ளீடு",
+  "qty": "அளவு",
+  "addItem": "பொருளைச் சேர்",
+  "editItem": "பொருளைத் திருத்து",
+  "update": "புதுப்பி",
+  "viewProfile": "சுயவிவரத்தைப் பார்",
+  "blockUser": "பயனரைத் தடை செய்",
+  "clearChat": "அரட்டையைத் துடை",
+  "savedMessages": "சேமிக்கப்பட்ட செய்திகள்",
+  "galleryVideo": "கேலரி வீடியோ",
+  "galleryImageTest": "கேலரி பட சோதனை",
+  "cloudinaryUploadTest": "Cloudinary பதிவேற்ற சோதனை",
+  "cropImage": "படத்தைச் சுருக்கு",
+  "sessionExpired": "அமர்வு முடிந்தது",
+  "appRecovery": "பயன்பாட்டு மீட்பு",
+  "nearbyLocation": "அருகிலுள்ள இடம்",
+  "refreshFeed": "புதுப்பி",
+  "retryNow": "இப்போது மீண்டும் முயற்சி",
+  "notificationOrder": "ஆர்டர்",
+  "notificationChat": "அரட்டை",
+  "notificationShop": "கடை",
+  "notificationProduct": "பொருள்",
+  "notificationReel": "ரீல்",
+  "notificationService": "சேவை",
+  "notificationFollow": "பின்தொடர்",
+  "notificationAdmin": "நிர்வாகி",
+  "notificationSystem": "சிஸ்டம்",
+  "notificationPromotion": "விளம்பரம்",
+  "notificationShopCreated": "கடை உருவாக்கப்பட்டது",
+  "notificationShopOpened": "கடை திறக்கப்பட்டது",
+  "notificationShopClosed": "கடை மூடப்பட்டது",
+  "notificationNewProduct": "புதிய பொருள்",
+  "notificationProductHidden": "பொருள் மறைக்கப்பட்டது",
+  "notificationProductOutOfStock": "இருப்பு இல்லை",
+  "notificationProductBackInStock": "மீண்டும் இருப்பு வந்துள்ளது",
+  "notificationNewService": "புதிய சேவை",
+  "notificationServiceUnavailable": "சேவை கிடைக்கவில்லை",
+  "notificationServiceAvailable": "சேவை கிடைக்கிறது",
+  "notificationNewReel": "புதிய ரீல்",
+  "notificationReelFeatured": "ரீல் சிறப்பிக்கப்பட்டது",
+  "notificationReelUpdated": "ரீல் புதுப்பிக்கப்பட்டது",
+  "notificationChatMessage": "புதிய செய்தி",
+  "notificationChatSharedShop": "பகிரப்பட்ட கடை",
+  "notificationChatSharedProduct": "பகிரப்பட்ட பொருள்",
+  "notificationChatSharedService": "பகிரப்பட்ட சேவை",
+  "notificationChatSharedReel": "பகிரப்பட்ட ரீல்",
+  "notificationOrderCreated": "ஆர்டர் செய்யப்பட்டது",
+  "notificationOrderAccepted": "ஆர்டர் ஏற்றுக் கொள்ளப்பட்டது",
+  "notificationOrderCompleted": "ஆர்டர் முடிந்தது",
+  "notificationOrderCancelled": "ஆர்டர் ரத்து செய்யப்பட்டது",
+  "notificationNewProductMessage": "{productName} @ ₹{price}",
+  "@notificationNewProductMessage": {
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "loginFailed": "உள்நுழைவு தோல்வியடைந்தது",
+  "registrationFailed": "பதிவு தோல்வியடைந்தது",
+  "required": "தேவை",
+  "invalid": "தவறானது",
+  "min8Chars": "குறைந்தது 8 எழுத்துகள்",
+  "cartEmpty": "உங்கள் கூடை காலியாக உள்ளது",
+  "shop": "கடை",
+  "addNote": "குறிப்பு சேர் (விரும்பினால்)",
+  "orderPlacedSuccess": "ஆர்டர் வெற்றிகரமாக செய்யப்பட்டது!",
+  "orderFailed": "ஆர்டர் செய்வதில் தோல்வி",
+  "enterAddress": "டெலிவரி முகவரியை உள்ளிடவும்",
+  "changeLogo": "லோகோவை மாற்று",
+  "changeEmail": "மின்னஞ்சலை மாற்று",
+  "changePassword": "கடவுச்சொல்லை மாற்று",
+  "viewAnalytics": "பகுப்பாய்வைப் பார்",
+  "manageShop": "கடையை நிர்வகி",
+  "createShop": "கடையை உருவாக்கு",
+  "yourReels": "உங்கள் ரீல்ஸ்",
+  "yourOrders": "உங்கள் ஆர்டர்கள்",
+  "yourProducts": "உங்கள் பொருட்கள்",
+  "yourServices": "உங்கள் சேவைகள்",
+  "language": "மொழி",
+  "developerTools": "டெவலப்பர் கருவிகள்",
+  "deleteAccount": "கணக்கை நீக்கு",
+  "signOut": "வெளியேறு",
+  "cameraNotSupported": "இணையத்தில் கேமரா ஆதரிக்கப்படவில்லை",
+  "failedToSaveProduct": "பொருளைச் சேமிக்க முடியவில்லை",
+  "priceWithCurrency": "விலை (₹)",
+  "priceDisplay": "₹{price}",
+  "@priceDisplay": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "errorPickingImage": "படம் எடுப்பதில் பிழை",
+  "errorPickingVideo": "வீடியோ எடுப்பதில் பிழை",
+  "pageNotFound": "பக்கம் காணப்படவில்லை",
+  "goHome": "முகப்பிற்குச் செல்",
+  "noData": "தரவு இல்லை",
+  "ok": "சரி",
+  "stayInApp": "பயன்பாட்டிலேயே இருங்கள்",
+  "openWebVersion": "இணையப் பதிப்பைத் திற",
+  "locationUpdated": "இடம் வெற்றிகரமாக புதுப்பிக்கப்பட்டது",
+  "refreshingFeed": "புதுப்பிக்கப்படுகிறது...",
+  "feedUpdated": "புதுப்பிக்கப்பட்டது!",
+  "addedToCart": "{name} கூடையில் சேர்க்கப்பட்டது",
+  "@addedToCart": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordsDoNotMatch": "கடவுச்சொற்கள் பொருந்தவில்லை",
+  "otpSentEmail": "OTP உங்கள் மின்னஞ்சலுக்கு அனுப்பப்பட்டது",
+  "otpExact6Digits": "OTP சரியாக 6 இலக்கங்களாக இருக்க வேண்டும்",
+  "copiedToClipboard": "நகலெடுக்கப்பட்டது",
+  "contactInfo": "தொடர்பு விவரங்கள்",
+  "direction": "திசை",
+  "distanceKm": "{distance} கி.மீ",
+  "@distanceKm": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "about": "பற்றி",
+  "markAllAsRead": "அனைத்தையும் படித்ததாகக் குறி",
+  "noNotifications": "அறிவிப்புகள் ஏதுமில்லை",
+  "activityLog": "செயல்பாட்டுப் பதிவு",
+  "noActivity": "செயல்பாடுகள் ஏதுமில்லை",
+  "accept": "ஏற்றுக்கொள்",
+  "reject": "நிராகரி",
+  "startPreparing": "தயாரிக்கத் தொடங்கு",
+  "readyForDelivery": "டெலிவரிக்குத் தயார்",
+  "markDelivered": "டெலிவரி செய்யப்பட்டது",
+  "newReel": "புதிய ரீல்",
+  "shopTimings": "கடை நேரம்",
+  "opening": "திறக்கும் நேரம்",
+  "closing": "மூடும் நேரம்",
+  "fetchingLocation": "இடம் பெறப்படுகிறது...",
+  "nearbyShops": "அருகிலுள்ள கடைகள்",
+  "noShopsNearby": "அருகில் கடைகள் எதுவும் இல்லை",
+  "exploreMore": "மேலும் பார்",
+  "muteNotifications": "அறிவிப்புகளை அமைதியாக்கு",
+  "mediaLinksDocs": "மீடியா, இணைப்புகள் மற்றும் ஆவணங்கள்",
+  "starredMessages": "நட்சத்திரமிட்ட செய்திகள்",
+  "reportUser": "பயனரைப் புகாரளி",
+  "reportContent": "உள்ளடக்கத்தைப் புகாரளி",
+  "whyReporting": "நீங்கள் ஏன் இதைப் புகாரளிக்கிறீர்கள்?",
+  "additionalDetailsOptional": "கூடுதல் விவரங்கள் (விரும்பினால்)",
+  "reportSubmittedSuccessfully": "புகார் வெற்றிகரமாக சமர்ப்பிக்கப்பட்டது",
+  "deleteChat": "அரட்டையை நீக்கு",
+  "successful": "வெற்றி",
+  "replyingTo": "பதிலளிக்கிறீர்கள்",
+  "explore": "ஆராயுங்கள்",
+  "messages": "செய்திகள்",
+  "unread": "படிக்காதவை",
+  "favorites": "விருப்பமானவை",
+  "all": "அனைத்தும்",
+  "business": "வணிகம்",
+  "noMessagesYet": "செய்திகள் ஏதுமில்லை",
+  "startConversation": "உரையாடலைத் தொடங்க ஒரு கடை அல்லது பயனரைத் தேடுங்கள்.",
+  "searchPeopleMessages": "நபர்கள் அல்லது செய்திகளைத் தேடு",
+  "typing": "தட்டச்சு செய்கிறார்...",
+  "online": "ஆன்லைனில்",
+  "failedToSaveService": "சேவையைச் சேமிக்க முடியவில்லை",
+  "promoVideo": "விளம்பர வீடியோ",
+  "serviceName": "சேவை பெயர்",
+  "duration": "கால அளவு",
+  "suggestions": "பரிந்துரைகள்",
+  "badges": "பேட்ஜ்கள்",
+  "offline": "ஆஃப்லைனில்",
+  "lastSeen": "கடைசியாகப் பார்த்தது {time}",
+  "@lastSeen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "seen": "பார்க்கப்பட்டது",
+  "delivered": "சேர்க்கப்பட்டது",
+  "sending": "அனுப்பப்படுகிறது...",
+  "reply": "பதில்",
+  "forward": "முன்னனுப்பு",
+  "searchMessages": "செய்திகளைத் தேடு",
+  "media": "மீடியா",
+  "documents": "ஆவணங்கள்",
+  "camera": "கேமரா",
+  "gallery": "கேலரி",
+  "validationRequired": "தேவையான புலம்",
+  "validationInvalidEmail": "தவறான மின்னஞ்சல்",
+  "validationInvalidPhone": "தவறான தொலைபேசி எண்",
+  "validationPasswordShort": "கடவுச்சொல் மிகவும் சிறியது",
+  "validationNameRequired": "பெயர் தேவை",
+  "validationSelectCategory": "வகையைத் தேர்ந்தெடு",
+  "validationSelectLocation": "இடத்தைத் தேர்ந்தெடு",
+  "validationEnterQuantity": "அளவை உள்ளிடு",
+  "validationEnterPrice": "விலையை உள்ளிடு",
+  "errorNetwork": "பிணையப் பிழை",
+  "errorUnauthorized": "அனுமதி இல்லை",
+  "errorServerOffline": "சர்வர் ஆஃப்லைனில் உள்ளது. நாங்கள் மீண்டும் இணைக்க முயற்சிக்கிறோம்...",
+  "errorTimeout": "கோரிக்கை காலாவதியானது",
+  "errorConnection": "இணைய இணைப்பு இல்லை அல்லது சர்வரை அணுக முடியவில்லை",
+  "errorUserNotFound": "பயனர் காணப்படவில்லை",
+  "errorInvalidOtp": "தவறான OTP",
+  "errorShopClosed": "கடை தற்போது மூடப்பட்டுள்ளது",
+  "errorOutOfStock": "இருப்பு இல்லை",
+  "errorInvalidCredentials": "தவறான மின்னஞ்சல் அல்லது கடவுச்சொல்",
+  "errorEmailExists": "மின்னஞ்சல் ஏற்கனவே உள்ளது",
+  "errorWeakPassword": "கடவுச்சொல் மிகவும் பலவீனமாக உள்ளது",
+  "errorPermissionDenied": "அனுமதி மறுக்கப்பட்டது",
+  "errorNotFound": "வளம் காணப்படவில்லை",
+  "errorInternal": "உள் சர்வர் பிழை",
+  "notificationNewMessage": "{name} என்பவரிடமிருந்து புதிய செய்தி",
+  "@notificationNewMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationNewProduct": "{shopName} ஒரு புதிய பொருளைச் சேர்த்துள்ளார்",
+  "@notificationNewProduct": {
+    "placeholders": {
+      "shopName": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationOrderReceived": "புதிய ஆர்டர் வந்துள்ளது!",
+  "notificationOrderConfirmed": "உங்கள் ஆர்டர் உறுதி செய்யப்பட்டது",
+  "notificationOrderCancelled": "ஆர்டர் ரத்து செய்யப்பட்டது",
+  "notificationPaymentSuccess": "பணம் செலுத்துதல் வெற்றி",
+  "notificationFollow": "{name} உங்களைப் பின்தொடரத் தொடங்கினார்",
+  "@notificationFollow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraNotSupportedOnWeb": "இணையத்தில் கேமரா ஆதரிக்கப்படவில்லை. தயவுசெய்து இயற்பியல் சாதனத்தில் சோதிக்கவும்.",
+  "errorUsingCamera": "கேமராவைப் பயன்படுத்துவதில் பிழை: {error}",
+  "@errorUsingCamera": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "scanner": "ஸ்கேனர்",
+  "updateGpsLocation": "GPS இடத்தை புதுப்பி",
+  "nearby": "அருகில்",
+  "updateFailed": "புதுப்பித்தல் தோல்வியடைந்தது: {error}",
+  "@updateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorWithDetails": "பிழை: {error}",
+  "@errorWithDetails": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmClearCart": "அனைத்தையும் நீக்க விரும்புகிறீர்களா?",
+  "addedToCartSuccess": "{name} கூடையில் சேர்க்கப்பட்டது!",
+  "@addedToCartSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "failedToAddToCart": "கூடையில் சேர்க்க முடியவில்லை: {error}",
+  "@failedToAddToCart": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "failedToUpdateQuantity": "அளவைப் புதுப்பிக்க முடியவில்லை: {error}",
+  "@failedToUpdateQuantity": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadStarted": "பதிவிறக்கம் தொடங்கியது...",
+  "sharedTo": "{name} உடன் பகிரப்பட்டது",
+  "@sharedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareToChat": "அரட்டையில் பகிர்",
+  "send": "அனுப்பு",
+  "viewReel": "ரீலைப் பார்",
+  "reportReel": "ரீலைப் புகாரளி",
+  "saveReel": "ரீலைச் சேமி",
+  "editReelPost": "ரீலைத் திருத்து",
+  "whoCanComment": "உங்கள் பதிவில் யார் கருத்து தெரிவிக்கலாம்?",
+  "editPrivacy": "தனியுரிமையைத் திருத்து",
+  "moveToArchive": "காப்பகத்திற்கு நகர்த்து",
+  "moveToTrash": "குப்பைக்கு நகர்த்து",
+  "trashDeletionNotice": "குப்பையில் உள்ள பொருட்கள் 30 நாட்களுக்குப் பிறகு நீக்கப்படும்.",
+  "turnOffStars": "இந்தப் பதிவிற்கான ஸ்டார்களை அணைக்கவும்",
+  "turnOffNotifications": "இந்தப் பதிவிற்கான அறிவிப்புகளை அணைக்கவும்",
+  "copyLink": "இணைப்பை நகலெடு",
+  "sharePartnershipCode": "கூட்டு விளம்பரக் குறியீட்டைப் பகிர்",
+  "locatoCreator": "Dhondoo To கிரியேட்டர்",
+  "viewProduct": "பொருளைப் பார்",
+  "cameraTest": "கேமரா சோதனை",
+  "openCamera": "கேமராவைத் திற",
+  "imagePreviewNotAvailable": "இணையத்தில் பட முன்னோட்டம் இல்லை",
+  "metadata": "மெட்டாடேட்டா",
+  "retakePhoto": "மீண்டும் படம் எடு",
+  "capturePhoto": "படம் எடு",
+  "recordVideo": "வீடியோ பதிவு செய்",
+  "retake": "மீண்டும்",
+  "upload": "பதிவேற்று",
+  "uploadingToCloudinary": "Cloudinary இல் பதிவேற்றப்படுகிறது...",
+  "uploadResult": "பதிவேற்ற முடிவு",
+  "startNewTest": "புதிய சோதனையைத் தொடங்கு",
+  "mediaDiagnostics": "மீடியா கண்டறிதல்",
+  "permissionsStatus": "அனுமதி நிலை",
+  "deviceInformation": "சாதனத் தகவல்",
+  "refreshDiagnostics": "புதுப்பி",
+  "reset": "மீட்டமை",
+  "videoRecordingTest": "வீடியோ பதிவு சோதனை",
+  "recordAgain": "மீண்டும் பதிவு செய்",
+  "notificationSettings": "அறிவிப்பு அமைப்புகள்",
+  "alerts": "எச்சரிக்கைகள்",
+  "orderNotifications": "ஆர்டர் அறிவிப்புகள்",
+  "orderNotificationsSub": "உங்கள் ஆர்டர்கள் பற்றிய புதுப்பிப்புகள்",
+  "chatNotifications": "அரட்டை அறிவிப்புகள்",
+  "chatNotificationsSub": "கடைகள் மற்றும் பயனர்களிடமிருந்து நேரடி செய்திகள்",
+  "reelNotifications": "ரீல் அறிவிப்புகள்",
+  "reelNotificationsSub": "நீங்கள் பின்தொடரும் சேனல்களிலிருந்து புதிய ரீல்ஸ்",
+  "shopping": "ஷாப்பிங்",
+  "productUpdates": "பொருள் புதுப்பிப்புகள்",
+  "productUpdatesSub": "விலை குறைப்பு மற்றும் புதிய வருகைகள்",
+  "shopUpdates": "கடை புதுப்பிப்புகள்",
+  "shopUpdatesSub": "கடைகளிலிருந்து அறிவிப்புகள்",
+  "other": "மற்றவை",
+  "promotions": "விளம்பரங்கள்",
+  "promotionsSub": "சிறப்பு சலுகைகள் மற்றும் தள்ளுபடிகள்",
+  "followersNotification": "பின்தொடர்பவர் அறிவிப்புகள்",
+  "followersNotificationSub": "யாராவது உங்களைப் பின்தொடரும்போது",
+  "adminMessages": "நிர்வாக செய்திகள்",
+  "adminMessagesSub": "Dhondoo To-விடமிருந்து முக்கியமான செய்திகள்",
+  "markAsRead": "படித்ததாகக் குறி",
+  "total": "மொத்தம்",
+  "comments": "கருத்துகள்",
+  "noCommentsYet": "கருத்துகள் இங்கே தோன்றும்",
+  "failedToPostReel": "ரீலை பதிவிட முடியவில்லை",
+  "selectVideo": "வீடியோவைத் தேர்ந்தெடு",
+  "thumbnail": "சிறுபடம்",
+  "writeCaption": "தலைப்பு எழுதுங்கள்...",
+  "category": "வகை",
+  "share": "பகிர்",
+  "noShareOptions": "பகிர்வு விருப்பங்கள் இங்கே தோன்றும்",
+  "reelLinkCopied": "ரீல் இணைப்பு நகலெடுக்கப்பட்டது!",
+  "linkCopied": "இணைப்பு நகலெடுக்கப்பட்டது!",
+  "logoUpdated": "லோகோ புதுப்பிக்கப்பட்டது",
+  "failedToUpdateLogo": "லோகோவை புதுப்பிக்க முடியவில்லை: {error}",
+  "@failedToUpdateLogo": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerUpdated": "பானர் புதுப்பிக்கப்பட்டது",
+  "failedToUpdateBanner": "பானரை புதுப்பிக்க முடியவில்லை: {error}",
+  "@failedToUpdateBanner": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "themeModeSystem": "சிஸ்டம் அமைப்பைப் பின்பற்றும்",
+  "errorLoadingAccount": "கணக்கை ஏற்றுவதில் பிழை: {error}",
+  "@errorLoadingAccount": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "failedToUpdateEmail": "மின்னஞ்சலை புதுப்பிக்க முடியவில்லை: {error}",
+  "@failedToUpdateEmail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmDeleteAccount": "நிச்சயமாக கணக்கை நீக்க வேண்டுமா? இதை மாற்ற முடியாது.",
+  "createShopFirst": "முதலில் உங்கள் கடையை உருவாக்குங்கள்",
+  "fillRequiredFields": "தேவையான இடங்களை நிரப்பவும்",
+  "productImages": "பொருள் படங்கள்",
+  "videoAndCaptionRequired": "வீடியோ மற்றும் தலைப்பு தேவை",
+  "mediaAssets": "மீடியா சொத்துக்கள்",
+  "locationPermissionRequired": "இட அனுமதி தேவை",
+  "shopDetails": "கடை விவரங்கள்",
+  "addressInformation": "முகவரி விவரங்கள்",
+  "operationalSettings": "செயல்பாட்டு அமைப்புகள்",
+  "open": "திறந்திருக்கும்",
+  "closed": "மூடப்பட்டுள்ளது",
+  "autoTimeBased": "தானியங்கி (நேரம்)",
+  "acceptingOrders": "ஆர்டர்களை ஏற்றுக்கொள்கிறது",
+  "allowPlaceOrders": "ஆர்டர் செய்ய அனுமதி",
+  "autoMode": "தானியங்கி முறை",
+  "autoModeDescription": "நேரத்திற்கு ஏற்ப திறக்கும்/மூடும்",
+  "location": "இடம்",
+  "moreFromThisShop": "இந்த கடையின் மற்றவை",
+  "noOtherItems": "வேறொன்றுமில்லை.",
+  "storeClosedOrderingDisabled": "கடை மூடப்பட்டுள்ளது. ஆர்டர் செய்ய முடியாது.",
+  "moreFromThisProvider": "இந்த வழங்குநரின் மற்றவை",
+  "noDescription": "விளக்கம் இல்லை.",
+  "description": "விளக்கம்",
+  "myShopQr": "எனது கடை QR",
+  "myOrdersBuying": "எனது ஆர்டர்கள் (வாங்குபவர்)",
+  "yourOrdersSelling": "உங்கள் ஆர்டர்கள் (விற்பனையாளர்)",
+  "noOrdersReceived": "இதுவரை ஆர்டர்கள் எதுவும் வரவில்லை.",
+  "noOrdersYet": "உங்களுக்கு இன்னும் ஆர்டர்கள் இல்லை.",
+  "seller": "விற்பனையாளர்",
+  "customer": "வாடிக்கையாளர்",
+  "orderRequested": "கோரப்பட்டது",
+  "orderAccepted": "ஏற்றுக்கொள்ளப்பட்டது",
+  "orderPreparing": "தயாரிக்கப்படுகிறது",
+  "orderReady": "தயார்",
+  "orderDelivered": "டெலிவரி செய்யப்பட்டது",
+  "orderCancelled": "ரத்து செய்யப்பட்டது",
+  "orderRejected": "நிராகரிக்கப்பட்டது",
+  "qrCodeSaved": "QR குறியீடு {path} இல் சேமிக்கப்பட்டது",
+  "@qrCodeSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "download": "பதிவிறக்கு",
+  "createListManually": "பட்டியலை நீங்களே உருவாக்குங்கள்",
+  "productNameExample": "எ.கா. பால்",
+  "unitExample": "எ.கா. கிலோ, கிராம், லிட்டர்",
+  "unitKg": "கிலோ",
+  "unitGm": "கிராம்",
+  "unitMl": "மி.லி",
+  "unitLtr": "லிட்டர்",
+  "unitPcs": "எண்ணிக்கை",
+  "unitPkt": "பாக்கெட்",
+  "noItemsAddedYet": "பொருட்கள் எதுவும் சேர்க்கப்படவில்லை",
+  "confirmList": "பட்டியலை உறுதிப்படுத்து",
+  "reviewList": "பட்டியலைச் சரிபார்",
+  "reviews": "மதிப்புரைகள்",
+  "noReviewsYet": "இன்னும் மதிப்புரைகள் இல்லை. முதலில் உங்கள் கருத்தைப் பகிருங்கள்!",
+  "writeReview": "மதிப்புரை எழுது",
+  "shareExperience": "உங்கள் அனுபவத்தைப் பகிருங்கள்...",
+  "submitReview": "மதிப்புரையைச் சமர்ப்பி",
+  "submitReport": "புகாரைச் சமர்ப்பி",
+  "testKey": "சோதனை",
+  "reviewSubmitted": "மதிப்புரை சமர்ப்பிக்கப்பட்டது!",
+  "anonymous": "அநாமதேய",
+  "matchingProducts": "பொருந்தும் பொருட்கள்",
+  "noItemsInList": "பட்டியலில் எதுவும் இல்லை",
+  "noMatchesFoundNearby": "அருகில் எதுவும் இல்லை",
+  "shareProductText": "Dhondoo To-வில் ₹{price} விலையில் இந்த {title}-ஐப் பாருங்கள்!",
+  "@shareProductText": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "pleaseLoginToComment": "கருத்து தெரிவிக்க உள்நுழையவும்",
+  "addComment": "கருத்துச் சேர்...",
+  "noCommentsYetBeFirst": "இன்னும் கருத்துகள் இல்லை. முதலில் கருத்துத் தெரிவியுங்கள்!",
+  "review": "மதிப்புரை",
+  "report": "புகார்",
+  "addToCart": "கூடையில் சேர்",
+  "bookingDisabledStoreClosed": "கடை தற்போது {status} நிலையில் உள்ளதால் ஆர்டர் செய்ய முடியாது",
+  "@bookingDisabledStoreClosed": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "stockStatus": "இருப்பு நிலை",
+  "visibility": "தெரியும் நிலை",
+  "orderType": "ஆர்டர் வகை",
+  "quality": "தரம்",
+  "available": "கிடைக்கிறது",
+  "lowStock": "குறைந்த இருப்பு",
+  "outOfStock": "இருப்பு இல்லை",
+  "public": "பொது",
+  "private": "தனிப்பட்டது",
+  "hidden": "மறைக்கப்பட்டது",
+  "online": "ஆன்லைன்",
+  "preOrder": "முன்பதிவு",
+  "standard": "சாதாரண",
+  "premium": "பிரீமியம்",
+  "luxury": "லக்சரி",
+  "recommended": "பரிந்துரைக்கப்படுகிறது",
+  "new_badge": "புதிய",
+  "low_stock": "குறைந்த இருப்பு",
+  "thisWeek": "இந்த வாரம்",
+  "older": "பழையவை",
+  "messageDeleted": "செய்தி நீக்கப்பட்டது",
+  "english": "ஆங்கிலம்",
+  "hindi": "இந்தி",
+  "bengali": "வங்காளம்",
+  "marathi": "மராத்தி",
+  "tamil": "தமிழ்",
+  "telugu": "தெலுங்கு",
+  "kannada": "கன்னடம்",
+  "malayalam": "மலையாளம்",
+  "gujarati": "குஜராத்தி",
+  "punjabi": "பஞ்சாபி",
+  "odia": "ஒடியா",
+  "assamese": "அசாமிய",
+  "suspended": "நிறுத்தி வைக்கப்பட்டது",
+  "underReview": "ஆய்வில் உள்ளது",
+  "toggleTheme": "தீமை மாற்று",
+  "deleteConfirmation": "நிச்சயமாக இந்த {type}-ஐ நீக்க வேண்டுமா?",
+  "village": "கிராமம்",
+  "block": "பிளாக்",
+  "district": "மாவட்டம்",
+  "state": "மாநிலம்",
+  "country": "நாடு",
+  "pincode": "பின்கோடு",
+  "mobileNumber": "மொபைல் எண்",
+  "businessEmail": "வணிக மின்னஞ்சல்",
+  "manualOverrideStatus": "கைமுறை மேலெழுதல் நிலை",
+  "updateShop": "கடையைப் புதுப்பி",
+  "shopUpdated": "கடை வெற்றிகரமாக புதுப்பிக்கப்பட்டது!",
+  "shopCreated": "கடை வெற்றிகரமாக உருவாக்கப்பட்டது!",
+  "locationNotDetected": "இடம் கண்டறியப்படவில்லை",
+  "coordinates": "ஆயத்தொலைவுகள்: {lat}, {lng}",
+  "you": "நீங்கள்",
+  "newUser": "புதிய பயனரா?",
+  "newToLocato": "Dhondoo To-விற்கு புதியவரா?",
+  "like": "விருப்பம்",
+  "product": "பொருள்",
+  "service": "சேவை",
+  "reasonSpam": "ஸ்பேம்",
+  "reasonFakeInfo": "தவறான தகவல்",
+  "reasonHarassment": "துன்புறுத்தல்",
+  "reasonAbuse": "துஷ்பிரயோகம்",
+  "reasonCopyright": "பதிப்புரிமை",
+  "reasonAdultContent": "வயது வந்தோருக்கான உள்ளடக்கம்",
+  "reasonViolence": "வன்முறை",
+  "reasonOther": "மற்றவை",
+  "ocrLanguage": "OCR மொழி",
+  "fromCamera": "கேமராவிலிருந்து",
+  "fromGallery": "கேலரியிலிருந்து",
+  "testCameraCapture": "CamerAwesome புகைப்பட பிடிப்பை சோதிக்கவும்",
+  "testVideoRecording": "CamerAwesome வீடியோ பதிவை சோதிக்கவும்",
+  "testImagePicking": "கேலரியிலிருந்து படம் எடுப்பதை சோதிக்கவும்",
+  "testVideoPicking": "கேலரியிலிருந்து வீடியோ எடுப்பதை சோதிக்கவும்",
+  "testCloudinaryUpload": "Cloudinary-இல் மீடியா பதிவேற்றத்தை சோதிக்கவும்",
+  "checkPermissionsInfo": "அனுமதிகள் மற்றும் சாதனத் தகவலைச் சரிபார்க்கவும்",
+  "books": "புத்தகங்கள்",
+  "toys": "பொம்மைகள்",
+  "stationery": "எழுதிப்பொருள்",
+  "hardware": "ஹார்டுவேர்",
+  "electricals": "மின்சாதனங்கள்",
+  "petSupplies": "செல்லப்பிராணி பொருட்கள்",
+  "sports": "விளையாட்டு",
+  "beauty": "அழகு",
+  "health": "ஆரோக்கியம்",
+  "jewelry": "நகைகள்",
+  "automotive": "ஆட்டோமோட்டிவ்",
+  "furniture": "தளபாடங்கள்",
+  "mobilePhones": "மொபைல் போன்கள்",
+  "laptops": "லேப்டாப்கள்",
+  "fileName": "கோப்பு பெயர்",
+  "filePath": "கோப்பு பாதை",
+  "fileSize": "கோப்பு அளவு",
+  "captureTime": "பிடிக்கப்பட்ட நேரம்",
+  "resolution": "தெளிவுத்திறன்",
+  "unknown": "தெரியவில்லை",
+  "pickVideo": "வீடியோவைத் தேர்ந்தெடு",
+  "pickImage": "படத்தைத் தேர்ந்தெடு",
+  "sentImage": "ஒரு படத்தை அனுப்பினார்",
+  "sentVideo": "ஒரு வீடியோவை அனுப்பினார்",
+  "photo": "புகைப்படம்",
+  "video": "வீடியோ",
+  "pleaseLoginToUpdateLocation": "இடத்தைப் புதுப்பிக்க உள்நுழையவும்",
+  "couldNotGetLocation": "தற்போதைய இடத்தைப் பெற முடியவில்லை",
+  "pending": "நிலுவையில் உள்ளது",
+  "active": "செயலில் உள்ளது",
+  "inactive": "செயலில் இல்லை",
+  "approved": "அங்கீகரிக்கப்பட்டது",
+  "rejected": "நிராகரிக்கப்பட்டது",
+  "sessionExpiredMessage": "உங்கள் அமர்வு முடிந்தது. தொடர மீண்டும் உள்நுழையவும்.",
+  "appRecoveredFromCrash": "பயன்பாடு எதிர்பாராத பிழையிலிருந்து மீண்டுள்ளது.",
+  "call": "அழைப்பு",
+  "shareLocationText": "இந்த இடத்தைப் பாருங்கள்: {url}",
+  "@shareLocationText": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "shareProfileText": "Dhondoo To-வில் {name}-உடன் அரட்டையடிக்கவும்! ID: {id}",
+  "@shareProfileText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "status": "நிலை",
+  "success": "வெற்றி",
+  "failed": "தோல்வி",
+  "seconds": "வினாடிகள்"
+}

@@ -1,0 +1,144 @@
+import 'package:flutter/foundation.dart';
+
+class EnvironmentConfig {
+  // --- Compile-time constants injected via --dart-define or --dart-define-from-file ---
+  
+  static const String apiUrl = String.fromEnvironment(
+    'API_URL',
+    defaultValue: 'https://api.dhondoto.com',
+  );
+
+  static const String wsUrl = String.fromEnvironment(
+    'WS_URL',
+    defaultValue: 'wss://api.dhondoto.com/ws',
+  );
+
+  static const String environment = String.fromEnvironment(
+    'ENV',
+    defaultValue: kReleaseMode ? 'production' : 'development',
+  );
+
+  static const String appVersion = String.fromEnvironment(
+    'APP_VERSION',
+    defaultValue: '1.0.0',
+  );
+
+  static const String buildNumber = String.fromEnvironment(
+    'BUILD_NUMBER',
+    defaultValue: '1',
+  );
+
+  static const String gitCommit = String.fromEnvironment(
+    'GIT_COMMIT',
+    defaultValue: 'unknown',
+  );
+
+  static const String buildDate = String.fromEnvironment(
+    'BUILD_DATE',
+    defaultValue: 'unknown',
+  );
+
+  // --- 22 YouTube Guide URLs Loaded from config/app_config.json ---
+
+  // Auth & Onboarding
+  static const String youtubeLoginGuide = String.fromEnvironment(
+    'YOUTUBE_LOGIN_GUIDE',
+    defaultValue: 'https://youtube.com/@whoami-amarjeet',
+  );
+  static const String youtubeRegisterGuide = String.fromEnvironment(
+    'YOUTUBE_REGISTER_GUIDE',
+    defaultValue: 'https://youtube.com/@whoami-amarjeet',
+  );
+  static const String youtubeForgotPasswordGuide = String.fromEnvironment(
+    'YOUTUBE_FORGOT_PASSWORD_GUIDE',
+    defaultValue: 'https://youtube.com/@whoami-amarjeet',
+  );
+
+  // Local Discovery & Shopping
+  static const String youtubeExploreGuide = String.fromEnvironment(
+    'YOUTUBE_EXPLORE_GUIDE',
+    defaultValue: 'https://youtube.com/@whoami-amarjeet',
+  );
+  static const String youtubeProductDetailGuide = String.fromEnvironment(
+    'YOUTUBE_PRODUCT_DETAIL_GUIDE',
+    defaultValue: 'https://youtube.com/@whoami-amarjeet',
+  );
+  static const String youtubeServiceDetailGuide = String.fromEnvironment(
+    'YOUTUBE_SERVICE_DETAIL_GUIDE',
+    defaultValue: 'https://youtube.com/@whoami-amarjeet',
+  );
+  static const String youtubePublicShopGuide = String.fromEnvironment(
+    'YOUTUBE_PUBLIC_SHOP_GUIDE',
+    defaultValue: 'https://youtube.com/@whoami-amarjeet',
+  );
+  static const String youtubeShoppingListGuide = String.fromEnvironment(
+    'YOUTUBE_SHOPPING_LIST_GUIDE',
+    defaultValue: 'https://youtube.com/@whoami-amarjeet',
+  );
+
+  // Merchant & Shopkeeper Management
+  static const String youtubeCreateShopGuide = String.fromEnvironment(
+    'YOUTUBE_CREATE_SHOP_GUIDE',
+    defaultValue: 'https://youtube.com/@whoami-amarjeet',
+  );
+  static const String youtubeMyShopGuide = String.fromEnvironment(
+    'YOUTUBE_MY_SHOP_GUIDE',
+    defaultValue: 'https://youtube.com/@whoami-amarjeet',
+  );
+  static const String youtubeAddProductGuide = String.fromEnvironment(
+    'YOUTUBE_ADD_PRODUCT_GUIDE',
+    defaultValue: 'https://youtube.com/@whoami-amarjeet',
+  );
+  static const String youtubeAddServiceGuide = String.fromEnvironment(
+    'YOUTUBE_ADD_SERVICE_GUIDE',
+    defaultValue: 'https://youtube.com/@whoami-amarjeet',
+  );
+  static const String youtubeAddReelGuide = String.fromEnvironment(
+    'YOUTUBE_ADD_REEL_GUIDE',
+    defaultValue: 'https://youtube.com/@whoami-amarjeet',
+  );
+  static const String youtubeAnalyticsGuide = String.fromEnvironment(
+    'YOUTUBE_ANALYTICS_GUIDE',
+    defaultValue: 'https://youtube.com/@whoami-amarjeet',
+  );
+  static const String youtubeProfileQrGuide = String.fromEnvironment(
+    'YOUTUBE_PROFILE_QR_GUIDE',
+    defaultValue: 'https://youtube.com/@whoami-amarjeet',
+  );
+
+  // Social, Reels & Chat
+  static const String youtubeReelsFeedGuide = String.fromEnvironment(
+    'YOUTUBE_REELS_FEED_GUIDE',
+    defaultValue: 'https://youtube.com/@whoami-amarjeet',
+  );
+  static const String youtubeChatListGuide = String.fromEnvironment(
+    'YOUTUBE_CHAT_LIST_GUIDE',
+    defaultValue: 'https://youtube.com/@whoami-amarjeet',
+  );
+  static const String youtubeChatConversationGuide = String.fromEnvironment(
+    'YOUTUBE_CHAT_CONVERSATION_GUIDE',
+    defaultValue: 'https://youtube.com/@whoami-amarjeet',
+  );
+
+  // Cart, Orders & Account
+  static const String youtubeCartGuide = String.fromEnvironment(
+    'YOUTUBE_CART_GUIDE',
+    defaultValue: 'https://youtube.com/@whoami-amarjeet',
+  );
+  static const String youtubeOrdersGuide = String.fromEnvironment(
+    'YOUTUBE_ORDERS_GUIDE',
+    defaultValue: 'https://youtube.com/@whoami-amarjeet',
+  );
+  static const String youtubeNotificationsGuide = String.fromEnvironment(
+    'YOUTUBE_NOTIFICATIONS_GUIDE',
+    defaultValue: 'https://youtube.com/@whoami-amarjeet',
+  );
+  static const String youtubeSettingsGuide = String.fromEnvironment(
+    'YOUTUBE_SETTINGS_GUIDE',
+    defaultValue: 'https://youtube.com/@whoami-amarjeet',
+  );
+
+  static bool get isProduction => environment == 'production';
+  static bool get isStaging => environment == 'staging';
+  static bool get isDevelopment => environment == 'development';
+}

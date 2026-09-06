@@ -1,0 +1,5 @@
+- [ ] Update `AnimatedBackground` to sky blue (#EAF7FF) with 10% opacity particles
+- [ ] Redesign `InfinityPainter` with Purple (#5B2DFF) / Pink (#FF2D95) colors and 3D depth
+- [ ] Re-implement `HandPainter` as a flat vector `CustomPainter` (Green #63C132 / Blue #2196F3)
+- [ ] Overhaul `SplashScreen` animation timeline (Slide, Bounce, 800ms Hold, Gentle Shake, 1.05 Scale)
+- [ ] Verify 60 FPS performance and visual style match

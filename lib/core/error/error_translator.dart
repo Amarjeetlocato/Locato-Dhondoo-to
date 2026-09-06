@@ -1,0 +1,47 @@
+import 'package:flutter/widgets.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
+
+class ErrorTranslator {
+  static String translate(BuildContext context, String errorCode) {
+    final l10n = context.l10n;
+    
+    switch (errorCode) {
+      case 'USER_NOT_FOUND':
+        return l10n.errorUserNotFound;
+      case 'INVALID_CREDENTIALS':
+        return l10n.errorInvalidCredentials;
+      case 'EMAIL_ALREADY_EXISTS':
+        return l10n.errorEmailExists;
+      case 'WEAK_PASSWORD':
+        return l10n.errorWeakPassword;
+      case 'PERMISSION_DENIED':
+        return l10n.errorPermissionDenied;
+      case 'NOT_FOUND':
+        return l10n.errorNotFound;
+      case 'INTERNAL_SERVER_ERROR':
+        return l10n.errorInternal;
+      case 'INVALID_OTP':
+        return l10n.errorInvalidOtp;
+      case 'SHOP_CLOSED':
+        return l10n.errorShopClosed;
+      case 'PRODUCT_OUT_OF_STOCK':
+        return l10n.errorOutOfStock;
+      case 'NETWORK_ERROR':
+      case 'CONNECTION_ERROR':
+        return l10n.errorConnection;
+      case 'TIMEOUT_ERROR':
+        return l10n.errorTimeout;
+      case 'SERVER_OFFLINE':
+        return l10n.errorServerOffline;
+      case 'UNAUTHORIZED':
+        return l10n.errorUnauthorized;
+      case 'COULD_NOT_GET_LOCATION':
+        return l10n.couldNotGetLocation;
+      default:
+        // If it's not a known code, try to see if it's a message we can partially match
+        // or just return the original if it doesn't look like a code.
+        if (errorCode.contains(' ')) return errorCode;
+        return l10n.somethingWentWrong;
+    }
+  }
+}

@@ -1,0 +1,129 @@
+import 'dart:async';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../domain/entities/chat_message.dart';
+import '../../domain/entities/conversation.dart';
+import '../../domain/repositories/chat_repository.dart';
+import '../services/chat_api_service.dart';
+import '../services/chat_socket_service.dart';
+
+final chatRepositoryProvider = Provider<ChatRepository>((ref) {
+  return ChatRepositoryImpl(
+    ref.read(chatApiServiceProvider),
+    ref.read(chatSocketServiceProvider),
+  );
+});
+
+class ChatRepositoryImpl implements ChatRepository {
+  final ChatApiService _apiService;
+  final ChatSocketService _socketService;
+
+  ChatRepositoryImpl(this._apiService, this._socketService);
+
+  @override
+  Future<List<Conversation>> getConversations(String userId, {String? email}) {
+    return _apiService.getConversations(userId, email: email);
+  }
+
+  @override
+  Future<List<ChatMessage>> getMessages(String conversationId, {int page = 0}) {
+    return _apiService.getMessages(conversationId, page: page);
+  }
+
+  @override
+  void initSocket(String userId) {
+    _socketService.init(userId);
+  }
+
+  @override
+  void sendMessage(Map<String, dynamic> data) {
+    final senderId = data['senderId']?.toString() ?? '';
+    final receiverId = data['receiverId']?.toString() ?? '';
+    
+    debugPrint("===== FINAL SEND VALIDATION (sendMessage) =====");
+    debugPrint("senderId=$senderId");
+    debugPrint("receiverId=$receiverId");
+
+    final bool isInvalid = senderId == "USER" || 
+                          receiverId == "USER" || 
+                          RegExp(r'USER_.*USER_').hasMatch(senderId) || 
+                          RegExp(r'USER_.*USER_').hasMatch(receiverId);
+
+    if (isInvalid) {
+      debugPrint("🚨 BLOCKED INVALID CHAT REQUEST: sendMessage");
+      return;
+    }
+
+    debugPrint("===== SEND MESSAGE (Repository) =====");
+    debugPrint("FINAL PAYLOAD: $data");
+    
+    // We send via socket if connected, otherwise we could use API but let's follow user's real-time goal
+    if (_socketService.isConnected) {
+      _socketService.sendMessage(data);
+    } else {
+      _apiService.sendMessage(data);
+    }
+  }
+
+  @override
+  void sendTyping(String senderId, String receiverId, bool typing, {String? conversationId}) {
+    debugPrint("===== FINAL SEND VALIDATION (sendTyping) =====");
+    debugPrint("senderId=$senderId");
+    debugPrint("receiverId=$receiverId");
+
+    final bool isInvalid = senderId == "USER" || 
+                          receiverId == "USER" || 
+                          RegExp(r'USER_.*USER_').hasMatch(senderId) || 
+                          RegExp(r'USER_.*USER_').hasMatch(receiverId);
+
+    if (isInvalid) {
+      debugPrint("🚨 BLOCKED INVALID CHAT REQUEST: sendTyping");
+      return;
+    }
+
+    debugPrint("===== SEND TYPING (Repository) =====");
+    debugPrint("senderId: $senderId, receiverId: $receiverId, typing: $typing, conversationId: $conversationId");
+    
+    _socketService.sendTyping({
+      'senderId': senderId,
+      'receiverId': receiverId,
+      'typing': typing,
+      if (conversationId != null) 'conversationId': conversationId,
+    });
+  }
+
+  @override
+  void sendStatus(String messageId, String receiverId, String status) {
+    debugPrint("===== FINAL SEND VALIDATION (sendStatus) =====");
+    debugPrint("receiverId=$receiverId");
+
+    final bool isInvalid = receiverId == "USER" || 
+                          RegExp(r'USER_.*USER_').hasMatch(receiverId);
+
+    if (isInvalid) {
+      debugPrint("🚨 BLOCKED INVALID CHAT REQUEST: sendStatus");
+      return;
+    }
+
+    debugPrint("===== SEND STATUS (Repository) =====");
+    debugPrint("messageId: $messageId, receiverId: $receiverId, status: $status");
+
+    _socketService.sendStatus({
+      'messageId': messageId,
+      'receiverId': receiverId,
+      'status': status,
+    });
+  }
+
+  @override
+  Stream<ChatMessage> get messageStream => _socketService.messageStream;
+
+  @override
+  Stream<Map<String, dynamic>> get typingStream => _socketService.typingStream;
+
+  @override
+  Stream<Map<String, dynamic>> get statusStream => _socketService.statusStream;
+
+  @override
+  Stream<bool> get connectionStream => _socketService.connectionStream;
+}

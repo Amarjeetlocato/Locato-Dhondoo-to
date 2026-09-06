@@ -1,0 +1,134 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'dart:io' show File;
+import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
+import 'package:locato/core/media/camera/camera_screen.dart';
+import 'package:locato/core/media/camera/camera_result.dart';
+import 'package:locato/core/media/camera/camera_controller.dart';
+
+import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:locato/l10n/app_localizations.dart';
+
+class VideoTestScreen extends StatefulWidget {
+  const VideoTestScreen({super.key});
+
+  @override
+  State<VideoTestScreen> createState() => _VideoTestScreenState();
+}
+
+class _VideoTestScreenState extends State<VideoTestScreen> {
+  CameraResult? _result;
+  VideoPlayerController? _videoController;
+
+  @override
+  void dispose() {
+    _videoController?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _initVideo(String path) async {
+    if (kIsWeb) return;
+    _videoController = VideoPlayerController.file(File(path));
+    await _videoController!.initialize();
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.videoRecordingTest)),
+      body: _result == null
+          ? Center(
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => CameraScreen(
+                        initialMode: CameraMode.video,
+                        onMediaCaptured: (result) {
+                          setState(() => _result = result);
+                          _initVideo(result.path);
+                          Navigator.of(context).pop();
+                        },
+                      ),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.videocam),
+                label: Text(l10n.recordVideo),
+              ),
+            )
+          : SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (_videoController != null && _videoController!.value.isInitialized)
+                    AspectRatio(
+                      aspectRatio: _videoController!.value.aspectRatio,
+                      child: Stack(
+                        alignment: Alignment.bottomCenter,
+                        children: [
+                          VideoPlayer(_videoController!),
+                          VideoProgressIndicator(_videoController!, allowScrubbing: true),
+                          Center(
+                            child: IconButton(
+                              icon: Icon(
+                                _videoController!.value.isPlaying ? Icons.pause : Icons.play_arrow,
+                                size: 50,
+                                color: Colors.white,
+                              ),
+                              onPressed: () {
+                                setState(() {
+                                  _videoController!.value.isPlaying 
+                                      ? _videoController!.pause() 
+                                      : _videoController!.play();
+                                });
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  else
+                    const Center(child: CircularProgressIndicator()),
+                  const SizedBox(height: 16),
+                  Text(l10n.metadata, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  const Divider(),
+                  _buildMetaItem(l10n.fileName, _result!.name),
+                  _buildMetaItem(l10n.filePath, _result!.path),
+                  _buildMetaItem(l10n.fileSize, '${(_result!.size / (1024 * 1024)).toStringAsFixed(2)} MB'),
+                  _buildMetaItem(l10n.duration, _videoController?.value.duration.toString() ?? l10n.unknown),
+                  _buildMetaItem(l10n.resolution, '${_videoController?.value.size.width.toInt()}x${_videoController?.value.size.height.toInt()}'),
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        _videoController?.dispose();
+                        _videoController = null;
+                        setState(() => _result = null);
+                      },
+                      child: Text(l10n.recordAgain),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+    );
+  }
+
+  Widget _buildMetaItem(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+          Text(value, style: const TextStyle(fontSize: 14)),
+        ],
+      ),
+    );
+  }
+}

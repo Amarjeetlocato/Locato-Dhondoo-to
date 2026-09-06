@@ -1,0 +1,8 @@
+- [x] Create Centralized Configuration (`EnvironmentConfig`)
+- [x] Refactor API & Socket configurations
+- [x] Implement UI Components (Platform Banner & Version Check)
+- [x] Update Settings Page with Version Info
+- [x] Create Docker & Nginx Orchestration Files
+- [x] Document Build & Deployment Process
+- [x] Final Verification
+- [x] Fix compilation error in `version_check_listener.dart` (Cross-platform reload)

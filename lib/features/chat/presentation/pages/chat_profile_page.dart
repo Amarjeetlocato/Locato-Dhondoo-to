@@ -1,0 +1,267 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:locato/features/chat/presentation/controllers/chat_provider.dart';
+import 'package:locato/core/widgets/common_circle_avatar.dart';
+import 'package:locato/features/social/domain/entities/report.dart';
+import 'package:locato/features/social/presentation/widgets/report_bottom_sheet.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:locato/l10n/app_localizations.dart';
+
+class ChatProfilePage extends ConsumerWidget {
+  final String userId;
+  final String? name;
+  final String? imageUrl;
+
+  const ChatProfilePage({
+    super.key,
+    required this.userId,
+    this.name,
+    this.imageUrl,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // 🎯 UNIVERSAL RESOLVER: Gets all info (Phone, Location, Name, Shop vs User)
+    final profileAsync = ref.watch(resolvedProfileProvider(userId));
+
+    return profileAsync.when(
+      data: (profile) => _buildScaffold(context, profile),
+      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      error: (err, _) => _buildScaffold(context, {'id': userId, 'name': name ?? userId, 'image': imageUrl ?? ''}),
+    );
+  }
+
+  Widget _buildScaffold(BuildContext context, Map<String, dynamic> profile) {
+    final l10n = AppLocalizations.of(context)!;
+    final displayName = profile['name'] ?? name ?? userId;
+    final displayImage = profile['image'] ?? imageUrl ?? '';
+    final phone = profile['phone'] ?? '';
+    final lat = profile['latitude'];
+    final lon = profile['longitude'];
+    final address = profile['address'] ?? '';
+    final description = profile['description'] ?? '';
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF0F2F5),
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          onPressed: () => context.pop(),
+        ),
+        title: Text(l10n.contactInfo, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            // Top Profile Card
+            Container(
+              color: Colors.white,
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: Column(
+                children: [
+                  Hero(
+                    tag: 'profile_${profile['id']}',
+                    child: CommonCircleAvatar(displayImage, radius: 60),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    displayName,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    profile['id']?.toString() ?? userId,
+                    style: const TextStyle(color: Colors.grey, fontSize: 14),
+                  ),
+                  const SizedBox(height: 24),
+                  
+                  // Action Buttons Row
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _buildActionButton(
+                        context,
+                        icon: Icons.call,
+                        label: l10n.call,
+                        onTap: () {
+                          if (phone.isNotEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('${l10n.loading} $phone...')),
+                            );
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(l10n.noData)),
+                            );
+                          }
+                        },
+                      ),
+                      _buildActionButton(
+                        context,
+                        icon: Icons.directions,
+                        label: l10n.direction,
+                        onTap: () {
+                          if (lat != null && lon != null) {
+                             Share.share(l10n.shareLocationText('https://www.google.com/maps/search/?api=1&query=$lat,$lon'));
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(l10n.noData)),
+                            );
+                          }
+                        },
+                      ),
+                      _buildActionButton(
+                        context,
+                        icon: Icons.share,
+                        label: l10n.share,
+                        onTap: () {
+                          Share.share(l10n.shareProfileText(displayName, userId));
+                        },
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            
+            const SizedBox(height: 12),
+            
+            // About Section (Shop Info)
+            if (address.isNotEmpty || description.isNotEmpty)
+              Container(
+                color: Colors.white,
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.about, style: const TextStyle(color: Color(0xFF075E54), fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 8),
+                    if (description.isNotEmpty)
+                      Text(description, style: const TextStyle(fontSize: 16)),
+                    if (address.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.location_on_outlined, size: 18, color: Colors.grey),
+                            const SizedBox(width: 8),
+                            Expanded(child: Text(address, style: const TextStyle(color: Colors.black87))),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+
+            const SizedBox(height: 12),
+            
+            // Settings Section
+            Material(
+              color: Colors.white,
+              child: Column(
+                children: [
+                  _buildSettingTile(
+                    icon: Icons.notifications_none,
+                    title: l10n.muteNotifications,
+                    onTap: () {},
+                  ),
+                  _buildSettingTile(
+                    icon: Icons.collections_outlined,
+                    title: l10n.mediaLinksDocs,
+                    onTap: () {},
+                  ),
+                  _buildSettingTile(
+                    icon: Icons.star_outline,
+                    title: l10n.starredMessages,
+                    onTap: () {},
+                  ),
+                ],
+              ),
+            ),
+            
+            const SizedBox(height: 12),
+            
+            // Privacy Actions Section
+            Material(
+              color: Colors.white,
+              child: Column(
+                children: [
+                  _buildSettingTile(
+                    icon: Icons.block,
+                    title: '${l10n.blockUser} $displayName',
+                    color: Colors.red,
+                    onTap: () => _confirmAction(context, l10n.blockUser, l10n.somethingWentWrong),
+                  ),
+                  _buildSettingTile(
+                    icon: Icons.report_problem_outlined,
+                    title: l10n.reportUser,
+                    color: Colors.red,
+                    onTap: () => ReportBottomSheet.show(context, ReportTargetType.USER, userId),
+                  ),
+                  _buildSettingTile(
+                    icon: Icons.delete_outline,
+                    title: l10n.deleteChat,
+                    color: Colors.red,
+                    onTap: () => _confirmAction(context, l10n.deleteChat, l10n.somethingWentWrong),
+                  ),
+                ],
+              ),
+            ),
+            
+            const SizedBox(height: 40),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActionButton(BuildContext context, {required IconData icon, required String label, required VoidCallback onTap}) {
+    return InkWell(
+      onTap: onTap,
+      child: SizedBox(
+        width: 80,
+        child: Column(
+          children: [
+            Icon(icon, color: const Color(0xFF075E54), size: 28),
+            const SizedBox(height: 8),
+            Text(label, style: const TextStyle(color: Color(0xFF075E54), fontSize: 13)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSettingTile({required IconData icon, required String title, required VoidCallback onTap, Color? color}) {
+    return ListTile(
+      leading: Icon(icon, color: color ?? Colors.black54),
+      title: Text(title, style: TextStyle(color: color ?? Colors.black87, fontSize: 16)),
+      onTap: onTap,
+    );
+  }
+
+  void _confirmAction(BuildContext context, String title, String message) {
+    final l10n = AppLocalizations.of(context)!;
+    showDialog(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(l10n.cancel)),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(c);
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$title ${l10n.successful}')));
+            },
+            child: Text(title, style: const TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+  }
+}

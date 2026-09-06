@@ -1,0 +1,17 @@
+enum NotificationActionKey {
+  replyMessage,
+  markRead,
+  viewProduct,
+  viewShop,
+  followShop,
+  viewService,
+  viewReel,
+  likeReel,
+  trackOrder,
+  contactSeller,
+  openChat,
+  acceptOrder,
+  rejectOrder,
+  watchReel,
+  dismiss,
+}

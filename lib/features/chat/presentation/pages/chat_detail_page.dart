@@ -1,0 +1,664 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:locato/features/chat/domain/entities/chat_message.dart';
+import 'package:locato/features/chat/domain/entities/message_enums.dart';
+import 'package:locato/features/chat/presentation/controllers/chat_provider.dart';
+import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:locato/features/chat/presentation/widgets/message_bubble.dart';
+import 'package:locato/features/chat/presentation/widgets/chat_ui_components.dart';
+import 'package:locato/features/chat/presentation/widgets/chat_composer.dart';
+import 'package:locato/features/chat/presentation/controllers/chat_presence_controller.dart';
+import 'package:locato/core/router/route_names.dart';
+import 'package:locato/core/media/services/media_picker_service.dart';
+import 'package:locato/core/media/models/media_file.dart';
+import 'package:locato/core/media/enums/media_type.dart' as core_media;
+import 'package:locato/core/media/widgets/media_source_bottom_sheet.dart';
+import 'package:locato/core/media/widgets/image_preview_screen.dart';
+import 'package:locato/core/media/widgets/video_preview_screen.dart';
+import 'package:locato/core/widgets/common_circle_avatar.dart';
+import '../../../../l10n/app_localizations.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
+
+class ChatDetailPage extends ConsumerStatefulWidget {
+  final String conversationId;
+  final String? receiverId;
+  final String name, imageUrl;
+  final Map<String, dynamic>? prefilledItem;
+  
+  const ChatDetailPage({
+    super.key, 
+    required this.conversationId, 
+    this.receiverId,
+    required this.name, 
+    required this.imageUrl, 
+    this.prefilledItem
+  });
+  
+  @override
+  ConsumerState<ChatDetailPage> createState() => _ChatDetailPageState();
+}
+
+class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
+  final _scrollController = ScrollController();
+  final _searchController = TextEditingController();
+  bool _isSearching = false;
+  List<int> _searchResults = [];
+  int _currentSearchIndex = -1;
+  late ChatPresenceController _presenceController;
+
+  @override
+  void initState() {
+    super.initState();
+    _presenceController = ref.read(chatPresenceProvider.notifier);
+    _handleLostData();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _presenceController.setActiveConversation(widget.conversationId);
+        
+        // Auto-send prefilled item if provided
+        if (widget.prefilledItem != null) {
+          _sendPrefilledItem();
+        }
+      }
+    });
+  }
+
+  void _sendPrefilledItem() {
+    final item = widget.prefilledItem!;
+    final l10n = AppLocalizations.of(context)!;
+    String? referenceId;
+    String? referenceType;
+    String content = '';
+
+    if (item.containsKey('productId') || item.containsKey('productName')) {
+      referenceId = (item['productId'] ?? item['id']).toString();
+      referenceType = 'PRODUCT';
+      content = item['name'] ?? item['productName'] ?? l10n.addProduct;
+    } else if (item.containsKey('serviceId') || item.containsKey('serviceName')) {
+      referenceId = (item['serviceId'] ?? item['id']).toString();
+      referenceType = 'SERVICE';
+      content = item['name'] ?? item['serviceName'] ?? l10n.services;
+    } else if (item.containsKey('reelId')) {
+      referenceId = (item['reelId'] ?? item['id']).toString();
+      referenceType = 'REEL';
+      content = item['caption'] ?? l10n.reels;
+    } else if (item.containsKey('shopId')) {
+      referenceId = (item['shopId'] ?? item['id']).toString();
+      referenceType = 'SHOP';
+      content = item['shopName'] ?? l10n.shop;
+    } else if (item.containsKey('orderId')) {
+      referenceId = (item['orderId'] ?? item['id']).toString();
+      referenceType = 'ORDER';
+      content = '${l10n.orders} #${item['orderId']}';
+    }
+
+    if (referenceId != null && referenceType != null) {
+      ref.read(chatControllerProvider(widget.conversationId).notifier).sendMessage(
+        content,
+        type: MessageType.values.firstWhere((e) => e.name == referenceType, orElse: () => MessageType.TEXT),
+        referenceId: referenceId,
+        referenceType: referenceType,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    Future.microtask(() {
+      _presenceController.clearActiveConversation();
+    });
+    _scrollController.dispose();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _onSend(String text) {
+    _onComposerInteraction();
+    final replyingTo = ref.read(replyingToProvider(widget.conversationId));
+    ref.read(chatControllerProvider(widget.conversationId).notifier).sendMessage(text, replyingTo: replyingTo);
+    ref.read(replyingToProvider(widget.conversationId).notifier).update(null);
+    
+    if (_scrollController.hasClients) {
+      _scrollController.animateTo(
+        0, 
+        duration: const Duration(milliseconds: 300), 
+        curve: Curves.easeOut
+      );
+    }
+  }
+
+  void _scrollToMessage(String messageId) {
+    final l10n = AppLocalizations.of(context)!;
+    final chatAsync = ref.read(chatControllerProvider(widget.conversationId));
+    if (!chatAsync.hasValue) return;
+
+    final msgs = chatAsync.value!;
+    final index = msgs.indexWhere((m) => m.id == messageId);
+    if (index != -1) {
+      _scrollController.animateTo(
+        index * 100.0, 
+        duration: const Duration(milliseconds: 500),
+        curve: Curves.easeInOut,
+      );
+      
+      ref.read(highlightedMessageIdProvider(widget.conversationId).notifier).update(messageId);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.noDataFound)),
+      );
+    }
+  }
+
+  void _handleSearch(String query, List<ChatMessage> messages) {
+    if (query.isEmpty) {
+      setState(() {
+        _searchResults = [];
+        _currentSearchIndex = -1;
+      });
+      return;
+    }
+
+    final results = <int>[];
+    for (int i = 0; i < messages.length; i++) {
+      if (messages[i].content.toLowerCase().contains(query.toLowerCase())) {
+        results.add(i);
+      }
+    }
+
+    setState(() {
+      _searchResults = results;
+      _currentSearchIndex = results.isNotEmpty ? 0 : -1;
+    });
+
+    if (results.isNotEmpty) {
+      _scrollToIndex(results[0]);
+    }
+  }
+
+  void _scrollToIndex(int index) {
+    _scrollController.animateTo(
+      index * 80.0, 
+      duration: const Duration(milliseconds: 500),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    
+    ref.listen(chatControllerProvider(widget.conversationId), (previous, next) {
+      if (next.hasValue && next.value!.isNotEmpty) {
+        final chatId = next.value!.first.chatId;
+        if (chatId != null && chatId != widget.conversationId) {
+          ref.read(chatPresenceProvider.notifier).setBackendConversationId(chatId);
+        }
+      }
+    });
+
+    final chatAsync = ref.watch(chatControllerProvider(widget.conversationId));
+    final typingStatus = ref.watch(typingStatusProvider(widget.conversationId));
+    debugPrint('🎨 [UI] ChatDetailPage rebuild. isTyping=${typingStatus.isTyping}');
+
+    final replyingTo = ref.watch(replyingToProvider(widget.conversationId));
+    final highlightedId = ref.watch(highlightedMessageIdProvider(widget.conversationId));
+    
+    final rId = widget.receiverId ?? widget.conversationId;
+    final resolvedAsync = ref.watch(resolvedProfileProvider(rId));
+
+    final displayName = resolvedAsync.value?['name'] ?? widget.name;
+    final displayImage = resolvedAsync.value?['image'] ?? widget.imageUrl;
+    
+    final isOnline = ref.watch(onlineStatusProvider(widget.conversationId));
+    final isSelf = resolvedAsync.value?['isSelf'] ?? false;
+    final user = ref.watch(authControllerProvider).value;
+
+    return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      appBar: _isSearching 
+          ? _buildSearchAppBar(chatAsync.value ?? [])
+          : _buildAppBar(context, displayName, displayImage, isSelf ? false : isOnline, isSelf ? false : typingStatus.isTyping, rId),
+      body: Column(
+        children: [
+          Expanded(
+            child: Stack(
+              children: [
+                chatAsync.when(
+                  data: (msgs) {
+                    if (msgs.isEmpty) {
+                      return ChatEmptyState(
+                        title: l10n.noMessagesYet,
+                        subtitle: l10n.startConversation,
+                      );
+                    }
+
+                    final isolatedItems = _groupMessages(msgs, user?.id);
+
+                    return ListView.builder(
+                      controller: _scrollController,
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      reverse: true,
+                      itemCount: isolatedItems.length + (typingStatus.isTyping ? 1 : 0),
+                      addAutomaticKeepAlives: true,
+                      itemBuilder: (context, index) {
+                        if (typingStatus.isTyping && index == 0) {
+                          return const TypingIndicator();
+                        }
+                        
+                        final item = isolatedItems[typingStatus.isTyping ? index - 1 : index];
+                        
+                        if (item is _DateItem) {
+                          return ChatDateSeparator(date: item.date);
+                        }
+                        
+                        if (item is _UnreadDividerItem) {
+                          return _buildUnreadDivider(theme: Theme.of(context));
+                        }
+                        
+                        final msgItem = item as _MessageItem;
+                        final m = msgItem.message;
+                        final isMe = (user != null) && (m.senderId == user.id || m.senderId == user.email);
+                        
+                        final repliedMessage = m.replyToMessageId != null 
+                            ? msgs.firstWhere((element) => element.id == m.replyToMessageId, orElse: () => ChatMessage(id: 'deleted', senderId: '', receiverId: '', content: l10n.messageDeleted, createdAt: DateTime.now()))
+                            : null;
+
+                        return MessageBubble(
+                          key: ValueKey(m.id.isEmpty ? m.localId : m.id),
+                          message: m,
+                          isMe: isMe,
+                          position: msgItem.position,
+                          content: _buildMessageContent(m, isMe),
+                          repliedMessage: repliedMessage,
+                          isHighlighted: m.id == highlightedId,
+                          onReply: () {
+                            ref.read(replyingToProvider(widget.conversationId).notifier).update(m);
+                          },
+                          onReplyTap: m.replyToMessageId != null ? () => _scrollToMessage(m.replyToMessageId!) : null,
+                          contextMenuItems: [
+                            PopupMenuItem(value: 'reply', child: Row(children: [const Icon(Icons.reply, size: 18), const SizedBox(width: 8), Text(l10n.reply)])),
+                            PopupMenuItem(value: 'copy', child: Row(children: [const Icon(Icons.copy, size: 18), const SizedBox(width: 8), Text(l10n.copy)])),
+                            if (isMe) PopupMenuItem(value: 'delete', child: Row(children: [const Icon(Icons.delete_outline, color: Colors.red, size: 18), const SizedBox(width: 8), Text(l10n.delete, style: const TextStyle(color: Colors.red))])),
+                          ],
+                          onContextMenuItemSelected: (value) {
+                            if (value == 'reply') {
+                              ref.read(replyingToProvider(widget.conversationId).notifier).update(m);
+                            } else if (value == 'copy') {
+                              Clipboard.setData(ClipboardData(text: m.content));
+                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.copiedToClipboard), duration: const Duration(seconds: 1)));
+                            }
+                          },
+                        );
+                      },
+                    );
+                  },
+                  loading: () => const Center(child: CircularProgressIndicator()),
+                  error: (e, _) => Center(child: Text('${l10n.somethingWentWrong}: $e')),
+                ),
+              ],
+            ),
+          ),
+          ChatComposer(
+            onSend: _onSend,
+            replyingTo: replyingTo,
+            onCancelReply: () => ref.read(replyingToProvider(widget.conversationId).notifier).update(null),
+            onTyping: (typing) {
+              if (typing) _onComposerInteraction();
+              ref.read(chatControllerProvider(widget.conversationId).notifier).setTyping(typing);
+            },
+            onAttach: _onAttach,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget? _buildMessageContent(ChatMessage m, bool isMe) {
+    if (m.type == MessageType.TEXT || 
+        m.type == MessageType.IMAGE || 
+        m.type == MessageType.VIDEO || 
+        m.type == MessageType.DOCUMENT ||
+        m.type == MessageType.SYSTEM) {
+      return null;
+    }
+    
+    return ShareCard(
+      referenceId: m.referenceId ?? '',
+      referenceType: m.referenceType ?? m.type.name,
+      title: m.content,
+      isMe: isMe,
+      onTap: () => _handleCardTap(m),
+    );
+  }
+
+  Future<void> _handleLostData() async {
+    final media = await MediaPickerService.retrieveLostData();
+    if (media != null) {
+      debugPrint("📸 [CAMERA] Recovered lost media: ${media.path}");
+      if (mounted) {
+        _showMediaPreview(media);
+      }
+    }
+  }
+
+  void _onAttach() async {
+    final media = await MediaSourceBottomSheet.show(context);
+    if (media != null && mounted) {
+      _showMediaPreview(media);
+    }
+  }
+
+  void _showMediaPreview(MediaFile media) {
+    if (media.type == core_media.MediaType.image) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => ImagePreviewScreen(
+            imagePath: media.path,
+            onConfirm: () => _sendMedia(media),
+          ),
+        ),
+      );
+    } else {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => VideoPreviewScreen(
+            videoPath: media.path,
+            onConfirm: () => _sendMedia(media),
+          ),
+        ),
+      );
+    }
+  }
+
+  void _sendMedia(MediaFile media) {
+    debugPrint("📤 [CHAT] Media confirmed for sending: ${media.path}");
+    ref.read(chatControllerProvider(widget.conversationId).notifier).sendMediaMessage(
+      media,
+      media.type == core_media.MediaType.image ? MessageType.IMAGE : MessageType.VIDEO,
+    );
+  }
+
+  void _handleCardTap(ChatMessage m) {
+    final type = m.referenceType ?? m.type.name;
+    final id = m.referenceId;
+    if (id == null) return;
+
+    switch (type.toUpperCase()) {
+      case 'PRODUCT':
+        context.push('/explore/detail', extra: {'id': id, 'productName': m.content});
+        break;
+      case 'SERVICE':
+        context.push('/explore/detail', extra: {'id': id, 'serviceName': m.content, 'duration': 0}); // dummy duration to trigger service detail
+        break;
+      case 'REEL':
+        context.push('${AppRoutes.reels}?reelId=$id');
+        break;
+      case 'SHOP':
+        context.push('${AppRoutes.shop}/$id');
+        break;
+      case 'ORDER':
+        context.push(AppRoutes.orders);
+        break;
+    }
+  }
+
+  PreferredSizeWidget _buildSearchAppBar(List<ChatMessage> messages) {
+    final l10n = AppLocalizations.of(context)!;
+    return AppBar(
+      backgroundColor: Colors.white,
+      leading: IconButton(
+        icon: const Icon(Icons.close, color: Colors.black87),
+        onPressed: () {
+          setState(() {
+            _isSearching = false;
+            _searchController.clear();
+            _searchResults = [];
+            _currentSearchIndex = -1;
+          });
+        },
+      ),
+      title: TextField(
+        controller: _searchController,
+        autofocus: true,
+        decoration: InputDecoration(
+          hintText: '${l10n.searchMessages}...',
+          border: InputBorder.none,
+        ),
+        onChanged: (val) => _handleSearch(val, messages),
+      ),
+      actions: [
+        if (_searchResults.isNotEmpty) ...[
+          Center(child: Text('${_currentSearchIndex + 1}/${_searchResults.length}', style: const TextStyle(color: Colors.grey))),
+          IconButton(
+            icon: const Icon(Icons.keyboard_arrow_up, color: Colors.black87),
+            onPressed: () {
+              setState(() {
+                _currentSearchIndex = (_currentSearchIndex + 1) % _searchResults.length;
+              });
+              _scrollToIndex(_searchResults[_currentSearchIndex]);
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.keyboard_arrow_down, color: Colors.black87),
+            onPressed: () {
+              setState(() {
+                _currentSearchIndex = (_currentSearchIndex - 1 + _searchResults.length) % _searchResults.length;
+              });
+              _scrollToIndex(_searchResults[_currentSearchIndex]);
+            },
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildUnreadDivider({required ThemeData theme}) {
+    final l10n = AppLocalizations.of(context)!;
+    return InkWell(
+      onTap: () {
+        // Jumping to unread is already implicitly where this is placed
+        // But we can add a specific scroll if needed.
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 20),
+        child: Row(
+          children: [
+            Expanded(child: Divider(color: theme.colorScheme.primary.withValues(alpha: 0.2))),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.2)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.arrow_downward, size: 14, color: theme.colorScheme.primary),
+                  const SizedBox(width: 8),
+                  Text(
+                    l10n.unread,
+                    style: TextStyle(
+                      color: theme.colorScheme.primary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(child: Divider(color: theme.colorScheme.primary.withValues(alpha: 0.2))),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _onComposerInteraction() {
+    // Clear unread divider locally when user interacts with composer
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(chatControllerProvider(widget.conversationId).notifier).markAsReadLocally();
+        ref.read(conversationControllerProvider.notifier).markAsReadLocally(widget.conversationId);
+      }
+    });
+  }
+
+
+  PreferredSizeWidget _buildAppBar(
+    BuildContext context, 
+    String name, 
+    String image, 
+    bool online, 
+    bool isTyping,
+    String userId,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final isSelf = name.toLowerCase() == 'saved messages' || name == l10n.savedMessages;
+    return AppBar(
+      backgroundColor: Colors.white,
+      elevation: 0,
+      scrolledUnderElevation: 1,
+      leadingWidth: 40,
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.black87, size: 20),
+        onPressed: () => context.pop(),
+      ),
+      titleSpacing: 0,
+      title: InkWell(
+        onTap: () => context.push('/chat/profile/$userId', extra: {'name': name, 'image': image}),
+        child: Row(
+          children: [
+            CommonCircleAvatar(image, radius: 18),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    isSelf ? l10n.savedMessages : name, 
+                    style: const TextStyle(color: Colors.black87, fontSize: 16, fontWeight: FontWeight.bold),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (!isSelf)
+                    Text(
+                      isTyping ? l10n.typing.toLowerCase() : (online ? l10n.online : l10n.offline),
+                      style: TextStyle(
+                        color: isTyping || online ? Colors.green : Colors.grey, 
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.search, color: Colors.black87),
+          onPressed: () => setState(() => _isSearching = true),
+        ),
+        IconButton(
+          icon: const Icon(Icons.videocam_outlined, color: Colors.black87),
+          onPressed: () {},
+        ),
+        IconButton(
+          icon: const Icon(Icons.call_outlined, color: Colors.black87, size: 22),
+          onPressed: () {},
+        ),
+        _buildMenuButton(),
+      ],
+    );
+  }
+
+  Widget _buildMenuButton() {
+    final l10n = AppLocalizations.of(context)!;
+    return PopupMenuButton<String>(
+      icon: const Icon(Icons.more_vert_rounded, color: Colors.black87),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      itemBuilder: (context) => [
+        PopupMenuItem(value: 'view_profile', child: Text(l10n.viewProfile)),
+        PopupMenuItem(value: 'block', child: Text(l10n.blockUser, style: const TextStyle(color: Colors.red))),
+        PopupMenuItem(value: 'clear_chat', child: Text(l10n.clearChat)),
+      ],
+    );
+  }
+
+  List<dynamic> _groupMessages(List<ChatMessage> messages, String? currentUserId) {
+    if (messages.isEmpty) return [];
+    
+    final List<dynamic> items = [];
+    bool unreadDividerAdded = false;
+    
+    for (int i = 0; i < messages.length; i++) {
+      final current = messages[i];
+      
+      BubblePosition position = BubblePosition.single;
+      
+      if (i > 0 && i < messages.length - 1) {
+        final prev = messages[i - 1]; // Newer
+        final next = messages[i + 1]; // Older
+        
+        final isSameAsPrev = prev.senderId == current.senderId && prev.createdAt.difference(current.createdAt).inMinutes < 5;
+        final isSameAsNext = next.senderId == current.senderId && current.createdAt.difference(next.createdAt).inMinutes < 5;
+        
+        if (isSameAsPrev && isSameAsNext) {
+          position = BubblePosition.middle;
+        } else if (isSameAsPrev) {
+          position = BubblePosition.bottom;
+        } else if (isSameAsNext) {
+          position = BubblePosition.top;
+        }
+      } else if (i == 0 && messages.length > 1) {
+        final next = messages[i + 1];
+        if (next.senderId == current.senderId && current.createdAt.difference(next.createdAt).inMinutes < 5) {
+          position = BubblePosition.bottom;
+        }
+      } else if (i == messages.length - 1 && messages.length > 1) {
+        final prev = messages[i - 1];
+        if (prev.senderId == current.senderId && prev.createdAt.difference(current.createdAt).inMinutes < 5) {
+          position = BubblePosition.top;
+        }
+      }
+      
+      items.add(_MessageItem(current, position));
+      
+      if (!unreadDividerAdded && current.status != MessageStatus.READ && current.receiverId == currentUserId) {
+        if (i == messages.length - 1 || (messages[i+1].status == MessageStatus.READ || messages[i+1].receiverId != currentUserId)) {
+          items.add(_UnreadDividerItem());
+          unreadDividerAdded = true;
+        }
+      }
+
+      if (i == messages.length - 1) {
+        items.add(_DateItem(current.createdAt));
+      } else {
+        final next = messages[i + 1];
+        if (!_isSameDay(current.createdAt, next.createdAt)) {
+          items.add(_DateItem(current.createdAt));
+        }
+      }
+    }
+    
+    return items;
+  }
+
+  bool _isSameDay(DateTime d1, DateTime d2) {
+    return d1.year == d2.year && d1.month == d2.month && d1.day == d2.day;
+  }
+}
+
+class _UnreadDividerItem {}
+class _MessageItem {
+  final ChatMessage message;
+  final BubblePosition position;
+  _MessageItem(this.message, this.position);
+}
+class _DateItem {
+  final DateTime date;
+  _DateItem(this.date);
+}

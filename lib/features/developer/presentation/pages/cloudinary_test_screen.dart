@@ -1,0 +1,239 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:video_player/video_player.dart';
+import 'package:locato/core/services/media_service.dart';
+import 'package:locato/core/media/camera/camera_service.dart';
+import 'package:locato/core/media/camera/camera_screen.dart';
+import 'package:locato/core/media/camera/camera_result.dart';
+import 'package:locato/core/media/camera/camera_controller.dart';
+import 'package:locato/core/media/enums/media_type.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
+
+class CloudinaryTestScreen extends ConsumerStatefulWidget {
+  const CloudinaryTestScreen({super.key});
+
+  @override
+  ConsumerState<CloudinaryTestScreen> createState() => _CloudinaryTestScreenState();
+}
+
+class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
+  CameraResult? _capturedMedia;
+  VideoPlayerController? _videoController;
+  bool _isUploading = false;
+  Map<String, dynamic>? _uploadResult;
+
+  @override
+  void dispose() {
+    _videoController?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _capture(CameraMode mode) async {
+    if (kIsWeb) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.cameraNotSupportedOnWeb))
+      );
+      return;
+    }
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => CameraScreen(
+          initialMode: mode,
+          onMediaCaptured: (result) async {
+            setState(() {
+              _capturedMedia = result;
+              _uploadResult = null;
+            });
+            if (result.type == MediaType.video) {
+              _videoController?.dispose();
+              _videoController = VideoPlayerController.file(File(result.path));
+              await _videoController!.initialize();
+              setState(() {});
+            }
+            if (mounted) Navigator.of(context).pop();
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<void> _upload() async {
+    if (_capturedMedia == null) return;
+    final l10n = context.l10n;
+    setState(() => _isUploading = true);
+    
+    final service = ref.read(cameraServiceProvider);
+    service.logEvent('Upload Started', data: {'file': _capturedMedia!.name, 'type': _capturedMedia!.type.name});
+    
+    final stopwatch = Stopwatch()..start();
+    
+    try {
+      final mediaService = ref.read(mediaServiceProvider);
+      final xFile = XFile(_capturedMedia!.path, name: _capturedMedia!.name);
+      
+      final result = await mediaService.uploadXFile(
+        xFile, 
+        folder: 'dev_test',
+        isVideo: _capturedMedia!.type == MediaType.video,
+      );
+      stopwatch.stop();
+      
+      if (result != null) {
+        service.logEvent('Upload Completed', data: {'url': result.url, 'publicId': result.publicId});
+        setState(() {
+          _uploadResult = {
+            l10n.status: l10n.success,
+            'URL': result.url,
+            'Public ID': result.publicId,
+            l10n.duration: '${stopwatch.elapsed.inSeconds} ${l10n.seconds}',
+          };
+        });
+      } else {
+        service.logEvent('Upload Failed', data: {'error': 'Upload returned null'});
+        setState(() => _uploadResult = {l10n.status: l10n.failed, 'Error': 'Upload returned null'});
+      }
+    } catch (e, stack) {
+      service.logError('Upload Failed', e, stack);
+      final l10n = context.l10n;
+      setState(() => _uploadResult = {l10n.status: 'Error', 'Exception': e.toString()});
+    } finally {
+      setState(() => _isUploading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Scaffold(
+      appBar: AppBar(title: Text('${l10n.camera} + Cloudinary Test')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            if (_capturedMedia == null)
+              Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.cloud_upload_outlined, size: 64, color: Colors.grey),
+                    const SizedBox(height: 24),
+                    ElevatedButton.icon(
+                      onPressed: () => _capture(CameraMode.photo),
+                      icon: const Icon(Icons.camera_alt),
+                      label: Text(l10n.capturePhoto),
+                      style: ElevatedButton.styleFrom(minimumSize: const Size(200, 50)),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton.icon(
+                      onPressed: () => _capture(CameraMode.video),
+                      icon: const Icon(Icons.videocam),
+                      label: Text(l10n.recordVideo),
+                      style: ElevatedButton.styleFrom(minimumSize: const Size(200, 50)),
+                    ),
+                  ],
+                ),
+              )
+            else ...[
+              _buildPreview(),
+              const SizedBox(height: 16),
+              if (!_isUploading && _uploadResult == null)
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => setState(() {
+                          _capturedMedia = null;
+                          _videoController?.dispose();
+                          _videoController = null;
+                        }),
+                        child: Text(l10n.retake),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: _upload,
+                        icon: const Icon(Icons.cloud_upload),
+                        label: Text(l10n.upload),
+                      ),
+                    ),
+                  ],
+                ),
+              if (_isUploading)
+                Column(
+                  children: [
+                    const CircularProgressIndicator(),
+                    const SizedBox(height: 8),
+                    Text(l10n.uploadingToCloudinary),
+                  ],
+                ),
+              if (_uploadResult != null) ...[
+                const SizedBox(height: 24),
+                Text(l10n.uploadResult, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                const Divider(),
+                ..._uploadResult!.entries.map((e) => _buildResultItem(e.key, e.value.toString())),
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () => setState(() {
+                      _capturedMedia = null;
+                      _uploadResult = null;
+                      _videoController?.dispose();
+                      _videoController = null;
+                    }),
+                    child: Text(l10n.startNewTest),
+                  ),
+                ),
+              ]
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPreview() {
+    if (_capturedMedia!.type == MediaType.image) {
+      return Container(
+        height: 300,
+        width: double.infinity,
+        decoration: BoxDecoration(border: Border.all(color: Colors.grey.shade300), borderRadius: BorderRadius.circular(12)),
+        clipBehavior: Clip.antiAlias,
+        child: Image.file(File(_capturedMedia!.path), fit: BoxFit.contain),
+      );
+    } else {
+      if (_videoController != null && _videoController!.value.isInitialized) {
+        return Container(
+          height: 300,
+          width: double.infinity,
+          decoration: BoxDecoration(border: Border.all(color: Colors.grey.shade300), borderRadius: BorderRadius.circular(12)),
+          clipBehavior: Clip.antiAlias,
+          child: AspectRatio(
+            aspectRatio: _videoController!.value.aspectRatio,
+            child: VideoPlayer(_videoController!),
+          ),
+        );
+      }
+      return const SizedBox(height: 300, child: Center(child: CircularProgressIndicator()));
+    }
+  }
+
+  Widget _buildResultItem(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: const TextStyle(color: Colors.grey, fontSize: 12, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 2),
+          SelectableText(value, style: const TextStyle(fontSize: 14)),
+        ],
+      ),
+    );
+  }
+}

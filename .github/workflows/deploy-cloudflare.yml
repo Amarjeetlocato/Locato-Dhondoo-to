@@ -1,0 +1,93 @@
+name: Automated Flutter Web Deployment to Cloudflare Pages
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Build & Deploy to Cloudflare Pages
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      deployments: write
+
+    steps:
+      - name: 📥 Checkout Code
+        uses: actions/checkout@v4
+
+      - name: ☕ Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: 🐦 Setup Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+          cache-key: 'flutter-:os:-:channel:-:version:-:arch:-:hash:'
+
+      - name: 📦 Install Dependencies
+        run: flutter pub get
+
+      - name: 🛠️ Build Flutter Web Application
+        env:
+          SECRET_API_URL: ${{ secrets.PROD_API_URL }}
+          SECRET_WS_URL: ${{ secrets.PROD_WS_URL }}
+        run: |
+          API_URL="${SECRET_API_URL:-http://gateway.local}"
+          WS_URL="${SECRET_WS_URL:-ws://gateway.local/ws}"
+          
+          echo "Building Flutter Web Client..."
+          echo "API URL: $API_URL"
+          echo "WS URL: $WS_URL"
+          echo "Build Number: ${{ github.run_number }}"
+          echo "Git Commit: ${{ github.sha }}"
+          
+          flutter build web --release \
+            --dart-define=API_URL="$API_URL" \
+            --dart-define=WS_URL="$WS_URL" \
+            --dart-define=ENV=production \
+            --dart-define=BUILD_NUMBER="${{ github.run_number }}" \
+            --dart-define=GIT_COMMIT="${{ github.sha }}"
+
+      - name: 🔍 Verify Cloudflare Credentials & Configuration
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_PROJECT: ${{ secrets.CLOUDFLARE_PROJECT_NAME }}
+        run: |
+          if [ -z "$CF_TOKEN" ]; then
+            echo "::error title=Missing Secret::CLOUDFLARE_API_TOKEN is not configured in GitHub Secrets!"
+            echo "Please add CLOUDFLARE_API_TOKEN to Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          if [ -z "$CF_ACCOUNT" ]; then
+            echo "::error title=Missing Secret::CLOUDFLARE_ACCOUNT_ID is not configured in GitHub Secrets!"
+            echo "Please add CLOUDFLARE_ACCOUNT_ID to Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          PROJECT_NAME="${CF_PROJECT:-locato-web}"
+          echo "PROJECT_NAME=$PROJECT_NAME" >> $GITHUB_ENV
+          echo "✅ Cloudflare credentials verified. Target Project: $PROJECT_NAME"
+
+      - name: 📁 Ensure Cloudflare Pages Project Exists
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          echo "Checking/creating Cloudflare Pages project '${{ env.PROJECT_NAME }}'..."
+          npx wrangler pages project create "${{ env.PROJECT_NAME }}" --production-branch="${{ github.ref_name }}" >/dev/null 2>&1 || true
+
+      - name: 🚀 Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy build/web --project-name=${{ env.PROJECT_NAME }} --branch=${{ github.ref_name }} --commit-dirty=true

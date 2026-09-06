@@ -1,0 +1,94 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'dart:io' show File;
+import 'package:flutter/material.dart';
+import 'package:locato/core/media/camera/camera_screen.dart';
+import 'package:locato/core/media/camera/camera_result.dart';
+import 'package:locato/core/media/camera/camera_controller.dart';
+
+import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:locato/l10n/app_localizations.dart';
+
+class CameraTestScreen extends StatefulWidget {
+  const CameraTestScreen({super.key});
+
+  @override
+  State<CameraTestScreen> createState() => _CameraTestScreenState();
+}
+
+class _CameraTestScreenState extends State<CameraTestScreen> {
+  CameraResult? _result;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.cameraTest)),
+      body: _result == null
+          ? Center(
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => CameraScreen(
+                        initialMode: CameraMode.photo,
+                        onMediaCaptured: (result) {
+                          setState(() => _result = result);
+                          Navigator.of(context).pop();
+                        },
+                      ),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.camera_alt),
+                label: Text(l10n.openCamera),
+              ),
+            )
+          : SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    height: 300,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.grey),
+                    ),
+                    child: kIsWeb 
+                        ? Center(child: Text(l10n.imagePreviewNotAvailable))
+                        : Image.file(File(_result!.path), fit: BoxFit.contain),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(l10n.metadata, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  const Divider(),
+                  _buildMetaItem(l10n.fileName, _result!.name),
+                  _buildMetaItem(l10n.filePath, _result!.path),
+                  _buildMetaItem(l10n.fileSize, '${(_result!.size / 1024).toStringAsFixed(2)} KB'),
+                  _buildMetaItem(l10n.captureTime, _result!.captureTime.toString()),
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () => setState(() => _result = null),
+                      child: Text(l10n.retakePhoto),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+    );
+  }
+
+  Widget _buildMetaItem(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+          Text(value, style: const TextStyle(fontSize: 14)),
+        ],
+      ),
+    );
+  }
+}

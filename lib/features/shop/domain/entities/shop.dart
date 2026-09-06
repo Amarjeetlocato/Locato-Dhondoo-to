@@ -1,0 +1,232 @@
+class Shop {
+  final String id;
+  final String? userId;
+  final String? slug;
+  final String name;
+  final String description;
+  final String imageUrl;
+  final String? bannerUrl;
+  final String address;
+  final String? phone;
+  final double rating;
+  final bool isOpen;
+  final String status; // OPEN, CLOSED, AUTO
+  final String activity; // ACTIVE, PAUSED
+  final String? openingTime;
+  final String? closingTime;
+  final int followerCount;
+  final int reviewCount;
+  final int productCount;
+  final int serviceCount;
+  final int reelCount;
+  final double distanceKm;
+  final bool isVerified;
+  final bool isFollowing;
+  final String? originalLanguage;
+  final String? englishName;
+  final String? englishDescription;
+  final String? translatedNameCache;
+  final String? translatedDescriptionCache;
+
+  const Shop({
+    required this.id,
+    this.userId,
+    this.slug,
+    required this.name,
+    required this.description,
+    required this.imageUrl,
+    this.bannerUrl,
+    required this.rating,
+    required this.isOpen,
+    required this.address,
+    this.phone,
+    this.status = 'OPEN',
+    this.activity = 'ACTIVE',
+    this.openingTime,
+    this.closingTime,
+    this.followerCount = 0,
+    this.reviewCount = 0,
+    this.productCount = 0,
+    this.serviceCount = 0,
+    this.reelCount = 0,
+    this.distanceKm = 0.0,
+    this.isVerified = false,
+    this.isFollowing = false,
+    this.originalLanguage,
+    this.englishName,
+    this.englishDescription,
+    this.translatedNameCache,
+    this.translatedDescriptionCache,
+  });
+
+  factory Shop.fromJson(Map<String, dynamic> json) {
+    return Shop(
+      id: json['id']?.toString() ?? json['shopId']?.toString() ?? '',
+      userId: json['userId']?.toString(),
+      slug: json['slug']?.toString(),
+      name: json['name']?.toString() ?? json['shopName']?.toString() ?? json['fullName']?.toString() ?? '',
+      description: json['description']?.toString() ?? json['shopDescription']?.toString() ?? '',
+      imageUrl: json['imageUrl']?.toString() ?? json['logoUrl']?.toString() ?? '',
+      bannerUrl: json['bannerUrl']?.toString(),
+      address: json['address']?.toString() ?? '',
+      phone: json['phone']?.toString() ?? json['mobileNumber']?.toString(),
+      rating: (json['rating'] ?? 0.0).toDouble(),
+      isOpen: json['isOpen'] ?? false,
+      status: json['status']?.toString() ?? 'OPEN',
+      activity: json['activity']?.toString() ?? 'ACTIVE',
+      openingTime: json['openingTime']?.toString(),
+      closingTime: json['closingTime']?.toString(),
+      followerCount: (json['followerCount'] ?? 0).toInt(),
+      reviewCount: (json['reviewCount'] ?? json['totalReviews'] ?? 0).toInt(),
+      productCount: (json['productCount'] ?? json['totalProducts'] ?? 0).toInt(),
+      serviceCount: (json['serviceCount'] ?? json['totalServices'] ?? 0).toInt(),
+      reelCount: (json['reelCount'] ?? json['totalReels'] ?? 0).toInt(),
+      distanceKm: (json['distanceKm'] ?? json['distance'] ?? 0.0).toDouble(),
+      isVerified: json['isVerified'] ?? false,
+      isFollowing: json['isFollowing'] ?? false,
+      originalLanguage: json['originalLanguage']?.toString(),
+      englishName: json['englishName']?.toString(),
+      englishDescription: json['englishDescription']?.toString(),
+      translatedNameCache: json['translatedNameCache']?.toString(),
+      translatedDescriptionCache: json['translatedDescriptionCache']?.toString(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'userId': userId,
+      'slug': slug,
+      'name': name,
+      'description': description,
+      'imageUrl': imageUrl,
+      'bannerUrl': bannerUrl,
+      'address': address,
+      'phone': phone,
+      'rating': rating,
+      'isOpen': isOpen,
+      'status': status,
+      'activity': activity,
+      'openingTime': openingTime,
+      'closingTime': closingTime,
+      'followerCount': followerCount,
+      'reviewCount': reviewCount,
+      'productCount': productCount,
+      'serviceCount': serviceCount,
+      'reelCount': reelCount,
+      'distanceKm': distanceKm,
+      'isVerified': isVerified,
+      'isFollowing': isFollowing,
+      'originalLanguage': originalLanguage,
+      'englishName': englishName,
+      'englishDescription': englishDescription,
+      'translatedNameCache': translatedNameCache,
+      'translatedDescriptionCache': translatedDescriptionCache,
+    };
+  }
+
+  Shop copyWith({
+    String? id,
+    String? userId,
+    String? slug,
+    String? name,
+    String? description,
+    String? imageUrl,
+    String? bannerUrl,
+    String? address,
+    String? phone,
+    double? rating,
+    bool? isOpen,
+    String? status,
+    String? activity,
+    String? openingTime,
+    String? closingTime,
+    int? followerCount,
+    int? reviewCount,
+    int? productCount,
+    int? serviceCount,
+    int? reelCount,
+    double? distanceKm,
+    bool? isVerified,
+    bool? isFollowing,
+  }) {
+    return Shop(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      slug: slug ?? this.slug,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      imageUrl: imageUrl ?? this.imageUrl,
+      bannerUrl: bannerUrl ?? this.bannerUrl,
+      address: address ?? this.address,
+      phone: phone ?? this.phone,
+      rating: rating ?? this.rating,
+      isOpen: isOpen ?? this.isOpen,
+      status: status ?? this.status,
+      activity: activity ?? this.activity,
+      openingTime: openingTime ?? this.openingTime,
+      closingTime: closingTime ?? this.closingTime,
+      followerCount: followerCount ?? this.followerCount,
+      reviewCount: reviewCount ?? this.reviewCount,
+      productCount: productCount ?? this.productCount,
+      serviceCount: serviceCount ?? this.serviceCount,
+      reelCount: reelCount ?? this.reelCount,
+      distanceKm: distanceKm ?? this.distanceKm,
+      isVerified: isVerified ?? this.isVerified,
+      isFollowing: isFollowing ?? this.isFollowing,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Shop &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          slug == other.slug &&
+          name == other.name &&
+          description == other.description &&
+          imageUrl == other.imageUrl &&
+          bannerUrl == other.bannerUrl &&
+          address == other.address &&
+          phone == other.phone &&
+          rating == other.rating &&
+          isOpen == other.isOpen &&
+          status == other.status &&
+          activity == other.activity &&
+          openingTime == other.openingTime &&
+          closingTime == other.closingTime &&
+          followerCount == other.followerCount &&
+          reviewCount == other.reviewCount &&
+          productCount == other.productCount &&
+          serviceCount == other.serviceCount &&
+          reelCount == other.reelCount &&
+          distanceKm == other.distanceKm &&
+          isVerified == other.isVerified &&
+          isFollowing == other.isFollowing;
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      slug.hashCode ^
+      name.hashCode ^
+      description.hashCode ^
+      imageUrl.hashCode ^
+      bannerUrl.hashCode ^
+      address.hashCode ^
+      phone.hashCode ^
+      rating.hashCode ^
+      isOpen.hashCode ^
+      status.hashCode ^
+      activity.hashCode ^
+      openingTime.hashCode ^
+      closingTime.hashCode ^
+      followerCount.hashCode ^
+      reviewCount.hashCode ^
+      productCount.hashCode ^
+      serviceCount.hashCode ^
+      reelCount.hashCode ^
+      distanceKm.hashCode ^
+      isVerified.hashCode ^
+      isFollowing.hashCode;
+}

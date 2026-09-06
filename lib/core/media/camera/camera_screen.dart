@@ -1,0 +1,101 @@
+import 'dart:io' show Directory;
+import 'package:camerawesome/camerawesome_plugin.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:locato/core/media/enums/media_type.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as p;
+import 'package:locato/core/l10n/l10n_extension.dart';
+import 'camera_controller.dart';
+import 'camera_service.dart';
+import 'camera_result.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+
+class CameraScreen extends ConsumerStatefulWidget {
+  final CameraMode initialMode;
+  final Function(CameraResult) onMediaCaptured;
+
+  const CameraScreen({
+    super.key,
+    this.initialMode = CameraMode.photo,
+    required this.onMediaCaptured,
+  });
+
+  @override
+  ConsumerState<CameraScreen> createState() => _CameraScreenState();
+}
+
+class _CameraScreenState extends ConsumerState<CameraScreen> {
+  late final CameraService _cameraService;
+
+  @override
+  void initState() {
+    super.initState();
+    _cameraService = ref.read(cameraServiceProvider);
+    _cameraService.logEvent('Camera Opened');
+  }
+
+  @override
+  void dispose() {
+    _cameraService.logEvent('Camera Closed');
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (kIsWeb) {
+      return Scaffold(
+        body: Center(
+          child: Text(context.l10n.cameraNotSupportedOnWeb),
+        ),
+      );
+    }
+
+    final service = ref.read(cameraServiceProvider);
+    
+    return Scaffold(
+      body: CameraAwesomeBuilder.awesome(
+        saveConfig: widget.initialMode == CameraMode.photo 
+            ? SaveConfig.photo(
+                pathBuilder: (sensors) async {
+                  final extDir = await getTemporaryDirectory();
+                  final testPath = p.join(extDir.path, 'test');
+                  await Directory(testPath).create(recursive: true);
+                  final String filePath = p.join(testPath, '${DateTime.now().millisecondsSinceEpoch}.jpg');
+                  return SingleCaptureRequest(filePath, sensors.first);
+                },
+              ) 
+            : SaveConfig.video(
+                pathBuilder: (sensors) async {
+                  final extDir = await getTemporaryDirectory();
+                  final testPath = p.join(extDir.path, 'test');
+                  await Directory(testPath).create(recursive: true);
+                  final String filePath = p.join(testPath, '${DateTime.now().millisecondsSinceEpoch}.mp4');
+                  return SingleCaptureRequest(filePath, sensors.first);
+                },
+              ),
+        onMediaTap: (mediaCapture) {
+          mediaCapture.captureRequest.when(
+            single: (request) async {
+              final file = request.file;
+              if (file != null) {
+                final result = await service.processCapturedMedia(
+                  file.path,
+                  widget.initialMode == CameraMode.photo ? MediaType.image : MediaType.video,
+                );
+                widget.onMediaCaptured(result);
+              }
+            },
+            multiple: (_) {},
+          );
+        },
+        sensorConfig: SensorConfig.single(
+          sensor: Sensor.position(SensorPosition.back),
+          flashMode: FlashMode.none,
+          aspectRatio: CameraAspectRatios.ratio_16_9,
+        ),
+        previewFit: CameraPreviewFit.fitWidth,
+      ),
+    );
+  }
+}

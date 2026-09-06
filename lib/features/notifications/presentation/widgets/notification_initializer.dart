@@ -1,0 +1,58 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:locato/features/notifications/services/notification_service_initializer.dart';
+import 'package:locato/features/chat/presentation/controllers/chat_presence_controller.dart';
+import 'package:locato/features/notifications/presentation/providers/notifications_provider.dart';
+
+import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
+
+class NotificationInitializer extends ConsumerStatefulWidget {
+  final Widget child;
+  const NotificationInitializer({super.key, required this.child});
+
+  @override
+  ConsumerState<NotificationInitializer> createState() => _NotificationInitializerState();
+}
+
+class _NotificationInitializerState extends ConsumerState<NotificationInitializer> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      NotificationServiceInitializer.init(ref);
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    ref.read(chatPresenceProvider.notifier).setLifecycleState(state);
+
+    if (state == AppLifecycleState.resumed) {
+      // Refresh unread count when app comes to foreground
+      ref.invalidate(unreadCountProvider);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Listen for login/logout to manage device token registration
+    ref.listen(isLoggedInProvider, (previous, next) {
+      if (next == true) {
+        // Register token after login
+        ref.read(firebaseNotificationServiceProvider).registerAfterLogin();
+      } else if (next == false) {
+        // Remove token after logout
+        ref.read(firebaseNotificationServiceProvider).removeToken();
+      }
+    });
+
+    return widget.child;
+  }
+}

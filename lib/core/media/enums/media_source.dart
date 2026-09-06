@@ -1,0 +1,4 @@
+enum MediaSourceType {
+  camera,
+  gallery
+}

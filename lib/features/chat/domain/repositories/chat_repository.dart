@@ -1,0 +1,17 @@
+import '../entities/chat_message.dart';
+import '../entities/conversation.dart';
+
+abstract class ChatRepository {
+  Future<List<Conversation>> getConversations(String userId, {String? email});
+  Future<List<ChatMessage>> getMessages(String conversationId, {int page = 0});
+  
+  void initSocket(String userId);
+  void sendMessage(Map<String, dynamic> data);
+  void sendTyping(String senderId, String receiverId, bool typing, {String? conversationId});
+  void sendStatus(String messageId, String receiverId, String status);
+
+  Stream<ChatMessage> get messageStream;
+  Stream<Map<String, dynamic>> get typingStream;
+  Stream<Map<String, dynamic>> get statusStream;
+  Stream<bool> get connectionStream;
+}
