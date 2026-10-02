@@ -3075,7 +3075,7 @@ abstract class AppLocalizations {
   /// No description provided for @newToLocato.
   ///
   /// In en, this message translates to:
-  /// **'New to Locato?'**
+  /// **'New to Dhondoo To?'**
   String get newToLocato;
 
   /// No description provided for @like.

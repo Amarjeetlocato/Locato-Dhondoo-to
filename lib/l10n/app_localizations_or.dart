@@ -989,7 +989,7 @@ class AppLocalizationsOr extends AppLocalizations {
   String get sharePartnershipCode => 'ପାର୍ଟନରସିପ୍ ବିଜ୍ଞାପନ କୋଡ୍ ଶେୟାର କରନ୍ତୁ';
 
   @override
-  String get locatoCreator => 'Locato କ୍ରିଏଟର୍';
+  String get locatoCreator => 'Dhondoo To କ୍ରିଏଟର୍';
 
   @override
   String get viewProduct => 'ଉତ୍ପାଦ ଦେଖନ୍ତୁ';
@@ -1110,7 +1110,7 @@ class AppLocalizationsOr extends AppLocalizations {
   String get adminMessages => 'ଆଡମିନ୍ ବାର୍ତ୍ତା';
 
   @override
-  String get adminMessagesSub => 'Locato ରୁ ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ ଅପଡେଟ୍';
+  String get adminMessagesSub => 'Dhondoo To ରୁ ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ ଅପଡେଟ୍';
 
   @override
   String get markAsRead => 'ପଢା ହୋଇଛି ବୋଲି ଚିହ୍ନିତ କରନ୍ତୁ';
@@ -1380,7 +1380,7 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String shareProductText(String title, String price) {
-    return 'Locato ରେ ₹$price ରେ ଏହି $title ଦେଖନ୍ତୁ!';
+    return 'Dhondoo To ରେ ₹$price ରେ ଏହି $title ଦେଖନ୍ତୁ!';
   }
 
   @override
@@ -1568,7 +1568,7 @@ class AppLocalizationsOr extends AppLocalizations {
   String get newUser => 'ନୂତନ ବ୍ୟବହାରକାରୀ?';
 
   @override
-  String get newToLocato => 'Locato ପାଇଁ ନୂଆ କି?';
+  String get newToLocato => 'Dhondoo To ପାଇଁ ନୂଆ କି?';
 
   @override
   String get like => 'ପସନ୍ଦ କରନ୍ତୁ';
@@ -1748,7 +1748,7 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String shareProfileText(String name, String id) {
-    return 'Locato ରେ $name ଙ୍କ ସହିତ ଚାଟ୍ କରନ୍ତୁ! ID: $id';
+    return 'Dhondoo To ରେ $name ଙ୍କ ସହିତ ଚାଟ୍ କରନ୍ତୁ! ID: $id';
   }
 
   @override

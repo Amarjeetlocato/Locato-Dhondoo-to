@@ -1564,7 +1564,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newUser => 'NEW USER?';
 
   @override
-  String get newToLocato => 'New to Locato?';
+  String get newToLocato => 'New to Dhondoo To?';
 
   @override
   String get like => 'Like';

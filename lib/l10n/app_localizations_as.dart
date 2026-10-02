@@ -987,7 +987,7 @@ class AppLocalizationsAs extends AppLocalizations {
   String get sharePartnershipCode => 'পাৰ্টনাৰশ্বিপ বিজ্ঞাপন ক’ড শ্বেয়াৰ কৰক';
 
   @override
-  String get locatoCreator => 'লোকেট’ ক্ৰিয়েটৰ';
+  String get locatoCreator => 'Dhondoo To ক্ৰিয়েটৰ';
 
   @override
   String get viewProduct => 'সামগ্ৰী চাওক';
@@ -1108,7 +1108,7 @@ class AppLocalizationsAs extends AppLocalizations {
   String get adminMessages => 'এডমিন বাৰ্তা';
 
   @override
-  String get adminMessagesSub => 'লোকেট’ৰ পৰা গুৰুত্বপূৰ্ণ আপডেট';
+  String get adminMessagesSub => 'Dhondoo To’ৰ পৰা গুৰুত্বপূৰ্ণ আপডেট';
 
   @override
   String get markAsRead => 'পঢ়া বুলি চিহ্নিত কৰক';
@@ -1378,7 +1378,7 @@ class AppLocalizationsAs extends AppLocalizations {
 
   @override
   String shareProductText(String title, String price) {
-    return 'লোকেট’ত ₹$price ত এই $title টো চাওক!';
+    return 'Dhondoo To’ত ₹$price ত এই $title টো চাওক!';
   }
 
   @override
@@ -1566,7 +1566,7 @@ class AppLocalizationsAs extends AppLocalizations {
   String get newUser => 'নতুন ব্যৱহাৰকাৰী?';
 
   @override
-  String get newToLocato => 'লোকেট’ত নতুন নেকি?';
+  String get newToLocato => 'Dhondoo To’ত নতুন নেকি?';
 
   @override
   String get like => 'লাইক';
@@ -1746,7 +1746,7 @@ class AppLocalizationsAs extends AppLocalizations {
 
   @override
   String shareProfileText(String name, String id) {
-    return 'লোকেট’ত $nameৰ সৈতে কথা পাতক! আইডি: $id';
+    return 'Dhondoo To’ত $nameৰ সৈতে কথা পাতক! আইডি: $id';
   }
 
   @override

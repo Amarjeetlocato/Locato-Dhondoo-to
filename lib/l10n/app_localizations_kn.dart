@@ -988,7 +988,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get sharePartnershipCode => 'ಪಾಲುದಾರಿಕೆಯ ಜಾಹೀರಾತು ಕೋಡ್ ಹಂಚಿಕೊಳ್ಳಿ';
 
   @override
-  String get locatoCreator => 'ಲೊಕಾಟೊ ಕ್ರಿಯೇಟರ್';
+  String get locatoCreator => 'Dhondoo To ಕ್ರಿಯೇಟರ್';
 
   @override
   String get viewProduct => 'ಉತ್ಪನ್ನ ನೋಡಿ';
@@ -1108,7 +1108,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get adminMessages => 'ಅಡ್ಮಿನ್ ಸಂದೇಶಗಳು';
 
   @override
-  String get adminMessagesSub => 'ಲೊಕಾಟೊದಿಂದ ಪ್ರಮುಖ ನವೀಕರಣಗಳು';
+  String get adminMessagesSub => 'Dhondoo To ದಿಂದ ಪ್ರಮುಖ ನವೀಕರಣಗಳು';
 
   @override
   String get markAsRead => 'ಓದಿದಂತೆ ಗುರುತಿಸಿ';
@@ -1378,7 +1378,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String shareProductText(String title, String price) {
-    return 'Locato ನಲ್ಲಿ ₹$price ಬೆಲೆಯ ಈ $title ಅನ್ನು ನೋಡಿ!';
+    return 'Dhondoo To ನಲ್ಲಿ ₹$price ಬೆಲೆಯ ಈ $title ಅನ್ನು ನೋಡಿ!';
   }
 
   @override
@@ -1566,7 +1566,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get newUser => 'ಹೊಸ ಬಳಕೆದಾರರೇ?';
 
   @override
-  String get newToLocato => 'ಲೊಕಾಟೊಗೆ ಹೊಸಬರೇ?';
+  String get newToLocato => 'Dhondoo To ಗೆ ಹೊಸಬರೇ?';
 
   @override
   String get like => 'ಲೈಕ್';
@@ -1748,7 +1748,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String shareProfileText(String name, String id) {
-    return 'Locato ನಲ್ಲಿ $name ಜೊತೆಗೆ ಚಾಟ್ ಮಾಡಿ! ID: $id';
+    return 'Dhondoo To ನಲ್ಲಿ $name ಜೊತೆಗೆ ಚಾಟ್ ಮಾಡಿ! ID: $id';
   }
 
   @override

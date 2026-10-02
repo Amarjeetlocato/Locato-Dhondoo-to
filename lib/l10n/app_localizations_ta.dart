@@ -989,7 +989,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get sharePartnershipCode => 'கூட்டு விளம்பரக் குறியீட்டைப் பகிர்';
 
   @override
-  String get locatoCreator => 'Locato கிரியேட்டர்';
+  String get locatoCreator => 'Dhondoo To கிரியேட்டர்';
 
   @override
   String get viewProduct => 'பொருளைப் பார்';
@@ -1111,7 +1111,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get adminMessages => 'நிர்வாக செய்திகள்';
 
   @override
-  String get adminMessagesSub => 'Locato-விடமிருந்து முக்கியமான செய்திகள்';
+  String get adminMessagesSub => 'Dhondoo To-விடமிருந்து முக்கியமான செய்திகள்';
 
   @override
   String get markAsRead => 'படித்ததாகக் குறி';
@@ -1380,7 +1380,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String shareProductText(String title, String price) {
-    return 'Locato-வில் ₹$price விலையில் இந்த $title-ஐப் பாருங்கள்!';
+    return 'Dhondoo To-வில் ₹$price விலையில் இந்த $title-ஐப் பாருங்கள்!';
   }
 
   @override
@@ -1568,7 +1568,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get newUser => 'புதிய பயனரா?';
 
   @override
-  String get newToLocato => 'Locato-விற்கு புதியவரா?';
+  String get newToLocato => 'Dhondoo To-விற்கு புதியவரா?';
 
   @override
   String get like => 'விருப்பம்';
@@ -1749,7 +1749,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String shareProfileText(String name, String id) {
-    return 'Locato-வில் $name-உடன் அரட்டையடிக்கவும்! ID: $id';
+    return 'Dhondoo To-வில் $name-உடன் அரட்டையடிக்கவும்! ID: $id';
   }
 
   @override

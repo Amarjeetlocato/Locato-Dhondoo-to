@@ -987,7 +987,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get sharePartnershipCode => 'پارٹنرشپ اشتہاری کوڈ شیئر کریں';
 
   @override
-  String get locatoCreator => 'لوکاٹو تخلیق کار';
+  String get locatoCreator => 'Dhondoo To تخلیق کار';
 
   @override
   String get viewProduct => 'پروڈکٹ دیکھیں';
@@ -1109,7 +1109,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get adminMessages => 'ایڈمن پیغامات';
 
   @override
-  String get adminMessagesSub => 'لوکاٹو کی جانب سے اہم اپ ڈیٹس';
+  String get adminMessagesSub => 'Dhondoo To کی جانب سے اہم اپ ڈیٹس';
 
   @override
   String get markAsRead => 'پڑھا ہوا قرار دیں';
@@ -1379,7 +1379,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String shareProductText(String title, String price) {
-    return 'لوکاٹو پر ₹$price میں یہ $title دیکھیں!';
+    return 'Dhondoo To پر ₹$price میں یہ $title دیکھیں!';
   }
 
   @override
@@ -1567,7 +1567,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get newUser => 'نیا صارف؟';
 
   @override
-  String get newToLocato => 'لوکاٹو پر نئے ہیں؟';
+  String get newToLocato => 'Dhondoo To پر نئے ہیں؟';
 
   @override
   String get like => 'پسند کریں';
@@ -1747,7 +1747,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String shareProfileText(String name, String id) {
-    return 'لوکاٹو پر $name کے ساتھ چیٹ کریں! آئی ڈی: $id';
+    return 'Dhondoo To پر $name کے ساتھ چیٹ کریں! آئی ڈی: $id';
   }
 
   @override
