@@ -6,12 +6,14 @@ import 'package:locato/features/shop/presentation/controllers/shop_provider.dart
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/core/router/route_names.dart';
 import 'package:locato/features/shop/presentation/widgets/discovery_components.dart';
+import 'package:locato/features/shop/presentation/widgets/business_header.dart';
 import 'package:locato/features/shop/presentation/widgets/profile_widgets.dart';
 import 'package:locato/features/shop/presentation/widgets/follow_button.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/social/domain/entities/report.dart';
 import 'package:locato/features/social/presentation/widgets/report_bottom_sheet.dart';
 import 'package:locato/l10n/app_localizations.dart';
+import 'profile_qr_page.dart';
 
 class ShopPage extends ConsumerStatefulWidget {
   final String? shopId;
@@ -38,30 +40,6 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
     _tabController.dispose();
     _scrollController.dispose();
     super.dispose();
-  }
-
-  void _showEditField(String fieldName, String label, String currentValue, String shopId) {
-    if (!ModularLogic.validateShopOwnership(context, ref)) return;
-
-    final l10n = AppLocalizations.of(context)!;
-    final controller = TextEditingController(text: currentValue);
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.saveSomething(label)),
-        content: TextField(controller: controller, decoration: InputDecoration(hintText: l10n.saveSomething(label))),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
-          ElevatedButton(
-            onPressed: () {
-              ref.read(shopManagementControllerProvider.notifier).patchShop(shopId: shopId, details: {fieldName: controller.text});
-              Navigator.pop(context);
-            },
-            child: Text(l10n.save),
-          ),
-        ],
-      ),
-    );
   }
 
   void _onEdit(String type, Map<String, dynamic> item) {
@@ -137,6 +115,8 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
             return _buildClosedState(status);
           }
 
+          final currentShopId = (widget.shopId ?? data['shopId'] ?? data['businessId'] ?? '').toString();
+
           return Scaffold(
             backgroundColor: theme.scaffoldBackgroundColor,
             floatingActionButton: isOwner ? FloatingActionButton(
@@ -147,38 +127,52 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
               backgroundColor: theme.colorScheme.primary,
               child: Icon(Icons.edit, color: theme.colorScheme.onPrimary),
             ) : null,
-            body: NestedScrollView(
-              controller: _scrollController,
-              headerSliverBuilder: (context, _) => [
-                _buildSliverBanner(data, isOwner),
-                SliverToBoxAdapter(child: _buildHeaderSection(data, isOwner, user?.email, theme)),
-                SliverToBoxAdapter(
-                  child: Container(
-                    color: theme.scaffoldBackgroundColor,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                      child: TabBar(
-                        controller: _tabController,
-                        isScrollable: true,
-                        tabAlignment: TabAlignment.start,
-                        labelColor: theme.colorScheme.onSurface,
-                        unselectedLabelColor: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                        indicatorColor: theme.colorScheme.primary,
-                        indicatorSize: TabBarIndicatorSize.label,
-                        tabs: [
-                          Tab(icon: const Icon(Icons.play_circle_outline, size: 20), text: l10n.reels), 
-                          Tab(icon: const Icon(Icons.shopping_bag_outlined, size: 20), text: isOwner ? l10n.yourProducts : l10n.products), 
-                          Tab(icon: const Icon(Icons.miscellaneous_services_outlined, size: 20), text: isOwner ? l10n.yourServices : l10n.services), 
-                          Tab(icon: const Icon(Icons.star_outline, size: 20), text: l10n.reviews)
-                        ],
+            body: RefreshIndicator(
+              onRefresh: () async {
+                if (currentShopId.isNotEmpty) {
+                  ref.invalidate(shopDetailControllerProvider(currentShopId));
+                }
+                if (widget.shopId == null) {
+                  ref.invalidate(shopkeeperDashboardControllerProvider);
+                }
+                if (currentShopId.isNotEmpty) {
+                  await ref.read(shopDetailControllerProvider(currentShopId).future).catchError((_) => {});
+                }
+              },
+              child: NestedScrollView(
+                physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+                controller: _scrollController,
+                headerSliverBuilder: (context, _) => [
+                  _buildSliverBanner(data, isOwner),
+                  SliverToBoxAdapter(child: _buildHeaderSection(data, isOwner, user?.email, theme)),
+                  SliverToBoxAdapter(
+                    child: Container(
+                      color: theme.scaffoldBackgroundColor,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                        child: TabBar(
+                          controller: _tabController,
+                          isScrollable: true,
+                          tabAlignment: TabAlignment.start,
+                          labelColor: theme.colorScheme.onSurface,
+                          unselectedLabelColor: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                          indicatorColor: theme.colorScheme.primary,
+                          indicatorSize: TabBarIndicatorSize.label,
+                          tabs: [
+                            Tab(icon: const Icon(Icons.play_circle_outline, size: 20), text: l10n.reels), 
+                            Tab(icon: const Icon(Icons.shopping_bag_outlined, size: 20), text: isOwner ? l10n.yourProducts : l10n.products), 
+                            Tab(icon: const Icon(Icons.miscellaneous_services_outlined, size: 20), text: isOwner ? l10n.yourServices : l10n.services), 
+                            Tab(icon: const Icon(Icons.star_outline, size: 20), text: l10n.reviews)
+                          ],
+                        ),
                       ),
                     ),
                   ),
+                ],
+                body: TabBarView(
+                  controller: _tabController,
+                  children: [_buildShortsTab(data), _buildProductsTab(data), _buildServicesTab(data), _buildReviewsTab(data)],
                 ),
-              ],
-              body: TabBarView(
-                controller: _tabController,
-                children: [_buildShortsTab(data), _buildProductsTab(data), _buildServicesTab(data), _buildReviewsTab(data)],
               ),
             ),
           );
@@ -284,7 +278,7 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
     final shopId = data['shopId']?.toString() ?? data['id']?.toString() ?? (isOwner ? '' : shopkeeperId);
     final status = data['status']?.toString().toUpperCase() ?? 'OPEN';
     
-    final currentUserId = ref.watch(authControllerProvider).value?.id ?? '';
+    final currentUserId = ref.watch(authControllerProvider).value?.userId ?? '';
 
     Color statusColor;
     String statusText;
@@ -315,102 +309,166 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
         statusText = StatusTranslator.translate(context, status);
     }
 
+    final isVerified = data['isVerified'] == true ||
+        data['verified'] == true ||
+        data['verificationStatus']?.toString().toUpperCase() == 'VERIFICATION_APPROVED' ||
+        data['verificationStatus']?.toString().toUpperCase() == 'APPROVED';
+    final verificationVideoUrl = data['verificationVideoUrl']?.toString();
+    final slug = (data['slug'] ?? data['shopSlug'] ?? shopId).toString();
+    final phone = (data['mobileNumber'] ?? data['phone'] ?? '').toString();
+    final address = (data['address'] ?? '').toString();
+
     return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: ProfileHeader(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      child: BusinessHeader(
         name: shopName,
         logoUrl: data['logoUrl'] ?? data['imageUrl'],
-        followerCount: data['followerCount'] ?? 0,
-        followersWidget: shopId.isNotEmpty ? FollowersCounter(shopId: shopId) : null,
-        rating: (data['rating'] as num?)?.toDouble() ?? 0.0,
-        address: data['address'],
-        description: data['description'] ?? data['shopDescription'],
-        isOwner: isOwner,
-        onLogoTap: isOwner ? () => context.push(
-          '${AppRoutes.account}/${AppRoutes.createShop}',
-          extra: data,
-        ) : null,
-        onEditName: isOwner ? () => _showEditField('shopName', l10n.shop, shopName, shopId) : null,
-        statusWidget: isOwner ? DropdownButtonHideUnderline(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            decoration: BoxDecoration(
-              color: statusColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: statusColor.withValues(alpha: 0.5))
+        bannerUrl: data['bannerUrl'],
+        slug: slug,
+        phone: phone,
+        address: address,
+        isVerified: isVerified,
+        showBanner: false,
+        verificationVideoUrl: verificationVideoUrl,
+        shopId: shopId,
+        onBannerTap: isOwner
+            ? () => context.push(
+                  '${AppRoutes.account}/${AppRoutes.createShop}',
+                  extra: data,
+                )
+            : null,
+        onLogoTap: isOwner
+            ? () => context.push(
+                  '${AppRoutes.account}/${AppRoutes.createShop}',
+                  extra: data,
+                )
+            : null,
+        onQrTap: () {
+          final qrSlug = slug.isNotEmpty ? slug : shopId;
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => ProfileQrPage(
+                name: shopName,
+                shopId: shopId.isNotEmpty ? shopId : 'shop',
+                slug: qrSlug,
+                logoUrl: data['logoUrl'] ?? data['imageUrl'],
+              ),
             ),
-            child: DropdownButton<String>(
-              value: ['OPEN', 'CLOSED', 'AUTO'].contains(status) ? status : (['ACTIVE', 'INACTIVE'].contains(status) ? status : 'OPEN'),
-              icon: Icon(Icons.arrow_drop_down, color: statusColor, size: 18),
-              style: TextStyle(color: statusColor, fontSize: 10, fontWeight: FontWeight.bold),
-              dropdownColor: theme.colorScheme.surface,
-              items: <String>['OPEN', 'CLOSED', 'AUTO', 'TOGGLE_THEME']
-                .map<DropdownMenuItem<String>>((String value) {
-                  String label = value;
-                  IconData icon = Icons.circle;
-                  if (value == 'OPEN') { label = l10n.open; icon = Icons.check_circle_outline; }
-                  else if (value == 'CLOSED') { label = l10n.closed; icon = Icons.do_not_disturb_on_outlined; }
-                  else if (value == 'AUTO') { label = l10n.autoMode; icon = Icons.schedule; }
-                  else if (value == 'TOGGLE_THEME') { label = l10n.toggleTheme; icon = theme.brightness == Brightness.dark ? Icons.light_mode : Icons.dark_mode; }
-
-                  return DropdownMenuItem<String>(
-                    value: value,
+          );
+        },
+        actionWidget: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                if (shopId.isNotEmpty)
+                  Expanded(
+                    child: FollowersCounter(shopId: shopId),
+                  ),
+                const SizedBox(width: 12),
+                if (isOwner)
+                  Material(
+                    color: status == 'OPEN'
+                        ? Colors.red.withValues(alpha: 0.1)
+                        : Colors.green.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(20),
+                    child: InkWell(
+                      onTap: () {
+                        if (!ModularLogic.validateShopOwnership(context, ref)) return;
+                        final newStatus = status == 'OPEN' ? 'CLOSED' : 'OPEN';
+                        ref.read(shopManagementControllerProvider.notifier).updateShopStatus(shopId, newStatus);
+                      },
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: status == 'OPEN' ? Colors.red : Colors.green,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              status == 'OPEN' ? Icons.do_not_disturb_on_outlined : Icons.check_circle_outline,
+                              size: 14,
+                              color: status == 'OPEN' ? Colors.red : Colors.green,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              status == 'OPEN' ? 'Close Shop' : 'Open Shop',
+                              style: TextStyle(
+                                color: status == 'OPEN' ? Colors.red : Colors.green,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: statusColor.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: statusColor.withValues(alpha: 0.5)),
+                    ),
                     child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(icon, size: 14, color: statusColor),
-                        const SizedBox(width: 8),
-                        Text(label),
+                        Container(width: 8, height: 8, decoration: BoxDecoration(shape: BoxShape.circle, color: statusColor)),
+                        const SizedBox(width: 6),
+                        Text(statusText, style: TextStyle(color: statusColor, fontSize: 10, fontWeight: FontWeight.bold)),
                       ],
                     ),
-                  );
-                }).toList(),
-              onChanged: (String? newValue) {
-                if (!ModularLogic.validateShopOwnership(context, ref)) return;
-                
-                if (newValue == 'TOGGLE_THEME') {
-                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.settings)));
-                } else if (newValue != null && shopId.isNotEmpty) {
-                  ref.read(shopManagementControllerProvider.notifier).updateShopStatus(shopId, newValue);
-                }
-              },
+                  ),
+              ],
             ),
-          ),
-        ) : Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(color: statusColor.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(20), border: Border.all(color: statusColor.withValues(alpha: 0.5))),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [Container(width: 8, height: 8, decoration: BoxDecoration(shape: BoxShape.circle, color: statusColor)), const SizedBox(width: 6), Text(statusText, style: TextStyle(color: statusColor, fontSize: 10, fontWeight: FontWeight.bold))]),
-        ),
-        actionWidget: isOwner ? null : Row(
-          children: [
-            if (shopId.isNotEmpty) Expanded(child: FollowButton(shopId: shopId, userId: currentUserId)),
-            const SizedBox(width: 12),
-            Expanded(child: OutlinedButton(onPressed: () async {
-              if (_isNavigating) return;
-
-              if (shopId.isEmpty || shopId == 'null') return;
-
-              setState(() => _isNavigating = true);
-
-              try {
-                await ref.read(chatNavigationProvider).navigateToChat(
-                  context: context,
-                  shopId: shopId,
-                  sellerUserId: shopkeeperId,
-                  displayName: shopName,
-                  displayImage: data['logoUrl'] ?? data['imageUrl'],
-                  prefilledItem: data,
-                );
-              } finally {
-                if (mounted) {
-                  setState(() => _isNavigating = false);
-                }
-              }
-            }, style: OutlinedButton.styleFrom(shape: const StadiumBorder(), side: BorderSide(color: theme.colorScheme.onSurface.withValues(alpha: 0.3))), child: Text(l10n.chat, style: TextStyle(color: theme.colorScheme.onSurface)))),
-            if (shopId.isNotEmpty) ...[
-              const SizedBox(width: 8),
-              IconButton(
-                icon: Icon(Icons.flag_outlined, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
-                onPressed: () => ReportBottomSheet.show(context, ReportTargetType.SHOP, shopId),
+            if (!isOwner) ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  if (shopId.isNotEmpty)
+                    Expanded(child: FollowButton(shopId: shopId, userId: currentUserId)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        if (!ModularLogic.checkAuthOrLogin(context, ref)) return;
+                        if (_isNavigating) return;
+                        if (shopId.isEmpty || shopId == 'null') return;
+                        setState(() => _isNavigating = true);
+                        try {
+                          await ref.read(chatNavigationProvider).navigateToChat(
+                            context: context,
+                            shopId: shopId,
+                            sellerUserId: shopkeeperId,
+                            displayName: shopName,
+                            displayImage: data['logoUrl'] ?? data['imageUrl'],
+                            prefilledItem: data,
+                          );
+                        } finally {
+                          if (mounted) setState(() => _isNavigating = false);
+                        }
+                      },
+                      icon: const Icon(Icons.chat_bubble_outline, size: 16),
+                      label: Text(l10n.chat),
+                    ),
+                  ),
+                  if (shopId.isNotEmpty) ...[
+                    const SizedBox(width: 8),
+                    IconButton(
+                      icon: Icon(Icons.flag_outlined, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
+                      onPressed: () => ReportBottomSheet.show(context, ref, ReportTargetType.SHOP, shopId),
+                    ),
+                  ],
+                ],
               ),
             ],
           ],
@@ -439,11 +497,11 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
 
     return GridView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2, 
-        childAspectRatio: 0.7, 
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: MediaQuery.of(context).size.width > 900 ? 5 : 2, 
+        childAspectRatio: 0.62, 
         crossAxisSpacing: 12, 
-        mainAxisSpacing: 12
+        mainAxisSpacing: 16,
       ),
       itemCount: isOwner ? shorts.length + 1 : shorts.length,
       itemBuilder: (context, index) {
@@ -481,11 +539,11 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
 
     return GridView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2, 
-        childAspectRatio: 0.7, 
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: MediaQuery.of(context).size.width > 900 ? 5 : 2, 
+        childAspectRatio: 0.62, 
         crossAxisSpacing: 12, 
-        mainAxisSpacing: 12
+        mainAxisSpacing: 16,
       ),
       itemCount: isOwner ? products.length + 1 : products.length,
       itemBuilder: (context, index) {
@@ -523,11 +581,11 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
 
     return GridView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2, 
-        childAspectRatio: 0.7, 
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: MediaQuery.of(context).size.width > 900 ? 5 : 2, 
+        childAspectRatio: 0.62, 
         crossAxisSpacing: 12, 
-        mainAxisSpacing: 12
+        mainAxisSpacing: 16,
       ),
       itemCount: isOwner ? services.length + 1 : services.length,
       itemBuilder: (context, index) {
@@ -545,49 +603,120 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
     );
   }
 
+  void _showAddReviewDialog(String shopId) {
+    if (!ModularLogic.checkAuthOrLogin(context, ref)) return;
+
+    final l10n = AppLocalizations.of(context)!;
+    double rating = 5.0;
+    final commentController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setStateDialog) => AlertDialog(
+          title: Text(l10n.reviews),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(5, (index) => IconButton(
+                  icon: Icon(
+                    index < rating ? Icons.star : Icons.star_border,
+                    color: Colors.amber,
+                  ),
+                  onPressed: () => setStateDialog(() => rating = index + 1.0),
+                )),
+              ),
+              TextField(
+                controller: commentController,
+                decoration: InputDecoration(hintText: l10n.additionalDetailsOptional),
+                maxLines: 3,
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+            ElevatedButton(
+              onPressed: () async {
+                final userEmail = ref.read(authControllerProvider).value?.email;
+                await ref.read(shopRepositoryProvider).submitReview(shopId, rating, commentController.text.trim(), userEmail: userEmail);
+                if (context.mounted) {
+                  Navigator.pop(context);
+                  ref.invalidate(shopReviewsProvider(shopId));
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.reportSubmittedSuccessfully)));
+                }
+              },
+              child: Text(l10n.save),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildReviewsTab(Map<String, dynamic> data) {
     final l10n = AppLocalizations.of(context)!;
     final shopId = (data['shopId'] ?? data['id'] ?? '').toString();
     if (shopId.isEmpty) return Center(child: Text(l10n.noDataFound));
+    final isOwner = widget.shopId == null;
     
     final reviewsAsync = ref.watch(shopReviewsProvider(shopId));
 
-    return reviewsAsync.when(
-      data: (reviews) {
-        if (reviews.isEmpty) return Center(child: Text(l10n.noReviewsYet));
-        return ListView.builder(
-          padding: const EdgeInsets.all(16),
-          itemCount: reviews.length,
-          itemBuilder: (context, index) {
-            final review = reviews[index];
-            return Card(
-              margin: const EdgeInsets.only(bottom: 12),
-              child: ListTile(
-                title: Row(
-                  children: [
-                    ...List.generate(5, (i) => Icon(
-                      i < (review['rating'] ?? 0) ? Icons.star : Icons.star_border,
-                      size: 16,
-                      color: Colors.amber,
-                    )),
-                  ],
-                ),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 4),
-                    Text(review['comment'] ?? ''),
-                    const SizedBox(height: 4),
-                    Text(review['userEmail'] ?? l10n.anonymous, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-                  ],
-                ),
+    return Column(
+      children: [
+        if (!isOwner)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => _showAddReviewDialog(shopId),
+                icon: const Icon(Icons.rate_review_outlined),
+                label: Text(l10n.reviews),
               ),
-            );
-          },
-        );
-      },
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (err, _) => Center(child: Text(err.toString())),
+            ),
+          ),
+        Expanded(
+          child: reviewsAsync.when(
+            data: (reviews) {
+              if (reviews.isEmpty) return Center(child: Text(l10n.noReviewsYet));
+              return ListView.builder(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                itemCount: reviews.length,
+                itemBuilder: (context, index) {
+                  final review = reviews[index];
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    child: ListTile(
+                      title: Row(
+                        children: [
+                          ...List.generate(5, (i) => Icon(
+                            i < (review['rating'] ?? 0) ? Icons.star : Icons.star_border,
+                            size: 16,
+                            color: Colors.amber,
+                          )),
+                        ],
+                      ),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 4),
+                          Text(review['comment'] ?? ''),
+                          const SizedBox(height: 4),
+                          Text(review['userEmail'] ?? l10n.anonymous, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (err, _) => Center(child: Text(err.toString())),
+          ),
+        ),
+      ],
     );
   }
 }

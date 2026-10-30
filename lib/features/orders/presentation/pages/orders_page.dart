@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:locato/features/orders/presentation/controllers/order_controller.dart';
 import 'package:locato/features/orders/domain/entities/order.dart';
+import 'package:locato/features/orders/presentation/pages/live_delivery_tracking_modal.dart';
+import 'package:locato/features/orders/presentation/pages/order_receipt_dialog.dart';
 import 'package:locato/features/chat/presentation/controllers/chat_provider.dart';
-import '../../../../l10n/app_localizations.dart';
+import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/error/error_translator.dart';
 
@@ -15,6 +18,61 @@ class OrdersPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final isLoggedIn = ref.watch(isLoggedInProvider);
+
+    if (!isLoggedIn) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.orders),
+          centerTitle: true,
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(28.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.shade50,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.receipt_long_outlined, size: 64, color: Colors.blueAccent),
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  'Authentication Required',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Please log in to view your orders and track purchase history.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.grey, fontSize: 13, height: 1.4),
+                ),
+                const SizedBox(height: 28),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () => context.push('/login'),
+                    icon: const Icon(Icons.login),
+                    label: const Text('LOG IN / REGISTER', style: TextStyle(fontWeight: FontWeight.bold)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.black,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     return DefaultTabController(
       length: 2,
       child: Scaffold(
@@ -188,12 +246,20 @@ class _OrdersList extends ConsumerWidget {
 
   Widget _buildShopActions(BuildContext context, WidgetRef ref, Order order, ThemeData theme) {
     final l10n = context.l10n;
+    final fulfillment = order.fulfillmentType.toUpperCase();
+    final isSelfPickup = fulfillment == 'SELF_PICKUP' ||
+        fulfillment == 'PICKUP' ||
+        fulfillment == 'STORE_PICKUP' ||
+        order.deliveryAddress == 'SELF_PICKUP_STORE';
+    final isHomeDelivery = !isSelfPickup;
+    final hasTrackingUrl = order.dispatchApiUrl != null && order.dispatchApiUrl!.trim().isNotEmpty;
+
     return Column(
       children: [
-        if (order.status != 'DELIVERED' && order.status != 'CANCELLED' && order.status != 'REJECTED')
-        Row(
-          children: [
-            if (order.status == 'REQUESTED') ...[
+        // 1. Primary Progressive Status Action Button
+        if (order.status == 'REQUESTED')
+          Row(
+            children: [
               Expanded(
                 child: ElevatedButton.icon(
                   onPressed: () => ref.read(provider.notifier).updateOrderStatus(order.orderId, 'ACCEPTED'),
@@ -212,26 +278,122 @@ class _OrdersList extends ConsumerWidget {
                 ),
               ),
             ],
-            if (order.status == 'ACCEPTED')
-              Expanded(
-                child: ElevatedButton.icon(
-                  onPressed: () => ref.read(provider.notifier).updateOrderStatus(order.orderId, 'PREPARING'),
-                  icon: const Icon(Icons.restaurant, size: 16),
-                  label: Text(l10n.startPreparing),
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, foregroundColor: Colors.white, elevation: 0),
-                ),
+          )
+        else if (order.status == 'ACCEPTED')
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () => ref.read(provider.notifier).updateOrderStatus(order.orderId, 'PREPARING'),
+              icon: const Icon(Icons.restaurant, size: 16),
+              label: Text(l10n.startPreparing),
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, foregroundColor: Colors.white, elevation: 0),
+            ),
+          )
+        else if (order.status == 'PREPARING')
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () => ref.read(provider.notifier).updateOrderStatus(order.orderId, 'READY'),
+              icon: const Icon(Icons.shopping_bag, size: 16),
+              label: Text(l10n.readyForDelivery),
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.blue, foregroundColor: Colors.white, elevation: 0),
+            ),
+          )
+        else if (order.status == 'READY' || order.status == 'OUT_FOR_DELIVERY' || order.status == 'DISPATCHED') ...[
+          if (!isHomeDelivery)
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () => ref.read(provider.notifier).updateOrderStatus(order.orderId, 'DELIVERED'),
+                icon: const Icon(Icons.done_all, size: 16),
+                label: const Text('Mark Handed Over / Delivered ✅', style: TextStyle(fontWeight: FontWeight.bold)),
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white, elevation: 0),
               ),
-            if (order.status == 'PREPARING')
-              Expanded(
-                child: ElevatedButton.icon(
-                  onPressed: () => ref.read(provider.notifier).updateOrderStatus(order.orderId, 'READY'),
-                  icon: const Icon(Icons.shopping_bag, size: 16),
-                  label: Text(l10n.readyForDelivery),
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.blue, foregroundColor: Colors.white, elevation: 0),
-                ),
-              ),
+            )
+          else ...[
             if (order.status == 'READY')
-              Expanded(
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    ParcelDispatchModal.show(
+                      context,
+                      orderId: order.orderId,
+                      businessId: order.shopId,
+                      onDispatched: () => ref.read(provider.notifier).fetchOrders(),
+                    );
+                  },
+                  icon: const Icon(Icons.directions_car, size: 16),
+                  label: const Text('Book Uber Courier 🚗💨', style: TextStyle(fontWeight: FontWeight.bold)),
+                  style: ElevatedButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white, elevation: 0),
+                ),
+              )
+            else if (order.status == 'OUT_FOR_DELIVERY' || order.status == 'DISPATCHED') ...[
+              if (hasTrackingUrl)
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: () => _openTrackingUrl(context, order),
+                        icon: const Icon(Icons.directions_bike, size: 16),
+                        label: const Text('Track Order 🛵', style: TextStyle(fontWeight: FontWeight.bold)),
+                        style: ElevatedButton.styleFrom(backgroundColor: Colors.blue.shade800, foregroundColor: Colors.white, elevation: 0),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => _showCancelCourierDialog(context, ref, order),
+                        icon: const Icon(Icons.cancel, size: 16),
+                        label: const Text('Cancel Courier ❌', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.red,
+                          side: const BorderSide(color: Colors.red),
+                          minimumSize: const Size(0, 40),
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              else
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Courier booking in progress. Tracking link will appear shortly 🚗💨'),
+                            ),
+                          );
+                        },
+                        icon: const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        ),
+                        label: const Text('Booking Courier... ⏳', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                        style: ElevatedButton.styleFrom(backgroundColor: Colors.amber.shade900, foregroundColor: Colors.white, elevation: 0),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => _showCancelCourierDialog(context, ref, order),
+                        icon: const Icon(Icons.cancel, size: 16),
+                        label: const Text('Cancel Courier ❌', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.red,
+                          side: const BorderSide(color: Colors.red),
+                          minimumSize: const Size(0, 40),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
                 child: ElevatedButton.icon(
                   onPressed: () => ref.read(provider.notifier).updateOrderStatus(order.orderId, 'DELIVERED'),
                   icon: const Icon(Icons.done_all, size: 16),
@@ -239,9 +401,39 @@ class _OrdersList extends ConsumerWidget {
                   style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white, elevation: 0),
                 ),
               ),
+            ],
           ],
-        ),
+        ],
+
         const SizedBox(height: 8),
+
+        // 2. Receipt Action Button
+        if (order.status != 'CANCELLED' && order.status != 'REJECTED') ...[
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () {
+                OrderReceiptDialog.show(
+                  context,
+                  order: order,
+                  isOwner: true,
+                  onReceiptSaved: () => ref.read(provider.notifier).fetchOrders(),
+                );
+              },
+              icon: const Icon(Icons.receipt_long, size: 16),
+              label: const Text('Create / Edit Receipt 📄', style: TextStyle(fontWeight: FontWeight.bold)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.blue.shade900,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(0, 42),
+                elevation: 0,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+
+        // 3. Chat Action Button
         OutlinedButton.icon(
           onPressed: () => _navigateToChat(context, ref, order.customerId, l10n.customer, order),
           icon: Icon(Icons.chat_bubble_outline, size: 16, color: theme.colorScheme.onSurface),
@@ -258,37 +450,217 @@ class _OrdersList extends ConsumerWidget {
 
   Widget _buildCustomerActions(BuildContext context, WidgetRef ref, Order order, ThemeData theme) {
     final l10n = context.l10n;
-    return Row(
+    final fulfillment = order.fulfillmentType.toUpperCase();
+    final isSelfPickup = fulfillment == 'SELF_PICKUP' ||
+        fulfillment == 'PICKUP' ||
+        fulfillment == 'STORE_PICKUP' ||
+        order.deliveryAddress == 'SELF_PICKUP_STORE';
+    final isHomeDelivery = !isSelfPickup;
+    final hasTrackingUrl = order.dispatchApiUrl != null && order.dispatchApiUrl!.trim().isNotEmpty;
+
+    return Column(
       children: [
-        if (order.status == 'REQUESTED' || order.status == 'ACCEPTED')
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed: () => ref.read(provider.notifier).cancelOrder(order.orderId, shopId: order.shopId),
-              icon: const Icon(Icons.cancel_outlined, size: 16),
-              label: Text(l10n.cancel),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.red,
-                side: const BorderSide(color: Colors.red, width: 1),
-                minimumSize: const Size(0, 44),
+        // Download / View Receipt Button for Customer
+        if (order.status != 'REQUESTED' && order.status != 'CANCELLED' && order.status != 'REJECTED') ...[
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () {
+                OrderReceiptDialog.show(
+                  context,
+                  order: order,
+                  isOwner: false,
+                );
+              },
+              icon: const Icon(Icons.receipt, size: 16),
+              label: const Text('View / Download Receipt 📄', style: TextStyle(fontWeight: FontWeight.bold)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.black87,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(0, 42),
+                elevation: 0,
               ),
             ),
           ),
-        if (order.status == 'REQUESTED' || order.status == 'ACCEPTED') const SizedBox(width: 8),
-        Expanded(
-          child: ElevatedButton.icon(
-            onPressed: () => _navigateToChat(context, ref, order.shopId, l10n.shop, order),
-            icon: const Icon(Icons.chat_bubble_outline, size: 16),
-            label: Text(l10n.chat),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF075E54), 
-              foregroundColor: Colors.white,
-              minimumSize: const Size(0, 44),
-              elevation: 0,
+          const SizedBox(height: 8),
+        ],
+
+        if (isHomeDelivery && (order.trackingId != null || order.status == 'OUT_FOR_DELIVERY' || order.status == 'DISPATCHED' || order.status == 'DELIVERED')) ...[
+          SizedBox(
+            width: double.infinity,
+            child: hasTrackingUrl
+                ? ElevatedButton.icon(
+                    onPressed: () => _openTrackingUrl(context, order),
+                    icon: const Icon(Icons.directions_bike, size: 16),
+                    label: const Text('Live Track Delivery 🛵', style: TextStyle(fontWeight: FontWeight.bold)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.blue.shade800,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(0, 42),
+                      elevation: 0,
+                    ),
+                  )
+                : ElevatedButton.icon(
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Courier booking in progress. Tracking link will appear shortly 🚗💨'),
+                        ),
+                      );
+                    },
+                    icon: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: const [
+                        SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        ),
+                        SizedBox(width: 8),
+                        Text('Booking Courier... ⏳', style: TextStyle(fontWeight: FontWeight.bold)),
+                      ],
+                    ),
+                    label: const SizedBox.shrink(),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.amber.shade900,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(0, 42),
+                      elevation: 0,
+                    ),
+                  ),
+          ),
+          const SizedBox(height: 8),
+        ],
+
+        if (order.status == 'OUT_FOR_DELIVERY' || order.status == 'DISPATCHED') ...[
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () => ref.read(provider.notifier).updateOrderStatus(order.orderId, 'DELIVERED'),
+              icon: const Icon(Icons.check_circle_outline, size: 16),
+              label: const Text('Confirm Parcel Received / Mark Delivered ✅', style: TextStyle(fontWeight: FontWeight.bold)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.green,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(0, 42),
+                elevation: 0,
+              ),
             ),
           ),
+          const SizedBox(height: 8),
+        ],
+        Row(
+          children: [
+            if (order.status == 'REQUESTED' || order.status == 'ACCEPTED')
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => ref.read(provider.notifier).cancelOrder(order.orderId, shopId: order.shopId),
+                  icon: const Icon(Icons.cancel_outlined, size: 16),
+                  label: Text(l10n.cancel),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.red,
+                    side: const BorderSide(color: Colors.red, width: 1),
+                    minimumSize: const Size(0, 44),
+                  ),
+                ),
+              ),
+            if (order.status == 'REQUESTED' || order.status == 'ACCEPTED') const SizedBox(width: 8),
+            Expanded(
+              child: ElevatedButton.icon(
+                onPressed: () => _navigateToChat(context, ref, order.shopId, l10n.shop, order),
+                icon: const Icon(Icons.chat_bubble_outline, size: 16),
+                label: Text(l10n.chat),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF075E54), 
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size(0, 44),
+                  elevation: 0,
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );
+  }
+
+  void _showCancelCourierDialog(BuildContext context, WidgetRef ref, Order order) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.warning_amber_rounded, color: Colors.red),
+            SizedBox(width: 8),
+            Text('Cancel Courier?'),
+          ],
+        ),
+        content: const Text(
+          'Are you sure you want to cancel the Uber courier booking for this order?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('No, Keep Booking'),
+          ),
+          ElevatedButton.icon(
+            onPressed: () async {
+              Navigator.pop(ctx);
+              try {
+                final provider = ref.read(shopOrdersProvider.notifier);
+                await provider.cancelCourier(order.orderId, order.shopId);
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Uber Courier booking cancelled ❌'),
+                      backgroundColor: Colors.orange,
+                    ),
+                  );
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Failed to cancel courier: $e')),
+                  );
+                }
+              }
+            },
+            icon: const Icon(Icons.cancel, size: 16),
+            label: const Text('Yes, Cancel Courier'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openTrackingUrl(BuildContext context, Order order) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final trackingUrl = order.dispatchApiUrl;
+
+    if (trackingUrl != null && trackingUrl.trim().isNotEmpty) {
+      final uri = Uri.tryParse(trackingUrl.trim());
+      if (uri != null) {
+        try {
+          final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+          if (launched) return;
+        } catch (e) {
+          debugPrint('⚠️ [ORDERS] Failed to launch tracking URL: $e');
+        }
+      }
+      messenger.showSnackBar(
+        SnackBar(content: Text('Could not open tracking URL: $trackingUrl')),
+      );
+    } else {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Live tracking link is not available yet for this order 🛵'),
+        ),
+      );
+    }
   }
 
   void _navigateToChat(BuildContext context, WidgetRef ref, String id, String name, Order order) {

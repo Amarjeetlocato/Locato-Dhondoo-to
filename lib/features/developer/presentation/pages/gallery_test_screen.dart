@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:video_player/video_player.dart';
 import 'package:locato/core/media/camera/camera_service.dart';
+import 'package:locato/core/widgets/common_network_image.dart';
 
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/l10n/app_localizations.dart';
@@ -76,8 +77,8 @@ class _GalleryTestScreenState extends ConsumerState<GalleryTestScreen> {
                       child: VideoPlayer(_videoController!),
                     )
                   else if (!widget.isVideo)
-                    kIsWeb 
-                        ? Image.network(_pickedFile!.path, height: 300, width: double.infinity, fit: BoxFit.contain)
+                    (kIsWeb || _pickedFile!.path.startsWith('http') || _pickedFile!.path.startsWith('blob:')) 
+                        ? CommonNetworkImage(imageUrl: _pickedFile!.path, height: 300, width: double.infinity, fit: BoxFit.contain)
                         : Image.file(File(_pickedFile!.path), height: 300, width: double.infinity, fit: BoxFit.contain),
                   
                   const SizedBox(height: 16),

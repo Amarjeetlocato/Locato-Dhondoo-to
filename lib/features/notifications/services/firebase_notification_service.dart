@@ -1,10 +1,13 @@
 import 'dart:io';
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:locato/core/widgets/form_components.dart';
+import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/notifications/data/repository/notification_repository_impl.dart';
 import 'package:locato/features/notifications/presentation/providers/notifications_provider.dart';
@@ -128,43 +131,46 @@ class FirebaseNotificationService {
       return;
     }
 
-    NotificationSettings settings = await _fcm.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
+    try {
+      NotificationSettings settings = await _fcm.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
 
-    if (settings.authorizationStatus == AuthorizationStatus.authorized) {
-      debugPrint('User granted permission');
-    }
-
-    // Initialize awesome notifications
-    await _ref.read(awesomeNotificationServiceProvider).init();
-
-    // Handle token refresh - Always fire when Firebase provides a new token
-    _fcm.onTokenRefresh.listen((newToken) {
-      debugPrint('FCM Token Refreshed: $newToken');
-      _saveToken(newToken);
-    });
-
-    // Check if user is already logged in on app start
-    final isLoggedIn = _ref.read(isLoggedInProvider);
-    if (isLoggedIn) {
-      String? token = await _fcm.getToken();
-      if (token != null) {
-        _saveToken(token);
+      if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+        debugPrint('User granted notification permission');
       }
-    }
 
-    _onMessageSubscription?.cancel();
-    _onMessageSubscription = FirebaseMessaging.onMessage.listen(_onForegroundMessage);
-    
-    _onMessageOpenedAppSubscription?.cancel();
-    _onMessageOpenedAppSubscription = FirebaseMessaging.onMessageOpenedApp.listen(_onMessageOpenedApp);
+      if (!kIsWeb) {
+        await _ref.read(awesomeNotificationServiceProvider).init();
+      }
 
-    RemoteMessage? initialMessage = await _fcm.getInitialMessage();
-    if (initialMessage != null) {
-      _onMessageOpenedApp(initialMessage);
+      _fcm.onTokenRefresh.listen((newToken) {
+        debugPrint('FCM Token Refreshed: $newToken');
+        _saveToken(newToken);
+      });
+
+      final isLoggedIn = _ref.read(isLoggedInProvider);
+      if (isLoggedIn) {
+        String? token = await _fcm.getToken();
+        if (token != null) {
+          _saveToken(token);
+        }
+      }
+
+      _onMessageSubscription?.cancel();
+      _onMessageSubscription = FirebaseMessaging.onMessage.listen(_onForegroundMessage);
+      
+      _onMessageOpenedAppSubscription?.cancel();
+      _onMessageOpenedAppSubscription = FirebaseMessaging.onMessageOpenedApp.listen(_onMessageOpenedApp);
+
+      RemoteMessage? initialMessage = await _fcm.getInitialMessage();
+      if (initialMessage != null) {
+        _onMessageOpenedApp(initialMessage);
+      }
+    } catch (e) {
+      debugPrint('⚠️ [FCM] Initialization skipped or failed: $e');
     }
 
     _initialized = true;
@@ -181,11 +187,11 @@ class FirebaseNotificationService {
 
   Future<void> _saveToken(String token) async {
     final user = await _ref.read(authControllerProvider.future);
-    if (user != null && user.id != null) {
+    if (user != null && user.userId != null) {
       final deviceType = kIsWeb ? 'WEB' : (Platform.isIOS ? 'IOS' : 'ANDROID');
       try {
         await _ref.read(notificationRepositoryProvider).registerDeviceToken(
-              user.id!,
+              user.userId!,
               token,
               deviceType,
             );
@@ -198,9 +204,9 @@ class FirebaseNotificationService {
   Future<void> removeToken() async {
     final token = await _fcm.getToken();
     final user = await _ref.read(authControllerProvider.future);
-    if (token != null && user != null && user.id != null) {
+    if (token != null && user != null && user.userId != null) {
       try {
-        await _ref.read(notificationRepositoryProvider).removeDeviceToken(user.id!, token);
+        await _ref.read(notificationRepositoryProvider).removeDeviceToken(user.userId!, token);
       } catch (e) {
         debugPrint('❌ [FCM] Error removing token: $e');
       }
@@ -232,7 +238,21 @@ class FirebaseNotificationService {
       _ref.invalidate(unreadCountProvider);
     });
     
-    processMessage(message, _ref.read(awesomeNotificationServiceProvider));
+    if (!kIsWeb) {
+      processMessage(message, _ref.read(awesomeNotificationServiceProvider));
+    } else {
+      final title = message.notification?.title ?? data['title'] ?? 'Notification';
+      final body = message.notification?.body ?? data['body'] ?? data['message'] ?? '';
+      final ctx = rootNavigatorKey.currentContext;
+      if (ctx != null && body.isNotEmpty) {
+        ModularLogic.showCustomSnackBar(
+          context: ctx,
+          message: '$title: $body',
+          icon: Icons.notifications_active_outlined,
+          iconColor: Colors.blueAccent,
+        );
+      }
+    }
   }
 
   void _onMessageOpenedApp(RemoteMessage message) {

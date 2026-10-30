@@ -2,6 +2,7 @@
   "API_URL": "http://localhost:8079",
   "WS_URL": "wss://localhost:8085/ws",
   "ENV": "production",
+  "RAZORPAY_KEY_ID": "rzp_test_TlnLTA0p0h2nqq",
   "APP_VERSION": "1.0.0",
   "BUILD_NUMBER": "1",
 

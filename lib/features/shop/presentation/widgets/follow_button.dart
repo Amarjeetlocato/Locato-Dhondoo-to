@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:locato/core/widgets/modular_components.dart';
 import '../controllers/shop_follow_controller.dart';
 
 class FollowButton extends ConsumerWidget {
@@ -25,7 +26,10 @@ class FollowButton extends ConsumerWidget {
     final isLoading = followState.isLoading;
 
     return ElevatedButton(
-      onPressed: isLoading ? null : () => ref.read(shopFollowControllerProvider(shopId).notifier).toggleFollow(userId),
+      onPressed: isLoading ? null : () {
+        if (!ModularLogic.checkAuthOrLogin(context, ref)) return;
+        ref.read(shopFollowControllerProvider(shopId).notifier).toggleFollow(userId);
+      },
       style: ElevatedButton.styleFrom(
         backgroundColor: isFollowing 
             ? (isDark ? Colors.grey[800] : Colors.grey[100]) 

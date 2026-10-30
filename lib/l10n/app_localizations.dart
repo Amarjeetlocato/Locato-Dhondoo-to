@@ -3611,6 +3611,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Calculator'**
   String get calculator;
+
+  /// No description provided for @fullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name'**
+  String get fullName;
 }
 
 class _AppLocalizationsDelegate

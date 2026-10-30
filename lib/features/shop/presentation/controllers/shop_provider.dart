@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/api/api_client.dart';
@@ -10,6 +11,7 @@ import 'package:locato/core/storage/storage_service.dart';
 import 'package:locato/core/services/location_service.dart';
 import 'package:locato/features/shop/data/services/shop_follow_service.dart';
 import 'package:locato/features/shop/domain/repositories/shop_repository.dart';
+import 'package:locato/features/business_verification/presentation/controllers/verification_controller.dart';
 import 'shop_follow_controller.dart';
 
 final shopRepositoryProvider = Provider<ShopRepository>((ref) => ShopRepositoryImpl(
@@ -33,15 +35,19 @@ class ShopController extends AsyncNotifier<List<Shop>> {
   @override
   FutureOr<List<Shop>> build() async {
     final userAsync = ref.watch(authControllerProvider);
-    final userId = userAsync.value?.id;
+    final userId = userAsync.value?.userId;
     
-    // Watch location updates
-    ref.watch(locationServiceProvider); 
+    final locationAsync = ref.watch(locationServiceProvider); 
+    final pos = locationAsync.value;
+    final lat = pos?.latitude ?? 28.6139;
+    final lon = pos?.longitude ?? 77.2090;
     
     final query = ref.watch(shopSearchQueryProvider);
     final repo = ref.watch(shopRepositoryProvider);
     
     final results = await repo.getNearbyShops(
+      lat: lat,
+      lon: lon,
       userId: userId,
       query: query,
     );
@@ -79,12 +85,18 @@ class NearbyProductsController extends AsyncNotifier<List<dynamic>> {
   @override
   FutureOr<List<dynamic>> build() async {
     final user = ref.watch(authControllerProvider).value;
-    ref.watch(locationServiceProvider);
+    final locationAsync = ref.watch(locationServiceProvider);
+    final pos = locationAsync.value;
+    final lat = pos?.latitude ?? 28.6139;
+    final lon = pos?.longitude ?? 77.2090;
+
     final query = ref.watch(shopSearchQueryProvider);
     final repo = ref.watch(shopRepositoryProvider);
     
     final results = await repo.getProducts(
-      userId: user?.id,
+      lat: lat,
+      lon: lon,
+      userId: user?.userId,
       query: query,
     );
 
@@ -119,12 +131,18 @@ class NearbyServicesController extends AsyncNotifier<List<dynamic>> {
   @override
   FutureOr<List<dynamic>> build() async {
     final user = ref.watch(authControllerProvider).value;
-    ref.watch(locationServiceProvider);
+    final locationAsync = ref.watch(locationServiceProvider);
+    final pos = locationAsync.value;
+    final lat = pos?.latitude ?? 28.6139;
+    final lon = pos?.longitude ?? 77.2090;
+
     final query = ref.watch(shopSearchQueryProvider);
     final repo = ref.watch(shopRepositoryProvider);
     
     final results = await repo.getServices(
-      userId: user?.id,
+      lat: lat,
+      lon: lon,
+      userId: user?.userId,
       query: query,
     );
 
@@ -157,12 +175,18 @@ class NearbyReelsController extends AsyncNotifier<List<dynamic>> {
   @override
   FutureOr<List<dynamic>> build() async {
     final user = ref.watch(authControllerProvider).value;
-    ref.watch(locationServiceProvider);
+    final locationAsync = ref.watch(locationServiceProvider);
+    final pos = locationAsync.value;
+    final lat = pos?.latitude ?? 28.6139;
+    final lon = pos?.longitude ?? 77.2090;
+
     final query = ref.watch(shopSearchQueryProvider);
     final repo = ref.watch(shopRepositoryProvider);
     
     final results = await repo.getReels(
-      userId: user?.id,
+      lat: lat,
+      lon: lon,
+      userId: user?.userId,
       query: query,
     );
 
@@ -188,6 +212,55 @@ class NearbyReelsController extends AsyncNotifier<List<dynamic>> {
   }
 }
 
+// 🎯 ACTIVE SELECTED BUSINESS ID
+class SelectedBusinessIdNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void select(String? id) {
+    state = id;
+  }
+}
+
+final selectedBusinessIdProvider = NotifierProvider<SelectedBusinessIdNotifier, String?>(SelectedBusinessIdNotifier.new);
+
+// 🎯 ALL BUSINESSES OWNED BY LOGGED-IN USER
+final userBusinessesProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  final authUser = await ref.watch(authControllerProvider.future);
+  if (authUser == null) return [];
+
+  final storage = ref.read(storageServiceProvider);
+  final userId = await storage.getUserId();
+  if (userId == null || userId.isEmpty) return [];
+
+  try {
+    final dio = ref.read(dioProvider);
+    Response res;
+    try {
+      res = await dio.get('/api/businesses/user/$userId');
+    } catch (_) {
+      res = await dio.get('/api/shops/user/$userId');
+    }
+    final raw = res.data;
+    List list = raw is List ? raw : (raw['data'] ?? []);
+    return list.map((e) {
+      final map = Map<String, dynamic>.from(e as Map);
+      final id = (map['businessId'] ?? map['shopId'] ?? map['id'] ?? '').toString();
+      final name = (map['businessName'] ?? map['shopName'] ?? map['name'] ?? 'Business').toString();
+      return {
+        ...map,
+        'businessId': id,
+        'shopId': id,
+        'businessName': name,
+        'shopName': name,
+      };
+    }).toList();
+  } catch (e) {
+    debugPrint('❌ [USER BUSINESSES] Error fetching user businesses: $e');
+    return [];
+  }
+});
+
 // 6. Dashboard
 final shopkeeperDashboardControllerProvider = AsyncNotifierProvider<ShopkeeperDashboardController, Map<String, dynamic>>(ShopkeeperDashboardController.new);
 
@@ -199,9 +272,16 @@ class ShopkeeperDashboardController extends AsyncNotifier<Map<String, dynamic>> 
 
     final storage = ref.read(storageServiceProvider);
     final userId = await storage.getUserId();
-    if (userId == null) return {};
+    if (userId == null || userId.isEmpty) return {};
 
-    final dashboard = await ref.watch(shopRepositoryProvider).getShopkeeperDashboard(userId, userEmail: authUser.email);
+    final selectedId = ref.watch(selectedBusinessIdProvider);
+
+    Map<String, dynamic> dashboard;
+    if (selectedId != null && selectedId.isNotEmpty) {
+      dashboard = await ref.watch(shopRepositoryProvider).getShopDetail(selectedId, userEmail: authUser.email);
+    } else {
+      dashboard = await ref.watch(shopRepositoryProvider).getShopkeeperDashboard(userId, userEmail: authUser.email);
+    }
     
     // Attempt to fetch customerId if not present
     if (dashboard['customerId'] == null) {
@@ -215,11 +295,47 @@ class ShopkeeperDashboardController extends AsyncNotifier<Map<String, dynamic>> 
             dashboard['username'] = profile['username'];
             dashboard['customerLogo'] = profile['logoUrl'];
             dashboard['customerBanner'] = profile['bannerUrl'];
+
+            if (dashboard['logoUrl'] == null || dashboard['logoUrl'].toString().trim().isEmpty || dashboard['logoUrl'] == 'null') {
+              dashboard['logoUrl'] = profile['logoUrl'];
+            }
+            if (dashboard['bannerUrl'] == null || dashboard['bannerUrl'].toString().trim().isEmpty || dashboard['bannerUrl'] == 'null') {
+              dashboard['bannerUrl'] = profile['bannerUrl'];
+            }
           }
         }
       } catch (_) {}
     }
     
+    // Attempt to fetch verification detail for verified badge & video
+    final bId = dashboard['shopId'] ?? dashboard['businessId'] ?? selectedId;
+    if (bId != null && bId.toString().isNotEmpty) {
+      try {
+        final verif = await ref.read(verificationRepositoryProvider).getVerification(bId.toString());
+        if (verif != null) {
+          dashboard['isVerified'] = verif.isApproved;
+          dashboard['verificationVideoUrl'] = verif.verificationVideoUrl;
+          dashboard['verificationStatus'] = verif.verificationStatus;
+        }
+      } catch (_) {}
+
+      // Fetch live business access state (subscriptionActive & verified) from shop-service
+      try {
+        final accessRes = await ref.read(dioProvider).get('/internal/businesses/$bId/access-state');
+        if (accessRes.data != null) {
+          final Map<String, dynamic> accessData = Map<String, dynamic>.from(accessRes.data as Map);
+          dashboard['subscriptionActive'] = accessData['subscriptionActive'] == true;
+          dashboard['verified'] = accessData['verified'] == true;
+          if (accessData['verified'] == true) {
+            dashboard['isVerified'] = true;
+          }
+          debugPrint('📊 [DASHBOARD] Access State for $bId: verified=${dashboard['isVerified']}, subscriptionActive=${dashboard['subscriptionActive']}');
+        }
+      } catch (e) {
+        debugPrint('⚠️ [DASHBOARD] Could not fetch access state for $bId: $e');
+      }
+    }
+
     return dashboard;
   }
 }
@@ -231,10 +347,10 @@ class CustomerProfileController extends AsyncNotifier<CustomerProfile?> {
   @override
   FutureOr<CustomerProfile?> build() async {
     final user = ref.watch(authControllerProvider).value;
-    if (user == null || user.id == null) return null;
+    if (user == null || user.userId == null) return null;
 
     try {
-      final res = await ref.read(dioProvider).get('/api/customer-profiles/user/${user.id}');
+      final res = await ref.read(dioProvider).get('/api/customer-profiles/user/${user.userId}');
       final data = res.data;
       final profileData = data is List ? (data.isNotEmpty ? data[0] : null) : (data['data'] ?? data);
       if (profileData != null) {
@@ -312,7 +428,21 @@ class ShopDetailController extends AsyncNotifier<Map<String, dynamic>> {
   @override
   FutureOr<Map<String, dynamic>> build() async {
     final user = ref.read(authControllerProvider).value;
-    return ref.watch(shopRepositoryProvider).getShopDetail(arg, userEmail: user?.email);
+    final details = await ref.watch(shopRepositoryProvider).getShopDetail(arg, userEmail: user?.email);
+
+    final sId = details['shopId'] ?? details['businessId'] ?? arg;
+    if (sId.isNotEmpty) {
+      try {
+        final verif = await ref.read(verificationRepositoryProvider).getVerification(sId.toString());
+        if (verif != null) {
+          details['isVerified'] = verif.isApproved;
+          details['verificationVideoUrl'] = verif.verificationVideoUrl;
+          details['verificationStatus'] = verif.verificationStatus;
+        }
+      } catch (_) {}
+    }
+
+    return details;
   }
 }
 
@@ -335,12 +465,12 @@ class UserChannelController extends AsyncNotifier<Map<String, dynamic>?> {
   @override
   FutureOr<Map<String, dynamic>?> build() async {
     final user = ref.watch(authControllerProvider).value;
-    if (user == null || user.id == null) return null;
+    if (user == null || user.userId == null) return null;
     
     // We strictly use /api/shops/user/$userId to find if the current user owns a shop.
     // This endpoint should return an empty list or 200 OK, not a 404 if no shop exists.
     try {
-      final res = await ref.read(dioProvider).get('/api/shops/user/${user.id}');
+      final res = await ref.read(dioProvider).get('/api/shops/user/${user.userId}');
       final list = res.data is List ? res.data : (res.data['data'] ?? []);
       if (list is List && list.isNotEmpty) {
         return Map<String, dynamic>.from(list[0] as Map);
@@ -362,14 +492,14 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
   Future<String?> updateCustomerLocation() async {
     try {
       final user = ref.read(authControllerProvider).value;
-      if (user == null || user.id == null) return 'UNAUTHORIZED';
+      if (user == null || user.userId == null) return 'UNAUTHORIZED';
       
       final pos = await ref.read(locationServiceProvider.notifier).getCurrentLocation();
       if (pos != null) {
         await ref.read(shopRepositoryProvider).updateCustomerLocation(
           latitude: pos.latitude,
           longitude: pos.longitude,
-          userId: user.id,
+          userId: user.userId,
         );
         return null; // Success
       }
@@ -403,6 +533,7 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
     bool? autoMode,
     String? openingTime,
     String? closingTime,
+    String? businessType,
   }) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
@@ -410,10 +541,14 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
       final userId = await storage.getUserId();
       
       await ref.read(shopRepositoryProvider).updateShopDetails({
+        'businessId': shopId,
         'shopId': shopId,
         'userId': userId,
         'email': email,
+        'businessName': fullName,
         'shopName': fullName,
+        'businessType': businessType ?? 'RETAIL',
+        'type': businessType ?? 'RETAIL',
         'mobileNumber': phone,
         'address': address,
         'village': village,
@@ -428,7 +563,8 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
         'logoUrlPublicId': logoUrlPublicId,
         'bannerUrl': bannerUrl,
         'bannerUrlPublicId': bannerUrlPublicId,
-        'status': status,
+        'businessStatus': status ?? 'OPEN',
+        'status': status ?? 'OPEN',
         'activity': activity,
         'acceptingOrders': acceptingOrders,
         'autoMode': autoMode,
@@ -441,8 +577,8 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
 
   Future<void> toggleFollow(String shopId) async {
     final user = ref.read(authControllerProvider).value;
-    if (user?.id != null) {
-      await ref.read(shopFollowControllerProvider(shopId).notifier).toggleFollow(user!.id!);
+    if (user?.userId != null) {
+      await ref.read(shopFollowControllerProvider(shopId).notifier).toggleFollow(user!.userId!);
     }
   }
 
@@ -521,6 +657,7 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
         'stockStatus': stockStatus ?? 'AVAILABLE',
         'quality': quality,
         'orderType': orderType,
+        'businessId': shopId,
         'shopId': shopId,
         'visibility': visibility,
         'badges': badges is List ? badges.join(',') : badges?.toString(),
@@ -555,6 +692,7 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
         'stockStatus': stockStatus ?? 'AVAILABLE',
         'quality': quality,
         'orderType': orderType,
+        'businessId': shopId,
         'shopId': shopId,
         'visibility': visibility,
         'badges': badges is List ? badges.join(',') : badges?.toString(),
@@ -592,8 +730,9 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
         'promoVideoUrl': promoVideoUrl,
         'videoPublicId': videoPublicId,
         'suggestion': suggestion,
-        'badges': badges is String ? [badges] : badges,
+        'badges': badges is List ? badges.join(',') : badges?.toString(),
         'visibility': visibility,
+        'businessId': shopId,
         'shopId': shopId,
         'orderType': orderType,
         'latitude': latitude,
@@ -633,8 +772,9 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
         'promoVideoUrl': promoVideoUrl,
         'videoPublicId': videoPublicId,
         'suggestion': suggestion,
-        'badges': badges is String ? [badges] : badges,
+        'badges': badges is List ? badges.join(',') : badges?.toString(),
         'visibility': visibility,
+        'businessId': shopId,
         'shopId': shopId,
         'orderType': orderType,
         'latitude': latitude,
@@ -663,6 +803,7 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
         'reelThumbnail': thumbnail,
         'reelDescription': caption,
         'channelEmail': channelEmail,
+        'businessId': shopId,
         'shopId': shopId,
         'category': category,
         'latitude': latitude,
@@ -692,6 +833,7 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
         'reelThumbnail': thumbnail,
         'reelDescription': caption,
         'channelEmail': channelEmail,
+        'businessId': shopId,
         'shopId': shopId,
         'category': category,
         'latitude': latitude,

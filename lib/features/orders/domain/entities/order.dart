@@ -1,12 +1,34 @@
 class Order {
   final String orderId;
   final String customerId;
+  final String? customerPhone;
   final String shopId;
+  final String businessId;
+  final String? businessName;
+  final String? businessLogo;
+  final String? businessBanner;
+  final String? businessAddress;
+  final String? businessPhone;
+  final double? businessLat;
+  final double? businessLng;
+  final double? customerLat;
+  final double? customerLng;
+  final String fulfillmentType;
+  final double deliveryFee;
   final String? sellerUserId;
   final String status;
   final double subtotal;
   final String? customerNote;
   final String? deliveryAddress;
+  final String? deliveryPartner;
+  final String? trackingId;
+  final String? deliveryStatus;
+  final String? deliveryBoyName;
+  final String? deliveryBoyPhone;
+  final double? deliveryBoyLat;
+  final double? deliveryBoyLng;
+  final String? estimatedDeliveryTime;
+  final String? dispatchApiUrl;
   final DateTime createdAt;
   final DateTime updatedAt;
   final List<OrderItem> items;
@@ -14,42 +36,131 @@ class Order {
   Order({
     required this.orderId,
     required this.customerId,
+    this.customerPhone,
     required this.shopId,
+    required this.businessId,
+    this.businessName,
+    this.businessLogo,
+    this.businessBanner,
+    this.businessAddress,
+    this.businessPhone,
+    this.businessLat,
+    this.businessLng,
+    this.customerLat,
+    this.customerLng,
+    this.fulfillmentType = 'HOME_DELIVERY',
+    this.deliveryFee = 0.0,
     this.sellerUserId,
     required this.status,
     required this.subtotal,
     this.customerNote,
     this.deliveryAddress,
+    this.deliveryPartner,
+    this.trackingId,
+    this.deliveryStatus,
+    this.deliveryBoyName,
+    this.deliveryBoyPhone,
+    this.deliveryBoyLat,
+    this.deliveryBoyLng,
+    this.estimatedDeliveryTime,
+    this.dispatchApiUrl,
     required this.createdAt,
     required this.updatedAt,
     required this.items,
   });
 
   factory Order.fromJson(Map<String, dynamic> json) {
+    final orderId = (json['orderId'] ?? json['order_id'] ?? json['id'] ?? json['_id'])?.toString() ?? '';
+    final customerId = (json['customerId'] ?? json['customer_id'] ?? json['userId'] ?? json['user_id'])?.toString() ?? '';
+    final businessId = (json['businessId'] ?? json['business_id'] ?? json['shopId'] ?? json['shop_id'])?.toString() ?? '';
+
+    final rawCreatedAt = json['createdAt'] ?? json['created_at'] ?? json['createdDate'];
+    final rawUpdatedAt = json['updatedAt'] ?? json['updated_at'] ?? json['updatedDate'];
+
     return Order(
-      orderId: json['orderId']?.toString() ?? '',
-      customerId: json['customerId']?.toString() ?? '',
-      shopId: json['shopId']?.toString() ?? '',
-      sellerUserId: json['sellerUserId']?.toString() ?? json['shopkeeperId']?.toString(),
-      status: json['status'] ?? 'REQUESTED',
-      subtotal: (json['subtotal'] as num?)?.toDouble() ?? 0.0,
-      customerNote: json['customerNote'],
-      deliveryAddress: json['deliveryAddress'],
-      createdAt: json['createdAt'] != null ? DateTime.parse(json['createdAt']) : DateTime.now(),
-      updatedAt: json['updatedAt'] != null ? DateTime.parse(json['updatedAt']) : DateTime.now(),
-      items: (json['items'] as List?)?.map((e) => OrderItem.fromJson(e)).toList() ?? [],
+      orderId: orderId,
+      customerId: customerId,
+      customerPhone: (json['customerPhone'] ?? json['customer_phone'] ?? json['phone'])?.toString(),
+      shopId: businessId,
+      businessId: businessId,
+      businessName: (json['businessName'] ?? json['business_name'] ?? json['businessNameSnapshot'] ?? json['shopName'])?.toString(),
+      businessLogo: (json['businessLogo'] ?? json['business_logo'] ?? json['businessLogoSnapshot'] ?? json['shopLogo'])?.toString(),
+      businessBanner: (json['businessBanner'] ?? json['business_banner'] ?? json['businessBannerSnapshot'])?.toString(),
+      businessAddress: (json['businessAddress'] ?? json['business_address'] ?? json['shopAddress'])?.toString(),
+      businessPhone: (json['businessPhone'] ?? json['business_phone'] ?? json['shopPhone'])?.toString(),
+      businessLat: (json['businessLat'] ?? json['business_lat'] ?? json['shopLat'] as num?)?.toDouble(),
+      businessLng: (json['businessLng'] ?? json['business_lng'] ?? json['shopLng'] as num?)?.toDouble(),
+      customerLat: (json['customerLat'] ?? json['customer_lat'] as num?)?.toDouble(),
+      customerLng: (json['customerLng'] ?? json['customer_lng'] as num?)?.toDouble(),
+      fulfillmentType: (json['fulfillmentType'] ?? json['fulfillment_type'] ?? json['deliveryType'])?.toString() ?? 'HOME_DELIVERY',
+      deliveryFee: (json['deliveryFee'] ?? json['delivery_fee'] ?? json['shippingFee'] as num?)?.toDouble() ?? 0.0,
+      sellerUserId: (json['sellerUserId'] ?? json['seller_user_id'] ?? json['shopkeeperId'] ?? json['shopkeeper_id'])?.toString(),
+      status: (json['status'] ?? json['orderStatus'] ?? json['order_status'])?.toString() ?? 'REQUESTED',
+      subtotal: (json['subtotal'] ?? json['total'] ?? json['totalAmount'] as num?)?.toDouble() ?? 0.0,
+      customerNote: (json['customerNote'] ?? json['customer_note'] ?? json['notes'])?.toString(),
+      deliveryAddress: (json['deliveryAddress'] ?? json['delivery_address'] ?? json['address'])?.toString(),
+      deliveryPartner: (json['deliveryPartner'] ?? json['delivery_partner'] ?? json['courierPartner'])?.toString(),
+      trackingId: (json['trackingId'] ?? json['tracking_id'] ?? json['courierTrackingId'])?.toString(),
+      deliveryStatus: (json['deliveryStatus'] ?? json['delivery_status'])?.toString(),
+      deliveryBoyName: (json['deliveryBoyName'] ?? json['delivery_boy_name'] ?? json['riderName'])?.toString(),
+      deliveryBoyPhone: (json['deliveryBoyPhone'] ?? json['delivery_boy_phone'] ?? json['riderPhone'])?.toString(),
+      deliveryBoyLat: (json['deliveryBoyLat'] ?? json['delivery_boy_lat'] ?? json['riderLat'] as num?)?.toDouble(),
+      deliveryBoyLng: (json['deliveryBoyLng'] ?? json['delivery_boy_lng'] ?? json['riderLng'] as num?)?.toDouble(),
+      estimatedDeliveryTime: (json['estimatedDeliveryTime'] ?? json['estimated_delivery_time'] ?? json['eta'])?.toString(),
+      dispatchApiUrl: (json['dispatchApiUrl'] ??
+              json['dispatch_api_url'] ??
+              json['trackingUrl'] ??
+              json['tracking_url'] ??
+              json['trackingLink'] ??
+              json['tracking_link'] ??
+              json['uberTrackingUrl'] ??
+              json['uber_tracking_url'] ??
+              json['trackingPageUrl'] ??
+              json['tracking_page_url'])
+          ?.toString(),
+      createdAt: rawCreatedAt != null ? DateTime.tryParse(rawCreatedAt.toString()) ?? DateTime.now() : DateTime.now(),
+      updatedAt: rawUpdatedAt != null ? DateTime.tryParse(rawUpdatedAt.toString()) ?? DateTime.now() : DateTime.now(),
+      items: (json['items'] ?? json['orderItems'] ?? json['order_items'] as List?)
+              ?.map((e) => OrderItem.fromJson(Map<String, dynamic>.from(e as Map)))
+              .toList() ??
+          [],
     );
   }
 
   Map<String, dynamic> toJson() => {
     'orderId': orderId,
+    'order_id': orderId,
     'customerId': customerId,
+    'customer_id': customerId,
+    'businessId': shopId,
+    'business_id': shopId,
     'shopId': shopId,
+    'shop_id': shopId,
     'sellerUserId': sellerUserId,
     'status': status,
+    'orderStatus': status,
     'subtotal': subtotal,
-    'customerNote': customerNote,
-    'deliveryAddress': deliveryAddress,
+    'fulfillmentType': fulfillmentType,
+    'fulfillment_type': fulfillmentType,
+    'deliveryFee': deliveryFee,
+    'delivery_fee': deliveryFee,
+    if (customerNote != null) 'customerNote': customerNote,
+    if (customerNote != null) 'customer_note': customerNote,
+    if (deliveryAddress != null) 'deliveryAddress': deliveryAddress,
+    if (deliveryAddress != null) 'delivery_address': deliveryAddress,
+    if (deliveryPartner != null) 'deliveryPartner': deliveryPartner,
+    if (deliveryPartner != null) 'delivery_partner': deliveryPartner,
+    if (trackingId != null) 'trackingId': trackingId,
+    if (trackingId != null) 'tracking_id': trackingId,
+    if (deliveryStatus != null) 'deliveryStatus': deliveryStatus,
+    if (deliveryStatus != null) 'delivery_status': deliveryStatus,
+    if (deliveryBoyName != null) 'deliveryBoyName': deliveryBoyName,
+    if (deliveryBoyPhone != null) 'deliveryBoyPhone': deliveryBoyPhone,
+    if (estimatedDeliveryTime != null) 'estimatedDeliveryTime': estimatedDeliveryTime,
+    if (dispatchApiUrl != null) 'dispatchApiUrl': dispatchApiUrl,
+    if (dispatchApiUrl != null) 'dispatch_api_url': dispatchApiUrl,
+    if (dispatchApiUrl != null) 'trackingUrl': dispatchApiUrl,
+    if (dispatchApiUrl != null) 'tracking_url': dispatchApiUrl,
     'createdAt': createdAt.toIso8601String(),
     'updatedAt': updatedAt.toIso8601String(),
     'items': items.map((e) => e.toJson()).toList(),
@@ -76,12 +187,12 @@ class OrderItem {
 
   factory OrderItem.fromJson(Map<String, dynamic> json) {
     return OrderItem(
-      productId: json['productId']?.toString() ?? '',
-      productName: json['productNameSnapshot'] ?? json['productName'] ?? '',
-      imageUrl: json['imageSnapshot'] ?? json['imageUrl'],
-      price: (json['priceSnapshot'] as num?)?.toDouble() ?? (json['price'] as num?)?.toDouble() ?? 0.0,
-      quantity: json['quantity'] ?? 0,
-      totalPrice: (json['totalPrice'] as num?)?.toDouble() ?? 0.0,
+      productId: (json['productId'] ?? json['product_id'] ?? json['id'])?.toString() ?? '',
+      productName: (json['productNameSnapshot'] ?? json['productName'] ?? json['product_name'] ?? json['name'])?.toString() ?? '',
+      imageUrl: (json['imageSnapshot'] ?? json['imageUrl'] ?? json['image_url'] ?? json['image'])?.toString(),
+      price: (json['priceSnapshot'] ?? json['price'] as num?)?.toDouble() ?? 0.0,
+      quantity: (json['quantity'] as num?)?.toInt() ?? 1,
+      totalPrice: (json['totalPrice'] ?? json['total_price'] ?? json['total'] as num?)?.toDouble() ?? 0.0,
     );
   }
 

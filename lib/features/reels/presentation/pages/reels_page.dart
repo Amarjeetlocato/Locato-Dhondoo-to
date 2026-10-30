@@ -10,6 +10,7 @@ import 'package:locato/features/shop/presentation/controllers/shop_provider.dart
 import 'package:locato/l10n/app_localizations.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/config/environment_config.dart';
+import 'package:locato/core/utils/seo_helper.dart';
 
 // REFRESH
 class ReelsPage extends ConsumerStatefulWidget {
@@ -63,6 +64,12 @@ class _ReelsPageState extends ConsumerState<ReelsPage> {
 
   @override
   Widget build(BuildContext context) {
+    SeoHelper.updateMetadata(
+      title: 'Video Reels & Local Promotions',
+      description: 'Watch short video reels and promotional clips from local businesses on Dhondoo To.',
+      canonicalPath: widget.initialReelId != null ? '/reel/${widget.initialReelId}' : '/reels',
+    );
+
     final reelsAsync = ref.watch(reelsControllerProvider);
     final l10n = context.l10n;
     final theme = Theme.of(context);

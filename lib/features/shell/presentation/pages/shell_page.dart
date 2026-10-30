@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/chat/presentation/controllers/chat_provider.dart';
+import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/l10n/app_localizations.dart';
 
 class ShellPage extends ConsumerStatefulWidget {
@@ -29,6 +31,13 @@ class _ShellPageState extends ConsumerState<ShellPage> {
   }
 
   void _onDestinationSelected(int index) {
+    // Check auth for protected tabs (Chat = index 2, Profile = index 3)
+    if (index == 2 || index == 3) {
+      if (!ModularLogic.checkAuthOrLogin(context, ref)) {
+        return;
+      }
+    }
+
     // Detect double tap on Explore (index 0)
     if (index == 0 && widget.navigationShell.currentIndex == 0) {
       final now = DateTime.now();

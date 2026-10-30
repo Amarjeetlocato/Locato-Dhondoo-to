@@ -7,6 +7,7 @@ import 'package:locato/core/router/route_names.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/core/services/theme_provider.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:locato/core/widgets/modular_components.dart';
 import 'calculator_widget.dart';
 
 class CalculatorState {
@@ -220,6 +221,8 @@ class _AccessibilityActionMenuState extends ConsumerState<AccessibilityActionMen
         'icon': currentStatus == 'OPEN' ? Icons.store_sharp : Icons.storefront, 
         'color': currentStatus == 'OPEN' ? Colors.red : Colors.green, 
         'onTap': () {
+          if (!ModularLogic.checkAuthOrLogin(context, ref)) return;
+          if (!ModularLogic.validateShopOwnership(context, ref)) return;
           if (shopId != null) {
             final newStatus = currentStatus == 'OPEN' ? 'CLOSED' : 'OPEN';
             ref.read(shopManagementControllerProvider.notifier).updateShopStatus(shopId, newStatus);
@@ -227,18 +230,36 @@ class _AccessibilityActionMenuState extends ConsumerState<AccessibilityActionMen
           _toggle();
         }
       },
-      {'label': l10n.addProduct, 'icon': Icons.add_shopping_cart, 'color': Colors.blue, 'onTap': () {
-        context.push('${AppRoutes.account}/${AppRoutes.addProduct}');
-        _toggle();
-      }},
-      {'label': l10n.toggleTheme, 'icon': Icons.brightness_6, 'color': Colors.purple, 'onTap': () { 
-        ref.read(themeProvider.notifier).toggleTheme();
-        _toggle(); 
-      }},
-      {'label': l10n.orders, 'icon': Icons.list_alt, 'color': Colors.orange, 'onTap': () {
-        context.push(AppRoutes.orders);
-        _toggle();
-      }},
+      {
+        'label': l10n.addProduct, 
+        'icon': Icons.add_shopping_cart, 
+        'color': Colors.blue, 
+        'onTap': () {
+          if (!ModularLogic.checkAuthOrLogin(context, ref)) return;
+          if (!ModularLogic.validateShopOwnership(context, ref)) return;
+          context.push('${AppRoutes.account}/${AppRoutes.addProduct}');
+          _toggle();
+        }
+      },
+      {
+        'label': l10n.toggleTheme, 
+        'icon': Icons.brightness_6, 
+        'color': Colors.purple, 
+        'onTap': () { 
+          ref.read(themeProvider.notifier).toggleTheme();
+          _toggle(); 
+        }
+      },
+      {
+        'label': l10n.orders, 
+        'icon': Icons.list_alt, 
+        'color': Colors.orange, 
+        'onTap': () {
+          if (!ModularLogic.checkAuthOrLogin(context, ref)) return;
+          context.push(AppRoutes.orders);
+          _toggle();
+        }
+      },
       {'label': (l10n as dynamic).calculator ?? 'Calculator', 'icon': Icons.calculate, 'color': Colors.teal, 'onTap': () {
         _toggle();
         _openCalculator();

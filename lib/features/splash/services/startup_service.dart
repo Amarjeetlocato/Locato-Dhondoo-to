@@ -30,12 +30,14 @@ class StartupService {
       // For now, we assume if it exists we check the auth provider
     }
 
-    // 3. Permissions
+    // 3. Permissions (Non-blocking with 2s timeout)
     onStatusChange("Checking Permissions...");
-    await [
-      Permission.location,
-      Permission.notification,
-    ].request();
+    try {
+      await [
+        Permission.location,
+        Permission.notification,
+      ].request().timeout(const Duration(seconds: 2));
+    } catch (_) {}
 
     // 4. App Version & Info
     onStatusChange("Loading System Data...");

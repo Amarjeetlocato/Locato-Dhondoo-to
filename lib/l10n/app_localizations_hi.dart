@@ -1848,4 +1848,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get calculator => 'कैलकुलेटर';
+
+  @override
+  String get fullName => 'पूरा नाम';
 }

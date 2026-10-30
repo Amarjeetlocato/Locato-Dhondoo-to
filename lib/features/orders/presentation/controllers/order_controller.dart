@@ -15,39 +15,77 @@ class OrderController extends AsyncNotifier<List<Order>> {
 
   @override
   FutureOr<List<Order>> build() async {
-    final user = ref.watch(isLoggedInProvider) ? ref.watch(authControllerProvider).value : null;
-    if (user == null || user.id == null) {
-      return [];
-    }
+    final isLoggedIn = ref.watch(isLoggedInProvider);
+    if (!isLoggedIn) return [];
 
-    String resolvedId = user.id!;
+    final user = ref.watch(authControllerProvider).value;
+    if (user == null || user.userId == null || user.userId!.isEmpty) return [];
 
-    // If this is for shop orders, we need the actual shopId, not the userId
-    if (idParamName == 'shopId') {
+    final String userId = user.userId!;
+    List<String> targetIds = [userId];
+
+    if (idParamName == 'shopId' || idParamName == 'businessId') {
       final userChannel = ref.watch(userChannelControllerProvider).value;
-      if (userChannel == null) {
-        debugPrint('⚠️ [ORDER CTRL] ShopOrders requested but userChannel is null');
-        return [];
-      }
-      resolvedId = (userChannel['shopId'] ?? userChannel['id'] ?? '').toString();
-      debugPrint('📦 [ORDER CTRL] Resolved ShopId: $resolvedId');
-      if (resolvedId.isEmpty) return [];
-    } else {
-      debugPrint('👤 [ORDER CTRL] Resolved CustomerId: $resolvedId');
+      final dashboard = ref.watch(shopkeeperDashboardControllerProvider).value;
+
+      final bId1 = (userChannel?['businessId'] ?? userChannel?['shopId'] ?? userChannel?['id'])?.toString();
+      final bId2 = (dashboard?['businessId'] ?? dashboard?['shopId'] ?? dashboard?['id'])?.toString();
+
+      if (bId1 != null && bId1.isNotEmpty && bId1 != 'null') targetIds.add(bId1);
+      if (bId2 != null && bId2.isNotEmpty && bId2 != 'null') targetIds.add(bId2);
+
+      targetIds = targetIds.toSet().toList();
     }
 
     final timer = Timer.periodic(const Duration(seconds: 15), (_) => fetchOrders(isBackground: true));
     ref.onDispose(() => timer.cancel());
 
-    return _fetch(resolvedId);
+    return _fetchAll(targetIds);
+  }
+
+  Future<List<Order>> _fetchAll(List<String> targetIds) async {
+    final List<Order> allOrders = [];
+    for (final id in targetIds) {
+      if (id.isEmpty || id == 'null') continue;
+      final fetched = await _fetch(id);
+      allOrders.addAll(fetched);
+    }
+    final Map<String, Order> uniqueMap = {};
+    for (final order in allOrders) {
+      uniqueMap[order.orderId] = order;
+    }
+    final result = uniqueMap.values.toList();
+    result.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return result;
   }
 
   Future<List<Order>> _fetch(String targetId) async {
     final dio = ref.watch(dioProvider);
-    final response = await dio.get(
-      endpoint,
-      queryParameters: {idParamName: targetId},
-    );
+    Response response;
+    try {
+      response = await dio.get(
+        endpoint,
+        queryParameters: {idParamName: targetId},
+      );
+    } on DioException catch (e) {
+      debugPrint('⚠️ [ORDER CTRL] Fetch failed on $endpoint (${e.response?.statusCode}): ${e.message}');
+      if ((idParamName == 'businessId' || idParamName == 'shopId') && (e.response?.statusCode == 500 || e.response?.statusCode == 404)) {
+        try {
+          final altParam = idParamName == 'businessId' ? 'shopId' : 'businessId';
+          response = await dio.get(
+            endpoint,
+            queryParameters: {altParam: targetId},
+          );
+        } catch (_) {
+          return [];
+        }
+      } else {
+        return [];
+      }
+    } catch (e) {
+      debugPrint('⚠️ [ORDER CTRL] General error fetching orders: $e');
+      return [];
+    }
     
     final dynamic responseData = response.data;
     List data = [];
@@ -56,6 +94,8 @@ class OrderController extends AsyncNotifier<List<Order>> {
       data = responseData;
     } else if (responseData is Map && responseData['data'] is List) {
       data = responseData['data'];
+    } else if (responseData is Map && responseData['orders'] is List) {
+      data = responseData['orders'];
     }
     
     final orders = data.map((e) => Order.fromJson(Map<String, dynamic>.from(e as Map))).toList();
@@ -69,38 +109,70 @@ class OrderController extends AsyncNotifier<List<Order>> {
     }
     state = await AsyncValue.guard(() async {
       final user = ref.read(authControllerProvider).value;
-      if (user == null || user.id == null) return [];
+      if (user == null || user.userId == null) return [];
       
-      String resolvedId = user.id!;
-      if (idParamName == 'shopId') {
+      final String userId = user.userId!;
+      List<String> targetIds = [userId];
+
+      if (idParamName == 'shopId' || idParamName == 'businessId') {
         final userChannel = ref.read(userChannelControllerProvider).value;
-        resolvedId = (userChannel?['shopId'] ?? userChannel?['id'] ?? '').toString();
-        if (resolvedId.isEmpty) return [];
+        final dashboard = ref.read(shopkeeperDashboardControllerProvider).value;
+
+        final bId1 = (userChannel?['businessId'] ?? userChannel?['shopId'] ?? userChannel?['id'])?.toString();
+        final bId2 = (dashboard?['businessId'] ?? dashboard?['shopId'] ?? dashboard?['id'])?.toString();
+
+        if (bId1 != null && bId1.isNotEmpty && bId1 != 'null') targetIds.add(bId1);
+        if (bId2 != null && bId2.isNotEmpty && bId2 != 'null') targetIds.add(bId2);
+
+        targetIds = targetIds.toSet().toList();
       }
-      
-      return _fetch(resolvedId);
+
+      return _fetchAll(targetIds);
     });
   }
 
-  Future<void> updateOrderStatus(String orderId, String status, {String? shopId}) async {
+  Future<void> updateOrderStatus(
+    String orderId,
+    String status, {
+    String? shopId,
+    String? dispatchApiUrl,
+    String? deliveryPartner,
+    String? trackingId,
+  }) async {
     try {
       String? targetShopId = shopId;
       
-      if (targetShopId == null && idParamName == 'shopId') {
+      if (targetShopId == null && (idParamName == 'shopId' || idParamName == 'businessId')) {
         final userChannel = ref.read(userChannelControllerProvider).value;
-        targetShopId = (userChannel?['shopId'] ?? userChannel?['id']).toString();
+        final dashboard = ref.read(shopkeeperDashboardControllerProvider).value;
+        targetShopId = (userChannel?['shopId'] ?? userChannel?['id'] ?? dashboard?['shopId'] ?? dashboard?['businessId']).toString();
       }
       
-      if (targetShopId == null || targetShopId == 'null') {
+      if (targetShopId == null || targetShopId == 'null' || targetShopId.isEmpty) {
         throw Exception('shopId is required to update order status');
       }
 
+      final payload = <String, dynamic>{
+        'status': status,
+        if (dispatchApiUrl != null && dispatchApiUrl.isNotEmpty) 'dispatchApiUrl': dispatchApiUrl,
+        if (deliveryPartner != null && deliveryPartner.isNotEmpty) 'deliveryPartner': deliveryPartner,
+        if (trackingId != null && trackingId.isNotEmpty) 'trackingId': trackingId,
+      };
+
       final dio = ref.read(dioProvider);
-      await dio.put(
-        '/api/orders/shop/orders/status/$orderId', 
-        data: { 'status': status },
-        queryParameters: {'shopId': targetShopId},
-      );
+      try {
+        await dio.put(
+          '/api/orders/shop/orders/status/$orderId',
+          data: payload,
+          queryParameters: {'shopId': targetShopId},
+        );
+      } catch (_) {
+        await dio.put(
+          '/api/orders/business/orders/status/$orderId',
+          data: payload,
+          queryParameters: {'businessId': targetShopId, 'shopId': targetShopId},
+        );
+      }
       await fetchOrders(isBackground: true);
     } catch (e) {
       rethrow;
@@ -110,6 +182,30 @@ class OrderController extends AsyncNotifier<List<Order>> {
   Future<void> cancelOrder(String orderId, {String? shopId}) async {
     await updateOrderStatus(orderId, 'CANCELLED', shopId: shopId);
   }
+
+  Future<void> cancelCourier(String orderId, String shopId) async {
+    final dio = ref.read(dioProvider);
+    try {
+      await dio.post(
+        '/api/orders/$orderId/cancel-parcel',
+        queryParameters: {'businessId': shopId, 'shopId': shopId},
+      );
+    } catch (_) {
+      try {
+        await dio.post(
+          '/api/orders/$orderId/cancel-dispatch',
+          queryParameters: {'businessId': shopId, 'shopId': shopId},
+        );
+      } catch (_) {
+        await dio.put(
+          '/api/orders/business/orders/status/$orderId',
+          data: {'status': 'ACCEPTED', 'deliveryPartner': null, 'dispatchApiUrl': null, 'trackingId': null},
+          queryParameters: {'businessId': shopId, 'shopId': shopId},
+        );
+      }
+    }
+    await fetchOrders(isBackground: true);
+  }
 }
 
 final customerOrdersProvider = AsyncNotifierProvider<OrderController, List<Order>>(() {
@@ -117,13 +213,13 @@ final customerOrdersProvider = AsyncNotifierProvider<OrderController, List<Order
 });
 
 final shopOrdersProvider = AsyncNotifierProvider<OrderController, List<Order>>(() {
-  return OrderController('/api/orders/shop/orders', 'shopId');
+  return OrderController('/api/orders/business/orders', 'businessId');
 });
 
 final orderActionProvider = Provider((ref) {
   final dio = ref.watch(dioProvider);
   final user = ref.watch(authControllerProvider).value;
-  return OrderActions(dio, ref, user?.id);
+  return OrderActions(dio, ref, user?.userId);
 });
 
 class OrderActions {
@@ -133,33 +229,42 @@ class OrderActions {
 
   OrderActions(this._dio, this._ref, this._userId);
 
-  Future<List<Order>> placeOrder({
-    required List<Map<String, dynamic>> items,
-    required String deliveryAddress,
-    String? customerNote,
-  }) async {
-    if (_userId == null) throw Exception('User not logged in');
-
-    final response = await _dio.post(
-      '/api/orders/place', 
-      data: {
-        'items': items,
-        'deliveryAddress': deliveryAddress,
-        'customerNote': customerNote,
-      },
-      queryParameters: {'customerId': _userId},
-    );
-
-    final dynamic responseData = response.data;
+  List<Order> _parseOrdersResponse(dynamic responseData) {
     List data = [];
-    
     if (responseData is List) {
       data = responseData;
     } else if (responseData is Map && responseData['data'] is List) {
       data = responseData['data'];
+    } else if (responseData is Map && responseData['orders'] is List) {
+      data = responseData['orders'];
+    } else if (responseData is Map) {
+      return [Order.fromJson(Map<String, dynamic>.from(responseData))];
     }
-    
-    final orders = data.map((e) => Order.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+    return data.map((e) => Order.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+  }
+
+  Future<List<Order>> placeOrder({
+    required String deliveryAddress,
+    String? customerNote,
+    double? latitude,
+    double? longitude,
+  }) async {
+    if (_userId == null) throw Exception('User not logged in');
+
+    final payload = {
+      'deliveryAddress': deliveryAddress,
+      'customerNote': customerNote ?? '',
+      if (latitude != null) 'customerLat': latitude,
+      if (longitude != null) 'customerLng': longitude,
+    };
+
+    final response = await _dio.post(
+      '/api/orders/place', 
+      data: payload,
+      queryParameters: {'customerId': _userId},
+    );
+
+    final orders = _parseOrdersResponse(response.data);
 
     _ref.read(customerOrdersProvider.notifier).fetchOrders(isBackground: true);
     _ref.read(shopOrdersProvider.notifier).fetchOrders(isBackground: true);
@@ -173,6 +278,7 @@ class OrderActions {
       queryParameters: {
         'customerId': _userId,
         if (shopId != null) 'shopId': shopId,
+        if (shopId != null) 'businessId': shopId,
       },
     );
     
@@ -188,7 +294,7 @@ class OrderActions {
     await _dio.put(
       '/api/orders/shop/orders/status/$orderId', 
       data: {'status': status},
-      queryParameters: {'shopId': shopId},
+      queryParameters: {'shopId': shopId, 'businessId': shopId},
     );
     _ref.read(customerOrdersProvider.notifier).fetchOrders(isBackground: true);
     _ref.read(shopOrdersProvider.notifier).fetchOrders(isBackground: true);

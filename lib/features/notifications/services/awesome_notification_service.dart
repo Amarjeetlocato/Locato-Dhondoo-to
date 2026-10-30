@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +18,10 @@ class AwesomeNotificationService {
   AwesomeNotificationService(this._ref);
 
   Future<void> init() async {
+    if (kIsWeb) {
+      debugPrint('ℹ️ [Awesome] Skipping AwesomeNotifications initialization on Web.');
+      return;
+    }
     if (_ref == null) {
       debugPrint('⚠️ [Awesome] Cannot initialize listeners without Ref (Isolate state?)');
       return;
@@ -28,11 +33,11 @@ class AwesomeNotificationService {
           channelKey: 'chat_messages',
           channelName: 'Chat Messages',
           channelDescription: 'Notification channel for chat messages',
-          defaultColor: const Color(0xFF9D50BB),
+          defaultColor: const Color(0xFF1A237E),
           ledColor: Colors.white,
           importance: NotificationImportance.Max,
           channelShowBadge: true,
-          onlyAlertOnce: true,
+          onlyAlertOnce: false,
           playSound: true,
           criticalAlerts: true,
         ),
@@ -40,41 +45,51 @@ class AwesomeNotificationService {
           channelKey: 'orders',
           channelName: 'Orders',
           channelDescription: 'Notification channel for order updates',
-          defaultColor: const Color(0xFF9D50BB),
+          defaultColor: const Color(0xFF1A237E),
           ledColor: Colors.white,
-          importance: NotificationImportance.High,
+          importance: NotificationImportance.Max,
+          channelShowBadge: true,
+          playSound: true,
         ),
         NotificationChannel(
           channelKey: 'shop_updates',
           channelName: 'Shop Updates',
           channelDescription: 'Notification channel for shop activities',
-          defaultColor: const Color(0xFF9D50BB),
+          defaultColor: const Color(0xFF1A237E),
           ledColor: Colors.white,
-          importance: NotificationImportance.Default,
+          importance: NotificationImportance.Max,
+          channelShowBadge: true,
+          playSound: true,
         ),
         NotificationChannel(
           channelKey: 'product_updates',
           channelName: 'Product Updates',
           channelDescription: 'Notification channel for product updates',
-          defaultColor: const Color(0xFF9D50BB),
+          defaultColor: const Color(0xFF1A237E),
           ledColor: Colors.white,
-          importance: NotificationImportance.Default,
+          importance: NotificationImportance.Max,
+          channelShowBadge: true,
+          playSound: true,
         ),
         NotificationChannel(
           channelKey: 'service_updates',
           channelName: 'Service Updates',
           channelDescription: 'Notification channel for service updates',
-          defaultColor: const Color(0xFF9D50BB),
+          defaultColor: const Color(0xFF1A237E),
           ledColor: Colors.white,
-          importance: NotificationImportance.Default,
+          importance: NotificationImportance.Max,
+          channelShowBadge: true,
+          playSound: true,
         ),
         NotificationChannel(
           channelKey: 'reel_updates',
           channelName: 'Reel Updates',
           channelDescription: 'Notification channel for new reels',
-          defaultColor: const Color(0xFF9D50BB),
+          defaultColor: const Color(0xFF1A237E),
           ledColor: Colors.white,
-          importance: NotificationImportance.Low,
+          importance: NotificationImportance.High,
+          channelShowBadge: true,
+          playSound: true,
         ),
       ],
       debug: true,

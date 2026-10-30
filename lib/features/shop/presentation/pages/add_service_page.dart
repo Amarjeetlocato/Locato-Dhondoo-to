@@ -13,7 +13,10 @@ import 'package:locato/core/services/media_service.dart';
 import 'package:locato/core/widgets/form_components.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 
+import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/error/error_translator.dart';
+import 'package:locato/core/widgets/modular_components.dart';
+import 'package:locato/features/billing/presentation/pages/subscription_plans_page.dart';
 import 'package:locato/l10n/app_localizations.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 
@@ -138,7 +141,7 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
   Future<void> _save() async {
     final l10n = context.l10n;
     final shopData = ref.read(shopkeeperDashboardControllerProvider).value;
-    final shopId = shopData?['shopId']?.toString();
+    final shopId = (shopData?['shopId'] ?? shopData?['businessId'])?.toString();
 
     if (shopId == null) {
       setState(() => _backendError = l10n.createShopFirst);
@@ -176,7 +179,23 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
       Navigator.pop(context);
     } else {
       final error = ref.read(shopManagementControllerProvider).error;
-      setState(() => _backendError = error != null ? ErrorTranslator.translate(context, error.toString()) : l10n.failedToSaveService);
+      final errStr = error != null ? ErrorTranslator.translate(context, getDioError(error)) : l10n.failedToSaveService;
+      setState(() => _backendError = errStr);
+
+      if (errStr.toLowerCase().contains('limit') || errStr.toLowerCase().contains('subscription') || errStr.toLowerCase().contains('upgrade')) {
+        ModularLogic.showCustomSnackBar(
+          context: context,
+          message: errStr,
+          icon: Icons.workspace_premium,
+          iconColor: Colors.amber,
+          actionLabel: 'UPGRADE',
+          onActionPressed: () {
+            final currentShopData = shopData ?? {};
+            SubscriptionPlansModal.show(context, dashboard: currentShopData);
+          },
+          duration: const Duration(seconds: 8),
+        );
+      }
     }
   }
 

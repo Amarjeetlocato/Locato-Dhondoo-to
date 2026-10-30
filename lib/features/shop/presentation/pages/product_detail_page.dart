@@ -2,23 +2,19 @@ import 'package:locato/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:locato/core/router/route_helpers.dart';
-import '../controllers/shop_provider.dart';
+import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/chat/presentation/controllers/chat_provider.dart';
-import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
-import 'package:locato/features/shop/presentation/widgets/follow_button.dart';
 import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
-import '../widgets/content_media_preview.dart';
-import '../../../notifications/domain/entities/notification_type.dart';
-import '../widgets/discovery_components.dart';
-import '../widgets/detail_page_components.dart';
-import '../../../../core/widgets/modular_components.dart';
-import '../../../cart/presentation/controllers/cart_provider.dart';
-import '../../../social/domain/entities/review.dart';
-import '../../../social/domain/entities/report.dart';
-import '../../../social/presentation/widgets/report_bottom_sheet.dart';
-import '../../../social/presentation/controllers/social_controller.dart';
+import 'package:locato/features/shop/presentation/widgets/content_media_preview.dart';
+import 'package:locato/features/notifications/domain/entities/notification_type.dart';
+import 'package:locato/features/shop/presentation/widgets/discovery_components.dart';
+import 'package:locato/features/shop/presentation/widgets/detail_page_components.dart';
+import 'package:locato/core/widgets/modular_components.dart';
+import 'package:locato/features/cart/presentation/controllers/cart_provider.dart';
+import 'package:locato/features/social/domain/entities/review.dart';
+import 'package:locato/features/social/domain/entities/report.dart';
+import 'package:locato/features/social/presentation/widgets/report_bottom_sheet.dart';
+import 'package:locato/core/utils/seo_helper.dart';
 
 class ProductDetailPage extends ConsumerStatefulWidget {
   final Map<String, dynamic> product;
@@ -56,6 +52,26 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
   Widget build(BuildContext context) {
     final isDesktop = !kIsWeb && (defaultTargetPlatform == TargetPlatform.windows || defaultTargetPlatform == TargetPlatform.linux || defaultTargetPlatform == TargetPlatform.macOS) || MediaQuery.of(context).size.width > 900;
     
+    final name = (widget.product['name'] ?? widget.product['productName'] ?? 'Product').toString();
+    final desc = (widget.product['description'] ?? widget.product['productDescription'] ?? '').toString();
+    final price = (widget.product['price'] ?? widget.product['productPrice'] ?? 0.0) as num;
+    final imageUrl = (widget.product['imageUrl'] ?? widget.product['image'] ?? '').toString();
+    final productId = (widget.product['id'] ?? widget.product['productId'] ?? '').toString();
+
+    SeoHelper.updateMetadata(
+      title: name,
+      description: desc.isNotEmpty ? desc : 'Check out $name for ₹$price on Dhondoo To',
+      imageUrl: imageUrl,
+      canonicalPath: '/product/$productId',
+      jsonLd: SeoHelper.buildProductJsonLd(
+        name: name,
+        description: desc,
+        price: price.toDouble(),
+        imageUrl: imageUrl,
+        businessName: widget.product['shopName']?.toString(),
+      ),
+    );
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: const DetailAppBar(notificationType: NotificationType.PRODUCT),
@@ -116,7 +132,6 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
 
   Widget _buildMobileLayout() {
     final l10n = AppLocalizations.of(context)!;
-    final shopId = (widget.product['shopId'] ?? widget.product['shop']?['shopId'] ?? widget.product['channel']?['email'] ?? '').toString();
     final productId = (widget.product['id'] ?? widget.product['productId'] ?? '').toString();
 
     return SingleChildScrollView(
@@ -156,7 +171,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(isDesktop ? 12 : (compact ? 16 : 0)),
-            child: ContentMediaPreview(media: media, height: height, width: double.infinity, showVideoControls: isDesktop, autoPlayVideo: isDesktop),
+            child: ContentMediaPreview(media: media, height: height, width: double.infinity, showVideoControls: isDesktop, autoPlayVideo: isDesktop, placeholderAsset: 'assets/images/product.png'),
           ),
         ),
         if (showOverlay)
@@ -207,7 +222,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
   }
 
   Widget _buildProductInfoSection() {
-    final shopId = (widget.product['shopId'] ?? widget.product['shop']?['shopId'] ?? widget.product['channel']?['email'] ?? '').toString();
+    final shopId = (widget.product['businessId'] ?? widget.product['shopId'] ?? widget.product['shop']?['businessId'] ?? widget.product['shop']?['shopId'] ?? widget.product['channel']?['email'] ?? '').toString();
     
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
@@ -217,7 +232,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
 
   Widget _buildActionRow() {
     final l10n = AppLocalizations.of(context)!;
-    final shopId = (widget.product['shopId'] ?? widget.product['shop']?['shopId'] ?? widget.product['channel']?['email'] ?? '').toString();
+    final shopId = (widget.product['businessId'] ?? widget.product['shopId'] ?? widget.product['shop']?['businessId'] ?? widget.product['shop']?['shopId'] ?? widget.product['channel']?['email'] ?? '').toString();
     final productId = (widget.product['id'] ?? widget.product['productId'] ?? '').toString();
     final name = widget.product['name'] ?? l10n.product;
     final priceStr = widget.product['price']?.toString() ?? '0';
@@ -227,24 +242,20 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
     final quantity = cartItem?.quantity ?? 0;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 20.0),
+      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 12.0),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           _actionIconButton(Icons.rate_review_outlined, l10n.review, _scrollToReviews),
           _actionIconButton(Icons.chat_bubble_outline, l10n.chat, () async {
             if (_isNavigating) return;
 
-            final shopId = (widget.product['shopId'] ?? widget.product['shop']?['shopId'] ?? widget.product['channel']?['email'] ?? '').toString();
             final sellerUserId = widget.product['userId'] ?? widget.product['sellerId'];
             final shopName = widget.product['shopName'] ?? widget.product['shop']?['shopName'] ?? widget.product['shop']?['fullName'] ?? l10n.seller;
             
             if (shopId.isEmpty || shopId == 'null') return;
 
             setState(() => _isNavigating = true);
-
-            debugPrint('Product Id: $productId');
-            debugPrint('Opening conversation with seller for shop: $shopId');
 
             try {
               await ref.read(chatNavigationProvider).navigateToChat(
@@ -261,11 +272,9 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
               }
             }
           }),
-          const SizedBox(width: 8),
-          Expanded(child: _buildBigCartButton(productId, shopId, name, priceStr, quantity)),
-          const SizedBox(width: 8),
+          _buildCartActionButton(productId, shopId, name, priceStr, quantity),
           _actionIconButton(Icons.share_outlined, l10n.share, () => ModularLogic.share(context: context, title: name, price: priceStr)),
-          _actionIconButton(Icons.flag_outlined, l10n.report, () => ReportBottomSheet.show(context, ReportTargetType.PRODUCT, productId)),
+          _actionIconButton(Icons.flag_outlined, l10n.report, () => ReportBottomSheet.show(context, ref, ReportTargetType.PRODUCT, productId)),
         ],
       ),
     );
@@ -288,7 +297,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
     );
   }
 
-  Widget _buildBigCartButton(String productId, String shopId, String name, String priceStr, int quantity) {
+  Widget _buildCartActionButton(String productId, String shopId, String name, String priceStr, int quantity) {
     final l10n = AppLocalizations.of(context)!;
     final price = double.tryParse(priceStr) ?? 0.0;
     final imageUrl = (widget.product['media'] as List?)?.firstOrNull ?? widget.product['imageUrl'] ?? '';
@@ -297,74 +306,86 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
     final shopStatus = shopAsync.value?['status']?.toString().toUpperCase() ?? 'OPEN';
     final isClosed = shopStatus != 'OPEN' && shopStatus != 'AUTO';
 
-    if (isClosed) {
-      return Container(
-        height: 50,
-        decoration: BoxDecoration(
-          color: Colors.grey[300],
-          borderRadius: BorderRadius.circular(25),
-        ),
-        alignment: Alignment.center,
-        child: Text(l10n.closed.toUpperCase(), style: TextStyle(color: Colors.grey[600], fontWeight: FontWeight.bold)),
+    if (quantity == 0) {
+      return _actionIconButton(
+        Icons.add_shopping_cart_outlined, 
+        l10n.addToCart, 
+        isClosed 
+            ? () {
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.closed)));
+              }
+            : () => ModularLogic.addToCart(
+                context: context,
+                ref: ref,
+                productId: productId,
+                shopId: shopId,
+                name: name,
+                imageUrl: imageUrl,
+                price: price,
+              ),
       );
     }
 
-    if (quantity > 0) {
-      return Container(
-        height: 50,
+    final updatingSet = ref.watch(cartUpdatingItemsProvider);
+    final cartItems = ref.watch(cartControllerProvider).value ?? [];
+    final currentItem = cartItems.where((i) => i.productId == productId).firstOrNull;
+    final isUpdating = updatingSet.contains(productId) || (currentItem != null && updatingSet.contains(currentItem.id));
+
+    return Opacity(
+      opacity: isUpdating ? 0.6 : 1.0,
+      child: Container(
+        height: 42,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
         decoration: BoxDecoration(
-          color: Colors.black,
-          borderRadius: BorderRadius.circular(25),
+          color: isUpdating ? Colors.grey[800] : Colors.black,
+          borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
-              icon: const Icon(Icons.remove, color: Colors.white, size: 20),
-              onPressed: () {
-                final cartItems = ref.read(cartControllerProvider).value ?? [];
+              icon: Icon(Icons.remove, color: isUpdating ? Colors.grey : Colors.white, size: 18),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+              onPressed: isUpdating ? null : () {
                 final item = cartItems.where((i) => i.productId == productId).firstOrNull;
-                if (item != null) {
-                  ref.read(cartControllerProvider.notifier).updateQuantity(item.id.toString(), quantity - 1);
-                }
+                final itemId = item?.id ?? productId;
+                ref.read(cartControllerProvider.notifier).updateQuantity(
+                  itemId, 
+                  quantity - 1,
+                  productId: productId,
+                  shopId: shopId,
+                  productName: name,
+                  imageUrl: (widget.product['imageUrl'] ?? widget.product['image'] ?? '').toString(),
+                  price: double.tryParse(priceStr) ?? 0.0,
+                );
               },
             ),
-            Text('$quantity', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: isUpdating 
+                  ? const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  : Text('$quantity', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+            ),
             IconButton(
-              icon: const Icon(Icons.add, color: Colors.white, size: 20),
-              onPressed: () {
-                final cartItems = ref.read(cartControllerProvider).value ?? [];
+              icon: Icon(Icons.add, color: isUpdating ? Colors.grey : Colors.white, size: 18),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+              onPressed: isUpdating ? null : () {
                 final item = cartItems.where((i) => i.productId == productId).firstOrNull;
-                if (item != null) {
-                  ref.read(cartControllerProvider.notifier).updateQuantity(item.id.toString(), quantity + 1);
-                }
+                final itemId = item?.id ?? productId;
+                ref.read(cartControllerProvider.notifier).updateQuantity(
+                  itemId, 
+                  quantity + 1,
+                  productId: productId,
+                  shopId: shopId,
+                  productName: name,
+                  imageUrl: (widget.product['imageUrl'] ?? widget.product['image'] ?? '').toString(),
+                  price: double.tryParse(priceStr) ?? 0.0,
+                );
               },
             ),
           ],
-        ),
-      );
-    }
-
-    return InkWell(
-      onTap: () => ModularLogic.addToCart(
-        context: context,
-        ref: ref,
-        productId: productId,
-        shopId: shopId,
-        name: name,
-        imageUrl: imageUrl,
-        price: price,
-      ),
-      child: Container(
-        height: 50,
-        decoration: BoxDecoration(
-          color: Colors.black,
-          borderRadius: BorderRadius.circular(25),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          l10n.addToCart.toUpperCase(),
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, letterSpacing: 1),
         ),
       ),
     );

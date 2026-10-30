@@ -44,8 +44,8 @@ class ShopFollowController extends Notifier<ShopFollowState> {
     
     if (shopDetail != null) {
       // Return detail state immediately, but trigger a fresh status load
-      if (user != null && user.id != null) {
-        Future.microtask(() => loadStatus(user.id!));
+      if (user != null && user.userId != null) {
+        Future.microtask(() => loadStatus(user.userId!));
       }
       
       return ShopFollowState(
@@ -55,8 +55,8 @@ class ShopFollowController extends Notifier<ShopFollowState> {
     }
 
     // If detail not available yet, but user is logged in, load status
-    if (user != null && user.id != null) {
-      Future.microtask(() => loadStatus(user.id!));
+    if (user != null && user.userId != null) {
+      Future.microtask(() => loadStatus(user.userId!));
     }
 
     return ShopFollowState();

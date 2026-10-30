@@ -39,13 +39,24 @@ class CartItem {
 
   factory CartItem.fromJson(Map<String, dynamic> json) {
     return CartItem(
-      id: json['id']?.toString() ?? '',
+      id: json['cartId']?.toString() ?? json['id']?.toString() ?? '',
       productId: json['productId']?.toString() ?? '',
-      productName: json['productNameSnapshot'] ?? '',
-      shopId: json['shopId']?.toString() ?? '',
-      imageUrl: json['imageSnapshot'],
-      price: (json['priceSnapshot'] as num?)?.toDouble() ?? 0.0,
-      quantity: json['quantity'] ?? 1,
+      productName: json['productNameSnapshot'] ?? json['productName'] ?? '',
+      shopId: json['businessId']?.toString() ?? json['shopId']?.toString() ?? '',
+      imageUrl: json['imageSnapshot'] ?? json['imageUrl'],
+      price: (json['priceSnapshot'] as num?)?.toDouble() ?? (json['price'] as num?)?.toDouble() ?? 0.0,
+      quantity: (json['quantity'] as num?)?.toInt() ?? 1,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'productId': productId,
+    'productName': productName,
+    'businessId': shopId,
+    'shopId': shopId,
+    'imageUrl': imageUrl,
+    'price': price,
+    'quantity': quantity,
+  };
 }

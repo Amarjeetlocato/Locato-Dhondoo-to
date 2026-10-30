@@ -70,8 +70,12 @@ class FormMediaPicker extends StatelessWidget {
               shape: isCircle ? BoxShape.circle : BoxShape.rectangle,
               borderRadius: isCircle ? null : BorderRadius.circular(15),
               border: Border.all(color: isDark ? Colors.grey[800]! : Colors.grey[300]!, width: 1),
-              image: (url != null && !isVideo && url!.isNotEmpty) 
-                  ? DecorationImage(image: (url!.contains('assets/') ? AssetImage(url!) : NetworkImage(url!)) as ImageProvider, fit: BoxFit.cover)
+              image: (url != null && !isVideo && url!.trim().isNotEmpty && (url!.startsWith('http') || url!.startsWith('blob:') || url!.startsWith('data:') || url!.startsWith('file:') || url!.contains('assets/'))) 
+                  ? DecorationImage(
+                      image: (url!.contains('assets/') ? AssetImage(url!) : NetworkImage(url!)) as ImageProvider,
+                      fit: BoxFit.cover,
+                      onError: (_, __) {},
+                    )
                   : null,
             ),
             child: ClipRRect(

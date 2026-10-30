@@ -9,9 +9,9 @@ class AppNav {
     context.go(AppRoutes.explore);
   }
 
-  /// 🛍 Open shop detail
-  static void toExploreDetail(BuildContext context, dynamic shop) {
-    context.push('${AppRoutes.explore}/${AppRoutes.exploreDetail}', extra: shop);
+  /// 🛍 Open business detail
+  static void toExploreDetail(BuildContext context, dynamic business) {
+    context.push('${AppRoutes.explore}/${AppRoutes.exploreDetail}', extra: business);
   }
 
   /// 🎬 Open comments
@@ -24,14 +24,23 @@ class AppNav {
     context.push('${AppRoutes.chat}/detail', extra: data);
   }
 
-  /// 🏪 Open shop with tab
-  static void toShop(BuildContext context, String id, {String? tab}) {
-    final url = '${AppRoutes.shop}/$id?tab=${tab ?? ''}';
+  /// 🏪 Open business with tab
+  static void toBusiness(BuildContext context, String id, {String? tab}) {
+    final url = '/business/$id?tab=${tab ?? ''}';
     context.push(url);
   }
 
-  /// 🏪 Universal Shop Opener
+  /// 🏪 Universal Business Opener
+  static void openBusiness(BuildContext context, String businessId) {
+    toBusiness(context, businessId);
+  }
+
+  /// Alias for backward compatibility
   static void openShop(BuildContext context, String shopId) {
-    toShop(context, shopId);
+    openBusiness(context, shopId);
+  }
+
+  static void toShop(BuildContext context, String id, {String? tab}) {
+    toBusiness(context, id, tab: tab);
   }
 }

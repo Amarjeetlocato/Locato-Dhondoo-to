@@ -92,7 +92,7 @@ class _ChatListPageState extends ConsumerState<ChatListPage> {
                                   if (convo.messages.isNotEmpty) {
                                     final lastMsg = convo.messages.first;
                                     isLastMessageFromMe = lastMsg.senderId.toLowerCase() == currentUser?.email.toLowerCase() || 
-                                                         lastMsg.senderId.toLowerCase() == currentUser?.id?.toLowerCase();
+                                                         lastMsg.senderId.toLowerCase() == currentUser?.userId?.toLowerCase();
                                   }
 
                                   return _ConversationTile(

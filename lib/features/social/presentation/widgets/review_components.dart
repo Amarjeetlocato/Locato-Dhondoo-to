@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/entities/review.dart';
-import '../controllers/social_controller.dart';
+import 'package:locato/features/social/domain/entities/review.dart';
+import 'package:locato/features/social/presentation/controllers/social_controller.dart';
 import 'package:locato/core/widgets/common_circle_avatar.dart';
+import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/error/error_translator.dart';
-import '../../../../l10n/app_localizations.dart';
+import 'package:locato/l10n/app_localizations.dart';
 
 class ReviewListSection extends ConsumerWidget {
   final ReviewTargetType targetType;
@@ -74,7 +75,7 @@ class ReviewListSection extends ConsumerWidget {
           padding: const EdgeInsets.all(16.0),
           child: OutlinedButton(
             onPressed: () {
-              // Show review submission bottom sheet
+              if (!ModularLogic.checkAuthOrLogin(context, ref)) return;
               _showReviewSheet(context, ref);
             },
             child: Text(l10n.writeReview),

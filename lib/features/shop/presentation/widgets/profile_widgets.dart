@@ -1,7 +1,7 @@
 import 'package:locato/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:locato/core/widgets/common_circle_avatar.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
+import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 
 class ProfileBanner extends StatelessWidget {
   final String? bannerUrl;
@@ -64,8 +64,12 @@ class ProfileHeader extends StatelessWidget {
   final String? address;
   final String? description;
   final bool isOwner;
+  final bool isVerified;
+  final String? verificationVideoUrl;
+  final String? shopId;
   final VoidCallback? onLogoTap;
   final VoidCallback? onEditName;
+  final VoidCallback? onQrTap;
   final Widget? statusWidget;
   final Widget? actionWidget;
   final Widget? trailing;
@@ -83,8 +87,12 @@ class ProfileHeader extends StatelessWidget {
     this.address,
     this.description,
     this.isOwner = false,
+    this.isVerified = false,
+    this.verificationVideoUrl,
+    this.shopId,
     this.onLogoTap,
     this.onEditName,
+    this.onQrTap,
     this.statusWidget,
     this.actionWidget,
     this.trailing,
@@ -100,10 +108,40 @@ class ProfileHeader extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            GestureDetector(
-              onTap: onLogoTap,
-              // Force re-analyze
-              child: CommonCircleAvatar(logoUrl, radius: 40.0),
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                VerifiedBadgeAvatar(
+                  logoUrl: logoUrl,
+                  radius: 40.0,
+                  isVerified: isVerified,
+                  verificationVideoUrl: verificationVideoUrl,
+                  shopName: name,
+                  onLogoTap: onLogoTap,
+                  shopId: shopId,
+                ),
+                if (onQrTap != null)
+                  Positioned(
+                    right: -4,
+                    bottom: 0,
+                    child: InkWell(
+                      onTap: onQrTap,
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        padding: const EdgeInsets.all(5),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: theme.colorScheme.surface, width: 2),
+                          boxShadow: const [
+                            BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2))
+                          ],
+                        ),
+                        child: const Icon(Icons.qr_code_2, size: 16, color: Colors.white),
+                      ),
+                    ),
+                  ),
+              ],
             ),
             const SizedBox(width: 16),
             Expanded(

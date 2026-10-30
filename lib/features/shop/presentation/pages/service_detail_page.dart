@@ -2,11 +2,8 @@ import 'package:locato/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/chat/presentation/controllers/chat_provider.dart';
-import 'package:locato/features/shop/presentation/widgets/follow_button.dart';
 import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
 import 'package:locato/features/shop/presentation/widgets/content_media_preview.dart';
 import 'package:locato/features/notifications/domain/entities/notification_type.dart';
@@ -17,6 +14,7 @@ import 'package:locato/features/social/domain/entities/review.dart';
 import 'package:locato/features/social/domain/entities/report.dart';
 import 'package:locato/features/social/presentation/widgets/report_bottom_sheet.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:locato/core/utils/seo_helper.dart';
 
 class ServiceDetailPage extends ConsumerStatefulWidget {
   final Map<String, dynamic> service;
@@ -54,6 +52,26 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
   Widget build(BuildContext context) {
     final isDesktop = !kIsWeb && (defaultTargetPlatform == TargetPlatform.windows || defaultTargetPlatform == TargetPlatform.linux || defaultTargetPlatform == TargetPlatform.macOS) || MediaQuery.of(context).size.width > 900;
     
+    final name = (widget.service['name'] ?? widget.service['serviceName'] ?? 'Service').toString();
+    final desc = (widget.service['description'] ?? widget.service['serviceDescription'] ?? '').toString();
+    final price = (widget.service['price'] ?? 0.0) as num;
+    final imageUrl = (widget.service['imageUrl'] ?? widget.service['thumbnailUrl'] ?? '').toString();
+    final serviceId = (widget.service['id'] ?? widget.service['serviceId'] ?? '').toString();
+
+    SeoHelper.updateMetadata(
+      title: name,
+      description: desc.isNotEmpty ? desc : 'Book $name for ₹$price on Dhondoo To',
+      imageUrl: imageUrl,
+      canonicalPath: '/service/$serviceId',
+      jsonLd: SeoHelper.buildServiceJsonLd(
+        name: name,
+        description: desc,
+        price: price.toDouble(),
+        imageUrl: imageUrl,
+        businessName: widget.service['shopName']?.toString(),
+      ),
+    );
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: const DetailAppBar(notificationType: NotificationType.SERVICE),
@@ -63,7 +81,7 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
 
   Widget _buildDesktopLayout() {
     final l10n = AppLocalizations.of(context)!;
-    final shopId = (widget.service['shopId'] ?? widget.service['shop']?['shopId'] ?? widget.service['channel']?['email'] ?? '').toString();
+    final shopId = (widget.service['businessId'] ?? widget.service['shopId'] ?? widget.service['shop']?['businessId'] ?? widget.service['shop']?['shopId'] ?? widget.service['channel']?['email'] ?? '').toString();
     final serviceId = (widget.service['id'] ?? widget.service['serviceId'] ?? '').toString();
 
     return SingleChildScrollView(
@@ -166,7 +184,7 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(isDesktop ? 12 : (compact ? 16 : 24)),
-        child: ContentMediaPreview(media: media, height: height, width: double.infinity, showVideoControls: isDesktop, autoPlayVideo: isDesktop),
+        child: ContentMediaPreview(media: media, height: height, width: double.infinity, showVideoControls: isDesktop, autoPlayVideo: isDesktop, placeholderAsset: 'assets/images/service.png'),
       ),
     );
   }
@@ -190,7 +208,7 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
 
   Widget _buildActionRow() {
     final l10n = AppLocalizations.of(context)!;
-    final shopId = (widget.service['shopId'] ?? widget.service['shop']?['shopId'] ?? widget.service['channel']?['email'] ?? '').toString();
+    final shopId = (widget.service['businessId'] ?? widget.service['shopId'] ?? widget.service['shop']?['businessId'] ?? widget.service['shop']?['shopId'] ?? widget.service['channel']?['email'] ?? '').toString();
     final name = widget.service['serviceName'] ?? widget.service['name'] ?? l10n.services;
     final price = widget.service['price']?.toString() ?? '0';
 
@@ -204,37 +222,53 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
         spacing: 12,
         runSpacing: 12,
         children: [
-          ModularActionButton(icon: Icons.rate_review_outlined, label: l10n.reviews, onTap: _scrollToReviews, showLabel: false, backgroundColor: Colors.transparent),
-          ModularActionButton(icon: Icons.chat_bubble_outline, label: l10n.chat, onTap: () async {
-            if (_isNavigating) return;
+          ModularActionButton(
+            icon: Icons.rate_review_outlined, 
+            label: l10n.reviews, 
+            onTap: () {
+              if (!ModularLogic.checkAuthOrLogin(context, ref)) return;
+              _scrollToReviews();
+            }, 
+            showLabel: false, 
+            backgroundColor: Colors.transparent
+          ),
+          ModularActionButton(
+            icon: Icons.chat_bubble_outline, 
+            label: l10n.chat, 
+            showLabel: false,
+            backgroundColor: Colors.transparent,
+            onTap: () async {
+              if (!ModularLogic.checkAuthOrLogin(context, ref)) return;
+              if (_isNavigating) return;
 
-            final shopIdStr = (widget.service['shopId'] ?? widget.service['shop']?['shopId'] ?? widget.service['channel']?['email'] ?? shopId).toString();
-            final sellerUserId = widget.service['userId'] ?? widget.service['sellerId'];
-            final serviceId = (widget.service['id'] ?? widget.service['serviceId'] ?? '').toString();
-            final shopName = widget.service['shopName'] ?? widget.service['shop']?['shopName'] ?? widget.service['shop']?['fullName'] ?? l10n.seller;
+              final shopIdStr = (widget.service['shopId'] ?? widget.service['shop']?['shopId'] ?? widget.service['channel']?['email'] ?? shopId).toString();
+              final sellerUserId = widget.service['userId'] ?? widget.service['sellerId'];
+              final serviceId = (widget.service['id'] ?? widget.service['serviceId'] ?? '').toString();
+              final shopName = widget.service['shopName'] ?? widget.service['shop']?['shopName'] ?? widget.service['shop']?['fullName'] ?? l10n.seller;
 
-            if (shopIdStr.isEmpty || shopIdStr == 'null') return;
+              if (shopIdStr.isEmpty || shopIdStr == 'null') return;
 
-            setState(() => _isNavigating = true);
+              setState(() => _isNavigating = true);
 
-            debugPrint('Service Id: $serviceId');
-            debugPrint('Opening conversation with seller for shop: $shopIdStr');
+              debugPrint('Service Id: $serviceId');
+              debugPrint('Opening conversation with seller for shop: $shopIdStr');
 
-            try {
-              await ref.read(chatNavigationProvider).navigateToChat(
-                context: context,
-                shopId: shopIdStr,
-                sellerUserId: sellerUserId?.toString(),
-                displayName: shopName,
-                displayImage: '',
-                prefilledItem: widget.service,
-              );
-            } finally {
-              if (mounted) {
-                setState(() => _isNavigating = false);
+              try {
+                await ref.read(chatNavigationProvider).navigateToChat(
+                  context: context,
+                  shopId: shopIdStr,
+                  sellerUserId: sellerUserId?.toString(),
+                  displayName: shopName,
+                  displayImage: '',
+                  prefilledItem: widget.service,
+                );
+              } finally {
+                if (mounted) {
+                  setState(() => _isNavigating = false);
+                }
               }
-            }
-          }, isStadium: false),
+            },
+          ),
           ModularActionButton(
             icon: isClosed ? Icons.block : Icons.add_shopping_cart, 
             label: l10n.addToCart, 
@@ -254,7 +288,7 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
             foregroundColor: isClosed ? Colors.grey[600] : null,
           ),
           ModularActionButton(icon: Icons.share_outlined, label: l10n.share, onTap: () => ModularLogic.share(context: context, title: name, price: price), showLabel: false, backgroundColor: Colors.transparent),
-          ModularActionButton(icon: Icons.flag_outlined, label: l10n.report, onTap: () => ReportBottomSheet.show(context, ReportTargetType.SERVICE, (widget.service['id'] ?? widget.service['serviceId'] ?? '').toString()), isStadium: false),
+          ModularActionButton(icon: Icons.flag_outlined, label: l10n.report, onTap: () => ReportBottomSheet.show(context, ref, ReportTargetType.SERVICE, (widget.service['id'] ?? widget.service['serviceId'] ?? '').toString()), showLabel: false, backgroundColor: Colors.transparent),
         ],
       ),
     );
@@ -262,7 +296,7 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
 
   Widget _buildShopItemsSection() {
     final l10n = AppLocalizations.of(context)!;
-    final shopId = (widget.service['shopId'] ?? widget.service['shop']?['shopId'] ?? widget.service['channel']?['email'] ?? '').toString();
+    final shopId = (widget.service['businessId'] ?? widget.service['shopId'] ?? widget.service['shop']?['businessId'] ?? widget.service['shop']?['shopId'] ?? widget.service['channel']?['email'] ?? '').toString();
     final currentId = (widget.service['id'] ?? widget.service['serviceId'] ?? '').toString();
     final servicesAsync = ref.watch(nearbyServicesControllerProvider);
 

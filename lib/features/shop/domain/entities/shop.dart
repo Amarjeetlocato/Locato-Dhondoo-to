@@ -60,19 +60,23 @@ class Shop {
   });
 
   factory Shop.fromJson(Map<String, dynamic> json) {
+    final businessId = json['businessId']?.toString() ?? json['shopId']?.toString() ?? json['id']?.toString() ?? '';
+    final businessName = json['businessName']?.toString() ?? json['shopName']?.toString() ?? json['name']?.toString() ?? json['fullName']?.toString() ?? '';
+    final status = json['businessStatus']?.toString() ?? json['status']?.toString() ?? 'OPEN';
+
     return Shop(
-      id: json['id']?.toString() ?? json['shopId']?.toString() ?? '',
+      id: businessId,
       userId: json['userId']?.toString(),
       slug: json['slug']?.toString(),
-      name: json['name']?.toString() ?? json['shopName']?.toString() ?? json['fullName']?.toString() ?? '',
+      name: businessName,
       description: json['description']?.toString() ?? json['shopDescription']?.toString() ?? '',
       imageUrl: json['imageUrl']?.toString() ?? json['logoUrl']?.toString() ?? '',
       bannerUrl: json['bannerUrl']?.toString(),
       address: json['address']?.toString() ?? '',
       phone: json['phone']?.toString() ?? json['mobileNumber']?.toString(),
       rating: (json['rating'] ?? 0.0).toDouble(),
-      isOpen: json['isOpen'] ?? false,
-      status: json['status']?.toString() ?? 'OPEN',
+      isOpen: json['isOpen'] ?? (status == 'OPEN' || status == 'ACTIVE'),
+      status: status,
       activity: json['activity']?.toString() ?? 'ACTIVE',
       openingTime: json['openingTime']?.toString(),
       closingTime: json['closingTime']?.toString(),
@@ -82,7 +86,10 @@ class Shop {
       serviceCount: (json['serviceCount'] ?? json['totalServices'] ?? 0).toInt(),
       reelCount: (json['reelCount'] ?? json['totalReels'] ?? 0).toInt(),
       distanceKm: (json['distanceKm'] ?? json['distance'] ?? 0.0).toDouble(),
-      isVerified: json['isVerified'] ?? false,
+      isVerified: json['isVerified'] == true ||
+          json['verified'] == true ||
+          json['verificationStatus']?.toString().toUpperCase() == 'VERIFICATION_APPROVED' ||
+          json['verificationStatus']?.toString().toUpperCase() == 'APPROVED',
       isFollowing: json['isFollowing'] ?? false,
       originalLanguage: json['originalLanguage']?.toString(),
       englishName: json['englishName']?.toString(),
@@ -95,9 +102,12 @@ class Shop {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
+      'businessId': id,
+      'shopId': id,
       'userId': userId,
       'slug': slug,
       'name': name,
+      'businessName': name,
       'description': description,
       'imageUrl': imageUrl,
       'bannerUrl': bannerUrl,
@@ -106,6 +116,7 @@ class Shop {
       'rating': rating,
       'isOpen': isOpen,
       'status': status,
+      'businessStatus': status,
       'activity': activity,
       'openingTime': openingTime,
       'closingTime': closingTime,

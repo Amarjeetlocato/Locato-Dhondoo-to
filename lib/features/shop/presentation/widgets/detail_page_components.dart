@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'discovery_components.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
+import 'package:locato/features/cart/presentation/controllers/cart_provider.dart';
+import 'package:locato/features/notifications/presentation/providers/notifications_provider.dart';
 import '../../../notifications/domain/entities/notification_type.dart';
 import '../../../notifications/presentation/screens/notification_screen.dart';
 import 'package:locato/features/social/domain/entities/review.dart';
@@ -11,12 +13,24 @@ import 'package:locato/features/social/presentation/widgets/review_components.da
 
 import 'package:locato/core/l10n/l10n_extension.dart';
 
-class DetailAppBar extends StatelessWidget implements PreferredSizeWidget {
+class DetailAppBar extends ConsumerWidget implements PreferredSizeWidget {
   final NotificationType notificationType;
-  const DetailAppBar({super.key, required this.notificationType});
+  final String? title;
+
+  const DetailAppBar({
+    super.key, 
+    required this.notificationType,
+    this.title,
+  });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cartItems = ref.watch(cartControllerProvider).value ?? [];
+    final cartCount = cartItems.fold<int>(0, (sum, item) => sum + item.quantity);
+
+    final unreadCountAsync = ref.watch(unreadCountProvider);
+    final notificationCount = unreadCountAsync.value ?? 0;
+
     return AppBar(
       backgroundColor: Colors.white,
       foregroundColor: Colors.black,
@@ -29,11 +43,72 @@ class DetailAppBar extends StatelessWidget implements PreferredSizeWidget {
           }
         }
       ),
-      titleSpacing: 0,
-      title: const Padding(padding: EdgeInsets.only(right: 8.0), child: ModularSearchBar()),
+      title: title != null && title!.isNotEmpty 
+          ? Text(title!, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black))
+          : null,
       actions: [
-        IconButton(icon: const Icon(Icons.shopping_cart_outlined, size: 22), onPressed: () => context.push('/cart')),
-        IconButton(icon: const Icon(Icons.notifications_none_outlined, size: 22), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (c) => NotificationScreen(initialType: notificationType)))),
+        IconButton(
+          onPressed: () => context.push('/cart'),
+          icon: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              const Icon(Icons.shopping_cart_outlined, size: 22),
+              if (cartCount > 0)
+                Positioned(
+                  right: -5,
+                  top: -5,
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: const BoxDecoration(
+                      color: Colors.red,
+                      shape: BoxShape.circle,
+                    ),
+                    constraints: const BoxConstraints(minWidth: 14, minHeight: 14),
+                    child: Text(
+                      cartCount > 99 ? '99+' : '$cartCount',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 8,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        IconButton(
+          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (c) => NotificationScreen(initialType: notificationType))),
+          icon: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              const Icon(Icons.notifications_none_outlined, size: 22),
+              if (notificationCount > 0)
+                Positioned(
+                  right: -5,
+                  top: -5,
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: const BoxDecoration(
+                      color: Colors.red,
+                      shape: BoxShape.circle,
+                    ),
+                    constraints: const BoxConstraints(minWidth: 14, minHeight: 14),
+                    child: Text(
+                      notificationCount > 99 ? '99+' : '$notificationCount',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 8,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
         const SizedBox(width: 8),
       ],
     );

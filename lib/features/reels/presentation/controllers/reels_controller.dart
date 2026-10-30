@@ -20,10 +20,10 @@ class ReelsController extends AsyncNotifier<List<Reel>> {
         lat: pos?.latitude,
         lon: pos?.longitude,
         query: search,
-        userId: user?.id,
+        userId: user?.userId,
       ),
-      loading: () => repository.getReels(query: search, userId: user?.id),
-      error: (err, stack) => repository.getReels(query: search, userId: user?.id),
+      loading: () => repository.getReels(query: search, userId: user?.userId),
+      error: (err, stack) => repository.getReels(query: search, userId: user?.userId),
     );
 
     return reelsData.map((json) {

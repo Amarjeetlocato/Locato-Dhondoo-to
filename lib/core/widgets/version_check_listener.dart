@@ -38,11 +38,11 @@ class _VersionCheckListenerState extends State<VersionCheckListener> {
       final response = await dio.get('/version.json', queryParameters: {'t': DateTime.now().millisecondsSinceEpoch});
       if (response.statusCode == 200) {
         final data = response.data;
-        final serverVersion = data['version'];
-        final serverBuild = data['buildNumber'];
+        final serverVersion = data['version']?.toString();
+        final serverBuild = data['buildNumber']?.toString();
 
-        if (serverVersion != EnvironmentConfig.appVersion || 
-            serverBuild != EnvironmentConfig.buildNumber) {
+        if ((serverVersion != null && serverVersion != EnvironmentConfig.appVersion) || 
+            (serverBuild != null && serverBuild != EnvironmentConfig.buildNumber)) {
           setState(() => _newVersionAvailable = true);
           _timer?.cancel();
         }

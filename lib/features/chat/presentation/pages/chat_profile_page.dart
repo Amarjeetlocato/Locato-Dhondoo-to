@@ -26,13 +26,13 @@ class ChatProfilePage extends ConsumerWidget {
     final profileAsync = ref.watch(resolvedProfileProvider(userId));
 
     return profileAsync.when(
-      data: (profile) => _buildScaffold(context, profile),
+      data: (profile) => _buildScaffold(context, ref, profile),
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (err, _) => _buildScaffold(context, {'id': userId, 'name': name ?? userId, 'image': imageUrl ?? ''}),
+      error: (err, _) => _buildScaffold(context, ref, {'id': userId, 'name': name ?? userId, 'image': imageUrl ?? ''}),
     );
   }
 
-  Widget _buildScaffold(BuildContext context, Map<String, dynamic> profile) {
+  Widget _buildScaffold(BuildContext context, WidgetRef ref, Map<String, dynamic> profile) {
     final l10n = AppLocalizations.of(context)!;
     final displayName = profile['name'] ?? name ?? userId;
     final displayImage = profile['image'] ?? imageUrl ?? '';
@@ -201,7 +201,7 @@ class ChatProfilePage extends ConsumerWidget {
                     icon: Icons.report_problem_outlined,
                     title: l10n.reportUser,
                     color: Colors.red,
-                    onTap: () => ReportBottomSheet.show(context, ReportTargetType.USER, userId),
+                    onTap: () => ReportBottomSheet.show(context, ref, ReportTargetType.USER, userId),
                   ),
                   _buildSettingTile(
                     icon: Icons.delete_outline,

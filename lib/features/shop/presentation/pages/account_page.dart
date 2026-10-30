@@ -7,9 +7,8 @@ import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../auth/domain/entities/user.dart';
 import '../controllers/shop_provider.dart';
 import 'package:locato/core/widgets/modular_components.dart';
+import 'package:locato/features/shop/presentation/widgets/business_header.dart';
 import 'package:locato/features/shop/presentation/widgets/profile_widgets.dart';
-import 'package:locato/core/widgets/common_circle_avatar.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 
 import 'package:locato/core/services/media_service.dart';
 import 'package:locato/features/shop/domain/entities/customer_profile.dart';
@@ -249,16 +248,48 @@ class _AccountPageState extends ConsumerState<AccountPage> {
     final shopName = _clean(dashboard['shopName']) ?? (hasShop ? l10n.shops : '');
     final topName = hasShop ? shopName : (user?.fullName ?? l10n.profile);
     
-    final phone = _clean(dashboard['mobileNumber']) ?? _clean(dashboard['phone']) ?? user?.phone ?? '';
+    final phone = _clean(dashboard['mobileNumber']) ?? _clean(dashboard['phone']) ?? '';
     final address = _clean(dashboard['address']) ?? '';
-    final userName = user?.fullName ?? user?.username ?? '';
+    final userName = user?.fullName ?? '';
 
-    final logoUrl = customerProfile?.logoUrl ?? user?.imageUrl ?? dashboard['customerLogo'] ?? dashboard['logoUrl'] ?? dashboard['imageUrl'];
-    final bannerUrl = customerProfile?.bannerUrl ?? dashboard['customerBanner'] ?? dashboard['bannerUrl'];
+    String? firstNonEmpty(List<dynamic> candidates) {
+      for (final item in candidates) {
+        if (item != null) {
+          final str = item.toString().trim();
+          if (str.isNotEmpty && str != 'null') return str;
+        }
+      }
+      return null;
+    }
+
+    final logoUrl = firstNonEmpty([
+      customerProfile?.logoUrl,
+      dashboard['customerLogo'],
+      dashboard['logoUrl'],
+      dashboard['imageUrl'],
+    ]);
+
+    final bannerUrl = firstNonEmpty([
+      customerProfile?.bannerUrl,
+      dashboard['customerBanner'],
+      dashboard['bannerUrl'],
+    ]);
 
     void _validateAndPush(String route, {Object? extra}) {
       if (ModularLogic.validateShopOwnership(context, ref)) {
         context.push(route, extra: extra);
+      }
+    }
+
+    void _openOwnerShopTab(int tabIndex) {
+      if (!ModularLogic.validateShopOwnership(context, ref)) return;
+      final shopId = (dashboard['shopId'] ?? dashboard['businessId'])?.toString();
+      if (shopId != null && shopId.isNotEmpty) {
+        String tabQuery = 'reels';
+        if (tabIndex == 1) tabQuery = 'products';
+        if (tabIndex == 2) tabQuery = 'services';
+
+        context.push('/shop/$shopId?tab=$tabQuery');
       }
     }
 
@@ -276,82 +307,32 @@ class _AccountPageState extends ConsumerState<AccountPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ProfileBanner(
+                BusinessHeader(
+                  name: topName,
+                  logoUrl: logoUrl,
                   bannerUrl: bannerUrl,
-                  isOwner: true,
-                  onEdit: _updateBanner,
-                ),
-                const SizedBox(height: 16),
-                
-                // NEW CUSTOM HEADER
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    GestureDetector(
-                      onTap: () => _showLogoPreview(context, logoUrl),
-                      child: CommonCircleAvatar(logoUrl, radius: 45),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(topName, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                          if (hasShop && userName.isNotEmpty)
-                            Text(userName, style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.6), fontSize: 14)),
-                          const SizedBox(height: 4),
-                          if (phone.isNotEmpty)
-                            Row(
-                              children: [
-                                const Icon(Icons.phone_outlined, size: 14, color: Colors.grey),
-                                const SizedBox(width: 4),
-                                Text(phone, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-                              ],
-                            ),
-                          if (address.isNotEmpty)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 2),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Icon(Icons.location_on_outlined, size: 14, color: Colors.grey),
-                                  const SizedBox(width: 4),
-                                  Expanded(child: Text(address, style: const TextStyle(fontSize: 12, color: Colors.grey), maxLines: 2, overflow: TextOverflow.ellipsis)),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    if (hasShop)
-                      GestureDetector(
-                        onTap: () => context.pushNamed(
-                          'profile-qr',
-                          extra: {
-                            'name': topName,
-                            'shopId': dashboard['shopId'].toString(),
-                            'slug': dashboard['slug']?.toString() ?? dashboard['shopId']?.toString(),
-                            'logoUrl': logoUrl,
-                          },
-                        ),
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            border: Border.all(color: theme.colorScheme.onSurface, width: 3),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: QrImageView(
-                            data: dashboard['shopId'].toString(),
-                            version: QrVersions.auto,
-                            size: 70.0,
-                            padding: EdgeInsets.zero,
-                            eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: theme.colorScheme.onSurface),
-                            dataModuleStyle: QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: theme.colorScheme.onSurface),
-                          ),
-                        ),
-                      ),
-                  ],
+                  slug: dashboard['slug']?.toString(),
+                  phone: phone,
+                  address: address,
+                  isVerified: dashboard['isVerified'] == true ||
+                      dashboard['verified'] == true ||
+                      _clean(dashboard['verificationStatus'])?.toUpperCase() == 'VERIFICATION_APPROVED' ||
+                      _clean(dashboard['verificationStatus'])?.toUpperCase() == 'APPROVED',
+                  verificationVideoUrl: _clean(dashboard['verificationVideoUrl']),
+                  shopId: dashboard['shopId']?.toString(),
+                  onBannerTap: _updateBanner,
+                  onLogoTap: () => _showLogoPreview(context, logoUrl),
+                  onQrTap: hasShop
+                      ? () => context.pushNamed(
+                            'profile-qr',
+                            extra: {
+                              'name': topName,
+                              'shopId': dashboard['shopId'].toString(),
+                              'slug': dashboard['slug']?.toString() ?? dashboard['shopId']?.toString(),
+                              'logoUrl': logoUrl,
+                            },
+                          )
+                      : null,
                 ),
                 
                 const SizedBox(height: 16),
@@ -372,16 +353,13 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                       Expanded(
                         child: OutlinedButton(
                           onPressed: () {
-                            context.push(
-                              '${AppRoutes.account}/${AppRoutes.createShop}',
-                              extra: dashboard,
-                            );
+                            context.pushNamed(AppRoutes.manageBusiness);
                           },
                           style: OutlinedButton.styleFrom(
                             side: BorderSide(color: theme.colorScheme.onSurface.withValues(alpha: 0.1)),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                           ),
-                          child: Text(l10n.manageShop, style: TextStyle(color: theme.colorScheme.onSurface)),
+                          child: Text('Manage Business', style: TextStyle(color: theme.colorScheme.onSurface, fontWeight: FontWeight.bold)),
                         ),
                       ),
                     ],
@@ -395,7 +373,7 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                         side: BorderSide(color: theme.colorScheme.onSurface.withValues(alpha: 0.1)),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
-                      child: Text(l10n.createShop, style: TextStyle(color: theme.colorScheme.onSurface)),
+                      child: Text('Create Business', style: TextStyle(color: theme.colorScheme.onSurface, fontWeight: FontWeight.bold)),
                     ),
                   ),
 
@@ -414,10 +392,10 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                 ),
                 const SizedBox(height: 24),
                 const Divider(thickness: 1, color: Color(0xFFEEEEEE)),
-                ProfileMenuItem(icon: Icons.video_library_outlined, title: l10n.yourReels, onTap: () => _validateAndPush('${AppRoutes.account}/${AppRoutes.addReel}')),
+                ProfileMenuItem(icon: Icons.video_library_outlined, title: l10n.yourReels, onTap: () => _openOwnerShopTab(0)),
                 ProfileMenuItem(icon: Icons.shopping_bag_outlined, title: l10n.yourOrders, onTap: () => context.push(AppRoutes.orders)),
-                ProfileMenuItem(icon: Icons.inventory_2_outlined, title: l10n.yourProducts, onTap: () => _validateAndPush('${AppRoutes.account}/${AppRoutes.addProduct}')),
-                ProfileMenuItem(icon: Icons.build_circle_outlined, title: l10n.yourServices, onTap: () => _validateAndPush('${AppRoutes.account}/${AppRoutes.addService}')),
+                ProfileMenuItem(icon: Icons.inventory_2_outlined, title: l10n.yourProducts, onTap: () => _openOwnerShopTab(1)),
+                ProfileMenuItem(icon: Icons.build_circle_outlined, title: l10n.yourServices, onTap: () => _openOwnerShopTab(2)),
                 const SizedBox(height: 32),
               ],
             ),

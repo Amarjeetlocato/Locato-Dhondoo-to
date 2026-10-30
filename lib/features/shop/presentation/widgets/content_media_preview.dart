@@ -11,6 +11,7 @@ class ContentMediaPreview extends StatefulWidget {
   final bool autoPlayVideo;
   final bool showVideoControls;
   final bool startMuted;
+  final String placeholderAsset;
 
   const ContentMediaPreview({
     super.key,
@@ -21,6 +22,7 @@ class ContentMediaPreview extends StatefulWidget {
     this.autoPlayVideo = false,
     this.showVideoControls = false,
     this.startMuted = true,
+    this.placeholderAsset = 'assets/images/product.png',
   });
 
   @override
@@ -152,7 +154,7 @@ class _ContentMediaPreviewState extends State<ContentMediaPreview> {
               CommonNetworkImage(
                 imageUrl: isVideo ? _getVideoThumbnail(url) : _getCloudinaryImageUrl(url),
                 fit: widget.fit,
-                placeholderAsset: 'assets/images/default_logo.png',
+                placeholderAsset: widget.placeholderAsset,
               ),
               if (isVideo)
                 Center(

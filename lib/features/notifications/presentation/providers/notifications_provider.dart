@@ -15,8 +15,8 @@ final firebaseNotificationServiceProvider = Provider<FirebaseNotificationService
 
 final unreadCountProvider = FutureProvider<int>((ref) async {
   final user = await ref.watch(authControllerProvider.future);
-  if (user == null || user.id == null) return 0;
-  final result = await ref.watch(notificationRepositoryProvider).getUnreadCount(user.id!);
+  if (user == null || user.userId == null) return 0;
+  final result = await ref.watch(notificationRepositoryProvider).getUnreadCount(user.userId!);
   return result.unreadCount;
 });
 
@@ -31,18 +31,18 @@ class NotificationList extends AsyncNotifier<List<NotificationModel>> {
   @override
   FutureOr<List<NotificationModel>> build() async {
     final user = await ref.watch(authControllerProvider.future);
-    if (user == null || user.id == null) return [];
-    return ref.watch(notificationRepositoryProvider).getNotifications(user.id!, type: arg);
+    if (user == null || user.userId == null) return [];
+    return ref.watch(notificationRepositoryProvider).getNotifications(user.userId!, type: arg);
   }
 
   Future<void> fetchNextPage({int page = 0, int size = 20}) async {
     final user = await ref.read(authControllerProvider.future);
-    if (user == null || user.id == null) return;
+    if (user == null || user.userId == null) return;
 
     state = await AsyncValue.guard(() async {
       final List<NotificationModel> currentList = state.value ?? [];
       final List<NotificationModel> newList = await ref.read(notificationRepositoryProvider).getNotifications(
-        user.id!,
+        user.userId!,
         page: page,
         size: size,
         type: arg,
@@ -69,9 +69,9 @@ class NotificationList extends AsyncNotifier<List<NotificationModel>> {
 
   Future<void> markAllAsRead() async {
     final user = await ref.read(authControllerProvider.future);
-    if (user == null || user.id == null) return;
+    if (user == null || user.userId == null) return;
 
-    await ref.read(notificationRepositoryProvider).markAllAsRead(user.id!);
+    await ref.read(notificationRepositoryProvider).markAllAsRead(user.userId!);
     ref.invalidate(unreadCountProvider);
     
     if (state.hasValue) {
@@ -101,16 +101,16 @@ class NotificationPreferences extends AsyncNotifier<NotificationPreferenceModel>
   @override
   FutureOr<NotificationPreferenceModel> build() async {
     final user = await ref.watch(authControllerProvider.future);
-    if (user == null || user.id == null) throw Exception('User not logged in');
-    return ref.watch(notificationRepositoryProvider).getPreferences(user.id!);
+    if (user == null || user.userId == null) throw Exception('User not logged in');
+    return ref.watch(notificationRepositoryProvider).getPreferences(user.userId!);
   }
 
   Future<void> updatePreference(NotificationPreferenceModel preferences) async {
     final user = await ref.read(authControllerProvider.future);
-    if (user == null || user.id == null) return;
+    if (user == null || user.userId == null) return;
 
     state = await AsyncValue.guard(() async {
-      await ref.read(notificationRepositoryProvider).updatePreferences(user.id!, preferences);
+      await ref.read(notificationRepositoryProvider).updatePreferences(user.userId!, preferences);
       return preferences;
     });
   }
@@ -124,18 +124,18 @@ class ActivityLogs extends AsyncNotifier<List<ActivityLogModel>> {
   @override
   FutureOr<List<ActivityLogModel>> build() async {
     final user = await ref.watch(authControllerProvider.future);
-    if (user == null || user.id == null) return [];
-    return ref.watch(notificationRepositoryProvider).getActivityLogs(user.id!);
+    if (user == null || user.userId == null) return [];
+    return ref.watch(notificationRepositoryProvider).getActivityLogs(user.userId!);
   }
 
   Future<void> fetchNextPage({int page = 0, int size = 20}) async {
     final user = await ref.read(authControllerProvider.future);
-    if (user == null || user.id == null) return;
+    if (user == null || user.userId == null) return;
 
     state = await AsyncValue.guard(() async {
       final List<ActivityLogModel> currentList = state.value ?? [];
       final List<ActivityLogModel> newList = await ref.read(notificationRepositoryProvider).getActivityLogs(
-        user.id!,
+        user.userId!,
         page: page,
         size: size,
       );

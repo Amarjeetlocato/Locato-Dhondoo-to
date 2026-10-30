@@ -19,7 +19,6 @@ import 'package:locato/core/media/widgets/image_preview_screen.dart';
 import 'package:locato/core/media/widgets/video_preview_screen.dart';
 import 'package:locato/core/widgets/common_circle_avatar.dart';
 import '../../../../l10n/app_localizations.dart';
-import 'package:locato/core/l10n/l10n_extension.dart';
 
 class ChatDetailPage extends ConsumerStatefulWidget {
   final String conversationId;
@@ -234,7 +233,7 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
                       );
                     }
 
-                    final isolatedItems = _groupMessages(msgs, user?.id);
+                    final isolatedItems = _groupMessages(msgs, user?.userId);
 
                     return ListView.builder(
                       controller: _scrollController,
@@ -259,7 +258,7 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
                         
                         final msgItem = item as _MessageItem;
                         final m = msgItem.message;
-                        final isMe = (user != null) && (m.senderId == user.id || m.senderId == user.email);
+                        final isMe = (user != null) && (m.senderId == user.userId || m.senderId == user.email);
                         
                         final repliedMessage = m.replyToMessageId != null 
                             ? msgs.firstWhere((element) => element.id == m.replyToMessageId, orElse: () => ChatMessage(id: 'deleted', senderId: '', receiverId: '', content: l10n.messageDeleted, createdAt: DateTime.now()))

@@ -743,5 +743,6 @@
   "noSalesFoundDescription": "Sales will appear here once customers place orders.",
   "createShopToAccessAnalytics": "Create a shop to access analytics.",
   "filter": "Filter",
-  "calculator": "Calculator"
+  "calculator": "Calculator",
+  "fullName": "Full Name"
 }

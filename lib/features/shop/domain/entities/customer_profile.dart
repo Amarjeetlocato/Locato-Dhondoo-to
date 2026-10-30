@@ -1,6 +1,7 @@
 class CustomerProfile {
   final String? customerId;
   final String? userId;
+  final String? fullName;
   final String? username;
   final String? email;
   final String? logoUrl;
@@ -9,6 +10,7 @@ class CustomerProfile {
   CustomerProfile({
     this.customerId,
     this.userId,
+    this.fullName,
     this.username,
     this.email,
     this.logoUrl,
@@ -16,10 +18,12 @@ class CustomerProfile {
   });
 
   factory CustomerProfile.fromJson(Map<String, dynamic> json) {
+    final name = json['fullName']?.toString() ?? json['username']?.toString() ?? json['name']?.toString();
     return CustomerProfile(
       customerId: json['customerId']?.toString(),
       userId: json['userId']?.toString(),
-      username: json['username']?.toString(),
+      fullName: name,
+      username: name,
       email: json['email']?.toString(),
       logoUrl: json['logoUrl']?.toString(),
       bannerUrl: json['bannerUrl']?.toString(),
@@ -30,6 +34,7 @@ class CustomerProfile {
     return {
       if (customerId != null) 'customerId': customerId,
       if (userId != null) 'userId': userId,
+      if (fullName != null) 'fullName': fullName,
       if (username != null) 'username': username,
       if (email != null) 'email': email,
       if (logoUrl != null) 'logoUrl': logoUrl,
@@ -40,6 +45,7 @@ class CustomerProfile {
   CustomerProfile copyWith({
     String? customerId,
     String? userId,
+    String? fullName,
     String? username,
     String? email,
     String? logoUrl,
@@ -48,6 +54,7 @@ class CustomerProfile {
     return CustomerProfile(
       customerId: customerId ?? this.customerId,
       userId: userId ?? this.userId,
+      fullName: fullName ?? this.fullName,
       username: username ?? this.username,
       email: email ?? this.email,
       logoUrl: logoUrl ?? this.logoUrl,

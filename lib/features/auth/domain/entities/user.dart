@@ -1,81 +1,62 @@
 class User {
-  final String? id;
-  final String? username;
-  final String email;
-  final String fullName;
-  final String? phone;
-  final String? imageUrl;
+final String? userId;
+final String email;
+final String fullName;
+final bool verified;
 
-  const User({
-    this.id,
-    this.username,
-    required this.email,
-    required this.fullName,
-    this.phone,
-    this.imageUrl,
-  });
+const User({
+this.userId,
+required this.email,
+required this.fullName,
+this.verified = false,
+});
 
-  factory User.fromJson(Map<String, dynamic> json) {
-    // Handle both 'id' and 'userId' from different backend versions
-    final userId = json['userId'] ?? json['id'];
-    
-    return User(
-      id: userId?.toString(),
-      username: json['username']?.toString(),
-      email: json['email']?.toString() ?? '',
-      fullName: json['fullName']?.toString() ?? '',
-      phone: json['phone']?.toString(),
-      imageUrl: json['imageUrl']?.toString(),
-    );
-  }
+factory User.fromJson(Map<String, dynamic> json) {
+return User(
+userId: json['userId']?.toString(),
+email: json['email']?.toString() ?? '',
+fullName: json['fullName']?.toString() ?? '',
+verified: json['verified'] == true,
+);
+}
 
-  Map<String, dynamic> toJson() {
-    return {
-      'userId': id,
-      'username': username,
-      'email': email,
-      'fullName': fullName,
-      'phone': phone,
-      'imageUrl': imageUrl,
-    };
-  }
+Map<String, dynamic> toJson() {
+return {
+'userId': userId,
+'email': email,
+'fullName': fullName,
+'verified': verified,
+};
+}
 
-  User copyWith({
-    String? id,
-    String? username,
-    String? email,
-    String? fullName,
-    String? phone,
-    String? imageUrl,
-  }) {
-    return User(
-      id: id ?? this.id,
-      username: username ?? this.username,
-      email: email ?? this.email,
-      fullName: fullName ?? this.fullName,
-      phone: phone ?? this.phone,
-      imageUrl: imageUrl ?? this.imageUrl,
-    );
-  }
+User copyWith({
+String? userId,
+String? email,
+String? fullName,
+bool? verified,
+}) {
+return User(
+userId: userId ?? this.userId,
+email: email ?? this.email,
+fullName: fullName ?? this.fullName,
+verified: verified ?? this.verified,
+);
+}
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is User &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          username == other.username &&
-          email == other.email &&
-          fullName == other.fullName &&
-          phone == other.phone &&
-          imageUrl == other.imageUrl;
+@override
+bool operator ==(Object other) =>
+identical(this, other) ||
+other is User &&
+runtimeType == other.runtimeType &&
+userId == other.userId &&
+email == other.email &&
+fullName == other.fullName &&
+verified == other.verified;
 
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      username.hashCode ^
-      email.hashCode ^
-      fullName.hashCode ^
-      phone.hashCode ^
-      imageUrl.hashCode;
+@override
+int get hashCode =>
+userId.hashCode ^
+email.hashCode ^
+fullName.hashCode ^
+verified.hashCode;
 }

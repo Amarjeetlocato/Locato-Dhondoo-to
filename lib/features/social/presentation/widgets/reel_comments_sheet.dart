@@ -2,12 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
-import '../../domain/entities/report.dart';
-import '../controllers/social_controller.dart';
-import 'report_bottom_sheet.dart';
-import 'package:locato/core/widgets/modular_components.dart';
-import '../../data/repositories/social_repository.dart';
-import '../../../auth/presentation/controllers/auth_controller.dart';
+import 'package:locato/features/social/data/repositories/social_repository.dart';
+import 'package:locato/features/social/presentation/controllers/social_controller.dart';
+import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/core/widgets/common_circle_avatar.dart';
 
 class ReelCommentsSheet extends ConsumerStatefulWidget {
@@ -43,22 +40,25 @@ class _ReelCommentsSheetState extends ConsumerState<ReelCommentsSheet> {
     final text = _commentController.text.trim();
     if (text.isEmpty) return;
 
+    final messenger = ScaffoldMessenger.of(context);
     setState(() => _isSending = true);
     final repo = ref.read(socialRepositoryProvider);
     final user = ref.read(authControllerProvider).value;
     
-    if (user == null || user.id == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.pleaseLoginToComment)));
+    if (user == null || user.userId == null) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.pleaseLoginToComment)));
       setState(() => _isSending = false);
       return;
     }
 
     try {
-      await repo.addReelComment(user.id!, widget.reelId, text);
+      await repo.addReelComment(user.userId!, widget.reelId, text);
       _commentController.clear();
       ref.invalidate(reelCommentsProvider(widget.reelId));
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${l10n.somethingWentWrong}: $e')));
+      if (mounted) {
+        messenger.showSnackBar(SnackBar(content: Text('${l10n.somethingWentWrong}: $e')));
+      }
     } finally {
       if (mounted) setState(() => _isSending = false);
     }
@@ -178,7 +178,7 @@ class _ReelCommentsSheetState extends ConsumerState<ReelCommentsSheet> {
             padding: EdgeInsets.fromLTRB(16, 8, 16, 8 + bottomPadding),
             child: Row(
               children: [
-                CommonCircleAvatar(ref.read(authControllerProvider).value?.imageUrl, radius: 18),
+                CommonCircleAvatar(null, radius: 18),
                 const SizedBox(width: 12),
                 Expanded(
                   child: TextField(

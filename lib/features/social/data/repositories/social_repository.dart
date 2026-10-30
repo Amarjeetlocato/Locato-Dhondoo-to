@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/api/api_client.dart';
-import '../../domain/entities/review.dart';
-import '../../domain/entities/report.dart';
+import 'package:locato/features/social/domain/entities/review.dart';
+import 'package:locato/features/social/domain/entities/report.dart';
 
 final socialRepositoryProvider = Provider<SocialRepository>((ref) {
   return SocialRepository(ref.read(dioProvider));
@@ -16,36 +16,44 @@ class SocialRepository {
   // --- REVIEWS ---
 
   Future<List<Review>> getReviews(ReviewTargetType targetType, String targetId, {int page = 0, int size = 10}) async {
-    final response = await _dio.get('/api/reviews', queryParameters: {
-      'targetType': targetType.name,
-      'targetId': targetId,
-      'page': page,
-      'size': size,
-    });
-    
-    if (response.data['success'] == true) {
-      final rawData = response.data['data'];
-      List dataList = [];
-      if (rawData is List) {
-        dataList = rawData;
-      } else if (rawData is Map && rawData.containsKey('content')) {
-        dataList = rawData['content'] as List;
+    try {
+      final response = await _dio.get('/api/reviews', queryParameters: {
+        'targetType': targetType.name,
+        'targetId': targetId,
+        'page': page,
+        'size': size,
+      });
+      
+      if (response.data != null && response.data['success'] == true) {
+        final rawData = response.data['data'];
+        List dataList = [];
+        if (rawData is List) {
+          dataList = rawData;
+        } else if (rawData is Map && rawData.containsKey('content')) {
+          dataList = rawData['content'] as List;
+        }
+        return dataList.map((e) => Review.fromJson(Map<String, dynamic>.from(e as Map))).toList();
       }
-      return dataList.map((e) => Review.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+      return [];
+    } catch (_) {
+      return [];
     }
-    return [];
   }
 
   Future<ReviewStats> getReviewStats(ReviewTargetType targetType, String targetId) async {
-    final response = await _dio.get('/api/reviews/stats', queryParameters: {
-      'targetType': targetType.name,
-      'targetId': targetId,
-    });
-    
-    if (response.data['success'] == true && response.data['data'] != null) {
-      return ReviewStats.fromJson(Map<String, dynamic>.from(response.data['data'] as Map));
+    try {
+      final response = await _dio.get('/api/reviews/stats', queryParameters: {
+        'targetType': targetType.name,
+        'targetId': targetId,
+      });
+      
+      if (response.data != null && response.data['success'] == true && response.data['data'] != null) {
+        return ReviewStats.fromJson(Map<String, dynamic>.from(response.data['data'] as Map));
+      }
+      return ReviewStats(averageRating: 0.0, totalReviews: 0);
+    } catch (_) {
+      return ReviewStats(averageRating: 0.0, totalReviews: 0);
     }
-    return ReviewStats(averageRating: 0.0, totalReviews: 0);
   }
 
   Future<bool> createReview(String userId, Review review) async {

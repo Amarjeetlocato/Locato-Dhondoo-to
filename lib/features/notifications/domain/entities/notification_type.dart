@@ -43,7 +43,10 @@ enum NotificationType {
   ORDER_CREATED,
   ORDER_ACCEPTED,
   ORDER_COMPLETED,
-  ORDER_CANCELLED;
+  ORDER_CANCELLED,
+
+  // Business Verification Types
+  BUSINESS_VERIFICATION;
 
   static NotificationType fromString(String type) {
     return NotificationType.values.firstWhere(

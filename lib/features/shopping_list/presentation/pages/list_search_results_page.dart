@@ -94,8 +94,8 @@ final _matchingItemsProvider = FutureProvider.family<List<dynamic>, String>((ref
   final user = ref.read(authControllerProvider).value;
   
   // Search for both products and services
-  final products = await repo.getProducts(query: query, userId: user?.id);
-  final services = await repo.getServices(query: query, userId: user?.id);
+  final products = await repo.getProducts(query: query, userId: user?.userId);
+  final services = await repo.getServices(query: query, userId: user?.userId);
   
   return [...products, ...services];
 });

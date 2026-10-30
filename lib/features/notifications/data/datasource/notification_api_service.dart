@@ -20,11 +20,14 @@ class NotificationApiService {
   // --- Device Token Management (/api/device-tokens) ---
 
   Future<void> registerDeviceToken(String userId, String token, String deviceType) async {
-    await _dio.post('/api/device-tokens/register', queryParameters: {
-      'userId': userId,
-      'deviceToken': token,
-      'deviceType': deviceType,
-    });
+    if (userId.isEmpty || userId == 'null' || token.isEmpty) return;
+    try {
+      await _dio.post('/api/device-tokens/register', queryParameters: {
+        'userId': userId,
+        'deviceToken': token,
+        'deviceType': deviceType,
+      });
+    } catch (_) {}
   }
 
   Future<List<DeviceTokenModel>> getDeviceTokens(String userId) async {
@@ -55,29 +58,69 @@ class NotificationApiService {
   // --- Notification Management (/api/notifications) ---
 
   Future<List<NotificationModel>> getNotifications(String userId, {int page = 0, int size = 20, NotificationType? type}) async {
-    final String path = type == null 
-        ? '/api/notifications/user/$userId' 
-        : '/api/notifications/user/$userId/type';
-    
-    final response = await _dio.get(path, queryParameters: {
-      'page': page,
-      'size': size,
-      if (type != null) 'type': type.name,
-    });
-    return (response.data['data']['content'] as List).map((e) => NotificationModel.fromJson(e)).toList();
+    try {
+      final String path = type == null 
+          ? '/api/notifications/user/$userId' 
+          : '/api/notifications/user/$userId/type';
+      
+      final response = await _dio.get(path, queryParameters: {
+        'page': page,
+        'size': size,
+        if (type != null) 'type': type.name,
+      });
+
+      final rawData = response.data?['data'] ?? response.data;
+      List dataList = [];
+      if (rawData is List) {
+        dataList = rawData;
+      } else if (rawData is Map) {
+        if (rawData.containsKey('content') && rawData['content'] is List) {
+          dataList = rawData['content'] as List;
+        } else if (rawData.containsKey('notifications') && rawData['notifications'] is List) {
+          dataList = rawData['notifications'] as List;
+        }
+      }
+
+      return dataList.map((e) => NotificationModel.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+    } catch (_) {
+      return [];
+    }
   }
 
   Future<List<NotificationModel>> getUnreadNotifications(String userId, {int page = 0, int size = 20}) async {
-    final response = await _dio.get('/api/notifications/unread/$userId', queryParameters: {
-      'page': page,
-      'size': size,
-    });
-    return (response.data['data']['content'] as List).map((e) => NotificationModel.fromJson(e)).toList();
+    try {
+      final response = await _dio.get('/api/notifications/unread/$userId', queryParameters: {
+        'page': page,
+        'size': size,
+      });
+
+      final rawData = response.data?['data'] ?? response.data;
+      List dataList = [];
+      if (rawData is List) {
+        dataList = rawData;
+      } else if (rawData is Map && rawData.containsKey('content') && rawData['content'] is List) {
+        dataList = rawData['content'] as List;
+      }
+
+      return dataList.map((e) => NotificationModel.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+    } catch (_) {
+      return [];
+    }
   }
 
   Future<UnreadCountModel> getUnreadCount(String userId) async {
-    final response = await _dio.get('/api/notifications/unread-count/$userId');
-    return UnreadCountModel.fromJson(response.data['data']);
+    try {
+      final response = await _dio.get('/api/notifications/unread-count/$userId');
+      final data = response.data?['data'] ?? response.data;
+      if (data is Map) {
+        return UnreadCountModel.fromJson(Map<String, dynamic>.from(data));
+      } else if (data is num) {
+        return UnreadCountModel(unreadCount: data.toInt(), totalCount: data.toInt());
+      }
+      return UnreadCountModel(unreadCount: 0, totalCount: 0);
+    } catch (_) {
+      return UnreadCountModel(unreadCount: 0, totalCount: 0);
+    }
   }
 
   Future<NotificationModel> getNotificationById(String notificationId) async {

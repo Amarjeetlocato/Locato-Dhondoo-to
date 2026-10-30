@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:locato/core/router/route_helpers.dart';
 import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/core/widgets/modular_components.dart';
+import 'package:locato/features/cart/presentation/controllers/cart_provider.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:locato/features/social/domain/entities/report.dart';
+import 'package:locato/features/social/presentation/widgets/report_bottom_sheet.dart';
 import '../../../chat/presentation/controllers/chat_provider.dart';
 
 // --- Base Interface for Discovery Cards ---
@@ -24,6 +28,10 @@ abstract class BaseDiscoveryCard extends ConsumerWidget {
     required String? title,
     required String shopId,
     String? distance,
+    double? latitude,
+    double? longitude,
+    String? shopAddress,
+    String? shopName,
     required VoidCallback onTap,
     VoidCallback? onAddToCart,
     VoidCallback? onChat,
@@ -32,22 +40,15 @@ abstract class BaseDiscoveryCard extends ConsumerWidget {
     VoidCallback? onEdit,
     VoidCallback? onDelete,
     VoidCallback? onToggleVisibility,
+    Widget? cartQuantityWidget,
   }) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.05), 
-            blurRadius: 4, 
-            offset: const Offset(0, 2)
-          )
-        ],
-      ),
+    return Material(
+      color: theme.colorScheme.surface,
+      borderRadius: BorderRadius.circular(12),
+      elevation: isDark ? 0 : 1,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
@@ -71,6 +72,10 @@ abstract class BaseDiscoveryCard extends ConsumerWidget {
                     size: 16,
                     isOwner: isOwner,
                     visibility: visibility,
+                    latitude: latitude,
+                    longitude: longitude,
+                    shopAddress: shopAddress,
+                    shopName: shopName ?? title,
                     onEdit: onEdit,
                     onDelete: onDelete,
                     onToggleVisibility: onToggleVisibility,
@@ -83,7 +88,13 @@ abstract class BaseDiscoveryCard extends ConsumerWidget {
                     onChat: onChat ?? () => AppNav.toShop(context, shopId, tab: 'Chat'),
                   ),
                 ),
-                if (price != null)
+                if (cartQuantityWidget != null)
+                  Positioned(
+                    bottom: 4,
+                    left: 4,
+                    child: cartQuantityWidget,
+                  )
+                else if (price != null)
                   Positioned(
                     bottom: 4,
                     left: 4,
@@ -108,16 +119,18 @@ abstract class BaseDiscoveryCard extends ConsumerWidget {
                     bottom: 4,
                     right: 4,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.6),
+                        color: Colors.black.withValues(alpha: 0.75),
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(_getBadgeIcon(badge), color: Colors.white, size: 8),
-                        ],
+                      child: Text(
+                        _getBadgeLabel(context, badge),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 9,
+                        ),
                       ),
                     ),
                   ),
@@ -144,6 +157,7 @@ abstract class BaseDiscoveryCard extends ConsumerWidget {
                   UniversalShopPreviewCard(
                     shopId: shopId,
                     compact: true,
+                    disableTap: true,
                   ),
                 ],
               ),
@@ -154,12 +168,18 @@ abstract class BaseDiscoveryCard extends ConsumerWidget {
     );
   }
 
-  IconData _getBadgeIcon(String badge) {
+  String _getBadgeLabel(BuildContext context, String badge) {
     switch (badge.toLowerCase()) {
-      case 'product': return Icons.inventory_2;
-      case 'service': return Icons.build;
-      case 'reel': return Icons.play_circle;
-      default: return Icons.star;
+      case 'product':
+        return 'Product';
+      case 'service':
+        return 'Service';
+      case 'reel':
+        return 'Reel';
+      case 'shop':
+        return 'Shop';
+      default:
+        return badge.toUpperCase();
     }
   }
 }
@@ -192,6 +212,11 @@ class DiscoveryShopCard extends ConsumerWidget {
 
     final bannerUrl = resolvedAsync.value?['bannerUrl'] ?? shop['bannerUrl']?.toString();
     final logoUrl = resolvedAsync.value?['logoUrl'] ?? shop['logoUrl'] ?? shop['imageUrl'];
+
+    final lat = shop['latitude'] ?? shop['lat'] ?? shop['location']?['latitude'];
+    final lon = shop['longitude'] ?? shop['lng'] ?? shop['lon'] ?? shop['location']?['longitude'];
+    final address = shop['address'] ?? shop['fullAddress'] ?? shop['location']?['address'];
+    final sName = (shop['shopName'] ?? shop['name'] ?? context.l10n.shop).toString();
 
     return Container(
       width: width,
@@ -232,15 +257,19 @@ class DiscoveryShopCard extends ConsumerWidget {
                   child: DiscoveryActionMenu(
                     color: Colors.white,
                     size: 16,
+                    latitude: (lat is num) ? lat.toDouble() : double.tryParse(lat?.toString() ?? ''),
+                    longitude: (lon is num) ? lon.toDouble() : double.tryParse(lon?.toString() ?? ''),
+                    shopAddress: address?.toString(),
+                    shopName: sName,
                     onChat: () => ref.read(chatNavigationProvider).navigateToChat(
                       context: context,
                       shopId: id,
                       sellerUserId: shopkeeperId,
-                      displayName: shop['shopName'] ?? shop['name'] ?? context.l10n.shop,
+                      displayName: sName,
                       displayImage: logoUrl,
                       prefilledItem: shop,
                     ),
-                    onShare: () => ModularLogic.share(context: context, title: shop['shopName'] ?? shop['name'] ?? context.l10n.shop, price: '0'),
+                    onShare: () => ModularLogic.share(context: context, title: sName, price: '0'),
                   ),
                 ),
                 Positioned(
@@ -252,7 +281,14 @@ class DiscoveryShopCard extends ConsumerWidget {
                       color: isDark ? Colors.deepPurple : Colors.black,
                       borderRadius: const BorderRadius.only(topLeft: Radius.circular(8)),
                     ),
-                    child: const Icon(Icons.store, color: Colors.white, size: 12),
+                    child: const Text(
+                      'Shop',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 10,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -290,12 +326,90 @@ class DiscoveryProductCard extends BaseDiscoveryCard {
                    (product['media'] as List?)?.map((e) => e.toString()).toList() ?? 
                    [product['imageUrl']?.toString() ?? ''];
     final imageUrl = images.firstOrNull;
-    final shopId = (product['shopId'] ??
+    final shopId = (product['businessId'] ??
+            product['shopId'] ??
+            product['shop']?['businessId'] ??
             product['shop']?['shopId'] ??
             product['channel']?['email'] ??
             '')
         .toString();
     final distance = product['distance']?.toString();
+
+    final productId = (product['id'] ?? product['productId'] ?? '').toString();
+    final cartItems = ref.watch(cartControllerProvider).value ?? [];
+    final cartItem = cartItems.where((i) => i.productId == productId).firstOrNull;
+    final quantity = cartItem?.quantity ?? 0;
+
+    final updatingSet = ref.watch(cartUpdatingItemsProvider);
+    final isUpdating = updatingSet.contains(productId) || (cartItem != null && updatingSet.contains(cartItem.id));
+
+    Widget? cartPill;
+    if (quantity > 0 && cartItem != null) {
+      cartPill = Opacity(
+        opacity: isUpdating ? 0.6 : 1.0,
+        child: Container(
+          height: 22,
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.85),
+            borderRadius: BorderRadius.circular(11),
+            border: Border.all(color: isUpdating ? Colors.grey : Colors.blueAccent, width: 1),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              InkWell(
+                onTap: isUpdating ? null : () {
+                  ref.read(cartControllerProvider.notifier).updateQuantity(
+                    cartItem.id, 
+                    quantity - 1,
+                    productId: productId,
+                    shopId: shopId,
+                    productName: product['name']?.toString() ?? product['productName']?.toString() ?? context.l10n.product,
+                    imageUrl: imageUrl ?? '',
+                    price: double.tryParse(product['price']?.toString() ?? '0') ?? 0.0,
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Icon(Icons.remove, color: isUpdating ? Colors.grey : Colors.white, size: 12),
+                ),
+              ),
+              if (isUpdating)
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 4),
+                  child: SizedBox(
+                    width: 8,
+                    height: 8,
+                    child: CircularProgressIndicator(strokeWidth: 1.5, color: Colors.white),
+                  ),
+                )
+              else
+                Text(
+                  '$quantity',
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 10),
+                ),
+              InkWell(
+                onTap: isUpdating ? null : () {
+                  ref.read(cartControllerProvider.notifier).updateQuantity(
+                    cartItem.id, 
+                    quantity + 1,
+                    productId: productId,
+                    shopId: shopId,
+                    productName: product['name']?.toString() ?? product['productName']?.toString() ?? context.l10n.product,
+                    imageUrl: imageUrl ?? '',
+                    price: double.tryParse(product['price']?.toString() ?? '0') ?? 0.0,
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Icon(Icons.add, color: isUpdating ? Colors.grey : Colors.white, size: 12),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     return buildCardFrame(
       context: context,
@@ -311,6 +425,7 @@ class DiscoveryProductCard extends BaseDiscoveryCard {
       onEdit: onEdit,
       onDelete: onDelete,
       onToggleVisibility: onToggleVisibility,
+      cartQuantityWidget: cartPill,
       onAddToCart: () => ModularLogic.addToCart(
         context: context,
         ref: ref,
@@ -331,7 +446,10 @@ class DiscoveryProductCard extends BaseDiscoveryCard {
         );
       },
       onTap: () {
-        context.pushNamed('product-detail', extra: product);
+        final Map<String, dynamic> productData = product is Map<String, dynamic>
+            ? product
+            : Map<String, dynamic>.from(product as Map);
+        context.push('/product-detail', extra: productData);
       },
     );
   }
@@ -355,19 +473,108 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
   Widget build(BuildContext context, WidgetRef ref) {
     final videoUrl = service['promoVideoUrl']?.toString() ?? service['videoUrl']?.toString();
     final imageUrl = service['imageUrl']?.toString() ?? service['thumbnailUrl']?.toString();
-    final shopId = (service['shopId'] ??
+    final shopId = (service['businessId'] ??
+            service['shopId'] ??
+            service['shop']?['businessId'] ??
             service['shop']?['shopId'] ??
             service['channel']?['email'] ??
             '')
         .toString();
     final distance = service['distance']?.toString();
 
+    final serviceId = (service['id'] ?? service['serviceId'] ?? '').toString();
+    final cartItems = ref.watch(cartControllerProvider).value ?? [];
+    final cartItem = cartItems.where((i) => i.productId == serviceId).firstOrNull;
+    final quantity = cartItem?.quantity ?? 0;
+
+    final updatingSet = ref.watch(cartUpdatingItemsProvider);
+    final isUpdating = updatingSet.contains(serviceId) || (cartItem != null && updatingSet.contains(cartItem.id));
+
+    Widget? cartPill;
+    if (quantity > 0 && cartItem != null) {
+      cartPill = Opacity(
+        opacity: isUpdating ? 0.6 : 1.0,
+        child: Container(
+          height: 22,
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.85),
+            borderRadius: BorderRadius.circular(11),
+            border: Border.all(color: isUpdating ? Colors.grey : Colors.blueAccent, width: 1),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              InkWell(
+                onTap: isUpdating ? null : () {
+                  ref.read(cartControllerProvider.notifier).updateQuantity(
+                    cartItem.id, 
+                    quantity - 1,
+                    productId: serviceId,
+                    shopId: shopId,
+                    productName: service['serviceName'] ?? service['name'] ?? context.l10n.service,
+                    imageUrl: imageUrl ?? '',
+                    price: double.tryParse(service['price']?.toString() ?? '0') ?? 0.0,
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Icon(Icons.remove, color: isUpdating ? Colors.grey : Colors.white, size: 12),
+                ),
+              ),
+              if (isUpdating)
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 4),
+                  child: SizedBox(
+                    width: 8,
+                    height: 8,
+                    child: CircularProgressIndicator(strokeWidth: 1.5, color: Colors.white),
+                  ),
+                )
+              else
+                Text(
+                  '$quantity',
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 10),
+                ),
+              InkWell(
+                onTap: isUpdating ? null : () {
+                  ref.read(cartControllerProvider.notifier).updateQuantity(
+                    cartItem.id, 
+                    quantity + 1,
+                    productId: serviceId,
+                    shopId: shopId,
+                    productName: service['serviceName'] ?? service['name'] ?? context.l10n.service,
+                    imageUrl: imageUrl ?? '',
+                    price: double.tryParse(service['price']?.toString() ?? '0') ?? 0.0,
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Icon(Icons.add, color: isUpdating ? Colors.grey : Colors.white, size: 12),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return buildCardFrame(
       context: context,
       ref: ref,
-      mediaWidget: videoUrl != null 
-          ? ModularVideoPreview(videoUrl: videoUrl, thumbnailUrl: imageUrl)
-          : CommonNetworkImage(imageUrl: imageUrl, fit: BoxFit.cover),
+      mediaWidget: Stack(
+        fit: StackFit.expand,
+        children: [
+          CommonNetworkImage(imageUrl: imageUrl, fit: BoxFit.cover, placeholderAsset: 'assets/images/service.png'),
+          if (videoUrl != null && videoUrl.isNotEmpty)
+            Center(
+              child: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: const BoxDecoration(color: Colors.black45, shape: BoxShape.circle),
+                child: const Icon(Icons.play_arrow, color: Colors.white, size: 20),
+              ),
+            ),
+        ],
+      ),
       price: context.l10n.priceDisplay(service['price']?.toString() ?? '0'),
       badge: 'service',
       title: service['serviceName'] ?? service['name'] ?? context.l10n.service,
@@ -378,6 +585,7 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
       onEdit: onEdit,
       onDelete: onDelete,
       onToggleVisibility: onToggleVisibility,
+      cartQuantityWidget: cartPill,
       onAddToCart: () => ModularLogic.addToCart(
         context: context,
         ref: ref,
@@ -398,9 +606,11 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
         );
       },
       onTap: () {
-        final serviceData = Map<String, dynamic>.from(service);
+        final Map<String, dynamic> serviceData = service is Map<String, dynamic>
+            ? Map<String, dynamic>.from(service)
+            : Map<String, dynamic>.from(service as Map);
         if (serviceData['serviceName'] == null) serviceData['serviceName'] = serviceData['name'] ?? context.l10n.service;
-        context.pushNamed('product-detail', extra: serviceData);
+        context.push('/product-detail', extra: serviceData);
       },
     );
   }
@@ -424,7 +634,9 @@ class DiscoveryReelCard extends BaseDiscoveryCard {
   Widget build(BuildContext context, WidgetRef ref) {
     final videoUrl = reel['reelVideo']?.toString() ?? reel['videoUrl']?.toString();
     final imageUrl = reel['thumbnailUrl']?.toString() ?? reel['imageUrl']?.toString();
-    final shopId = (reel['shopId'] ??
+    final shopId = (reel['businessId'] ??
+            reel['shopId'] ??
+            reel['shop']?['businessId'] ??
             reel['shop']?['shopId'] ??
             reel['channel']?['email'] ??
             '')
@@ -434,9 +646,19 @@ class DiscoveryReelCard extends BaseDiscoveryCard {
     return buildCardFrame(
       context: context,
       ref: ref,
-      mediaWidget: videoUrl != null 
-          ? ModularVideoPreview(videoUrl: videoUrl, thumbnailUrl: imageUrl)
-          : CommonNetworkImage(imageUrl: imageUrl, fit: BoxFit.cover),
+      mediaWidget: Stack(
+        fit: StackFit.expand,
+        children: [
+          CommonNetworkImage(imageUrl: imageUrl, fit: BoxFit.cover, placeholderAsset: 'assets/images/reel.png'),
+          Center(
+            child: Container(
+              padding: const EdgeInsets.all(6),
+              decoration: const BoxDecoration(color: Colors.black45, shape: BoxShape.circle),
+              child: const Icon(Icons.play_arrow, color: Colors.white, size: 20),
+            ),
+          ),
+        ],
+      ),
       price: null,
       badge: 'reel',
       title: reel['caption']?.toString() ?? reel['description']?.toString(),
@@ -457,7 +679,17 @@ class DiscoveryReelCard extends BaseDiscoveryCard {
           prefilledItem: reel,
         );
       },
-      onTap: () => context.go('/reels?reelId=${reel['id'] ?? reel['reelId']}'),
+      onTap: () {
+        final reelId = (reel['id'] ?? reel['reelId'] ?? '').toString();
+        final Map<String, dynamic> reelData = reel is Map<String, dynamic>
+            ? reel
+            : Map<String, dynamic>.from(reel as Map);
+        if (reelId.isNotEmpty) {
+          context.go('/reels?reelId=$reelId');
+        } else {
+          context.push('/product-detail', extra: reelData);
+        }
+      },
     );
   }
 }
@@ -540,20 +772,26 @@ class DiscoverySidebarCard extends StatelessWidget {
                     width: 120,
                     height: 80,
                     child: (videoUrl != null && (type.toLowerCase() == 'service' || type.toLowerCase() == 'reel'))
-                        ? ModularVideoPreview(videoUrl: videoUrl.toString(), thumbnailUrl: imageUrl)
+                        ? ModularVideoPreview(videoUrl: videoUrl.toString(), thumbnailUrl: imageUrl, placeholderAsset: _getTypePlaceholder(type))
                         : CommonNetworkImage(
                             imageUrl: imageUrl,
                             fit: BoxFit.cover,
+                            placeholderAsset: _getTypePlaceholder(type),
                           ),
                   ),
                 ),
                 Positioned(
-                    bottom: 4,
-                    right: 4,
-                    child: Container(
-                        padding: const EdgeInsets.all(2),
-                        decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(4)),
-                        child: Icon(_getTypeIcon(type), color: Colors.white, size: 8))),
+                  bottom: 4,
+                  right: 4,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                    decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.75), borderRadius: BorderRadius.circular(4)),
+                    child: Text(
+                      _getTypeLabel(type),
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 8),
+                    ),
+                  ),
+                ),
               ],
             ),
             const SizedBox(width: 12),
@@ -575,12 +813,22 @@ class DiscoverySidebarCard extends StatelessWidget {
     );
   }
 
-  IconData _getTypeIcon(String type) {
+  String _getTypeLabel(String type) {
     switch (type.toLowerCase()) {
-      case 'product': return Icons.inventory_2;
-      case 'service': return Icons.build;
-      case 'reel': return Icons.play_circle;
-      default: return Icons.star;
+      case 'product': return 'Product';
+      case 'service': return 'Service';
+      case 'reel': return 'Reel';
+      case 'shop': return 'Shop';
+      default: return type.toUpperCase();
+    }
+  }
+
+  String _getTypePlaceholder(String type) {
+    switch (type.toLowerCase()) {
+      case 'product': return 'assets/images/product.png';
+      case 'service': return 'assets/images/service.png';
+      case 'reel': return 'assets/images/reel.png';
+      default: return 'assets/images/default_banner.png';
     }
   }
 }
@@ -588,18 +836,23 @@ class DiscoverySidebarCard extends StatelessWidget {
 // --- Shared UI Components ---
 
 
-class DiscoveryActionMenu extends StatelessWidget {
+class DiscoveryActionMenu extends ConsumerWidget {
   final Color? color;
   final double size;
-  final VoidCallback? onAddToCart, onShare, onChat, onReport, onEdit, onDelete, onToggleVisibility;
+  final VoidCallback? onAddToCart, onDirections, onShare, onChat, onReport, onEdit, onDelete, onToggleVisibility;
   final bool isOwner;
   final String? visibility;
+  final double? latitude;
+  final double? longitude;
+  final String? shopAddress;
+  final String? shopName;
 
   const DiscoveryActionMenu({
     super.key, 
     this.color, 
     this.size = 20, 
     this.onAddToCart, 
+    this.onDirections,
     this.onShare, 
     this.onChat, 
     this.onReport,
@@ -608,10 +861,42 @@ class DiscoveryActionMenu extends StatelessWidget {
     this.onToggleVisibility,
     this.isOwner = false,
     this.visibility,
+    this.latitude,
+    this.longitude,
+    this.shopAddress,
+    this.shopName,
   });
 
+  static Future<void> openGoogleMapsDirections({
+    double? latitude,
+    double? longitude,
+    String? address,
+    String? name,
+  }) async {
+    Uri uri;
+    if (latitude != null && longitude != null && latitude != 0.0 && longitude != 0.0) {
+      uri = Uri.parse('https://www.google.com/maps/dir/?api=1&destination=$latitude,$longitude');
+    } else if (address != null && address.trim().isNotEmpty) {
+      uri = Uri.parse('https://www.google.com/maps/dir/?api=1&destination=${Uri.encodeComponent(address.trim())}');
+    } else if (name != null && name.trim().isNotEmpty) {
+      uri = Uri.parse('https://www.google.com/maps/dir/?api=1&destination=${Uri.encodeComponent(name.trim())}');
+    } else {
+      uri = Uri.parse('https://www.google.com/maps');
+    }
+
+    try {
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } else {
+        await launchUrl(uri, mode: LaunchMode.platformDefault);
+      }
+    } catch (_) {
+      await launchUrl(uri, mode: LaunchMode.platformDefault);
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     
@@ -619,7 +904,7 @@ class DiscoveryActionMenu extends StatelessWidget {
     if (isOwner) {
       options.addAll(['EDIT', visibility == 'PRIVATE' ? 'MAKE_PUBLIC' : 'MAKE_PRIVATE', 'DELETE']);
     } else {
-      options.addAll(['ADD_TO_CART', 'SHOPS', 'SHARE', 'CHAT', 'RATINGS', 'REPORT']);
+      options.addAll(['DIRECTION', 'SHOPS', 'SHARE', 'CHAT', 'RATINGS', 'REPORT']);
     }
 
     return PopupMenuButton<String>(
@@ -629,14 +914,6 @@ class DiscoveryActionMenu extends StatelessWidget {
       color: theme.colorScheme.surface,
       surfaceTintColor: Colors.transparent,
       onSelected: (value) {
-        final ownerActions = ['EDIT', 'DELETE', 'MAKE_PRIVATE', 'MAKE_PUBLIC'];
-        if (isOwner && ownerActions.contains(value.toUpperCase())) {
-          // Internal context for ConsumerWidget is tricky, 
-          // but we can pass ref if we convert this to ConsumerWidget 
-          // or just assume if they have an item to edit, they have a shop.
-          // However, the user asked for validation.
-        }
-
         switch (value.toUpperCase()) {
           case 'EDIT':
             onEdit?.call();
@@ -648,17 +925,35 @@ class DiscoveryActionMenu extends StatelessWidget {
           case 'MAKE_PUBLIC':
             onToggleVisibility?.call();
             break;
+          case 'DIRECTION':
+            if (onDirections != null) {
+              onDirections!.call();
+            } else {
+              openGoogleMapsDirections(
+                latitude: latitude,
+                longitude: longitude,
+                address: shopAddress,
+                name: shopName,
+              );
+            }
+            break;
           case 'ADD_TO_CART':
+            if (!ModularLogic.checkAuthOrLogin(context, ref)) return;
             onAddToCart?.call();
             break;
           case 'SHARE':
             onShare?.call();
             break;
           case 'CHAT':
+            if (!ModularLogic.checkAuthOrLogin(context, ref)) return;
             onChat?.call();
             break;
           case 'REPORT':
-            onReport?.call();
+            if (onReport != null) {
+              onReport!.call();
+            } else {
+              ReportBottomSheet.show(context, ref, ReportTargetType.SHOP, shopName ?? '');
+            }
             break;
         }
       },
@@ -681,6 +976,7 @@ class DiscoveryActionMenu extends StatelessWidget {
       case 'DELETE': return l10n.delete;
       case 'MAKE_PRIVATE': return l10n.private;
       case 'MAKE_PUBLIC': return l10n.public;
+      case 'DIRECTION': return l10n.direction;
       case 'ADD_TO_CART': return l10n.addToCart;
       case 'SHOPS': return l10n.shops;
       case 'SHARE': return l10n.share;

@@ -36,7 +36,7 @@ class ChatRepositoryImpl implements ChatRepository {
   }
 
   @override
-  void sendMessage(Map<String, dynamic> data) {
+  void sendMessage(Map<String, dynamic> data) async {
     final senderId = data['senderId']?.toString() ?? '';
     final receiverId = data['receiverId']?.toString() ?? '';
     
@@ -57,11 +57,18 @@ class ChatRepositoryImpl implements ChatRepository {
     debugPrint("===== SEND MESSAGE (Repository) =====");
     debugPrint("FINAL PAYLOAD: $data");
     
-    // We send via socket if connected, otherwise we could use API but let's follow user's real-time goal
+    // Send via socket if connected, otherwise try REST API fallback safely
     if (_socketService.isConnected) {
       _socketService.sendMessage(data);
     } else {
-      _apiService.sendMessage(data);
+      try {
+        await _apiService.sendMessage(data);
+      } catch (e) {
+        debugPrint("⚠️ [CHAT REPO] REST message send failed ($e)");
+        if (_socketService.isConnected) {
+          _socketService.sendMessage(data);
+        }
+      }
     }
   }
 

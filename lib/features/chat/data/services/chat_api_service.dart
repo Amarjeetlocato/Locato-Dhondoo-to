@@ -15,13 +15,22 @@ class ChatApiService {
   ChatApiService(this._dio);
 
   Future<List<Conversation>> getConversations(String userId, {String? email}) async {
-    final response = await _dio.get('/api/chat/conversations/user/$userId');
+    Response response;
+    try {
+      response = await _dio.get('/api/chat/conversations/user/$userId');
+    } catch (_) {
+      try {
+        response = await _dio.get('/api/chat/users/$userId/conversations');
+      } catch (_) {
+        response = await _dio.get('/api/chat/conversations');
+      }
+    }
     debugPrint("===== RAW CONVERSATIONS (getConversations) =====");
     debugPrint(response.data.toString());
     
     final List data = _extractList(response.data);
     return data.map((e) => Conversation.fromJson(
-      e, 
+      Map<String, dynamic>.from(e as Map), 
       currentUserId: userId,
       currentUserEmail: email,
     )).toList();

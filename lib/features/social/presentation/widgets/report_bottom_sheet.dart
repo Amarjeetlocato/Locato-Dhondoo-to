@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/error/error_translator.dart';
-import '../../../../l10n/app_localizations.dart';
-import '../../domain/entities/report.dart';
-import '../controllers/social_controller.dart';
+import 'package:locato/core/widgets/modular_components.dart';
+import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:locato/features/social/domain/entities/report.dart';
+import 'package:locato/features/social/presentation/controllers/social_controller.dart';
 
 class ReportBottomSheet extends ConsumerStatefulWidget {
   final ReportTargetType targetType;
@@ -16,14 +17,63 @@ class ReportBottomSheet extends ConsumerStatefulWidget {
     required this.targetId,
   });
 
-  static void show(BuildContext context, ReportTargetType type, String id) {
+  /// Displays the report bottom sheet.
+  static void show(
+    BuildContext context, [
+    dynamic arg1,
+    dynamic arg2,
+    dynamic arg3,
+  ]) {
+    WidgetRef? ref;
+    ReportTargetType? targetType;
+    String? targetId;
+
+    if (arg1 is WidgetRef) {
+      ref = arg1;
+      targetType = arg2 is ReportTargetType ? arg2 : null;
+      targetId = arg3?.toString();
+    } else if (arg1 is ReportTargetType) {
+      targetType = arg1;
+      targetId = arg2?.toString();
+    }
+
+    if (targetType == null || targetId == null) return;
+
+    if (ref != null) {
+      if (!ModularLogic.checkAuthOrLogin(context, ref)) return;
+      _openModal(context, targetType, targetId);
+    } else {
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        builder: (context) => Consumer(
+          builder: (context, consumerRef, _) {
+            final isLoggedIn = consumerRef.watch(isLoggedInProvider);
+            if (!isLoggedIn) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (Navigator.canPop(context)) Navigator.pop(context);
+                ModularLogic.checkAuthOrLogin(context, consumerRef);
+              });
+              return const SizedBox.shrink();
+            }
+            return ReportBottomSheet(targetType: targetType!, targetId: targetId!);
+          },
+        ),
+      );
+    }
+  }
+
+  static void _openModal(BuildContext context, ReportTargetType targetType, String targetId) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) => ReportBottomSheet(targetType: type, targetId: id),
+      builder: (context) => ReportBottomSheet(targetType: targetType, targetId: targetId),
     );
   }
 

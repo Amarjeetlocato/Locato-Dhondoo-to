@@ -4,6 +4,29 @@ import 'package:locato/features/cart/domain/entities/cart_item.dart';
 import 'package:locato/core/api/api_client.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 
+class CartUpdatingNotifier extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => <String>{};
+
+  void startUpdating(String id1, [String? id2]) {
+    final newSet = Set<String>.from(state)..add(id1);
+    if (id2 != null && id2.isNotEmpty) newSet.add(id2);
+    state = newSet;
+  }
+
+  void stopUpdating(String id1, [String? id2]) {
+    final newSet = Set<String>.from(state)..remove(id1);
+    if (id2 != null && id2.isNotEmpty) newSet.remove(id2);
+    state = newSet;
+  }
+
+  bool isUpdating(String id1, [String? id2]) {
+    return state.contains(id1) || (id2 != null && state.contains(id2));
+  }
+}
+
+final cartUpdatingItemsProvider = NotifierProvider<CartUpdatingNotifier, Set<String>>(CartUpdatingNotifier.new);
+
 class CartController extends AsyncNotifier<List<CartItem>> {
   @override
   FutureOr<List<CartItem>> build() async {
@@ -11,18 +34,31 @@ class CartController extends AsyncNotifier<List<CartItem>> {
     if (!isLoggedIn) return [];
     
     final user = ref.watch(authControllerProvider).value;
-    if (user == null || user.id == null) return [];
+    final customerId = user?.userId;
+    if (customerId == null || customerId.trim().isEmpty || customerId == 'null') return [];
     
-    final dio = ref.watch(dioProvider);
-    final response = await dio.get('/api/cart', queryParameters: {'customerId': user.id});
-    
-    final List data = response.data is List ? response.data : [];
-    return data.map((e) => CartItem.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+    try {
+      final dio = ref.watch(dioProvider);
+      final response = await dio.get('/api/cart', queryParameters: {'customerId': customerId});
+      final List data = response.data is List ? response.data : (response.data?['data'] is List ? response.data['data'] : []);
+      return data.map((e) => CartItem.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+    } catch (_) {
+      return [];
+    }
   }
 
-  Future<void> fetchCart() async {
-    state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() async => await build());
+  Future<void> fetchCart({bool isBackground = false}) async {
+    if (!isBackground) {
+      state = const AsyncValue.loading();
+    }
+    try {
+      final items = await build();
+      state = AsyncValue.data(items);
+    } catch (e, st) {
+      if (!isBackground) {
+        state = AsyncValue.error(e, st);
+      }
+    }
   }
 
   Future<void> addItem({
@@ -33,69 +69,218 @@ class CartController extends AsyncNotifier<List<CartItem>> {
     required double price,
     int quantity = 1,
   }) async {
-    final user = ref.read(authControllerProvider).value;
-    if (user == null || user.id == null) throw Exception('User not authenticated');
-    
-    final dio = ref.read(dioProvider);
-    await dio.post(
-      '/api/cart/add', 
-      data: {
+    final updater = ref.read(cartUpdatingItemsProvider.notifier);
+    if (updater.isUpdating(productId)) return;
+    updater.startUpdating(productId);
+
+    try {
+      final user = ref.read(authControllerProvider).value;
+      if (user == null || user.userId == null) throw Exception('User not authenticated');
+      
+      final currentList = state.value ?? [];
+      final existingIndex = currentList.indexWhere((i) => i.productId == productId);
+      
+      // Optimistic UI update
+      if (existingIndex != -1) {
+        final existing = currentList[existingIndex];
+        final newQty = existing.quantity + quantity;
+        final updatedList = List<CartItem>.from(currentList);
+        updatedList[existingIndex] = existing.copyWith(quantity: newQty);
+        state = AsyncValue.data(updatedList);
+      } else {
+        final newItem = CartItem(
+          id: productId,
+          productId: productId,
+          productName: productName,
+          shopId: shopId,
+          imageUrl: imageUrl,
+          price: price,
+          quantity: quantity,
+        );
+        state = AsyncValue.data([...currentList, newItem]);
+      }
+
+      final dio = ref.read(dioProvider);
+      final payload = {
+        'customerId': user.userId,
+        'userId': user.userId,
         'productId': productId,
+        'businessId': shopId,
         'shopId': shopId,
         'productName': productName,
+        'productNameSnapshot': productName,
         'imageUrl': imageUrl,
+        'imageSnapshot': imageUrl,
         'price': price,
+        'priceSnapshot': price,
         'quantity': quantity,
-      },
-      queryParameters: {'customerId': user.id},
-    );
-    
-    ref.invalidateSelf();
-  }
+        'totalPrice': price * quantity,
+      };
 
-  Future<void> updateQuantity(String itemId, int newQuantity) async {
-    final user = ref.read(authControllerProvider).value;
-    if (user == null || user.id == null) return;
-    
-    if (newQuantity <= 0) {
-      await removeItem(itemId);
-      return;
+      try {
+        await dio.post(
+          '/api/cart/add', 
+          data: payload,
+          queryParameters: {'customerId': user.userId, 'userId': user.userId},
+        );
+      } catch (e) {
+        try {
+          await dio.post(
+            '/api/cart',
+            data: payload,
+            queryParameters: {'customerId': user.userId, 'userId': user.userId},
+          );
+        } catch (_) {
+          rethrow;
+        }
+      }
+      
+      await fetchCart(isBackground: true);
+    } finally {
+      updater.stopUpdating(productId);
     }
-
-    final dio = ref.read(dioProvider);
-    await dio.put(
-      '/api/cart/update', 
-      data: {
-        'id': int.tryParse(itemId) ?? itemId, 
-        'quantity': newQuantity,
-      },
-      queryParameters: {'customerId': user.id},
-    );
-    ref.invalidateSelf();
   }
 
-  Future<void> removeItem(String itemId) async {
-    final user = ref.read(authControllerProvider).value;
-    if (user == null || user.id == null) return;
-    
-    final dio = ref.read(dioProvider);
-    await dio.delete(
-      '/api/cart/remove/$itemId',
-      queryParameters: {'customerId': user.id},
-    );
-    ref.invalidateSelf();
+  Future<void> updateQuantity(
+    String itemId, 
+    int newQuantity, {
+    String? productId, 
+    String? shopId, 
+    String? productName, 
+    String? imageUrl, 
+    double? price,
+  }) async {
+    final targetProductId = productId ?? itemId;
+    final updater = ref.read(cartUpdatingItemsProvider.notifier);
+    if (updater.isUpdating(itemId, targetProductId)) return;
+    updater.startUpdating(itemId, targetProductId);
+
+    try {
+      final user = ref.read(authControllerProvider).value;
+      if (user == null || user.userId == null) return;
+      
+      final currentList = state.value ?? [];
+      final cartItem = currentList.where((i) => i.id == itemId || i.productId == itemId || i.productId == targetProductId).firstOrNull;
+
+      final pId = productId ?? cartItem?.productId ?? itemId;
+      final sId = shopId ?? cartItem?.shopId ?? '';
+      final pName = productName ?? cartItem?.productName ?? '';
+      final imgUrl = imageUrl ?? cartItem?.imageUrl ?? '';
+      final pr = price ?? cartItem?.price ?? 0.0;
+      final currentQty = cartItem?.quantity ?? 1;
+      final delta = newQuantity - currentQty;
+
+      var realCartId = (cartItem != null && cartItem.id.isNotEmpty) ? cartItem.id : itemId;
+
+      // Optimistic UI update
+      if (newQuantity <= 0) {
+        state = AsyncValue.data(currentList.where((i) => i.id != itemId && i.productId != pId).toList());
+        await removeItem(realCartId, productId: pId);
+        return;
+      } else {
+        final updatedList = currentList.map((i) {
+          if (i.id == itemId || i.productId == pId) {
+            return i.copyWith(quantity: newQuantity);
+          }
+          return i;
+        }).toList();
+        state = AsyncValue.data(updatedList);
+      }
+
+      final dio = ref.read(dioProvider);
+
+      if (!realCartId.startsWith('CART_')) {
+        final serverList = await build();
+        final serverItem = serverList.where((i) => i.productId == pId || i.id == itemId).firstOrNull;
+        if (serverItem != null && serverItem.id.isNotEmpty) {
+          realCartId = serverItem.id;
+        }
+      }
+
+      if (realCartId.startsWith('CART_')) {
+        await dio.put(
+          '/api/cart/update', 
+          data: {
+            'id': realCartId,
+            'quantity': newQuantity,
+          },
+          queryParameters: {'customerId': user.userId},
+        );
+      } else {
+        if (delta != 0) {
+          await dio.post(
+            '/api/cart/add',
+            data: {
+              'shopId': sId,
+              'businessId': sId,
+              'productId': pId,
+              'productName': pName,
+              'imageUrl': imgUrl,
+              'price': pr,
+              'quantity': delta,
+            },
+            queryParameters: {'customerId': user.userId},
+          );
+        }
+      }
+
+      await fetchCart(isBackground: true);
+    } finally {
+      updater.stopUpdating(itemId, targetProductId);
+    }
+  }
+
+  Future<void> removeItem(String itemId, {String? productId}) async {
+    final targetProductId = productId ?? itemId;
+    final updater = ref.read(cartUpdatingItemsProvider.notifier);
+    if (updater.isUpdating(itemId, targetProductId)) return;
+    updater.startUpdating(itemId, targetProductId);
+
+    try {
+      final user = ref.read(authControllerProvider).value;
+      if (user == null || user.userId == null) return;
+      
+      final currentList = state.value ?? [];
+      final cartItem = currentList.where((i) => i.id == itemId || i.productId == itemId || i.productId == targetProductId).firstOrNull;
+      var realCartId = (cartItem != null && cartItem.id.isNotEmpty) ? cartItem.id : itemId;
+
+      // Optimistic UI update
+      state = AsyncValue.data(currentList.where((i) => i.id != itemId && i.productId != targetProductId).toList());
+
+      if (!realCartId.startsWith('CART_')) {
+        final serverList = await build();
+        final serverItem = serverList.where((i) => i.productId == targetProductId || i.id == itemId).firstOrNull;
+        if (serverItem != null && serverItem.id.isNotEmpty) {
+          realCartId = serverItem.id;
+        }
+      }
+
+      if (realCartId.startsWith('CART_')) {
+        final dio = ref.read(dioProvider);
+        await dio.delete(
+          '/api/cart/remove/$realCartId',
+          queryParameters: {'customerId': user.userId},
+        );
+      }
+
+      await fetchCart(isBackground: true);
+    } finally {
+      updater.stopUpdating(itemId, targetProductId);
+    }
   }
 
   Future<void> clearCart() async {
     final user = ref.read(authControllerProvider).value;
-    if (user == null || user.id == null) return;
+    if (user == null || user.userId == null) return;
     
+    state = const AsyncValue.data([]);
+
     final dio = ref.read(dioProvider);
     await dio.delete(
       '/api/cart/clear',
-      queryParameters: {'customerId': user.id},
+      queryParameters: {'customerId': user.userId},
     );
-    ref.invalidateSelf();
+    await fetchCart(isBackground: true);
   }
 
   int getItemQuantity(String productId) {

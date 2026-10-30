@@ -28,7 +28,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       
       try {
         final error = await ref.read(isLoggedInProvider.notifier).login(
-          identifier: _identifierController.text,
+          email: _identifierController.text,
           password: _passwordController.text,
         );
         
@@ -137,8 +137,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             
                             _buildTextField(
                               _identifierController, 
-                              '${l10n.email.toUpperCase()} / ${l10n.username.toUpperCase()}', 
-                              Icons.person_outline,
+                              l10n.email.toUpperCase(), 
+                              Icons.email_outlined,
                               validator: (value) => value == null || value.isEmpty ? l10n.required.toUpperCase() : null,
                             ),
                             const SizedBox(height: 20),

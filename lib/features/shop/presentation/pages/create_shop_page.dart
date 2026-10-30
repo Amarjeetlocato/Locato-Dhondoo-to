@@ -33,6 +33,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
   // Status and Operational fields
   String _activity = 'ACTIVE'; // ACTIVE, PAUSED
   String _status = 'OPEN'; // OPEN, CLOSED, AUTO
+  String _businessType = 'RETAIL'; // RETAIL, SERVICE, FOOD, GROCERY, ELECTRONICS, OTHER
   bool _acceptingOrders = true;
   bool _autoMode = false;
   TimeOfDay _openingTime = const TimeOfDay(hour: 9, minute: 0);
@@ -68,6 +69,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
     _logoUrl = d['logoUrl']?.toString();
     _bannerUrl = d['bannerUrl']?.toString();
 
+    _businessType = d['businessType']?.toString() ?? d['type']?.toString() ?? 'RETAIL';
     _status = d['status']?.toString() ?? 'OPEN';
     _activity = d['activity']?.toString() ?? 'ACTIVE';
     _acceptingOrders = d['acceptingOrders'] == true;
@@ -145,6 +147,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
       bannerUrl: _bannerUrl,
       status: _status,
       activity: _activity,
+      businessType: _businessType,
       acceptingOrders: _acceptingOrders,
       autoMode: _autoMode,
       openingTime: _formatTime(_openingTime),

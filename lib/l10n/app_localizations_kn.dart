@@ -1848,4 +1848,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get calculator => 'Calculator';
+
+  @override
+  String get fullName => 'Full Name';
 }

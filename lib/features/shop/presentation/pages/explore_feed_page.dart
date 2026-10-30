@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:locato/core/router/route_names.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/shop/presentation/widgets/discovery_components.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/shop/presentation/widgets/accessibility_action_menu.dart';
 import 'package:locato/l10n/app_localizations.dart';
+import 'package:locato/core/utils/seo_helper.dart';
 
 class ExploreFeedPage extends ConsumerStatefulWidget {
   const ExploreFeedPage({super.key});
@@ -20,6 +20,12 @@ class _ExploreFeedPageState extends ConsumerState<ExploreFeedPage> {
 
   @override
   Widget build(BuildContext context) {
+    SeoHelper.updateMetadata(
+      title: 'Explore Nearby Local Shops & Services',
+      description: 'Discover nearby local businesses, products, bookable services, and promotional video reels on Dhondoo To.',
+      canonicalPath: '/explore',
+    );
+
     final theme = Theme.of(context);
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -48,7 +54,7 @@ class _ExploreFeedPageState extends ConsumerState<ExploreFeedPage> {
                   ]).catchError((_) => []);
                 },
                 child: CustomScrollView(
-                  physics: const BouncingScrollPhysics(),
+                  physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
                   slivers: [
                     // TOP ROW: SHOPS (Horizontal)
                     if (_selectedCategory == 'all' || _selectedCategory == 'shops')

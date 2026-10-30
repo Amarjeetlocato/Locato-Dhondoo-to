@@ -6,7 +6,11 @@ import 'package:go_router/go_router.dart';
 import 'package:locato/features/cart/presentation/controllers/cart_provider.dart';
 import 'package:locato/features/cart/domain/entities/cart_item.dart';
 import 'package:locato/features/orders/presentation/controllers/order_controller.dart';
+import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/core/error/error_translator.dart';
+import 'package:locato/core/api/api_client.dart';
+import 'package:locato/core/services/location_service.dart';
+import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class CartPage extends ConsumerStatefulWidget {
@@ -20,6 +24,35 @@ class _CartPageState extends ConsumerState<CartPage> {
   final _addressController = TextEditingController();
   final _noteController = TextEditingController();
   bool _isPlacingOrder = false;
+  double? _selectedLat;
+  double? _selectedLng;
+  bool _isGettingLocation = false;
+  String _fulfillmentType = 'HOME_DELIVERY'; // 'HOME_DELIVERY' or 'SELF_PICKUP'
+  double _deliveryFee = 45.0;
+
+  Future<void> _useCurrentLocation() async {
+    setState(() => _isGettingLocation = true);
+    try {
+      final pos = await ref.read(locationServiceProvider.notifier).getCurrentLocation();
+      if (pos != null) {
+        setState(() {
+          _selectedLat = pos.latitude;
+          _selectedLng = pos.longitude;
+          if (_addressController.text.trim().isEmpty) {
+            _addressController.text = 'GPS: ${pos.latitude.toStringAsFixed(4)}, ${pos.longitude.toStringAsFixed(4)}';
+          }
+        });
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('GPS Delivery Location Captured for Uber Rider 📍')),
+          );
+        }
+      }
+    } catch (_) {
+    } finally {
+      if (mounted) setState(() => _isGettingLocation = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -30,8 +63,64 @@ class _CartPageState extends ConsumerState<CartPage> {
 
   @override
   Widget build(BuildContext context) {
-    final cartAsync = ref.watch(cartControllerProvider);
+    final isLoggedIn = ref.watch(isLoggedInProvider);
     final l10n = AppLocalizations.of(context)!;
+
+    if (!isLoggedIn) {
+      return Scaffold(
+        backgroundColor: const Color(0xFFF5F5F5),
+        appBar: AppBar(
+          title: Text(l10n.shoppingCart, style: const TextStyle(fontWeight: FontWeight.bold)),
+          centerTitle: true,
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(28.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.shade50,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.lock_outline, size: 64, color: Colors.blueAccent),
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  'Authentication Required',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Please log in to view your shopping cart, add items, and place orders.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.grey, fontSize: 13, height: 1.4),
+                ),
+                const SizedBox(height: 28),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () => context.push('/login'),
+                    icon: const Icon(Icons.login),
+                    label: const Text('LOG IN / REGISTER', style: TextStyle(fontWeight: FontWeight.bold)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.black,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final cartAsync = ref.watch(cartControllerProvider);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
@@ -45,39 +134,57 @@ class _CartPageState extends ConsumerState<CartPage> {
           ),
         ],
       ),
-      body: cartAsync.when(
-        data: (items) {
-          if (items.isEmpty) {
-            return _buildEmptyCart();
-          }
-
-          // Group items by shopId
-          final Map<String, List<CartItem>> groupedItems = {};
-          for (var item in items) {
-            groupedItems.putIfAbsent(item.shopId, () => []).add(item);
-          }
-
-          final total = items.fold(0.0, (sum, item) => sum + (item.price * item.quantity));
-
-          return Column(
-            children: [
-              Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: groupedItems.keys.length,
-                  itemBuilder: (context, index) {
-                    final shopId = groupedItems.keys.elementAt(index);
-                    final shopItems = groupedItems[shopId]!;
-                    return _buildShopSection(shopId, shopItems);
-                  },
-                ),
-              ),
-              _buildCheckoutSection(total),
-            ],
-          );
+      body: RefreshIndicator(
+        onRefresh: () async {
+          await ref.read(cartControllerProvider.notifier).fetchCart();
         },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text(ErrorTranslator.translate(context, e.toString()))),
+        child: cartAsync.when(
+          data: (items) {
+            if (items.isEmpty) {
+              return SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+                child: SizedBox(
+                  height: MediaQuery.of(context).size.height * 0.7,
+                  child: _buildEmptyCart(),
+                ),
+              );
+            }
+
+            // Group items by shopId
+            final Map<String, List<CartItem>> groupedItems = {};
+            for (var item in items) {
+              groupedItems.putIfAbsent(item.shopId, () => []).add(item);
+            }
+
+            final total = items.fold(0.0, (sum, item) => sum + (item.price * item.quantity));
+
+            return Column(
+              children: [
+                Expanded(
+                  child: ListView.builder(
+                    physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+                    padding: const EdgeInsets.all(16),
+                    itemCount: groupedItems.keys.length,
+                    itemBuilder: (context, index) {
+                      final shopId = groupedItems.keys.elementAt(index);
+                      final shopItems = groupedItems[shopId]!;
+                      return _buildShopSection(shopId, shopItems);
+                    },
+                  ),
+                ),
+                _buildCheckoutSection(total),
+              ],
+            );
+          },
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+            child: SizedBox(
+              height: MediaQuery.of(context).size.height * 0.7,
+              child: Center(child: Text(ErrorTranslator.translate(context, e.toString()))),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -103,7 +210,7 @@ class _CartPageState extends ConsumerState<CartPage> {
   }
 
   Widget _buildShopSection(String shopId, List<CartItem> items) {
-    final l10n = AppLocalizations.of(context)!;
+    final double shopTotal = items.fold(0.0, (sum, item) => sum + (item.price * item.quantity));
     return Container(
       margin: const EdgeInsets.only(bottom: 24),
       decoration: BoxDecoration(
@@ -114,33 +221,34 @@ class _CartPageState extends ConsumerState<CartPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.blueGrey[50],
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.storefront, size: 20, color: Colors.blueGrey),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    '${l10n.shop}: ${shopId.split('@')[0]}',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.blueGrey),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: UniversalShopPreviewCard(
+              shopId: shopId,
+              compact: true,
+              disableTap: true,
             ),
           ),
           ...items.map((item) => _buildCartItem(item)),
+          Padding(
+            padding: const EdgeInsets.all(12.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('Shop Subtotal:', style: TextStyle(color: Colors.grey, fontSize: 12, fontWeight: FontWeight.bold)),
+                Text('₹${shopTotal.toStringAsFixed(2)}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 
   Widget _buildCartItem(CartItem item) {
+    final updatingSet = ref.watch(cartUpdatingItemsProvider);
+    final isUpdating = updatingSet.contains(item.id) || updatingSet.contains(item.productId);
+
     return Padding(
       padding: const EdgeInsets.all(16.0),
       child: Row(
@@ -166,20 +274,38 @@ class _CartPageState extends ConsumerState<CartPage> {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    _buildQtyBtn(Icons.remove, () {
-                      ref.read(cartControllerProvider.notifier).updateQuantity(item.id, item.quantity - 1);
-                    }),
+                    _buildQtyBtn(Icons.remove, isUpdating ? null : () {
+                      ref.read(cartControllerProvider.notifier).updateQuantity(
+                        item.id, 
+                        item.quantity - 1,
+                        productId: item.productId,
+                        shopId: item.shopId,
+                        productName: item.productName,
+                        imageUrl: item.imageUrl ?? '',
+                        price: item.price,
+                      );
+                    }, isUpdating: isUpdating),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: Text('${item.quantity}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                      child: isUpdating 
+                          ? const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 2))
+                          : Text('${item.quantity}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                     ),
-                    _buildQtyBtn(Icons.add, () {
-                      ref.read(cartControllerProvider.notifier).updateQuantity(item.id, item.quantity + 1);
-                    }),
+                    _buildQtyBtn(Icons.add, isUpdating ? null : () {
+                      ref.read(cartControllerProvider.notifier).updateQuantity(
+                        item.id, 
+                        item.quantity + 1,
+                        productId: item.productId,
+                        shopId: item.shopId,
+                        productName: item.productName,
+                        imageUrl: item.imageUrl ?? '',
+                        price: item.price,
+                      );
+                    }, isUpdating: isUpdating),
                     const Spacer(),
                     IconButton(
-                      icon: const Icon(Icons.delete_outline, color: Colors.red),
-                      onPressed: () => ref.read(cartControllerProvider.notifier).removeItem(item.id),
+                      icon: Icon(Icons.delete_outline, color: isUpdating ? Colors.grey : Colors.red),
+                      onPressed: isUpdating ? null : () => ref.read(cartControllerProvider.notifier).removeItem(item.id, productId: item.productId),
                       constraints: const BoxConstraints(),
                       padding: const EdgeInsets.all(8),
                     ),
@@ -193,22 +319,25 @@ class _CartPageState extends ConsumerState<CartPage> {
     );
   }
 
-  Widget _buildQtyBtn(IconData icon, VoidCallback onTap) {
+  Widget _buildQtyBtn(IconData icon, VoidCallback? onTap, {bool isUpdating = false}) {
     return InkWell(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
-          border: Border.all(color: Colors.grey[300]!),
+          border: Border.all(color: isUpdating ? Colors.grey[200]! : Colors.grey[300]!),
           borderRadius: BorderRadius.circular(8),
         ),
-        child: Icon(icon, size: 18),
+        child: Icon(icon, size: 18, color: isUpdating ? Colors.grey : Colors.black87),
       ),
     );
   }
 
-  Widget _buildCheckoutSection(double total) {
+  Widget _buildCheckoutSection(double subtotal) {
     final l10n = AppLocalizations.of(context)!;
+    final isHomeDelivery = _fulfillmentType == 'HOME_DELIVERY';
+    final double finalTotal = isHomeDelivery ? (subtotal + _deliveryFee) : subtotal;
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -219,26 +348,111 @@ class _CartPageState extends ConsumerState<CartPage> {
       child: SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Fulfillment Mode Toggle
+            Row(
+              children: [
+                Expanded(
+                  child: ChoiceChip(
+                    label: const Text('Home Delivery 🚗💨', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                    selected: isHomeDelivery,
+                    onSelected: (val) {
+                      if (val) setState(() => _fulfillmentType = 'HOME_DELIVERY');
+                    },
+                    selectedColor: Colors.blue.shade100,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: ChoiceChip(
+                    label: const Text('Self-Pickup 🏪', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                    selected: !isHomeDelivery,
+                    onSelected: (val) {
+                      if (val) setState(() => _fulfillmentType = 'SELF_PICKUP');
+                    },
+                    selectedColor: Colors.amber.shade100,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+
+            // Price Summary
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(l10n.totalAmount, style: const TextStyle(fontSize: 16, color: Colors.grey)),
-                Text('₹$total', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.red)),
+                const Text('Items Subtotal:', style: TextStyle(fontSize: 14, color: Colors.grey)),
+                Text('₹$subtotal', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               ],
             ),
-            const SizedBox(height: 20),
-            TextField(
-              controller: _addressController,
-              decoration: InputDecoration(
-                hintText: l10n.deliveryAddress,
-                prefixIcon: const Icon(Icons.location_on_outlined),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                filled: true,
-                fillColor: Colors.grey[50],
+            if (isHomeDelivery) ...[
+              const SizedBox(height: 6),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Uber Delivery Charge:', style: TextStyle(fontSize: 14, color: Colors.grey)),
+                  Text('₹${_deliveryFee.toStringAsFixed(2)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.blue)),
+                ],
               ),
+            ],
+            const Divider(height: 20),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(l10n.totalAmount, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                Text('₹${finalTotal.toStringAsFixed(2)}', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.red)),
+              ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
+
+            // Address Input (Only required for Home Delivery)
+            if (isHomeDelivery) ...[
+              TextField(
+                controller: _addressController,
+                decoration: InputDecoration(
+                  hintText: '${l10n.deliveryAddress} *',
+                  prefixIcon: const Icon(Icons.location_on_outlined),
+                  suffixIcon: IconButton(
+                    icon: _isGettingLocation
+                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                        : Icon(
+                            _selectedLat != null ? Icons.my_location : Icons.location_searching,
+                            color: _selectedLat != null ? Colors.green : Colors.blue,
+                          ),
+                    tooltip: 'Use Current GPS Location',
+                    onPressed: _useCurrentLocation,
+                  ),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  filled: true,
+                  fillColor: Colors.grey[50],
+                ),
+              ),
+              const SizedBox(height: 12),
+            ] else ...[
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.amber.shade50,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.amber.shade300),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.storefront, color: Colors.amber),
+                    SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Self-Pickup Selected: Visit store directly to collect your order. No delivery fee! 🏪',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.black87),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
+
             TextField(
               controller: _noteController,
               decoration: InputDecoration(
@@ -260,7 +474,10 @@ class _CartPageState extends ConsumerState<CartPage> {
               ),
               child: _isPlacingOrder 
                 ? const CircularProgressIndicator(color: Colors.white)
-                : Text(l10n.placeOrder.toUpperCase(), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                : Text(
+                    isHomeDelivery ? 'CONFIRM & PLACE ORDER 🚗💨' : 'PLACE PICKUP ORDER 🏪',
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
             ),
           ],
         ),
@@ -291,25 +508,22 @@ class _CartPageState extends ConsumerState<CartPage> {
 
   Future<void> _handlePlaceOrder() async {
     final l10n = AppLocalizations.of(context)!;
-    if (_addressController.text.trim().isEmpty) {
+    final isHomeDelivery = _fulfillmentType == 'HOME_DELIVERY';
+
+    if (isHomeDelivery && _addressController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.enterAddress)));
       return;
     }
 
+    final deliveryAddress = isHomeDelivery ? _addressController.text.trim() : 'SELF_PICKUP_STORE';
+
     setState(() => _isPlacingOrder = true);
     try {
-      final cartItems = ref.read(cartControllerProvider).value ?? [];
-      final itemsForOrder = cartItems.map((item) => {
-        'productId': item.productId,
-        'quantity': item.quantity,
-        'shopId': item.shopId,
-        'price': item.price,
-      }).toList();
-
       await ref.read(orderActionProvider).placeOrder(
-            items: itemsForOrder,
-            deliveryAddress: _addressController.text.trim(),
+            deliveryAddress: deliveryAddress,
             customerNote: _noteController.text.trim(),
+            latitude: isHomeDelivery ? _selectedLat : null,
+            longitude: isHomeDelivery ? _selectedLng : null,
           );
       
       if (mounted) {
@@ -319,7 +533,7 @@ class _CartPageState extends ConsumerState<CartPage> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${l10n.orderFailed}: ${ErrorTranslator.translate(context, e.toString())}')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${l10n.orderFailed}: ${ErrorTranslator.translate(context, getDioError(e))}')));
       }
     } finally {
       if (mounted) setState(() => _isPlacingOrder = false);

@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:locato/core/widgets/common_network_image.dart';
 
 class ImagePreviewScreen extends StatelessWidget {
   final String imagePath;
@@ -30,8 +31,8 @@ class ImagePreviewScreen extends StatelessWidget {
               child: InteractiveViewer(
                 minScale: 0.5,
                 maxScale: 4.0,
-                child: kIsWeb 
-                    ? Image.network(imagePath) 
+                child: (kIsWeb || imagePath.startsWith('http') || imagePath.startsWith('blob:')) 
+                    ? CommonNetworkImage(imageUrl: imagePath) 
                     : Image.file(File(imagePath)),
               ),
             ),

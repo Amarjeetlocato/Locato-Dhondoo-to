@@ -7,17 +7,19 @@ import 'package:locato/l10n/app_localizations.dart';
 
 class MediaSourceBottomSheet extends StatelessWidget {
   final bool allowVideo;
+  final bool allowImage;
 
   const MediaSourceBottomSheet({
     super.key,
     this.allowVideo = true,
+    this.allowImage = true,
   });
 
-  static Future<MediaFile?> show(BuildContext context, {bool allowVideo = true}) {
+  static Future<MediaFile?> show(BuildContext context, {bool allowVideo = true, bool allowImage = true}) {
     return showModalBottomSheet<MediaFile?>(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (context) => MediaSourceBottomSheet(allowVideo: allowVideo),
+      builder: (context) => MediaSourceBottomSheet(allowVideo: allowVideo, allowImage: allowImage),
     );
   }
 
@@ -57,12 +59,13 @@ class MediaSourceBottomSheet extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                _Option(
-                  icon: Icons.camera_alt_rounded,
-                  color: Colors.blue,
-                  label: l10n.camera,
-                  onTap: () => _onCameraSelected(context, CameraMode.photo),
-                ),
+                if (allowImage)
+                  _Option(
+                    icon: Icons.camera_alt_rounded,
+                    color: Colors.blue,
+                    label: l10n.camera,
+                    onTap: () => _onCameraSelected(context, CameraMode.photo),
+                  ),
                 if (allowVideo)
                   _Option(
                     icon: Icons.videocam_rounded,
@@ -70,24 +73,25 @@ class MediaSourceBottomSheet extends StatelessWidget {
                     label: l10n.recordVideo,
                     onTap: () => _onCameraSelected(context, CameraMode.video),
                   ),
-                _Option(
-                  icon: Icons.image_rounded,
-                  color: Colors.purple,
-                  label: l10n.gallery,
-                  onTap: () async {
-                    try {
-                      final file = await MediaPickerService.pickImageFromGallery();
-                      if (context.mounted) Navigator.pop(context, file);
-                    } catch (e) {
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(l10n.errorPickingImage)),
-                        );
-                        Navigator.pop(context);
+                if (allowImage)
+                  _Option(
+                    icon: Icons.image_rounded,
+                    color: Colors.purple,
+                    label: l10n.gallery,
+                    onTap: () async {
+                      try {
+                        final file = await MediaPickerService.pickImageFromGallery();
+                        if (context.mounted) Navigator.pop(context, file);
+                      } catch (e) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(l10n.errorPickingImage)),
+                          );
+                          Navigator.pop(context);
+                        }
                       }
-                    }
-                  },
-                ),
+                    },
+                  ),
                 if (allowVideo)
                   _Option(
                     icon: Icons.movie_creation_rounded,

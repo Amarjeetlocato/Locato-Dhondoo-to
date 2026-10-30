@@ -1,0 +1,19 @@
+User-agent: *
+Allow: /
+Allow: /explore
+Allow: /reels
+Allow: /business/
+Allow: /product/
+Allow: /service/
+Allow: /reel/
+Allow: /s/
+
+Disallow: /account
+Disallow: /cart
+Disallow: /orders
+Disallow: /chat
+Disallow: /notifications
+Disallow: /dev-
+Disallow: /settings
+
+Sitemap: https://dhondoto.com/sitemap.xml

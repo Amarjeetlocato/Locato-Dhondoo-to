@@ -77,6 +77,10 @@ class NotificationRouter {
         context.go(AppRoutes.account);
         break;
 
+      case NotificationType.BUSINESS_VERIFICATION:
+        context.go('${AppRoutes.account}/${AppRoutes.verificationDashboard}');
+        break;
+
       case NotificationType.ADMIN:
       case NotificationType.SYSTEM:
       case NotificationType.PROMOTION:

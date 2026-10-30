@@ -48,7 +48,7 @@ String getDioError(Object e) {
 // Manually defining providers instead of using generated code
 final dioProvider = Provider<Dio>((ref) {
   final dio = Dio(BaseOptions(
-    baseUrl: active8084Url,
+    baseUrl: activeGatewayUrl,
     connectTimeout: const Duration(seconds: 30),
     receiveTimeout: const Duration(seconds: 60),
   ));
@@ -68,6 +68,17 @@ final authDioProvider = Provider<Dio>((ref) {
 
 // Global state for interceptors
 bool _isExpiring = false;
+
+bool _isPublicGetRequest(String method, String path) {
+  if (method.toUpperCase() != 'GET') return false;
+  return path.contains('/api/nearby/') ||
+      path.contains('/api/public/') ||
+      path.contains('/api/products') ||
+      path.contains('/api/services') ||
+      path.contains('/api/reels') ||
+      path.contains('/api/businesses') ||
+      path.contains('/api/shops');
+}
 
 void _addInterceptors(Dio dio, dynamic ref) {
   dio.interceptors.add(LanguageInterceptor(ref));
@@ -91,9 +102,12 @@ void _addInterceptors(Dio dio, dynamic ref) {
           );
         }
 
-        final token = await ref.read(storageServiceProvider).getToken();
-        if (token != null) {
-          options.headers['Authorization'] = 'Bearer $token';
+        final noAuth = options.extra['noAuth'] == true;
+        if (!noAuth) {
+          final token = await ref.read(storageServiceProvider).getToken();
+          if (token != null && token.isNotEmpty) {
+            options.headers['Authorization'] = 'Bearer $token';
+          }
         }
         return handler.next(options);
       },
@@ -105,6 +119,30 @@ void _addInterceptors(Dio dio, dynamic ref) {
         debugPrint('❌ [DIO] Error: ${e.type} (${e.response?.statusCode}) on ${e.requestOptions.path}');
         if (e.response?.statusCode == 401) {
           final path = e.requestOptions.path;
+          final method = e.requestOptions.method.toUpperCase();
+          
+          final isPublicGet = _isPublicGetRequest(method, path);
+
+          if (isPublicGet && e.requestOptions.extra['noAuth'] != true) {
+            debugPrint('🌐 [DIO] Retrying public GET $path WITHOUT Authorization header...');
+            final extra = Map<String, dynamic>.from(e.requestOptions.extra)..['noAuth'] = true;
+            final headers = Map<String, dynamic>.from(e.requestOptions.headers)..remove('Authorization');
+            final opts = Options(
+              method: e.requestOptions.method,
+              headers: headers,
+              extra: extra,
+            );
+            try {
+              final response = await dio.request(
+                e.requestOptions.path,
+                options: opts,
+                data: e.requestOptions.data,
+                queryParameters: e.requestOptions.queryParameters,
+              );
+              return handler.resolve(response);
+            } catch (_) {}
+          }
+
           // Avoid triggering refresh/logout on login/auth attempts
           if (!path.contains('/api/auth/login') && 
               !path.contains('/api/auth/register') &&
@@ -132,7 +170,10 @@ void _addInterceptors(Dio dio, dynamic ref) {
                 return handler.next(e);
               }
             } else {
-              // Debounce expiration event
+              // Clear expired token if refresh failed on public routes
+              if (isPublicGet) {
+                await ref.read(storageServiceProvider).deleteToken();
+              }
               if (!_isExpiring) {
                 _isExpiring = true;
                 authEventStreamController.add('TOKEN_EXPIRED');
@@ -157,29 +198,33 @@ void _addInterceptors(Dio dio, dynamic ref) {
 Future<bool> _tryRefreshToken(dynamic ref) async {
   final refreshToken = await ref.read(storageServiceProvider).getRefreshToken();
   debugPrint('DEBUG: Attempting token refresh with token: ${refreshToken?.substring(0, 10)}...');
-  if (refreshToken == null) return false;
+  if (refreshToken == null || refreshToken.trim().isEmpty) return false;
 
   try {
     final dio = Dio(BaseOptions(baseUrl: active8080Url));
     final response = await dio.post('/api/auth/refresh', data: {
       'refreshToken': refreshToken,
+      'token': refreshToken,
     });
 
-    if (response.statusCode == 200 && response.data['success'] == true) {
-      final data = response.data['data'];
+    final responseData = response.data;
+    if (response.statusCode == 200 && responseData != null) {
+      final Map<String, dynamic> data = responseData is Map 
+          ? (responseData['data'] is Map ? Map<String, dynamic>.from(responseData['data']) : Map<String, dynamic>.from(responseData))
+          : {};
       final newToken = data['jwtToken']?.toString() ?? data['accessToken']?.toString() ?? data['token']?.toString();
       final newRefreshToken = data['refreshToken']?.toString();
       
-      if (newToken != null) {
+      if (newToken != null && newToken.isNotEmpty) {
         debugPrint('DEBUG: Token refresh successful');
         await ref.read(storageServiceProvider).setToken(newToken);
-        if (newRefreshToken != null) {
+        if (newRefreshToken != null && newRefreshToken.isNotEmpty) {
           await ref.read(storageServiceProvider).setRefreshToken(newRefreshToken);
         }
         return true;
       }
     }
-    debugPrint('DEBUG: Token refresh failed with status: ${response.statusCode}, message: ${response.data['message']}');
+    debugPrint('DEBUG: Token refresh failed with status: ${response.statusCode}');
   } catch (e) {
     debugPrint('DEBUG: Token refresh exception: $e');
   }

@@ -12,7 +12,10 @@ import 'package:locato/core/services/media_service.dart';
 import 'package:locato/core/widgets/form_components.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 
+import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/error/error_translator.dart';
+import 'package:locato/core/widgets/modular_components.dart';
+import 'package:locato/features/billing/presentation/pages/subscription_plans_page.dart';
 import 'package:locato/l10n/app_localizations.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 
@@ -44,7 +47,7 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
       _categoryController.text = d['category']?.toString() ?? '';
       _videoUrl = d['reelVideo']?.toString() ?? d['videoUrl']?.toString();
       _thumbnailUrl = d['reelThumbnail']?.toString() ?? d['thumbnail']?.toString();
-      _shopId = d['shopId']?.toString();
+      _shopId = (d['shopId'] ?? d['businessId'])?.toString();
       _lat = d['latitude'] as double?;
       _lng = d['longitude'] as double?;
     } else {
@@ -52,7 +55,7 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
       if (d != null) {
         _lat = d['latitude'] as double?;
         _lng = d['longitude'] as double?;
-        _shopId = d['shopId']?.toString();
+        _shopId = (d['shopId'] ?? d['businessId'])?.toString();
       }
     }
   }
@@ -60,8 +63,8 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
   Future<void> _pickMedia(bool isVideo) async {
     debugPrint('🎬 [ADD REEL] Picking ${isVideo ? 'Video' : 'Thumbnail'}...');
     final media = await (isVideo 
-      ? MediaSourceBottomSheet.show(context) 
-      : MediaSourceBottomSheet.show(context, allowVideo: false));
+      ? MediaSourceBottomSheet.show(context, allowVideo: true, allowImage: false) 
+      : MediaSourceBottomSheet.show(context, allowVideo: false, allowImage: true));
     
     if (media == null || !mounted) {
       debugPrint('🎬 [ADD REEL] Picker cancelled');
@@ -135,7 +138,23 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
       Navigator.pop(context);
     } else {
       final error = ref.read(shopManagementControllerProvider).error;
-      setState(() => _backendError = error != null ? ErrorTranslator.translate(context, error.toString()) : l10n.failedToPostReel);
+      final errStr = error != null ? ErrorTranslator.translate(context, getDioError(error)) : l10n.failedToPostReel;
+      setState(() => _backendError = errStr);
+
+      final currentShopData = ref.read(shopkeeperDashboardControllerProvider).value ?? {};
+      if (errStr.toLowerCase().contains('limit') || errStr.toLowerCase().contains('subscription') || errStr.toLowerCase().contains('upgrade')) {
+        ModularLogic.showCustomSnackBar(
+          context: context,
+          message: errStr,
+          icon: Icons.workspace_premium,
+          iconColor: Colors.amber,
+          actionLabel: 'UPGRADE',
+          onActionPressed: () {
+            SubscriptionPlansModal.show(context, dashboard: currentShopData);
+          },
+          duration: const Duration(seconds: 8),
+        );
+      }
     }
   }
 

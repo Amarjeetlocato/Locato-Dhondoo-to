@@ -42,18 +42,16 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
     final splashState = ref.read(splashControllerProvider);
     final elapsed = DateTime.now().difference(_startTime).inMilliseconds;
 
-    if (splashState.status == SplashStatus.success) {
-      // Navigate if backend is ready AND at least 1.5s have passed
-      if (elapsed >= 1500) {
-        final isLoggedIn = ref.read(isLoggedInProvider);
-        if (isLoggedIn) {
+    // Safety Timeout: Guarantee navigation within 3.5s max to prevent white screen deadlocks
+    if (splashState.status == SplashStatus.success || elapsed >= 3500) {
+      if (mounted) {
+        if (elapsed >= 1500) {
           context.go(AppRoutes.explore);
         } else {
-          context.go(AppRoutes.login);
+          Future.delayed(Duration(milliseconds: 1500 - elapsed), () {
+            if (mounted) context.go(AppRoutes.explore);
+          });
         }
-      } else {
-        // Wait for the remaining time
-        Future.delayed(Duration(milliseconds: 1500 - elapsed), _checkAndNavigate);
       }
     } else if (splashState.status == SplashStatus.error) {
       // Error state handled in UI
@@ -99,7 +97,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
                     
                     // App Logo
                     Image.asset(
-                      'assets/images/app_logo.jpeg',
+                      'assets/images/app_logo.png',
                       width: 180,
                       height: 180,
                       fit: BoxFit.contain,

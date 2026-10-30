@@ -7,6 +7,7 @@ import 'package:locato/features/chat/domain/entities/message_enums.dart';
 import 'package:locato/features/chat/presentation/controllers/chat_provider.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/chat/presentation/widgets/chat_ui_components.dart';
+import 'package:locato/core/widgets/common_circle_avatar.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 
@@ -155,14 +156,7 @@ class _ShareTile extends ConsumerWidget {
 
     return ListTile(
       onTap: onTap,
-      leading: CircleAvatar(
-        radius: 24,
-        backgroundColor: const Color(0xFFF3F3F3),
-        backgroundImage: displayImage.isNotEmpty && !displayImage.contains('assets/') 
-            ? CachedNetworkImageProvider(displayImage) 
-            : (displayImage.isNotEmpty && displayImage.contains('assets/') ? AssetImage(displayImage) as ImageProvider : null),
-        child: displayImage.isEmpty ? const Icon(Icons.person, color: Colors.grey) : null,
-      ),
+      leading: CommonCircleAvatar(displayImage, radius: 24),
       title: Text(displayName, style: const TextStyle(fontWeight: FontWeight.w600)),
       trailing: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),

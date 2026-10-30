@@ -74,11 +74,11 @@ class SocialController {
     String? reviewId,
   }) async {
     final user = _ref.read(authControllerProvider).value;
-    if (user == null || user.id == null) return 'Please login to review';
+    if (user == null || user.userId == null) return 'Please login to review';
 
     final review = Review(
       id: reviewId ?? '',
-      userId: user.id!,
+      userId: user.userId!,
       targetType: targetType,
       targetId: targetId,
       rating: rating,
@@ -88,9 +88,9 @@ class SocialController {
     final repo = _ref.read(socialRepositoryProvider);
     bool success;
     if (reviewId != null) {
-      success = await repo.updateReview(user.id!, reviewId, review);
+      success = await repo.updateReview(user.userId!, reviewId, review);
     } else {
-      success = await repo.createReview(user.id!, review);
+      success = await repo.createReview(user.userId!, review);
     }
 
     if (success) {
@@ -104,9 +104,9 @@ class SocialController {
 
   Future<String?> deleteReview(ReviewTargetType targetType, String targetId, String reviewId) async {
     final user = _ref.read(authControllerProvider).value;
-    if (user == null || user.id == null) return 'Please login';
+    if (user == null || user.userId == null) return 'Please login';
 
-    final success = await _ref.read(socialRepositoryProvider).deleteReview(user.id!, reviewId);
+    final success = await _ref.read(socialRepositoryProvider).deleteReview(user.userId!, reviewId);
     if (success) {
       final key = _getKey(targetType, targetId);
       _ref.invalidate(reviewListProvider(key));
@@ -123,17 +123,17 @@ class SocialController {
     required String description,
   }) async {
     final user = _ref.read(authControllerProvider).value;
-    if (user == null || user.id == null) return 'Please login to report';
+    if (user == null || user.userId == null) return 'Please login to report';
 
     final report = Report(
-      userId: user.id!,
+      userId: user.userId!,
       targetType: targetType,
       targetId: targetId,
       reason: reason,
       description: description,
     );
 
-    final success = await _ref.read(socialRepositoryProvider).createReport(user.id!, report);
+    final success = await _ref.read(socialRepositoryProvider).createReport(user.userId!, report);
     return success ? null : 'Failed to submit report';
   }
 
@@ -141,10 +141,10 @@ class SocialController {
 
   Future<void> toggleLike(String reelId) async {
     final user = _ref.read(authControllerProvider).value;
-    if (user == null || user.id == null) return;
+    if (user == null || user.userId == null) return;
 
     try {
-      await _ref.read(socialRepositoryProvider).toggleReelLike(user.id!, reelId);
+      await _ref.read(socialRepositoryProvider).toggleReelLike(user.userId!, reelId);
       _ref.invalidate(reelLikeStatusProvider(reelId));
       _ref.invalidate(reelLikeCountProvider(reelId));
     } catch (_) {}
@@ -153,8 +153,8 @@ class SocialController {
 
 final reelLikeStatusProvider = FutureProvider.family<bool, String>((ref, reelId) async {
   final user = ref.watch(authControllerProvider).value;
-  if (user == null || user.id == null) return false;
-  return ref.read(socialRepositoryProvider).getReelLikeStatus(user.id!, reelId);
+  if (user == null || user.userId == null) return false;
+  return ref.read(socialRepositoryProvider).getReelLikeStatus(user.userId!, reelId);
 });
 
 final reelLikeCountProvider = FutureProvider.family<int, String>((ref, reelId) async {

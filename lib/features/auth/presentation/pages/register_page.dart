@@ -16,7 +16,7 @@ class RegisterPage extends ConsumerStatefulWidget {
 
 class _RegisterPageState extends ConsumerState<RegisterPage> {
   final _formKey = GlobalKey<FormState>(), 
-        _userCtrl = TextEditingController(), 
+        _fullNameCtrl = TextEditingController(), 
         _emailCtrl = TextEditingController(), 
         _passCtrl = TextEditingController(), 
         _otpCtrl = TextEditingController();
@@ -27,7 +27,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     if (_formKey.currentState!.validate()) {
       setState(() => _loading = true);
       final err = await ref.read(isLoggedInProvider.notifier).register(
-        username: _userCtrl.text, 
+        fullName: _fullNameCtrl.text, 
         email: _emailCtrl.text, 
         password: _passCtrl.text
       );
@@ -42,15 +42,24 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   }
 
   void _verify() async {
-    if (_otpCtrl.text.length != 6) return;
+    if (_loading || _otpCtrl.text.length != 6) return;
     setState(() => _loading = true);
     final err = await ref.read(isLoggedInProvider.notifier).verifyOtp(email: _emailCtrl.text, otp: _otpCtrl.text);
     if (mounted) {
-      setState(() { 
-        _loading = false; 
-        if (err == null) context.go('/login'); 
-        else ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ErrorTranslator.translate(context, err))));
-      });
+      setState(() => _loading = false);
+      if (err == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Account verified successfully! Please login.'),
+            backgroundColor: Color(0xFF2E7D32),
+          ),
+        );
+        context.go('/login');
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(ErrorTranslator.translate(context, err))),
+        );
+      }
     }
   }
 
@@ -109,7 +118,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
           ],
           
           if (!_otpSent) ...[
-            AuthTextField(controller: _userCtrl, label: l10n.username.toUpperCase(), icon: Icons.person, validator: (v) => (v == null || v.isEmpty) ? l10n.required.toUpperCase() : null),
+            AuthTextField(controller: _fullNameCtrl, label: ((l10n as dynamic).fullName?.toString() ?? 'FULL NAME').toUpperCase(), icon: Icons.person, validator: (v) => (v == null || v.isEmpty) ? l10n.required.toUpperCase() : null),
             const SizedBox(height: 20),
             AuthTextField(controller: _emailCtrl, label: l10n.email.toUpperCase(), icon: Icons.email, keyboardType: TextInputType.emailAddress, validator: (v) => (v == null || !v.contains('@')) ? l10n.invalid.toUpperCase() : null),
             const SizedBox(height: 20),

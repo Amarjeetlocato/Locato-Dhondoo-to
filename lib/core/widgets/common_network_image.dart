@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:locato/core/config/environment_config.dart';
 
 class CommonNetworkImage extends StatelessWidget {
   final String? imageUrl;
@@ -22,12 +23,24 @@ class CommonNetworkImage extends StatelessWidget {
 
   static String? cleanUrl(dynamic value) {
     if (value == null) return null;
-    final s = value.toString();
-    if (s.isEmpty || s == 'null') return null;
+    final s = value.toString().trim();
+    if (s.isEmpty || s == 'null' || s == 'undefined' || s == '[]') return null;
+    if (s.startsWith('/')) {
+      final base = EnvironmentConfig.apiUrl;
+      return '$base$s';
+    }
     return s;
   }
 
   bool _isAsset(String? url) => url != null && url.contains('assets/');
+
+  bool _isValidNetworkUrl(String url) {
+    return url.startsWith('http://') ||
+        url.startsWith('https://') ||
+        url.startsWith('blob:') ||
+        url.startsWith('data:') ||
+        url.startsWith('file:');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +60,10 @@ class CommonNetworkImage extends StatelessWidget {
         fit: fit,
         errorBuilder: (context, error, stackTrace) => _buildPlaceholder(),
       );
+    }
+
+    if (!_isValidNetworkUrl(cleanedUrl)) {
+      return _buildPlaceholder();
     }
 
     return CachedNetworkImage(

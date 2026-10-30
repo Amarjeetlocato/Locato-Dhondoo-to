@@ -1847,4 +1847,7 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get calculator => 'Calculator';
+
+  @override
+  String get fullName => 'Full Name';
 }

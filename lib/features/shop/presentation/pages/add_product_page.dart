@@ -9,9 +9,13 @@ import 'package:locato/core/media/widgets/image_preview_screen.dart';
 import 'package:locato/core/media/models/media_file.dart';
 import 'package:locato/core/services/media_service.dart';
 import 'package:locato/core/widgets/form_components.dart';
+import 'package:locato/core/widgets/common_network_image.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 
+import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/error/error_translator.dart';
+import 'package:locato/core/widgets/modular_components.dart';
+import 'package:locato/features/billing/presentation/pages/subscription_plans_page.dart';
 import 'package:locato/l10n/app_localizations.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 
@@ -29,7 +33,6 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
   
   final _nameController = TextEditingController();
   final _priceController = TextEditingController();
-  final _qtyController = TextEditingController();
   final _descriptionController = TextEditingController();
 
   String _quality = 'STANDARD', _orderType = 'ONLINE', _visibility = 'PUBLIC', _badges = 'NEW', _stockStatus = 'AVAILABLE';
@@ -46,7 +49,6 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
       final d = widget.initialData!;
       _nameController.text = d['productName']?.toString() ?? d['name']?.toString() ?? '';
       _priceController.text = d['productPrice']?.toString() ?? d['price']?.toString() ?? '';
-      _qtyController.text = d['quantity']?.toString() ?? '1';
       _descriptionController.text = d['productDescription']?.toString() ?? d['description']?.toString() ?? '';
       final images = d['productImages'] ?? d['images'];
       if (images is List) _imageUrls.addAll(images.map((e) => e.toString()));
@@ -121,7 +123,7 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
   Future<void> _save() async {
     final l10n = context.l10n;
     final shopData = ref.read(shopkeeperDashboardControllerProvider).value;
-    final shopId = shopData?['shopId']?.toString();
+    final shopId = (shopData?['shopId'] ?? shopData?['businessId'])?.toString();
 
     if (shopId == null) {
       setState(() => _backendError = l10n.createShopFirst);
@@ -140,7 +142,6 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
     final price = double.tryParse(_priceController.text) ?? 0.0;
     final imageUrls = _imageUrls;
     final description = _descriptionController.text;
-    final quantity = int.tryParse(_qtyController.text) ?? 1;
 
     if (widget.initialData != null) {
       await notifier.updateProduct(
@@ -149,7 +150,6 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
         price: price, 
         imageUrls: imageUrls, 
         description: description, 
-        quantity: quantity, 
         stockStatus: _stockStatus,
         quality: _quality, 
         orderType: _orderType, 
@@ -163,7 +163,6 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
         price: price, 
         imageUrls: imageUrls, 
         description: description, 
-        quantity: quantity, 
         stockStatus: _stockStatus, 
         quality: _quality, 
         orderType: _orderType, 
@@ -176,7 +175,23 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
       Navigator.pop(context);
     } else {
       final error = ref.read(shopManagementControllerProvider).error;
-      setState(() => _backendError = error != null ? ErrorTranslator.translate(context, error.toString()) : l10n.failedToSaveProduct);
+      final errStr = error != null ? ErrorTranslator.translate(context, getDioError(error)) : l10n.failedToSaveProduct;
+      setState(() => _backendError = errStr);
+
+      if (errStr.toLowerCase().contains('limit') || errStr.toLowerCase().contains('subscription') || errStr.toLowerCase().contains('upgrade')) {
+        ModularLogic.showCustomSnackBar(
+          context: context,
+          message: errStr,
+          icon: Icons.workspace_premium,
+          iconColor: Colors.amber,
+          actionLabel: 'UPGRADE',
+          onActionPressed: () {
+            final currentShopData = shopData ?? {};
+            SubscriptionPlansModal.show(context, dashboard: currentShopData);
+          },
+          duration: const Duration(seconds: 8),
+        );
+      }
     }
   }
 
@@ -206,11 +221,11 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
           FormErrorBanner(message: _backendError),
           Text(l10n.productImages, style: TextStyle(fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
           const SizedBox(height: 10),
-          SizedBox(height: 110, child: ListView.builder(scrollDirection: Axis.horizontal, itemCount: _imageUrls.length + 1, itemBuilder: (c, i) => i == _imageUrls.length ? GestureDetector(onTap: _pickImage, child: Container(width: 110, margin: const EdgeInsets.only(right: 10), decoration: BoxDecoration(color: isDark ? Colors.grey[900] : Colors.grey[50], borderRadius: BorderRadius.circular(15), border: Border.all(color: isDark ? Colors.grey[800]! : Colors.grey[300]!)), child: const Icon(Icons.add_a_photo_outlined, color: Colors.grey))) : Stack(children: [Container(width: 110, margin: const EdgeInsets.only(right: 10), decoration: BoxDecoration(borderRadius: BorderRadius.circular(15), image: DecorationImage(image: NetworkImage(_imageUrls[i]), fit: BoxFit.cover))), Positioned(top: 5, right: 15, child: GestureDetector(onTap: () => setState(() => _imageUrls.removeAt(i)), child: const CircleAvatar(radius: 10, backgroundColor: Colors.red, child: Icon(Icons.close, color: Colors.white, size: 12))))]))),
+          SizedBox(height: 110, child: ListView.builder(scrollDirection: Axis.horizontal, itemCount: _imageUrls.length + 1, itemBuilder: (c, i) => i == _imageUrls.length ? GestureDetector(onTap: _pickImage, child: Container(width: 110, margin: const EdgeInsets.only(right: 10), decoration: BoxDecoration(color: isDark ? Colors.grey[900] : Colors.grey[50], borderRadius: BorderRadius.circular(15), border: Border.all(color: isDark ? Colors.grey[800]! : Colors.grey[300]!)), child: const Icon(Icons.add_a_photo_outlined, color: Colors.grey))) : Stack(children: [Container(width: 110, margin: const EdgeInsets.only(right: 10), child: ClipRRect(borderRadius: BorderRadius.circular(15), child: CommonNetworkImage(imageUrl: _imageUrls[i], fit: BoxFit.cover))), Positioned(top: 5, right: 15, child: GestureDetector(onTap: () => setState(() => _imageUrls.removeAt(i)), child: const CircleAvatar(radius: 10, backgroundColor: Colors.red, child: Icon(Icons.close, color: Colors.white, size: 12))))]))),
           const SizedBox(height: 25),
           FormInputField(hint: l10n.productName, icon: Icons.shopping_bag_outlined, controller: _nameController, errorText: _nameError),
           const SizedBox(height: 15),
-          Row(children: [Expanded(child: FormInputField(hint: l10n.priceWithCurrency, icon: Icons.currency_rupee, keyboardType: TextInputType.number, controller: _priceController, errorText: _priceError)), const SizedBox(width: 15), Expanded(child: FormInputField(hint: l10n.qty, icon: Icons.inventory_2_outlined, keyboardType: TextInputType.number, controller: _qtyController))]),
+          FormInputField(hint: l10n.priceWithCurrency, icon: Icons.currency_rupee, keyboardType: TextInputType.number, controller: _priceController, errorText: _priceError),
           const SizedBox(height: 15),
           FormInputField(hint: l10n.description, icon: Icons.description_outlined, controller: _descriptionController, maxLines: 3),
           const SizedBox(height: 25),

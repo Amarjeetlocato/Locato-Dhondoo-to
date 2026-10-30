@@ -29,6 +29,9 @@ class AppRoutes {
   static const addReel = 'add-reel';
   static const editReel = 'edit-reel';
   static const profileQr = 'profile-qr';
+  static const verifyBusiness = 'verify-business';
+  static const verificationDashboard = 'verification-dashboard';
+  static const manageBusiness = 'manage-business';
 
   // Developer Tools
   static const devTools = '/dev';

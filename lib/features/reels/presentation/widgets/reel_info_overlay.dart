@@ -5,15 +5,14 @@ import 'package:go_router/go_router.dart';
 import 'package:locato/features/reels/domain/entities/reel.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/chat/presentation/controllers/chat_provider.dart';
-import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
 import 'package:locato/features/shop/presentation/widgets/follow_button.dart';
-import '../../../shop/presentation/widgets/discovery_components.dart';
-import '../../../social/domain/entities/report.dart';
-import '../../../social/presentation/widgets/report_bottom_sheet.dart';
-import '../../../social/presentation/widgets/reel_comments_sheet.dart';
-import '../../../social/presentation/controllers/social_controller.dart';
+import 'package:locato/features/social/domain/entities/report.dart';
+import 'package:locato/features/social/presentation/widgets/report_bottom_sheet.dart';
+import 'package:locato/features/social/presentation/widgets/reel_comments_sheet.dart';
+import 'package:locato/features/social/presentation/controllers/social_controller.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:locato/core/widgets/common_network_image.dart';
 
 class ReelInfoOverlay extends ConsumerStatefulWidget {
   final Reel reel;
@@ -46,7 +45,8 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
             mainAxisSize: MainAxisSize.min,
             children: [
               _buildMenuOption(context, Icons.flag_outlined, l10n.reportReel, () {
-                ReportBottomSheet.show(context, ReportTargetType.REEL, widget.reel.id ?? '');
+                final reelId = widget.reel.id ?? '';
+                ReportBottomSheet.show(context, ref, ReportTargetType.REEL, reelId);
               }),
               _buildMenuOption(context, Icons.bookmark_border, l10n.saveReel, () {}),
               if (isOwner) ...[
@@ -93,7 +93,7 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
     final user = ref.watch(authControllerProvider).value;
     final shopId = widget.reel.shop?.id;
     final creatorId = widget.reel.creator?.id;
-    final isOwner = user != null && (user.id == shopId || user.email == shopId || user.id == creatorId || user.email == creatorId);
+    final isOwner = user != null && (user.userId == shopId || user.email == shopId || user.userId == creatorId || user.email == creatorId);
 
     final likeStatusAsync = ref.watch(reelLikeStatusProvider(widget.reel.id ?? ''));
     final likeCountAsync = ref.watch(reelLikeCountProvider(widget.reel.id ?? ''));
@@ -209,10 +209,10 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
                           compact: true,
                         ),
                       ),
-                      if (user?.id != null && user!.id != widget.reel.shop!.id)
+                      if (user?.userId != null && user!.userId != widget.reel.shop!.id)
                         Padding(
                           padding: const EdgeInsets.only(left: 8.0),
-                          child: FollowButton(shopId: widget.reel.shop!.id!, userId: user.id!, compact: true),
+                          child: FollowButton(shopId: widget.reel.shop!.id!, userId: user.userId!, compact: true),
                         ),
                     ],
                   )
@@ -229,8 +229,8 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
                           border: Border.all(color: Colors.white, width: 1),
                         ),
                         child: ClipOval(
-                          child: (widget.reel.creator?.avatarUrl != null)
-                              ? Image.network(widget.reel.creator!.avatarUrl!, fit: BoxFit.cover)
+                          child: (widget.reel.creator?.avatarUrl != null && widget.reel.creator!.avatarUrl!.trim().isNotEmpty)
+                              ? CommonNetworkImage(imageUrl: widget.reel.creator!.avatarUrl, fit: BoxFit.cover)
                               : const Icon(Icons.person, color: Colors.white70, size: 20),
                         ),
                       ),

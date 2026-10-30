@@ -29,7 +29,8 @@
     "noSalesFoundDescription",
     "createShopToAccessAnalytics",
     "filter",
-    "calculator"
+    "calculator",
+    "fullName"
   ],
 
   "bn": [
@@ -62,7 +63,8 @@
     "noSalesFoundDescription",
     "createShopToAccessAnalytics",
     "filter",
-    "calculator"
+    "calculator",
+    "fullName"
   ],
 
   "gu": [
@@ -95,7 +97,8 @@
     "noSalesFoundDescription",
     "createShopToAccessAnalytics",
     "filter",
-    "calculator"
+    "calculator",
+    "fullName"
   ],
 
   "hi": [
@@ -155,7 +158,8 @@
     "noSalesFoundDescription",
     "createShopToAccessAnalytics",
     "filter",
-    "calculator"
+    "calculator",
+    "fullName"
   ],
 
   "ml": [
@@ -185,7 +189,8 @@
     "noSalesFoundDescription",
     "createShopToAccessAnalytics",
     "filter",
-    "calculator"
+    "calculator",
+    "fullName"
   ],
 
   "mr": [
@@ -215,7 +220,8 @@
     "noSalesFoundDescription",
     "createShopToAccessAnalytics",
     "filter",
-    "calculator"
+    "calculator",
+    "fullName"
   ],
 
   "or": [
@@ -245,7 +251,8 @@
     "noSalesFoundDescription",
     "createShopToAccessAnalytics",
     "filter",
-    "calculator"
+    "calculator",
+    "fullName"
   ],
 
   "pa": [
@@ -277,7 +284,8 @@
     "noSalesFoundDescription",
     "createShopToAccessAnalytics",
     "filter",
-    "calculator"
+    "calculator",
+    "fullName"
   ],
 
   "ta": [
@@ -307,7 +315,8 @@
     "noSalesFoundDescription",
     "createShopToAccessAnalytics",
     "filter",
-    "calculator"
+    "calculator",
+    "fullName"
   ],
 
   "te": [
@@ -338,7 +347,8 @@
     "noSalesFoundDescription",
     "createShopToAccessAnalytics",
     "filter",
-    "calculator"
+    "calculator",
+    "fullName"
   ],
 
   "ur": [
@@ -368,6 +378,7 @@
     "noSalesFoundDescription",
     "createShopToAccessAnalytics",
     "filter",
-    "calculator"
+    "calculator",
+    "fullName"
   ]
 }

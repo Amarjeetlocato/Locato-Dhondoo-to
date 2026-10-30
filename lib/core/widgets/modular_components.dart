@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:locato/core/widgets/common_circle_avatar.dart';
+import 'package:locato/core/widgets/common_network_image.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
@@ -10,6 +12,7 @@ import 'package:locato/l10n/app_localizations.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/error/error_translator.dart';
 import 'package:locato/features/cart/presentation/controllers/cart_provider.dart';
+import 'package:locato/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/shopping_list/presentation/widgets/list_scanner_bottom_sheet.dart';
@@ -414,70 +417,184 @@ class ModularSearchHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final user = ref.watch(authControllerProvider).value;
+    final customerProfile = ref.watch(customerProfileControllerProvider).value;
+    final dashboard = ref.watch(shopkeeperDashboardControllerProvider).value;
+
+    String? userLogo;
+    for (final candidate in [
+      customerProfile?.logoUrl,
+      dashboard?['customerLogo'],
+      dashboard?['logoUrl'],
+    ]) {
+      if (candidate != null) {
+        final str = candidate.toString().trim();
+        if (str.isNotEmpty && str != 'null' && str != 'undefined') {
+          userLogo = str;
+          break;
+        }
+      }
+    }
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       color: theme.colorScheme.surface,
       child: Row(
         children: [
-          Row(
-            children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  image: const DecorationImage(
-                    image: AssetImage('assets/images/default_logo.png'),
-                    fit: BoxFit.cover,
+          // Ultra-compact Branding Logo & Title
+          InkWell(
+            onTap: () => context.go('/explore'),
+            borderRadius: BorderRadius.circular(8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 26,
+                  height: 26,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    image: DecorationImage(
+                      image: AssetImage('assets/images/app_logo.png'),
+                      fit: BoxFit.cover,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Dhondoo To',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 18,
-                      color: theme.colorScheme.onSurface,
-                    ),
+                const SizedBox(width: 4),
+                Text(
+                  'Dhondoo To',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 14,
+                    letterSpacing: -0.3,
+                    color: theme.colorScheme.onSurface,
                   ),
-                  Text(
-                    'by whoami',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w500,
-                      color: theme.colorScheme.onSurface.withOpacity(0.6),
-                    ),
-                  ),
-                ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 4),
+          const Spacer(),
+
+          // All 5 Action Icons in a Single Crisp Row
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _ListScannerIconButton(),
+              const SizedBox(width: 2),
+              _NearbyIconWithLocationMenu(),
+              const SizedBox(width: 2),
+              _cartIconWithBadge(context, theme, ref),
+              const SizedBox(width: 2),
+              _notificationIconWithBadge(context, theme, ref),
+              const SizedBox(width: 4),
+              GestureDetector(
+                onTap: () => context.push('/account'),
+                child: CommonCircleAvatar(userLogo, radius: 15),
               ),
             ],
           ),
-          const Spacer(),
-          _ListScannerIconButton(),
-          const SizedBox(width: 8),
-          _NearbyIconWithLocationMenu(),
-          _icon(context, Icons.shopping_bag_outlined, context.l10n.shoppingCart, () => context.push('/cart'), theme),
-          _icon(context, Icons.notifications_none, context.l10n.notifications, () => context.push('/notifications'), theme),
-          GestureDetector(
-            onTap: () => context.push('/account'),
-            child: Container(
-              margin: const EdgeInsets.only(left: 4),
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.grey[300]!),
-                image: user?.imageUrl != null ? DecorationImage(image: NetworkImage(user!.imageUrl!), fit: BoxFit.cover) : const DecorationImage(image: AssetImage('assets/images/default_logo.png'), fit: BoxFit.cover),
-              ),
-            ),
-          ),
         ],
+      ),
+    );
+  }
+
+  Widget _cartIconWithBadge(BuildContext context, ThemeData theme, WidgetRef ref) {
+    final cartItems = ref.watch(cartControllerProvider).value ?? [];
+    final cartCount = cartItems.fold<int>(0, (sum, item) => sum + item.quantity);
+
+    return InkWell(
+      onTap: () => context.push('/cart'),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Column(
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Icon(Icons.shopping_bag_outlined, size: 22, color: theme.colorScheme.onSurface),
+                if (cartCount > 0)
+                  Positioned(
+                    right: -5,
+                    top: -5,
+                    child: Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: const BoxDecoration(
+                        color: Colors.red,
+                        shape: BoxShape.circle,
+                      ),
+                      constraints: const BoxConstraints(minWidth: 14, minHeight: 14),
+                      child: Text(
+                        cartCount > 99 ? '99+' : '$cartCount',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 8,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Text(
+              context.l10n.shoppingCart,
+              style: const TextStyle(fontSize: 8, color: Colors.grey),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _notificationIconWithBadge(BuildContext context, ThemeData theme, WidgetRef ref) {
+    final unreadCountAsync = ref.watch(unreadCountProvider);
+    final count = unreadCountAsync.value ?? 0;
+
+    return InkWell(
+      onTap: () => context.push('/notifications'),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Column(
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Icon(Icons.notifications_none, size: 22, color: theme.colorScheme.onSurface),
+                if (count > 0)
+                  Positioned(
+                    right: -5,
+                    top: -5,
+                    child: Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: const BoxDecoration(
+                        color: Colors.red,
+                        shape: BoxShape.circle,
+                      ),
+                      constraints: const BoxConstraints(minWidth: 14, minHeight: 14),
+                      child: Text(
+                        count > 99 ? '99+' : '$count',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 8,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Text(
+              context.l10n.notifications,
+              style: const TextStyle(fontSize: 8, color: Colors.grey),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -620,7 +737,14 @@ class _NearbyIconWithLocationMenu extends ConsumerWidget {
 class ModularImageSlider extends StatefulWidget {
   final List<String> images;
   final double aspectRatio;
-  const ModularImageSlider({super.key, required this.images, this.aspectRatio = 1});
+  final String placeholderAsset;
+
+  const ModularImageSlider({
+    super.key, 
+    required this.images, 
+    this.aspectRatio = 1,
+    this.placeholderAsset = 'assets/images/product.png',
+  });
 
   @override
   State<ModularImageSlider> createState() => _ModularImageSliderState();
@@ -632,7 +756,29 @@ class _ModularImageSliderState extends State<ModularImageSlider> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.images.isEmpty) return const SizedBox.shrink();
+    final validImages = widget.images.where((img) => img.trim().isNotEmpty).toList();
+
+    if (validImages.isEmpty) {
+      return AspectRatio(
+        aspectRatio: widget.aspectRatio,
+        child: CommonNetworkImage(
+          imageUrl: null,
+          fit: BoxFit.cover,
+          placeholderAsset: widget.placeholderAsset,
+        ),
+      );
+    }
+
+    if (validImages.length == 1) {
+      return AspectRatio(
+        aspectRatio: widget.aspectRatio,
+        child: CommonNetworkImage(
+          imageUrl: validImages.first,
+          fit: BoxFit.cover,
+          placeholderAsset: widget.placeholderAsset,
+        ),
+      );
+    }
     
     return AspectRatio(
       aspectRatio: widget.aspectRatio,
@@ -640,31 +786,34 @@ class _ModularImageSliderState extends State<ModularImageSlider> {
         children: [
           PageView.builder(
             controller: _pageController,
-            itemCount: widget.images.length,
+            itemCount: validImages.length,
             onPageChanged: (i) => setState(() => _currentIndex = i),
-            itemBuilder: (context, index) => Image.network(widget.images[index], fit: BoxFit.cover),
+            itemBuilder: (context, index) => CommonNetworkImage(
+              imageUrl: validImages[index], 
+              fit: BoxFit.cover,
+              placeholderAsset: widget.placeholderAsset,
+            ),
           ),
-          if (widget.images.length > 1)
-            Positioned(
-              bottom: 8,
-              left: 0,
-              right: 0,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(
-                  widget.images.length,
-                  (index) => Container(
-                    width: 6,
-                    height: 6,
-                    margin: const EdgeInsets.symmetric(horizontal: 2),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: _currentIndex == index ? Colors.white : Colors.white.withOpacity(0.5),
-                    ),
+          Positioned(
+            bottom: 8,
+            left: 0,
+            right: 0,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(
+                validImages.length,
+                (index) => Container(
+                  width: 6,
+                  height: 6,
+                  margin: const EdgeInsets.symmetric(horizontal: 2),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: _currentIndex == index ? Colors.white : Colors.white.withOpacity(0.5),
                   ),
                 ),
               ),
             ),
+          ),
         ],
       ),
     );
@@ -674,7 +823,14 @@ class _ModularImageSliderState extends State<ModularImageSlider> {
 class ModularVideoPreview extends StatefulWidget {
   final String videoUrl;
   final String? thumbnailUrl;
-  const ModularVideoPreview({super.key, required this.videoUrl, this.thumbnailUrl});
+  final String placeholderAsset;
+
+  const ModularVideoPreview({
+    super.key, 
+    required this.videoUrl, 
+    this.thumbnailUrl,
+    this.placeholderAsset = 'assets/images/default_banner.png',
+  });
 
   @override
   State<ModularVideoPreview> createState() => _ModularVideoPreviewState();
@@ -723,8 +879,14 @@ class _ModularVideoPreviewState extends State<ModularVideoPreview> {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            if (widget.thumbnailUrl != null && !_isInitialized)
-              Image.network(widget.thumbnailUrl!, fit: BoxFit.cover, width: double.infinity, height: double.infinity),
+            if (!_isInitialized)
+              CommonNetworkImage(
+                imageUrl: widget.thumbnailUrl, 
+                fit: BoxFit.cover, 
+                width: double.infinity, 
+                height: double.infinity,
+                placeholderAsset: widget.placeholderAsset,
+              ),
             if (_isInitialized)
               VideoPlayer(_controller!)
             else
@@ -803,6 +965,24 @@ class ModularLogic {
     );
   }
 
+  /// Checks authentication state and prompts login if unauthenticated.
+  static bool checkAuthOrLogin(BuildContext context, WidgetRef ref, {String? message}) {
+    final isLoggedIn = ref.read(isLoggedInProvider);
+    if (!isLoggedIn) {
+      final l10n = context.l10n;
+      showCustomSnackBar(
+        context: context,
+        message: message ?? 'Please login to continue',
+        icon: Icons.lock_outline,
+        iconColor: Colors.amber,
+        actionLabel: l10n.login,
+        onActionPressed: () => GoRouter.of(context).push('/login'),
+      );
+      return false;
+    }
+    return true;
+  }
+
   /// Validates shop ownership and displays a modular SnackBar if shop is missing.
   static bool validateShopOwnership(BuildContext context, WidgetRef ref, {String? guideUrl}) {
     final dashboard = ref.read(shopkeeperDashboardControllerProvider).value;
@@ -835,6 +1015,7 @@ class ModularLogic {
     required String imageUrl,
     required double price,
   }) {
+    if (!checkAuthOrLogin(context, ref)) return;
     ref.read(cartControllerProvider.notifier).addItem(
       productId: productId,
       shopId: shopId,

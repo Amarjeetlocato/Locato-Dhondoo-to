@@ -27,8 +27,11 @@ import 'package:locato/features/shop/presentation/pages/service_detail_page.dart
 import 'package:locato/features/shop/presentation/pages/explore_feed_page.dart';
 import 'package:locato/features/shop/presentation/pages/shop_page.dart';
 import 'package:locato/features/shop/presentation/pages/create_shop_page.dart';
+import 'package:locato/features/shop/presentation/pages/manage_business_page.dart';
 import 'package:locato/features/shop/presentation/pages/profile_qr_page.dart';
 import 'package:locato/features/shop/presentation/pages/analytics_page.dart';
+import 'package:locato/features/billing/presentation/pages/business_verification_info_page.dart';
+import 'package:locato/features/business_verification/presentation/pages/verification_dashboard_page.dart';
 import 'package:locato/features/notifications/presentation/screens/notification_screen.dart';
 import 'package:locato/features/notifications/presentation/screens/notification_settings_screen.dart';
 import 'package:locato/features/notifications/presentation/screens/activity_feed_screen.dart';
@@ -49,16 +52,16 @@ import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/l10n/app_localizations.dart';
 import 'route_names.dart';
 
-final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+GlobalKey<NavigatorState> _activeRootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+GlobalKey<NavigatorState> get rootNavigatorKey => _activeRootNavigatorKey;
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  // Use read instead of watch for the notifier to keep the router instance stable.
-  // The router will still refresh when the notifier notifies because it's passed as refreshListenable.
+  _activeRootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
   final notifier = ref.read(routerNotifierProvider.notifier);
 
   final router = GoRouter(
-    navigatorKey: rootNavigatorKey,
-    initialLocation: AppRoutes.login,
+    navigatorKey: _activeRootNavigatorKey,
+    initialLocation: AppRoutes.splash,
     refreshListenable: notifier,
     redirect: (context, state) {
       final loggedIn = ref.read(isLoggedInProvider);
@@ -68,10 +71,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               state.matchedLocation == AppRoutes.register ||
               state.matchedLocation == AppRoutes.forgotPassword;
 
-      final isPublicPage = state.matchedLocation.startsWith('/s/');
+      final isPublicPage = state.matchedLocation == '/' ||
+          state.matchedLocation == AppRoutes.explore ||
+          state.matchedLocation == AppRoutes.reels ||
+          state.matchedLocation.startsWith('/s/') ||
+          state.matchedLocation.startsWith('/business/') ||
+          state.matchedLocation.startsWith('/product/') ||
+          state.matchedLocation.startsWith('/service/') ||
+          state.matchedLocation.startsWith('/reel/') ||
+          state.matchedLocation.startsWith('${AppRoutes.explore}/');
 
       if (isSplash) {
-        return loggedIn ? AppRoutes.explore : AppRoutes.login;
+        return null; // Show splash screen animation first
       }
 
       if (!loggedIn && !isAuthPage && !isPublicPage) {
@@ -124,6 +135,46 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
+        path: '/business/:slug',
+        name: 'public-business',
+        builder: (context, state) {
+          final slug = state.pathParameters['slug'] ?? '';
+          return PublicShopScreen(slug: slug);
+        },
+      ),
+      GoRoute(
+        path: '/product/:slug',
+        name: 'public-product',
+        builder: (context, state) {
+          final extra = state.extra;
+          if (extra is Map<String, dynamic>) {
+            return ProductDetailPage(product: extra);
+          }
+          final slug = state.pathParameters['slug'] ?? '';
+          return ProductDetailPage(product: {'id': slug, 'slug': slug, 'productName': slug});
+        },
+      ),
+      GoRoute(
+        path: '/service/:slug',
+        name: 'public-service',
+        builder: (context, state) {
+          final extra = state.extra;
+          if (extra is Map<String, dynamic>) {
+            return ServiceDetailPage(service: extra);
+          }
+          final slug = state.pathParameters['slug'] ?? '';
+          return ServiceDetailPage(service: {'id': slug, 'slug': slug, 'serviceName': slug});
+        },
+      ),
+      GoRoute(
+        path: '/reel/:id',
+        name: 'public-reel',
+        builder: (context, state) {
+          final id = state.pathParameters['id'] ?? '';
+          return ReelsPage(initialReelId: id);
+        },
+      ),
+      GoRoute(
         path: AppRoutes.login,
         name: 'login',
         builder: (context, state) => const LoginPage(),
@@ -149,26 +200,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.explore,
                 name: 'explore',
                 builder: (context, state) => const ExploreFeedPage(),
-                routes: [
-                  GoRoute(
-                    path: 'detail',
-                    name: 'product-detail',
-                    builder: (context, state) {
-                      final l10n = AppLocalizations.of(context)!;
-                      final data = state.extra;
-                      if (data == null) return Scaffold(body: Center(child: Text(l10n.noData)));
-                      
-                      final map = data as Map<String, dynamic>;
-                      final isService = map['duration'] != null || map['serviceName'] != null;
-                      
-                      if (isService) {
-                        return ServiceDetailPage(service: map);
-                      }
-                      
-                      return ProductDetailPage(product: map);
-                    },
-                  ),
-                ],
               ),
             ],
           ),
@@ -348,11 +379,64 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                       );
                     },
                   ),
+                  GoRoute(
+                    path: AppRoutes.verifyBusiness,
+                    name: 'verify-business',
+                    builder: (context, state) {
+                      final extra = state.extra as Map<String, dynamic>? ?? {};
+                      final businessId = extra['businessId']?.toString() ?? extra['shopId']?.toString() ?? state.uri.queryParameters['businessId'] ?? '';
+                      final businessName = extra['businessName']?.toString() ?? extra['shopName']?.toString() ?? 'Business';
+                      return BusinessVerificationInfoPage(
+                        businessId: businessId,
+                        businessName: businessName,
+                        dashboard: extra,
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path: AppRoutes.verificationDashboard,
+                    name: 'verification-dashboard',
+                    builder: (context, state) {
+                      final extra = state.extra as Map<String, dynamic>? ?? {};
+                      final businessId = extra['businessId']?.toString() ?? extra['shopId']?.toString() ?? state.uri.queryParameters['businessId'] ?? '';
+                      final businessName = extra['businessName']?.toString() ?? extra['shopName']?.toString() ?? 'Business';
+                      return VerificationDashboardPage(
+                        businessId: businessId,
+                        businessName: businessName,
+                        applicationId: extra['applicationId']?.toString(),
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path: AppRoutes.manageBusiness,
+                    name: 'manage-business',
+                    builder: (context, state) => const ManageBusinessPage(),
+                  ),
                 ],
               ),
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: '/business/:businessId',
+        name: 'business-detail',
+        pageBuilder: (context, state) {
+          final businessId = state.pathParameters['businessId'] ?? '';
+          final tab = state.uri.queryParameters['tab'];
+          int index = 0;
+          if (tab == 'products') index = 1;
+          if (tab == 'services') index = 2;
+          if (tab == 'reviews') index = 3;
+          
+          return CustomTransitionPage(
+            key: state.pageKey,
+            child: ShopPage(shopId: businessId, initialTab: index),
+            transitionsBuilder: (context, animation, secondaryAnimation, child) {
+              return FadeTransition(opacity: animation, child: child);
+            },
+          );
+        },
       ),
       GoRoute(
         path: '${AppRoutes.shop}/:shopId',
@@ -366,7 +450,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           if (tab == 'reviews') index = 3;
           
           return CustomTransitionPage(
-            key: ValueKey('shop_$shopId'),
+            key: state.pageKey,
             child: ShopPage(shopId: shopId, initialTab: index),
             transitionsBuilder: (context, animation, secondaryAnimation, child) {
               return FadeTransition(opacity: animation, child: child);
@@ -389,6 +473,27 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.cart,
         name: 'cart',
         builder: (context, state) => const CartPage(),
+      ),
+      GoRoute(
+        path: '/product-detail',
+        name: 'product-detail',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final l10n = AppLocalizations.of(context)!;
+          final data = state.extra;
+          if (data == null) return Scaffold(body: Center(child: Text(l10n.noData)));
+          
+          final map = data is Map<String, dynamic> 
+              ? data 
+              : (data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{});
+          final isService = map['duration'] != null || map['serviceName'] != null;
+          
+          if (isService) {
+            return ServiceDetailPage(service: map);
+          }
+          
+          return ProductDetailPage(product: map);
+        },
       ),
       GoRoute(
         path: AppRoutes.orders,
@@ -474,7 +579,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ],
   );
 
-  ref.onDispose(() => router.dispose());
+  ref.onDispose(() {
+    router.dispose();
+  });
+
   return router;
 });
 

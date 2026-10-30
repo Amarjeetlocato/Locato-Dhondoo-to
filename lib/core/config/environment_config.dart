@@ -3,19 +3,48 @@ import 'package:flutter/foundation.dart';
 class EnvironmentConfig {
   // --- Compile-time constants injected via --dart-define or --dart-define-from-file ---
   
-  static const String apiUrl = String.fromEnvironment(
-    'API_URL',
-    defaultValue: 'https://api.dhondoto.com',
-  );
+  static String get apiUrl {
+    const rawUrl = String.fromEnvironment(
+      'API_URL',
+      defaultValue: 'http://localhost:8079',
+    );
+    if (kIsWeb) {
+      final host = Uri.base.host;
+      if (host.isNotEmpty && host != 'localhost' && host != '127.0.0.1') {
+        final parsed = Uri.tryParse(rawUrl);
+        if (parsed != null && (parsed.host == 'localhost' || parsed.host == '127.0.0.1')) {
+          return parsed.replace(host: host).toString();
+        }
+      }
+    }
+    return rawUrl;
+  }
 
-  static const String wsUrl = String.fromEnvironment(
-    'WS_URL',
-    defaultValue: 'wss://api.dhondoto.com/ws',
-  );
+  static String get wsUrl {
+    const rawWs = String.fromEnvironment(
+      'WS_URL',
+      defaultValue: 'ws://localhost:8085/ws',
+    );
+    if (kIsWeb) {
+      final host = Uri.base.host;
+      if (host.isNotEmpty && host != 'localhost' && host != '127.0.0.1') {
+        final parsed = Uri.tryParse(rawWs);
+        if (parsed != null && (parsed.host == 'localhost' || parsed.host == '127.0.0.1')) {
+          return parsed.replace(host: host).toString();
+        }
+      }
+    }
+    return rawWs;
+  }
 
   static const String environment = String.fromEnvironment(
     'ENV',
     defaultValue: kReleaseMode ? 'production' : 'development',
+  );
+
+  static const String razorpayKeyId = String.fromEnvironment(
+    'RAZORPAY_KEY_ID',
+    defaultValue: 'rzp_test_TlnLTA0p0h2nqq',
   );
 
   static const String appVersion = String.fromEnvironment(

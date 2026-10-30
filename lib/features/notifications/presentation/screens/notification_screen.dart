@@ -109,10 +109,10 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
         return l10n.notificationSystem;
       case NotificationType.PROMOTION:
         return l10n.notificationPromotion;
+      case NotificationType.BUSINESS_VERIFICATION:
+        return l10n.notificationAdmin;
     }
   }
-
-  String _capitalize(String s) => s[0] + s.substring(1).toLowerCase();
 }
 
 class NotificationListView extends ConsumerStatefulWidget {

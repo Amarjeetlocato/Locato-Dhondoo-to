@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -13,14 +14,21 @@ import 'core/services/crash_reporter.dart';
 import 'core/widgets/crash_recovery_wrapper.dart';
 import 'package:locato/l10n/app_localizations.dart';
 import 'core/localization/locale_provider.dart';
+import 'core/theme/app_theme.dart';
 import 'core/widgets/platform_banner.dart';
 import 'core/widgets/version_check_listener.dart';
 
 void main() async {
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+    try {
+      await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+      if (!kIsWeb) {
+        FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+      }
+    } catch (e) {
+      debugPrint('⚠️ Firebase initializeApp error: $e');
+    }
     runApp(const ProviderScope(child: LocatoApp()));
   }, (error, stackTrace) {
     CrashReporter.report(
@@ -50,11 +58,7 @@ class LocatoApp extends ConsumerWidget {
       scrollBehavior: const MaterialScrollBehavior().copyWith(
         scrollbars: false,
       ),
-      theme: ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.light,
-        scaffoldBackgroundColor: Colors.white,
-      ),
+      theme: AppTheme.lightTheme,
       builder: (context, child) {
         if (child == null) return const SizedBox.shrink();
         return PlatformBanner(
