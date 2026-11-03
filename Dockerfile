@@ -18,8 +18,8 @@ WORKDIR /app
 COPY . .
 
 # Build Arguments for compile-time configuration
-ARG API_URL="http://gateway.local"
-ARG WS_URL="ws://localhost:8085/ws"
+ARG API_URL="https://api.dhondooto.com"
+ARG WS_URL="wss://api.dhondooto.com"
 ARG ENV="production"
 ARG APP_VERSION="1.0.0"
 ARG BUILD_NUMBER="1"

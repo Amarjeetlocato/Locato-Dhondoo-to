@@ -8,32 +8,39 @@ class EnvironmentConfig {
       'API_URL',
       defaultValue: 'https://api.dhondooto.com',
     );
+    if (rawUrl.isEmpty || rawUrl.contains('gateway.local') || rawUrl.contains('localhost') || rawUrl.contains('127.0.0.1')) {
+      if (kReleaseMode || isProduction) {
+        return 'https://api.dhondooto.com';
+      }
+    }
     if (kIsWeb) {
       final host = Uri.base.host;
       if (host.isNotEmpty && host != 'localhost' && host != '127.0.0.1') {
         final parsed = Uri.tryParse(rawUrl);
-        if (parsed != null && (parsed.host == 'localhost' || parsed.host == '127.0.0.1')) {
-          return parsed.replace(host: host).toString();
+        if (parsed != null && (parsed.host == 'localhost' || parsed.host == '127.0.0.1' || parsed.host == 'gateway.local')) {
+          return 'https://api.dhondooto.com';
         }
       }
     }
     return rawUrl;
   }
 
-
-
-
   static String get wsUrl {
     const rawWs = String.fromEnvironment(
       'WS_URL',
       defaultValue: 'wss://api.dhondooto.com',
     );
+    if (rawWs.isEmpty || rawWs.contains('localhost') || rawWs.contains('127.0.0.1')) {
+      if (kReleaseMode || isProduction) {
+        return 'wss://api.dhondooto.com';
+      }
+    }
     if (kIsWeb) {
       final host = Uri.base.host;
       if (host.isNotEmpty && host != 'localhost' && host != '127.0.0.1') {
         final parsed = Uri.tryParse(rawWs);
-        if (parsed != null && (parsed.host == 'localhost' || parsed.host == '127.0.0.1')) {
-          return parsed.replace(host: host).toString();
+        if (parsed != null && (parsed.host == 'localhost' || parsed.host == '127.0.0.1' || parsed.host == 'gateway.local')) {
+          return 'wss://api.dhondooto.com';
         }
       }
     }
