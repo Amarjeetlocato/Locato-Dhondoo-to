@@ -6,7 +6,7 @@ class EnvironmentConfig {
   static String get apiUrl {
     const rawUrl = String.fromEnvironment(
       'API_URL',
-      defaultValue: 'http://localhost:8079',
+      defaultValue: 'https://api.dhondooto.com',
     );
     if (kIsWeb) {
       final host = Uri.base.host;
@@ -23,7 +23,7 @@ class EnvironmentConfig {
   static String get wsUrl {
     const rawWs = String.fromEnvironment(
       'WS_URL',
-      defaultValue: 'ws://localhost:8085/ws',
+      defaultValue: 'wss://api.dhondooto.com',
     );
     if (kIsWeb) {
       final host = Uri.base.host;
