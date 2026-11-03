@@ -11,6 +11,9 @@ final authEventStreamController = StreamController<String>.broadcast();
 // In production, this usually points to the load balancer or reverse proxy.
 String get activeGatewayUrl => EnvironmentConfig.apiUrl;
 
+
+
+
 // Aliases for different service URLs if they ever diverge
 String get active8080Url => activeGatewayUrl;
 String get active8084Url => activeGatewayUrl;

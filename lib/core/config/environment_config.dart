@@ -20,6 +20,9 @@ class EnvironmentConfig {
     return rawUrl;
   }
 
+
+
+
   static String get wsUrl {
     const rawWs = String.fromEnvironment(
       'WS_URL',
