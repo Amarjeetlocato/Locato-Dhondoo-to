@@ -30,7 +30,20 @@
     "createShopToAccessAnalytics",
     "filter",
     "calculator",
-    "fullName"
+    "fullName",
+    "managePaymentMethods",
+    "shopUpiId",
+    "payViaUpiApp",
+    "copyUpiId",
+    "upiIdCopied",
+    "scanShopQrCode",
+    "paymentNotesInstructions",
+    "savePaymentDetails",
+    "bookCourierDispatch",
+    "openInGoogleMaps",
+    "customerDeliveryLocation",
+    "confirmDispatchNotifyCustomer",
+    "payShopViaQrUpi"
   ],
 
   "bn": [
@@ -64,7 +77,20 @@
     "createShopToAccessAnalytics",
     "filter",
     "calculator",
-    "fullName"
+    "fullName",
+    "managePaymentMethods",
+    "shopUpiId",
+    "payViaUpiApp",
+    "copyUpiId",
+    "upiIdCopied",
+    "scanShopQrCode",
+    "paymentNotesInstructions",
+    "savePaymentDetails",
+    "bookCourierDispatch",
+    "openInGoogleMaps",
+    "customerDeliveryLocation",
+    "confirmDispatchNotifyCustomer",
+    "payShopViaQrUpi"
   ],
 
   "gu": [
@@ -98,7 +124,20 @@
     "createShopToAccessAnalytics",
     "filter",
     "calculator",
-    "fullName"
+    "fullName",
+    "managePaymentMethods",
+    "shopUpiId",
+    "payViaUpiApp",
+    "copyUpiId",
+    "upiIdCopied",
+    "scanShopQrCode",
+    "paymentNotesInstructions",
+    "savePaymentDetails",
+    "bookCourierDispatch",
+    "openInGoogleMaps",
+    "customerDeliveryLocation",
+    "confirmDispatchNotifyCustomer",
+    "payShopViaQrUpi"
   ],
 
   "hi": [
@@ -113,9 +152,6 @@
     "dangerZone",
     "admin",
     "general",
-    "promoteWithReels",
-    "addFirstProductHook",
-    "addFirstServiceHook",
     "analytics",
     "totalRevenue",
     "totalOrders",
@@ -128,7 +164,20 @@
     "noSalesFound",
     "noSalesFoundDescription",
     "createShopToAccessAnalytics",
-    "filter"
+    "filter",
+    "managePaymentMethods",
+    "shopUpiId",
+    "payViaUpiApp",
+    "copyUpiId",
+    "upiIdCopied",
+    "scanShopQrCode",
+    "paymentNotesInstructions",
+    "savePaymentDetails",
+    "bookCourierDispatch",
+    "openInGoogleMaps",
+    "customerDeliveryLocation",
+    "confirmDispatchNotifyCustomer",
+    "payShopViaQrUpi"
   ],
 
   "kn": [
@@ -159,7 +208,20 @@
     "createShopToAccessAnalytics",
     "filter",
     "calculator",
-    "fullName"
+    "fullName",
+    "managePaymentMethods",
+    "shopUpiId",
+    "payViaUpiApp",
+    "copyUpiId",
+    "upiIdCopied",
+    "scanShopQrCode",
+    "paymentNotesInstructions",
+    "savePaymentDetails",
+    "bookCourierDispatch",
+    "openInGoogleMaps",
+    "customerDeliveryLocation",
+    "confirmDispatchNotifyCustomer",
+    "payShopViaQrUpi"
   ],
 
   "ml": [
@@ -190,7 +252,20 @@
     "createShopToAccessAnalytics",
     "filter",
     "calculator",
-    "fullName"
+    "fullName",
+    "managePaymentMethods",
+    "shopUpiId",
+    "payViaUpiApp",
+    "copyUpiId",
+    "upiIdCopied",
+    "scanShopQrCode",
+    "paymentNotesInstructions",
+    "savePaymentDetails",
+    "bookCourierDispatch",
+    "openInGoogleMaps",
+    "customerDeliveryLocation",
+    "confirmDispatchNotifyCustomer",
+    "payShopViaQrUpi"
   ],
 
   "mr": [
@@ -221,7 +296,20 @@
     "createShopToAccessAnalytics",
     "filter",
     "calculator",
-    "fullName"
+    "fullName",
+    "managePaymentMethods",
+    "shopUpiId",
+    "payViaUpiApp",
+    "copyUpiId",
+    "upiIdCopied",
+    "scanShopQrCode",
+    "paymentNotesInstructions",
+    "savePaymentDetails",
+    "bookCourierDispatch",
+    "openInGoogleMaps",
+    "customerDeliveryLocation",
+    "confirmDispatchNotifyCustomer",
+    "payShopViaQrUpi"
   ],
 
   "or": [
@@ -252,7 +340,20 @@
     "createShopToAccessAnalytics",
     "filter",
     "calculator",
-    "fullName"
+    "fullName",
+    "managePaymentMethods",
+    "shopUpiId",
+    "payViaUpiApp",
+    "copyUpiId",
+    "upiIdCopied",
+    "scanShopQrCode",
+    "paymentNotesInstructions",
+    "savePaymentDetails",
+    "bookCourierDispatch",
+    "openInGoogleMaps",
+    "customerDeliveryLocation",
+    "confirmDispatchNotifyCustomer",
+    "payShopViaQrUpi"
   ],
 
   "pa": [
@@ -285,7 +386,20 @@
     "createShopToAccessAnalytics",
     "filter",
     "calculator",
-    "fullName"
+    "fullName",
+    "managePaymentMethods",
+    "shopUpiId",
+    "payViaUpiApp",
+    "copyUpiId",
+    "upiIdCopied",
+    "scanShopQrCode",
+    "paymentNotesInstructions",
+    "savePaymentDetails",
+    "bookCourierDispatch",
+    "openInGoogleMaps",
+    "customerDeliveryLocation",
+    "confirmDispatchNotifyCustomer",
+    "payShopViaQrUpi"
   ],
 
   "ta": [
@@ -316,7 +430,20 @@
     "createShopToAccessAnalytics",
     "filter",
     "calculator",
-    "fullName"
+    "fullName",
+    "managePaymentMethods",
+    "shopUpiId",
+    "payViaUpiApp",
+    "copyUpiId",
+    "upiIdCopied",
+    "scanShopQrCode",
+    "paymentNotesInstructions",
+    "savePaymentDetails",
+    "bookCourierDispatch",
+    "openInGoogleMaps",
+    "customerDeliveryLocation",
+    "confirmDispatchNotifyCustomer",
+    "payShopViaQrUpi"
   ],
 
   "te": [
@@ -328,12 +455,6 @@
     "dangerZone",
     "admin",
     "general",
-    "beFirstInArea",
-    "promoteWithReels",
-    "addFirstProductHook",
-    "addFirstServiceHook",
-    "watchGuide",
-    "createShopNow",
     "analytics",
     "totalRevenue",
     "totalOrders",
@@ -348,7 +469,20 @@
     "createShopToAccessAnalytics",
     "filter",
     "calculator",
-    "fullName"
+    "fullName",
+    "managePaymentMethods",
+    "shopUpiId",
+    "payViaUpiApp",
+    "copyUpiId",
+    "upiIdCopied",
+    "scanShopQrCode",
+    "paymentNotesInstructions",
+    "savePaymentDetails",
+    "bookCourierDispatch",
+    "openInGoogleMaps",
+    "customerDeliveryLocation",
+    "confirmDispatchNotifyCustomer",
+    "payShopViaQrUpi"
   ],
 
   "ur": [
@@ -379,6 +513,19 @@
     "createShopToAccessAnalytics",
     "filter",
     "calculator",
-    "fullName"
+    "fullName",
+    "managePaymentMethods",
+    "shopUpiId",
+    "payViaUpiApp",
+    "copyUpiId",
+    "upiIdCopied",
+    "scanShopQrCode",
+    "paymentNotesInstructions",
+    "savePaymentDetails",
+    "bookCourierDispatch",
+    "openInGoogleMaps",
+    "customerDeliveryLocation",
+    "confirmDispatchNotifyCustomer",
+    "payShopViaQrUpi"
   ]
 }

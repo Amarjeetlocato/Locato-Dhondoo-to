@@ -1790,24 +1790,25 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get beFirstInArea =>
-      'Be the first in your area to take your shop online!';
+      'మీ ప్రాంతంలో మీ షాపును ఆన్‌లైన్ తీసుకెళ్లిన మొదటి వ్యక్తి అవ్వండి!';
 
   @override
   String get promoteWithReels =>
-      'Create a reel and promote your shop to attract customers!';
+      'కస్టమర్లను ఆకర్షించడానికి రీల్స్ చేయండి మరియు మీ షాపును ప్రచారం చేయండి!';
 
   @override
-  String get addFirstProductHook => 'Add your first product to start selling!';
+  String get addFirstProductHook =>
+      'అమ్మకాలు ప్రారంభించడానికి మీ మొదటి ఉత్పత్తిని జోడించండి!';
 
   @override
   String get addFirstServiceHook =>
-      'Add your first service to offer your expertise!';
+      'మీ సేవలను అందించడానికి మీ మొదటి సేవను జోడించండి!';
 
   @override
-  String get watchGuide => 'Watch Guide';
+  String get watchGuide => 'మార్గదర్శిని చూడండి';
 
   @override
-  String get createShopNow => 'Create Shop Now';
+  String get createShopNow => 'ఇప్పుడే షాపు సృష్టించండి';
 
   @override
   String get analytics => 'Analytics';
@@ -1855,4 +1856,47 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get fullName => 'Full Name';
+
+  @override
+  String get managePaymentMethods => 'Manage Payment Methods & QR';
+
+  @override
+  String get shopUpiId => 'Shop UPI ID / VPA';
+
+  @override
+  String get payViaUpiApp => 'PAY VIA GPay / PhonePe / Paytm ⚡';
+
+  @override
+  String get copyUpiId => 'COPY';
+
+  @override
+  String upiIdCopied(String upi) {
+    return 'UPI ID copied: $upi! 📋';
+  }
+
+  @override
+  String get scanShopQrCode => 'Or Scan Shop QR Code 📷';
+
+  @override
+  String get paymentNotesInstructions =>
+      'Payment Notes & Instructions for Customers';
+
+  @override
+  String get savePaymentDetails => 'SAVE PAYMENT DETAILS';
+
+  @override
+  String get bookCourierDispatch => 'Book Parcel / Dispatch Order 🛵';
+
+  @override
+  String get openInGoogleMaps => 'Open in Google Maps / Uber 🗺️';
+
+  @override
+  String get customerDeliveryLocation => 'Customer Delivery Location';
+
+  @override
+  String get confirmDispatchNotifyCustomer =>
+      'CONFIRM DISPATCH & NOTIFY CUSTOMER 🛵';
+
+  @override
+  String get payShopViaQrUpi => 'Pay Shop via QR / UPI App ⚡';
 }

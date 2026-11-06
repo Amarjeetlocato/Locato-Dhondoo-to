@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/api/api_client.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -7,12 +8,20 @@ import 'package:url_launcher/url_launcher.dart';
 class ParcelDispatchModal extends ConsumerStatefulWidget {
   final String orderId;
   final String businessId;
+  final String? deliveryAddress;
+  final double? customerLat;
+  final double? customerLng;
+  final String? customerPhone;
   final VoidCallback onDispatched;
 
   const ParcelDispatchModal({
     super.key,
     required this.orderId,
     required this.businessId,
+    this.deliveryAddress,
+    this.customerLat,
+    this.customerLng,
+    this.customerPhone,
     required this.onDispatched,
   });
 
@@ -20,6 +29,10 @@ class ParcelDispatchModal extends ConsumerStatefulWidget {
     BuildContext context, {
     required String orderId,
     required String businessId,
+    String? deliveryAddress,
+    double? customerLat,
+    double? customerLng,
+    String? customerPhone,
     required VoidCallback onDispatched,
   }) {
     showModalBottomSheet(
@@ -29,6 +42,10 @@ class ParcelDispatchModal extends ConsumerStatefulWidget {
       builder: (context) => ParcelDispatchModal(
         orderId: orderId,
         businessId: businessId,
+        deliveryAddress: deliveryAddress,
+        customerLat: customerLat,
+        customerLng: customerLng,
+        customerPhone: customerPhone,
         onDispatched: onDispatched,
       ),
     );
@@ -40,11 +57,133 @@ class ParcelDispatchModal extends ConsumerStatefulWidget {
 
 class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
   bool _isDispatching = false;
+  late TextEditingController _trackingUrlController;
+  late TextEditingController _riderNameController;
+  late TextEditingController _riderPhoneController;
+  late TextEditingController _partnerController;
+  late TextEditingController _statusMessageController;
+
+  @override
+  void initState() {
+    super.initState();
+    _trackingUrlController = TextEditingController();
+    _riderNameController = TextEditingController(text: 'Courier Rider');
+    _riderPhoneController = TextEditingController();
+    _partnerController = TextEditingController(text: 'Uber / Local Courier');
+    _statusMessageController = TextEditingController(text: 'Order dispatched and on the way 🛵');
+  }
+
+  @override
+  void dispose() {
+    _trackingUrlController.dispose();
+    _riderNameController.dispose();
+    _riderPhoneController.dispose();
+    _partnerController.dispose();
+    _statusMessageController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _openExternalMaps() async {
+    final lat = widget.customerLat;
+    final lng = widget.customerLng;
+    final address = widget.deliveryAddress;
+
+    Uri mapUri;
+    if (lat != null && lng != null) {
+      mapUri = Uri.parse('https://www.google.com/maps/search/?api=1&query=$lat,$lng');
+    } else if (address != null && address.isNotEmpty) {
+      mapUri = Uri.parse('https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(address)}');
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No delivery address or GPS coordinates available for this order.')),
+      );
+      return;
+    }
+
+    try {
+      await launchUrl(mapUri, mode: LaunchMode.externalApplication);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not open maps: $e')),
+        );
+      }
+    }
+  }
+
+  void _copyCustomerDetails() {
+    final text = 'Order ID: #${widget.orderId}\nAddress: ${widget.deliveryAddress ?? "N/A"}\nPhone: ${widget.customerPhone ?? "N/A"}\nGPS: ${widget.customerLat ?? ""}, ${widget.customerLng ?? ""}';
+    Clipboard.setData(ClipboardData(text: text));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Customer delivery location copied to clipboard! 📋')),
+    );
+  }
+
+  Future<void> _confirmDispatch() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+
+    setState(() => _isDispatching = true);
+    try {
+      final dio = ref.read(dioProvider);
+      final trackingUrl = _trackingUrlController.text.trim();
+      final riderName = _riderNameController.text.trim();
+      final riderPhone = _riderPhoneController.text.trim();
+      final partner = _partnerController.text.trim();
+      final message = _statusMessageController.text.trim();
+
+      final statusUpdateData = <String, dynamic>{
+        'status': 'DISPATCHED',
+        'deliveryStatus': 'DISPATCHED',
+        'orderStatus': 'DISPATCHED',
+        if (partner.isNotEmpty) 'deliveryPartner': partner,
+        if (riderName.isNotEmpty) 'deliveryBoyName': riderName,
+        if (riderPhone.isNotEmpty) 'deliveryBoyPhone': riderPhone,
+        if (message.isNotEmpty) 'estimatedDeliveryTime': message,
+        if (trackingUrl.isNotEmpty) 'dispatchApiUrl': trackingUrl,
+        if (trackingUrl.isNotEmpty) 'trackingUrl': trackingUrl,
+        if (trackingUrl.isNotEmpty) 'tracking_url': trackingUrl,
+      };
+
+      try {
+        await dio.put(
+          '/api/orders/business/orders/status/${widget.orderId}',
+          data: statusUpdateData,
+          queryParameters: {'businessId': widget.businessId, 'shopId': widget.businessId},
+        );
+      } catch (_) {
+        await dio.put(
+          '/api/orders/shop/orders/status/${widget.orderId}',
+          data: statusUpdateData,
+          queryParameters: {'shopId': widget.businessId, 'businessId': widget.businessId},
+        );
+      }
+
+      if (mounted) {
+        navigator.pop();
+        widget.onDispatched();
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text('Order marked Dispatched & tracking details updated! 🛵'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isDispatching = false);
+        messenger.showSnackBar(
+          SnackBar(content: Text('Failed to update dispatch status: $e')),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final shortOrderId = widget.orderId.length > 6 ? widget.orderId.substring(widget.orderId.length - 6).toUpperCase() : widget.orderId.toUpperCase();
 
     return Container(
       decoration: BoxDecoration(
@@ -74,20 +213,21 @@ class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
                 ),
               ),
               const SizedBox(height: 16),
+
               Row(
                 children: [
-                  const Icon(Icons.directions_car, color: Colors.black, size: 28),
+                  const Icon(Icons.local_shipping_rounded, color: Colors.blue, size: 28),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'Book Uber Direct Courier 🚗💨',
+                          'Book Parcel / Dispatch Order 🛵',
                           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                         ),
                         Text(
-                          'Order ID: #${widget.orderId.substring(widget.orderId.length > 6 ? widget.orderId.length - 6 : 0).toUpperCase()}',
+                          'Order ID: #$shortOrderId',
                           style: const TextStyle(fontSize: 12, color: Colors.grey),
                         ),
                       ],
@@ -99,149 +239,147 @@ class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
                   ),
                 ],
               ),
-              const Divider(height: 24),
+              const Divider(height: 20),
 
+              // 1. Customer Location & Quick Launch Card
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: Colors.blue.shade50,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: Colors.blue.shade200),
                 ),
-                child: const Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.info_outline, color: Colors.blue),
-                    SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Store pickup & customer dropoff locations are automatically loaded from order details. Tapping "Book Parcel" creates the Uber courier and saves the tracking URL.',
-                        style: TextStyle(fontSize: 12, color: Colors.black87),
+                    const Row(
+                      children: [
+                        Icon(Icons.location_on_rounded, color: Colors.red, size: 18),
+                        SizedBox(width: 6),
+                        Text('Customer Delivery Location', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.black87)),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      widget.deliveryAddress ?? 'No address string provided',
+                      style: const TextStyle(fontSize: 12, color: Colors.black87, height: 1.3),
+                    ),
+                    if (widget.customerLat != null && widget.customerLng != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        'GPS Coordinates: ${widget.customerLat!.toStringAsFixed(4)}, ${widget.customerLng!.toStringAsFixed(4)}',
+                        style: const TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.bold),
                       ),
+                    ],
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: _openExternalMaps,
+                            icon: const Icon(Icons.map_rounded, size: 16),
+                            label: const Text('Open in Google Maps / Uber 🗺️', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.blue.shade800,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        OutlinedButton.icon(
+                          onPressed: _copyCustomerDetails,
+                          icon: const Icon(Icons.copy, size: 14),
+                          label: const Text('COPY', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
+              const SizedBox(height: 20),
+
+              // 2. Tracking URL Field
+              const Text('Custom Tracking Link / URL (Optional)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 4),
+              TextField(
+                controller: _trackingUrlController,
+                decoration: InputDecoration(
+                  hintText: 'e.g. Uber/Porter/Dunzo tracking link...',
+                  prefixIcon: const Icon(Icons.link_rounded, color: Colors.blue),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  filled: true,
+                  fillColor: isDark ? Colors.grey.shade900 : Colors.grey.shade50,
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              // 3. Driver Details Row
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Driver / Partner Name', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 4),
+                        TextField(
+                          controller: _riderNameController,
+                          decoration: InputDecoration(
+                            hintText: 'e.g. Ramesh',
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                            filled: true,
+                            fillColor: isDark ? Colors.grey.shade900 : Colors.grey.shade50,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Driver Phone Number', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 4),
+                        TextField(
+                          controller: _riderPhoneController,
+                          keyboardType: TextInputType.phone,
+                          decoration: InputDecoration(
+                            hintText: 'e.g. 9876543210',
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                            filled: true,
+                            fillColor: isDark ? Colors.grey.shade900 : Colors.grey.shade50,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+
+              // 4. Custom Message Field
+              const Text('Status Message / Delivery Note', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 4),
+              TextField(
+                controller: _statusMessageController,
+                decoration: InputDecoration(
+                  hintText: 'e.g. On the way! Estimated delivery 20 mins.',
+                  prefixIcon: const Icon(Icons.message_outlined, color: Colors.blue),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  filled: true,
+                  fillColor: isDark ? Colors.grey.shade900 : Colors.grey.shade50,
+                ),
+              ),
               const SizedBox(height: 24),
 
+              // 5. Submit Button
               ElevatedButton.icon(
-                onPressed: _isDispatching
-                    ? null
-                    : () async {
-                        final messenger = ScaffoldMessenger.of(context);
-                        final navigator = Navigator.of(context);
-                        setState(() => _isDispatching = true);
-                        try {
-                          final dio = ref.read(dioProvider);
-                          final defaultTrackingUrl = 'https://direct.uber.com/track/order_${widget.orderId}';
-
-                          final payload = {
-                            'orderId': widget.orderId,
-                            'businessId': widget.businessId,
-                            'shopId': widget.businessId,
-                            'status': 'DISPATCHED',
-                            'deliveryPartner': 'UBER',
-                            'deliveryBoyName': 'Uber Direct Rider',
-                            'deliveryBoyPhone': '+1-800-593-8237',
-                            'estimatedDeliveryTime': '15-25 mins (Uber Direct)',
-                            'startLat': 28.6139,
-                            'startLng': 77.2090,
-                          };
-
-                          final url = '/api/orders/${widget.orderId}/dispatch-parcel';
-                          debugPrint('📦 [DISPATCH] POST $url');
-
-                          String? realTrackingUrl;
-                          String? trackingId;
-
-                          try {
-                            final response = await dio.post(
-                              url,
-                              data: payload,
-                              queryParameters: {'businessId': widget.businessId, 'shopId': widget.businessId},
-                            );
-                            
-                            final resData = response.data;
-                            if (resData is Map) {
-                              final returnedUrl = (resData['dispatchApiUrl'] ??
-                                      resData['trackingUrl'] ??
-                                      resData['tracking_url'] ??
-                                      resData['trackingLink'] ??
-                                      resData['tracking_link'] ??
-                                      resData['uberTrackingUrl'] ??
-                                      resData['tracking_page_url'] ??
-                                      resData['data']?['dispatchApiUrl'] ??
-                                      resData['data']?['trackingUrl'] ??
-                                      resData['data']?['tracking_url'])
-                                  ?.toString();
-
-                              if (returnedUrl != null && returnedUrl.trim().isNotEmpty) {
-                                realTrackingUrl = returnedUrl.trim();
-                              }
-
-                              trackingId = (resData['trackingId'] ??
-                                      resData['tracking_id'] ??
-                                      resData['data']?['trackingId'] ??
-                                      resData['data']?['tracking_id'])
-                                  ?.toString();
-                            }
-                          } catch (e) {
-                            debugPrint('⚠️ [DISPATCH] POST $url failed ($e), falling back to status update PUT...');
-                          }
-
-                          // Ensure dispatchApiUrl is saved in DB so Track Order button appears
-                          realTrackingUrl ??= defaultTrackingUrl;
-                          trackingId ??= 'UBER_TRK_${widget.orderId.substring(widget.orderId.length > 6 ? widget.orderId.length - 6 : 0).toUpperCase()}';
-
-                          // Persist DISPATCHED status and tracking info in database
-                          final statusUpdateData = <String, dynamic>{
-                            'status': 'DISPATCHED',
-                            'deliveryPartner': 'UBER',
-                            'deliveryStatus': 'DISPATCHED',
-                            'deliveryBoyName': 'Uber Direct Rider',
-                            'deliveryBoyPhone': '+1-800-593-8237',
-                            'estimatedDeliveryTime': '15-25 mins (Uber Direct)',
-                            'dispatchApiUrl': realTrackingUrl,
-                            'trackingUrl': realTrackingUrl,
-                            'tracking_url': realTrackingUrl,
-                            'trackingId': trackingId,
-                          };
-
-                          try {
-                            await dio.put(
-                              '/api/orders/business/orders/status/${widget.orderId}',
-                              data: statusUpdateData,
-                              queryParameters: {'businessId': widget.businessId, 'shopId': widget.businessId},
-                            );
-                          } catch (_) {
-                            try {
-                              await dio.put(
-                                '/api/orders/shop/orders/status/${widget.orderId}',
-                                data: statusUpdateData,
-                                queryParameters: {'shopId': widget.businessId, 'businessId': widget.businessId},
-                              );
-                            } catch (_) {}
-                          }
-
-                          if (mounted) {
-                            navigator.pop();
-                            widget.onDispatched();
-
-                            messenger.showSnackBar(
-                              const SnackBar(
-                                content: Text('Uber Direct Courier Booked Successfully! 🚗💨'),
-                                backgroundColor: Colors.green,
-                              ),
-                            );
-                          }
-                        } catch (e) {
-                          if (mounted) {
-                            setState(() => _isDispatching = false);
-                            messenger.showSnackBar(
-                              SnackBar(content: Text('Dispatch failed: $e')),
-                            );
-                          }
-                        }
-                      },
+                onPressed: _isDispatching ? null : _confirmDispatch,
                 icon: _isDispatching
                     ? const SizedBox(
                         width: 20,
@@ -250,14 +388,14 @@ class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
                       )
                     : const Icon(Icons.check_circle_outline),
                 label: Text(
-                  _isDispatching ? 'Booking Uber Courier...' : 'BOOK PARCEL VIA UBER DIRECT 🚗💨',
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                  _isDispatching ? 'Updating Status...' : 'CONFIRM DISPATCH & NOTIFY CUSTOMER 🛵',
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.black,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
               ),
             ],

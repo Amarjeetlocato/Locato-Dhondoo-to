@@ -7,6 +7,7 @@ import 'package:locato/features/auth/presentation/controllers/auth_controller.da
 import 'package:locato/core/router/route_names.dart';
 import 'package:locato/features/shop/presentation/widgets/discovery_components.dart';
 import 'package:locato/features/shop/presentation/widgets/business_header.dart';
+import 'package:locato/features/shop/presentation/widgets/shop_social_footer.dart';
 import 'package:locato/features/shop/presentation/widgets/profile_widgets.dart';
 import 'package:locato/features/shop/presentation/widgets/follow_button.dart';
 import 'package:locato/core/widgets/modular_components.dart';
@@ -136,7 +137,7 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
                   ref.invalidate(shopkeeperDashboardControllerProvider);
                 }
                 if (currentShopId.isNotEmpty) {
-                  await ref.read(shopDetailControllerProvider(currentShopId).future).catchError((_) => {});
+                  await ref.read(shopDetailControllerProvider(currentShopId).future).catchError((_) => <String, dynamic>{});
                 }
               },
               child: NestedScrollView(
@@ -318,7 +319,7 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
     final phone = (data['mobileNumber'] ?? data['phone'] ?? '').toString();
     final address = (data['address'] ?? '').toString();
 
-    return Padding(
+    final headerContent = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       child: BusinessHeader(
         name: shopName,
@@ -474,6 +475,34 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
           ],
         ),
       ),
+    );
+
+    List<Map<String, String>> parseSocials(dynamic raw) {
+      if (raw is List) {
+        return raw.map((item) {
+          if (item is Map) {
+            return {
+              'platform': (item['platform'] ?? item['type'] ?? 'website').toString(),
+              'url': (item['url'] ?? item['link'] ?? '').toString(),
+            };
+          }
+          return <String, String>{};
+        }).where((map) => map['url'] != null && map['url']!.isNotEmpty).toList();
+      }
+      return const [];
+    }
+
+    final socialLinks = parseSocials(data['socialLinks'] ?? data['social_links']);
+
+    return Column(
+      children: [
+        headerContent,
+        if (socialLinks.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            child: ShopSocialFooter(socialLinks: socialLinks, shopName: shopName),
+          ),
+      ],
     );
   }
 

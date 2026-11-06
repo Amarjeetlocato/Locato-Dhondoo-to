@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:locato/core/localization/locale_provider.dart';
 
 final locationServiceProvider = AsyncNotifierProvider<LocationService, Position?>(LocationService.new);
 
@@ -63,6 +64,10 @@ class LocationService extends AsyncNotifier<Position?> {
         ),
       );
       state = AsyncData(position);
+
+      // Auto-detect and switch regional language based on location (e.g. Telangana -> Telugu)
+      ref.read(localeProvider.notifier).autoDetectFromPosition(position);
+
       return position;
     } catch (e) {
       debugPrint('⚠️ [LOCATION SERVICE] Error getting location: $e');

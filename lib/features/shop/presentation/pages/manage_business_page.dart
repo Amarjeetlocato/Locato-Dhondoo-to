@@ -7,6 +7,8 @@ import 'package:locato/core/theme/app_theme.dart';
 import 'package:locato/features/billing/presentation/pages/subscription_plans_page.dart';
 import 'package:locato/features/business_verification/presentation/controllers/verification_controller.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
+import 'package:locato/features/shop/presentation/pages/manage_payment_methods_page.dart';
+import 'package:locato/features/shop/presentation/pages/manage_social_links_page.dart';
 import 'package:locato/features/shop/presentation/widgets/business_header.dart';
 
 class ManageBusinessPage extends ConsumerStatefulWidget {
@@ -263,6 +265,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: () async {
+                      final messenger = ScaffoldMessenger.of(ctx);
                       Navigator.pop(ctx);
                       setState(() => _isLoading = true);
                       try {
@@ -279,20 +282,16 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                             'pincode': pincodeCtrl.text.trim(),
                           },
                         );
-                        if (mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Business change request submitted successfully and is pending approval!'),
-                              backgroundColor: AppTheme.successColor,
-                            ),
-                          );
-                        }
+                        messenger.showSnackBar(
+                          const SnackBar(
+                            content: Text('Business change request submitted successfully and is pending approval!'),
+                            backgroundColor: AppTheme.successColor,
+                          ),
+                        );
                       } catch (e) {
-                        if (mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Failed to submit change request: $e')),
-                          );
-                        }
+                        messenger.showSnackBar(
+                          SnackBar(content: Text('Failed to submit change request: $e')),
+                        );
                       } finally {
                         if (mounted) setState(() => _isLoading = false);
                       }
@@ -675,6 +674,108 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                         ),
                       ],
                     ),
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                // 3. Payment Methods Card
+                Card(
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    leading: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.blue.shade50,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(Icons.qr_code_2_rounded, color: Colors.blue, size: 24),
+                    ),
+                    title: const Text(
+                      'Manage Payment Methods & QR',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: Text(
+                      (data['upiId'] ?? data['upi_id'] ?? '').toString().isNotEmpty
+                          ? 'UPI ID: ${data['upiId'] ?? data['upi_id']}'
+                          : 'Set up Shop UPI ID & Payment QR Codes',
+                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () {
+                      List<String> parseQr(dynamic raw) {
+                        if (raw is List) {
+                          return raw.map((e) => e.toString()).where((e) => e.trim().isNotEmpty).toList();
+                        } else if (raw is String && raw.trim().isNotEmpty) {
+                          return raw.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+                        }
+                        return const [];
+                      }
+
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ManagePaymentMethodsPage(
+                            businessId: businessId,
+                            initialUpiId: (data['upiId'] ?? data['upi_id'] ?? '').toString(),
+                            initialQrCodes: parseQr(data['paymentQrCodes'] ?? data['payment_qr_codes']),
+                            initialNotes: (data['paymentNotes'] ?? data['payment_notes'] ?? '').toString(),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                // 3b. Manage Social Media Links Card
+                Card(
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    leading: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.purple.shade50,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(Icons.share_rounded, color: Colors.purple, size: 24),
+                    ),
+                    title: const Text(
+                      'Manage Social Media & Links',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: Text(
+                      'Set up YouTube, Instagram, Facebook, LinkedIn, Gmail & website links',
+                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () {
+                      List<Map<String, String>> parseSocials(dynamic raw) {
+                        if (raw is List) {
+                          return raw.map((item) {
+                            if (item is Map) {
+                              return {
+                                'platform': (item['platform'] ?? item['type'] ?? 'website').toString(),
+                                'url': (item['url'] ?? item['link'] ?? '').toString(),
+                              };
+                            }
+                            return <String, String>{};
+                          }).where((map) => map['url'] != null && map['url']!.isNotEmpty).toList();
+                        }
+                        return const [];
+                      }
+
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ManageSocialLinksPage(
+                            businessId: businessId,
+                            initialSocialLinks: parseSocials(data['socialLinks'] ?? data['social_links']),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ),
 

@@ -744,5 +744,23 @@
   "createShopToAccessAnalytics": "Create a shop to access analytics.",
   "filter": "Filter",
   "calculator": "Calculator",
-  "fullName": "Full Name"
+  "fullName": "Full Name",
+  "managePaymentMethods": "Manage Payment Methods & QR",
+  "shopUpiId": "Shop UPI ID / VPA",
+  "payViaUpiApp": "PAY VIA GPay / PhonePe / Paytm ⚡",
+  "copyUpiId": "COPY",
+  "upiIdCopied": "UPI ID copied: {upi}! 📋",
+  "@upiIdCopied": {
+    "placeholders": {
+      "upi": { "type": "String" }
+    }
+  },
+  "scanShopQrCode": "Or Scan Shop QR Code 📷",
+  "paymentNotesInstructions": "Payment Notes & Instructions for Customers",
+  "savePaymentDetails": "SAVE PAYMENT DETAILS",
+  "bookCourierDispatch": "Book Parcel / Dispatch Order 🛵",
+  "openInGoogleMaps": "Open in Google Maps / Uber 🗺️",
+  "customerDeliveryLocation": "Customer Delivery Location",
+  "confirmDispatchNotifyCustomer": "CONFIRM DISPATCH & NOTIFY CUSTOMER 🛵",
+  "payShopViaQrUpi": "Pay Shop via QR / UPI App ⚡"
 }

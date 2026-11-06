@@ -1790,14 +1790,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get promoteWithReels =>
-      'Create a reel and promote your shop to attract customers!';
+      'ग्राहक आकर्षित करने के लिए रील्स बनाएं और अपनी दुकान का प्रचार करें!';
 
   @override
-  String get addFirstProductHook => 'Add your first product to start selling!';
+  String get addFirstProductHook =>
+      'बिक्री शुरू करने के लिए अपना पहला उत्पाद जोड़ें!';
 
   @override
   String get addFirstServiceHook =>
-      'Add your first service to offer your expertise!';
+      'अपनी सेवाएं प्रदान करने के लिए अपनी पहली सेवा जोड़ें!';
 
   @override
   String get watchGuide => 'गाइड देखें';
@@ -1851,4 +1852,47 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get fullName => 'पूरा नाम';
+
+  @override
+  String get managePaymentMethods => 'Manage Payment Methods & QR';
+
+  @override
+  String get shopUpiId => 'Shop UPI ID / VPA';
+
+  @override
+  String get payViaUpiApp => 'PAY VIA GPay / PhonePe / Paytm ⚡';
+
+  @override
+  String get copyUpiId => 'COPY';
+
+  @override
+  String upiIdCopied(String upi) {
+    return 'UPI ID copied: $upi! 📋';
+  }
+
+  @override
+  String get scanShopQrCode => 'Or Scan Shop QR Code 📷';
+
+  @override
+  String get paymentNotesInstructions =>
+      'Payment Notes & Instructions for Customers';
+
+  @override
+  String get savePaymentDetails => 'SAVE PAYMENT DETAILS';
+
+  @override
+  String get bookCourierDispatch => 'Book Parcel / Dispatch Order 🛵';
+
+  @override
+  String get openInGoogleMaps => 'Open in Google Maps / Uber 🗺️';
+
+  @override
+  String get customerDeliveryLocation => 'Customer Delivery Location';
+
+  @override
+  String get confirmDispatchNotifyCustomer =>
+      'CONFIRM DISPATCH & NOTIFY CUSTOMER 🛵';
+
+  @override
+  String get payShopViaQrUpi => 'Pay Shop via QR / UPI App ⚡';
 }

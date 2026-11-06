@@ -27,6 +27,10 @@ class Shop {
   final String? englishDescription;
   final String? translatedNameCache;
   final String? translatedDescriptionCache;
+  final String? upiId;
+  final List<String> paymentQrCodes;
+  final String? paymentNotes;
+  final List<Map<String, String>> socialLinks;
 
   const Shop({
     required this.id,
@@ -57,12 +61,51 @@ class Shop {
     this.englishDescription,
     this.translatedNameCache,
     this.translatedDescriptionCache,
+    this.upiId,
+    this.paymentQrCodes = const [],
+    this.paymentNotes,
+    this.socialLinks = const [],
   });
 
   factory Shop.fromJson(Map<String, dynamic> json) {
     final businessId = json['businessId']?.toString() ?? json['shopId']?.toString() ?? json['id']?.toString() ?? '';
     final businessName = json['businessName']?.toString() ?? json['shopName']?.toString() ?? json['name']?.toString() ?? json['fullName']?.toString() ?? '';
     final status = json['businessStatus']?.toString() ?? json['status']?.toString() ?? 'OPEN';
+
+    List<String> parseQrList(dynamic raw) {
+      if (raw is List) {
+        return raw.map((e) => e.toString()).where((e) => e.trim().isNotEmpty).toList();
+      } else if (raw is String && raw.trim().isNotEmpty) {
+        return raw.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+      }
+      return const [];
+    }
+
+    List<Map<String, String>> parseSocialLinks(dynamic raw) {
+      if (raw is List) {
+        return raw.map((item) {
+          if (item is Map) {
+            return {
+              'platform': (item['platform'] ?? item['type'] ?? 'website').toString(),
+              'url': (item['url'] ?? item['link'] ?? '').toString(),
+            };
+          }
+          return <String, String>{};
+        }).where((map) => map['url'] != null && map['url']!.isNotEmpty).toList();
+      } else if (raw is Map) {
+        final List<Map<String, String>> list = [];
+        raw.forEach((key, val) {
+          if (val != null && val.toString().isNotEmpty) {
+            list.add({'platform': key.toString(), 'url': val.toString()});
+          }
+        });
+        return list;
+      }
+      return const [];
+    }
+
+    final rawQrList = json['paymentQrCodes'] ?? json['payment_qr_codes'] ?? json['qrCodes'] ?? json['qr_codes'];
+    final rawSocialLinks = json['socialLinks'] ?? json['social_links'] ?? json['socials'];
 
     return Shop(
       id: businessId,
@@ -96,6 +139,10 @@ class Shop {
       englishDescription: json['englishDescription']?.toString(),
       translatedNameCache: json['translatedNameCache']?.toString(),
       translatedDescriptionCache: json['translatedDescriptionCache']?.toString(),
+      upiId: (json['upiId'] ?? json['upi_id'] ?? json['paymentUpiId'])?.toString(),
+      paymentQrCodes: parseQrList(rawQrList),
+      paymentNotes: (json['paymentNotes'] ?? json['payment_notes'] ?? json['upiNotes'])?.toString(),
+      socialLinks: parseSocialLinks(rawSocialLinks),
     );
   }
 
@@ -133,6 +180,10 @@ class Shop {
       'englishDescription': englishDescription,
       'translatedNameCache': translatedNameCache,
       'translatedDescriptionCache': translatedDescriptionCache,
+      'upiId': upiId,
+      'paymentQrCodes': paymentQrCodes,
+      'paymentNotes': paymentNotes,
+      'socialLinks': socialLinks,
     };
   }
 
@@ -160,6 +211,10 @@ class Shop {
     double? distanceKm,
     bool? isVerified,
     bool? isFollowing,
+    String? upiId,
+    List<String>? paymentQrCodes,
+    String? paymentNotes,
+    List<Map<String, String>>? socialLinks,
   }) {
     return Shop(
       id: id ?? this.id,
@@ -185,6 +240,10 @@ class Shop {
       distanceKm: distanceKm ?? this.distanceKm,
       isVerified: isVerified ?? this.isVerified,
       isFollowing: isFollowing ?? this.isFollowing,
+      upiId: upiId ?? this.upiId,
+      paymentQrCodes: paymentQrCodes ?? this.paymentQrCodes,
+      paymentNotes: paymentNotes ?? this.paymentNotes,
+      socialLinks: socialLinks ?? this.socialLinks,
     );
   }
 

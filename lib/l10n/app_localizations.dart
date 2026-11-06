@@ -3617,6 +3617,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Full Name'**
   String get fullName;
+
+  /// No description provided for @managePaymentMethods.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Payment Methods & QR'**
+  String get managePaymentMethods;
+
+  /// No description provided for @shopUpiId.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop UPI ID / VPA'**
+  String get shopUpiId;
+
+  /// No description provided for @payViaUpiApp.
+  ///
+  /// In en, this message translates to:
+  /// **'PAY VIA GPay / PhonePe / Paytm ⚡'**
+  String get payViaUpiApp;
+
+  /// No description provided for @copyUpiId.
+  ///
+  /// In en, this message translates to:
+  /// **'COPY'**
+  String get copyUpiId;
+
+  /// No description provided for @upiIdCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI ID copied: {upi}! 📋'**
+  String upiIdCopied(String upi);
+
+  /// No description provided for @scanShopQrCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Or Scan Shop QR Code 📷'**
+  String get scanShopQrCode;
+
+  /// No description provided for @paymentNotesInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Notes & Instructions for Customers'**
+  String get paymentNotesInstructions;
+
+  /// No description provided for @savePaymentDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'SAVE PAYMENT DETAILS'**
+  String get savePaymentDetails;
+
+  /// No description provided for @bookCourierDispatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Book Parcel / Dispatch Order 🛵'**
+  String get bookCourierDispatch;
+
+  /// No description provided for @openInGoogleMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Google Maps / Uber 🗺️'**
+  String get openInGoogleMaps;
+
+  /// No description provided for @customerDeliveryLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Delivery Location'**
+  String get customerDeliveryLocation;
+
+  /// No description provided for @confirmDispatchNotifyCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'CONFIRM DISPATCH & NOTIFY CUSTOMER 🛵'**
+  String get confirmDispatchNotifyCustomer;
+
+  /// No description provided for @payShopViaQrUpi.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay Shop via QR / UPI App ⚡'**
+  String get payShopViaQrUpi;
 }
 
 class _AppLocalizationsDelegate
