@@ -51,11 +51,16 @@ jobs:
           echo "Git Commit: ${{ github.sha }}"
           
           flutter build web --release \
+            --pwa-strategy=none \
             --dart-define=API_URL="$API_URL" \
             --dart-define=WS_URL="$WS_URL" \
             --dart-define=ENV=production \
             --dart-define=BUILD_NUMBER="${{ github.run_number }}" \
             --dart-define=GIT_COMMIT="${{ github.sha }}"
+
+          echo "Ensuring Cloudflare headers and redirects files are present in build artifact..."
+          cp web/_headers build/web/_headers 2>/dev/null || true
+          cp web/_redirects build/web/_redirects 2>/dev/null || true
 
       - name: 🔍 Verify Cloudflare Credentials & Configuration
         env:
