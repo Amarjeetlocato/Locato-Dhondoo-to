@@ -31,18 +31,7 @@ email.isNotEmpty &&
 userId != null &&
 userId.isNotEmpty) {
 state = true;
-
-_validateSession();
 }
-}
-}
-
-Future<void> _validateSession() async {
-try {
-final dio = ref.read(authDioProvider);
-await dio.get('/api/auth/home');
-} catch (_) {
-// Dio interceptor handles 401 / refresh / logout.
 }
 }
 

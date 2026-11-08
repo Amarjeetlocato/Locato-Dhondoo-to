@@ -407,6 +407,9 @@ final shopDetailControllerProvider = AsyncNotifierProvider.family<ShopDetailCont
 
 // 🎯 RESOLVED SHOP PROFILE (Lazily fetch profile images by userId)
 final resolvedShopProfileProvider = FutureProvider.family<Map<String, String?>, String>((ref, userId) async {
+  if (userId.isEmpty || userId == 'null') {
+    return {'logoUrl': null, 'bannerUrl': null};
+  }
   try {
     final res = await ref.read(dioProvider).get('/api/customer-profiles/user/$userId');
     final data = res.data;

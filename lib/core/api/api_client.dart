@@ -170,15 +170,8 @@ void _addInterceptors(Dio dio, dynamic ref) {
                 return handler.next(e);
               }
             } else {
-              // Clear expired token if refresh failed on public routes
-              if (isPublicGet) {
-                await ref.read(storageServiceProvider).deleteToken();
-              }
-              if (!_isExpiring) {
-                _isExpiring = true;
-                authEventStreamController.add('TOKEN_EXPIRED');
-                Future.delayed(const Duration(seconds: 5), () => _isExpiring = false);
-              }
+              // Always clean up expired token on refresh failure to prevent infinite request loops
+              await _handleRefreshFailure(ref);
             }
           }
         }
@@ -195,12 +188,27 @@ void _addInterceptors(Dio dio, dynamic ref) {
   );
 }
 
+Completer<bool>? _refreshCompleter;
+
 Future<bool> _tryRefreshToken(dynamic ref) async {
-  final refreshToken = await ref.read(storageServiceProvider).getRefreshToken();
-  debugPrint('DEBUG: Attempting token refresh with token: ${refreshToken?.substring(0, 10)}...');
-  if (refreshToken == null || refreshToken.trim().isEmpty) return false;
+  if (_refreshCompleter != null) {
+    debugPrint('⏳ [DIO] Token refresh already in progress, awaiting result...');
+    return _refreshCompleter!.future;
+  }
+
+  _refreshCompleter = Completer<bool>();
 
   try {
+    final storage = ref.read(storageServiceProvider);
+    final refreshToken = await storage.getRefreshToken();
+    debugPrint('🔄 [DIO] Attempting token refresh...');
+    if (refreshToken == null || refreshToken.trim().isEmpty) {
+      await _handleRefreshFailure(ref);
+      _refreshCompleter!.complete(false);
+      _refreshCompleter = null;
+      return false;
+    }
+
     final dio = Dio(BaseOptions(baseUrl: active8080Url));
     final response = await dio.post('/api/auth/refresh', data: {
       'refreshToken': refreshToken,
@@ -216,19 +224,51 @@ Future<bool> _tryRefreshToken(dynamic ref) async {
       final newRefreshToken = data['refreshToken']?.toString();
       
       if (newToken != null && newToken.isNotEmpty) {
-        debugPrint('DEBUG: Token refresh successful');
-        await ref.read(storageServiceProvider).setToken(newToken);
+        debugPrint('✅ [DIO] Token refresh successful');
+        await storage.setToken(newToken);
         if (newRefreshToken != null && newRefreshToken.isNotEmpty) {
-          await ref.read(storageServiceProvider).setRefreshToken(newRefreshToken);
+          await storage.setRefreshToken(newRefreshToken);
         }
+        _refreshCompleter!.complete(true);
+        _refreshCompleter = null;
         return true;
       }
     }
-    debugPrint('DEBUG: Token refresh failed with status: ${response.statusCode}');
+
+    debugPrint('❌ [DIO] Token refresh failed with status: ${response.statusCode}');
+    await _handleRefreshFailure(ref);
+    _refreshCompleter!.complete(false);
+    _refreshCompleter = null;
+    return false;
   } catch (e) {
-    debugPrint('DEBUG: Token refresh exception: $e');
+    debugPrint('❌ [DIO] Token refresh exception: $e');
+    await _handleRefreshFailure(ref);
+    _refreshCompleter!.complete(false);
+    _refreshCompleter = null;
+    return false;
   }
-  return false;
+}
+
+Future<void> _handleRefreshFailure(dynamic ref) async {
+  try {
+    final storage = ref.read(storageServiceProvider);
+    await storage.deleteToken();
+    await storage.deleteRefreshToken();
+    await storage.setUserId('');
+    await storage.setUserEmail('');
+
+    try {
+      ref.read(isLoggedInProvider.notifier).setLoggedIn(false);
+    } catch (_) {}
+
+    if (!_isExpiring) {
+      _isExpiring = true;
+      authEventStreamController.add('TOKEN_EXPIRED');
+      Future.delayed(const Duration(seconds: 5), () => _isExpiring = false);
+    }
+  } catch (e) {
+    debugPrint('❌ [DIO] Error handling refresh failure: $e');
+  }
 }
 
 class _RetryInterceptor extends Interceptor {
