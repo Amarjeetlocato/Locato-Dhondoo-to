@@ -1,96 +1,80 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
-import 'package:dio/dio.dart';
-import 'package:locato/core/config/environment_config.dart';
-import 'package:locato/core/utils/platform_utils.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../services/deployment_version_service.dart';
 
-class VersionCheckListener extends StatefulWidget {
+class VersionCheckListener extends ConsumerWidget {
   final Widget child;
   const VersionCheckListener({super.key, required this.child});
 
   @override
-  State<VersionCheckListener> createState() => _VersionCheckListenerState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final versionState = ref.watch(deploymentVersionProvider);
 
-class _VersionCheckListenerState extends State<VersionCheckListener> {
-  Timer? _timer;
-  bool _newVersionAvailable = false;
-
-  @override
-  void initState() {
-    super.initState();
-    if (kIsWeb && EnvironmentConfig.isProduction) {
-      _startPolling();
-    }
-  }
-
-  void _startPolling() {
-    _timer = Timer.periodic(const Duration(minutes: 15), (timer) {
-      _checkVersion();
-    });
-  }
-
-  Future<void> _checkVersion() async {
-    try {
-      final dio = Dio();
-      final response = await dio.get('/version.json', queryParameters: {'t': DateTime.now().millisecondsSinceEpoch});
-      if (response.statusCode == 200) {
-        final data = response.data;
-        final serverVersion = data['version']?.toString();
-        final serverBuild = data['buildNumber']?.toString();
-
-        if ((serverVersion != null && serverVersion != EnvironmentConfig.appVersion) || 
-            (serverBuild != null && serverBuild != EnvironmentConfig.buildNumber)) {
-          setState(() => _newVersionAvailable = true);
-          _timer?.cancel();
-        }
-      }
-    } catch (e) {
-      debugPrint('Failed to check version: $e');
-    }
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (!_newVersionAvailable) return widget.child;
+    if (!versionState.hasNewDeployment) return child;
 
     return Stack(
       children: [
-        widget.child,
+        child,
         Positioned(
           bottom: 20,
           left: 20,
           right: 20,
           child: Material(
-            elevation: 8,
-            borderRadius: BorderRadius.circular(8),
-            color: Colors.black87,
-            child: Padding(
+            elevation: 10,
+            borderRadius: BorderRadius.circular(12),
+            color: const Color(0xFF1E293B), // Dark slate banner
+            child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.amber.shade400, width: 1.5),
+              ),
               child: Row(
                 children: [
-                  const Icon(Icons.update, color: Colors.white),
+                  Icon(Icons.rocket_launch_rounded, color: Colors.amber.shade400, size: 24),
                   const SizedBox(width: 12),
-                  const Expanded(
-                    child: Text(
-                      'A new version is available!',
-                      style: TextStyle(color: Colors.white),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(
+                          'New Website Deployment Available!',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Current: ${versionState.shortCurrentCommit} → Latest: ${versionState.shortServerCommit}',
+                          style: TextStyle(
+                            color: Colors.grey.shade300,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  TextButton(
+                  const SizedBox(width: 8),
+                  ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.amber.shade400,
+                      foregroundColor: Colors.black,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
                     onPressed: () {
-                      // Force reload the page safely across platforms
-                      reloadPage();
+                      ref.read(deploymentVersionProvider.notifier).moveToLatestDeployment();
                     },
-                    child: const Text('UPDATE NOW', style: TextStyle(color: Colors.blue)),
+                    icon: const Icon(Icons.refresh, size: 16, color: Colors.black),
+                    label: const Text(
+                      'MOVE TO LATEST DEPLOYMENT',
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
+                    ),
                   ),
                 ],
               ),

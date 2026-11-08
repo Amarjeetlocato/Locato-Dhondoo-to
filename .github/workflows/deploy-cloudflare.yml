@@ -43,12 +43,14 @@ jobs:
         run: |
           API_URL="${SECRET_API_URL:-http://gateway.local}"
           WS_URL="${SECRET_WS_URL:-ws://gateway.local/ws}"
+          BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ')
           
           echo "Building Flutter Web Client..."
           echo "API URL: $API_URL"
           echo "WS URL: $WS_URL"
           echo "Build Number: ${{ github.run_number }}"
           echo "Git Commit: ${{ github.sha }}"
+          echo "Build Date: $BUILD_DATE"
           
           flutter build web --release \
             --pwa-strategy=none \
@@ -56,7 +58,11 @@ jobs:
             --dart-define=WS_URL="$WS_URL" \
             --dart-define=ENV=production \
             --dart-define=BUILD_NUMBER="${{ github.run_number }}" \
-            --dart-define=GIT_COMMIT="${{ github.sha }}"
+            --dart-define=GIT_COMMIT="${{ github.sha }}" \
+            --dart-define=BUILD_DATE="$BUILD_DATE"
+
+          echo "Generating version.json artifact for update detection..."
+          echo "{\"version\": \"1.0.0\", \"buildNumber\": \"${{ github.run_number }}\", \"gitCommit\": \"${{ github.sha }}\", \"buildDate\": \"$BUILD_DATE\"}" > build/web/version.json
 
           echo "Ensuring Cloudflare headers and redirects files are present in build artifact..."
           cp web/_headers build/web/_headers 2>/dev/null || true

@@ -37,7 +37,7 @@ RUN flutter build web --release \
     --dart-define=BUILD_DATE="$BUILD_DATE"
 
 # Generate version.json for runtime update detection
-RUN echo "{\"version\": \"$APP_VERSION\", \"buildNumber\": \"$BUILD_NUMBER\"}" > build/web/version.json
+RUN echo "{\"version\": \"$APP_VERSION\", \"buildNumber\": \"$BUILD_NUMBER\", \"gitCommit\": \"$GIT_COMMIT\", \"buildDate\": \"$BUILD_DATE\"}" > build/web/version.json
 
 # --- STAGE 2: Production Environment ---
 FROM nginx:alpine

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/router/route_names.dart';
 import '../../../../core/error/error_translator.dart';
+import '../../../../core/services/deployment_version_service.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../shop/presentation/controllers/shop_provider.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -22,6 +23,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final deploymentState = ref.watch(deploymentVersionProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -54,13 +56,16 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               ),
               ListTile(
                 leading: Icon(theme.brightness == Brightness.dark ? Icons.light_mode : Icons.dark_mode),
-                title: Text(l10n.themeModeSystem), // Simplified for now
+                title: Text(l10n.themeModeSystem),
                 onTap: () {
-                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(l10n.themeModeSystem))
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(l10n.themeModeSystem)),
                   );
                 },
               ),
+              const Divider(),
+              _buildSectionHeader('Deployment & System Version'),
+              _buildDeploymentCard(context, ref, deploymentState),
               const Divider(),
               _buildSectionHeader(l10n.support),
               ListTile(
@@ -99,7 +104,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 ),
               ],
               const Divider(),
-              _buildVersionInfo(),
+              _buildVersionInfo(deploymentState),
               const SizedBox(height: 40),
             ],
           ),
@@ -113,7 +118,148 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     );
   }
 
-  Widget _buildVersionInfo() {
+  Widget _buildDeploymentCard(BuildContext context, WidgetRef ref, DeploymentVersionState state) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: state.hasNewDeployment
+              ? Colors.amber.shade700
+              : (isDark ? Colors.grey.shade800 : Colors.grey.shade300),
+          width: state.hasNewDeployment ? 1.5 : 1.0,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  state.hasNewDeployment
+                      ? Icons.system_update_rounded
+                      : Icons.cloud_done_rounded,
+                  color: state.hasNewDeployment ? Colors.amber.shade800 : Colors.green,
+                  size: 24,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        state.hasNewDeployment
+                            ? 'New Deployment Available'
+                            : 'Latest Deployment Active',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: state.hasNewDeployment
+                              ? (isDark ? Colors.amber.shade400 : Colors.amber.shade900)
+                              : (isDark ? Colors.white : Colors.black87),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Running Commit: ${state.shortCurrentCommit}',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (state.isChecking)
+                  const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                else
+                  IconButton(
+                    icon: const Icon(Icons.refresh, size: 20),
+                    tooltip: 'Check for deployment updates',
+                    onPressed: () {
+                      ref.read(deploymentVersionProvider.notifier).checkForUpdates();
+                    },
+                  ),
+              ],
+            ),
+            if (state.hasNewDeployment) ...[
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: isDark ? Colors.amber.shade900.withOpacity(0.3) : Colors.amber.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.amber.shade400),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'You are running an older commit website build.',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: isDark ? Colors.amber.shade200 : Colors.amber.shade900,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Current Commit: ${state.shortCurrentCommit}\nLatest Deployed Commit: ${state.shortServerCommit}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isDark ? Colors.grey.shade300 : Colors.black87,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.amber.shade700,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        onPressed: () {
+                          ref.read(deploymentVersionProvider.notifier).moveToLatestDeployment();
+                        },
+                        icon: const Icon(Icons.rocket_launch_rounded),
+                        label: const Text(
+                          'MOVE TO LATEST DEPLOYMENT',
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ] else ...[
+              const SizedBox(height: 8),
+              Text(
+                'Your website is running the latest deployed commit build.',
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildVersionInfo(DeploymentVersionState state) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
       child: Column(
@@ -126,6 +272,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             const SizedBox(height: 4),
             Text(
               'Commit: ${EnvironmentConfig.gitCommit}',
+              style: const TextStyle(color: Colors.grey, fontSize: 10),
+            ),
+          ],
+          if (state.serverCommit != null && state.serverCommit != 'unknown') ...[
+            const SizedBox(height: 2),
+            Text(
+              'Latest Server Commit: ${state.serverCommit}',
               style: const TextStyle(color: Colors.grey, fontSize: 10),
             ),
           ],
