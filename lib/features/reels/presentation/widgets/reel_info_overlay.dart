@@ -13,6 +13,7 @@ import 'package:locato/features/social/presentation/widgets/reel_comments_sheet.
 import 'package:locato/features/social/presentation/controllers/social_controller.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
+import 'package:locato/core/api/api_client.dart';
 
 class ReelInfoOverlay extends ConsumerStatefulWidget {
   final Reel reel;
@@ -60,7 +61,7 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
                 _buildMenuOption(context, Icons.notifications_off_outlined, l10n.turnOffNotifications, () {}),
               ],
               _buildMenuOption(context, Icons.link, l10n.copyLink, () {
-                final url = 'https://locato.app/reels?reelId=${widget.reel.id}';
+                final url = '$qrBaseUrl/reels?reelId=${widget.reel.id}';
                 Clipboard.setData(ClipboardData(text: url));
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text(l10n.reelLinkCopied), duration: const Duration(seconds: 2)),
@@ -121,7 +122,7 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
               const SizedBox(height: 20),
               GestureDetector(
                 onTap: () {
-                  final url = 'https://locato.app/reels?reelId=${widget.reel.id}';
+                  final url = '$qrBaseUrl/reels?reelId=${widget.reel.id}';
                   Clipboard.setData(ClipboardData(text: url));
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text(context.l10n.linkCopied), duration: const Duration(seconds: 2)),

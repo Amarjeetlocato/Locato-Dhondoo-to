@@ -47,6 +47,20 @@ class EnvironmentConfig {
     return rawWs;
   }
 
+  static String get webUrl {
+    const rawWebUrl = String.fromEnvironment(
+      'WEB_URL',
+      defaultValue: 'https://dhondoto.com',
+    );
+    if (kIsWeb) {
+      final origin = Uri.base.origin;
+      if (origin.isNotEmpty && !origin.contains('localhost') && !origin.contains('127.0.0.1')) {
+        return origin;
+      }
+    }
+    return rawWebUrl;
+  }
+
   static const String environment = String.fromEnvironment(
     'ENV',
     defaultValue: kReleaseMode ? 'production' : 'development',
@@ -54,8 +68,10 @@ class EnvironmentConfig {
 
   static const String razorpayKeyId = String.fromEnvironment(
     'RAZORPAY_KEY_ID',
-    defaultValue: 'rzp_test_TlnLTA0p0h2nqq',
+    defaultValue: '',
   );
+
+
 
   static const String appVersion = String.fromEnvironment(
     'APP_VERSION',

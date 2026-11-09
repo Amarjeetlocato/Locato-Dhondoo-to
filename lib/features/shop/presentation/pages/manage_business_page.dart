@@ -42,23 +42,122 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
     super.dispose();
   }
 
+  Future<void> _checkLiveVerificationStatusAndNavigate(
+    BuildContext context,
+    String businessId,
+    String businessName,
+  ) async {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => const Center(
+        child: Card(
+          child: Padding(
+            padding: EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(),
+                SizedBox(height: 16),
+                Text(
+                  'Checking live verification status... 🔍',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    try {
+      final freshDashboard = await ref.refresh(shopkeeperDashboardControllerProvider.future);
+      final verifRepo = ref.read(verificationRepositoryProvider);
+      final verif = await verifRepo.getVerification(businessId);
+      final docs = await verifRepo.getDocuments(businessId);
+
+      if (context.mounted) {
+        Navigator.pop(context);
+      }
+
+      final isVerifiedNow = freshDashboard['isVerified'] == true ||
+          freshDashboard['verified'] == true ||
+          (verif != null && verif.isApproved);
+
+      final statusStr = (verif?.verificationStatus ?? freshDashboard['verificationStatus'] ?? '')
+          .toString()
+          .toUpperCase();
+
+      final isPaymentDone = statusStr.isNotEmpty &&
+          statusStr != 'NOT_STARTED' &&
+          statusStr != 'VERIFICATION_STARTED' &&
+          statusStr != 'PAYMENT_INITIATED';
+
+      final hasDocsOrVideo = docs.isNotEmpty ||
+          (verif != null &&
+              verif.verificationVideoUrl != null &&
+              verif.verificationVideoUrl!.isNotEmpty);
+
+      if (!context.mounted) return;
+
+      if (isVerifiedNow) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Your business is officially VERIFIED! ✓'),
+            backgroundColor: AppTheme.successColor,
+          ),
+        );
+        return;
+      }
+
+      if (isPaymentDone || hasDocsOrVideo) {
+        context.pushNamed(
+          AppRoutes.verificationDashboard,
+          extra: {
+            'businessId': businessId,
+            'businessName': businessName,
+          },
+        );
+      } else {
+        context.pushNamed(
+          AppRoutes.verifyBusiness,
+          extra: {
+            'businessId': businessId,
+            'businessName': businessName,
+            'dashboard': freshDashboard,
+          },
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        Navigator.pop(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error checking live status: $e'),
+            backgroundColor: AppTheme.errorColor,
+          ),
+        );
+      }
+    }
+  }
+
   Future<void> _refreshAllData({bool showToast = true}) async {
     if (_isSyncing) return;
     setState(() => _isSyncing = true);
     _rotationController.repeat();
 
     try {
-      debugPrint('🔄 [LIVE SYNC] Refreshing all business APIs and state...');
+      debugPrint('🔄 [LIVE SYNC] Refreshing all business APIs and state via Gateway...');
       ref.invalidate(shopkeeperDashboardControllerProvider);
       ref.invalidate(customerProfileControllerProvider);
 
-      final dash = ref.read(shopkeeperDashboardControllerProvider).value;
-      final bId = (dash?['businessId'] ?? dash?['shopId'] ?? '').toString();
+      final freshData = await ref.refresh(shopkeeperDashboardControllerProvider.future);
+      final bId = (freshData['businessId'] ?? freshData['shopId'] ?? '').toString();
       if (bId.isNotEmpty) {
         ref.invalidate(verificationDashboardControllerProvider(bId));
       }
 
-      await Future.delayed(const Duration(milliseconds: 600));
+      await Future.delayed(const Duration(milliseconds: 300));
 
       if (mounted && showToast) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -67,7 +166,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
               children: [
                 Icon(Icons.check_circle, color: Colors.white, size: 18),
                 SizedBox(width: 8),
-                Text('All business status and live data updated!'),
+                Text('All business status and live data updated via Gateway! ✅'),
               ],
             ),
             backgroundColor: AppTheme.successColor,
@@ -77,6 +176,21 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
       }
     } catch (e) {
       debugPrint('❌ [LIVE SYNC] Error refreshing data: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                const Icon(Icons.error_outline, color: Colors.white, size: 18),
+                const SizedBox(width: 8),
+                Expanded(child: Text('Gateway Sync Error: ${getDioError(e)}')),
+              ],
+            ),
+            backgroundColor: AppTheme.errorColor,
+            duration: const Duration(seconds: 4),
+          ),
+        );
+      }
     } finally {
       _rotationController.stop();
       _rotationController.reset();
@@ -367,18 +481,42 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
       body: dashboardAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, stack) => Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.error_outline, size: 48, color: AppTheme.errorColor),
-              const SizedBox(height: 12),
-              Text('Failed to load business details: $err'),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: () => ref.invalidate(shopkeeperDashboardControllerProvider),
-                child: const Text('Retry'),
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Card(
+              color: Colors.red.shade50,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(color: Colors.red.shade200),
               ),
-            ],
+              child: Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.error_outline_rounded, size: 56, color: AppTheme.errorColor),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Gateway API Connection Error',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.errorColor),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      getDioError(err),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 13, color: Colors.red.shade900),
+                    ),
+                    const SizedBox(height: 20),
+                    ElevatedButton.icon(
+                      icon: const Icon(Icons.refresh_rounded),
+                      label: const Text('Retry Connection'),
+                      onPressed: () => ref.invalidate(shopkeeperDashboardControllerProvider),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
         data: (data) {
@@ -480,32 +618,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                         // Verification Status Badge (Clickable)
                         Expanded(
                           child: InkWell(
-                            onTap: () {
-                              final verifStatus = (data['verificationStatus'] ?? '').toString().toUpperCase();
-                              final isPaymentCompleted = verifStatus.isNotEmpty &&
-                                  verifStatus != 'NOT_STARTED' &&
-                                  verifStatus != 'VERIFICATION_STARTED' &&
-                                  verifStatus != 'PAYMENT_INITIATED';
-
-                              if (!isVerified && !isPaymentCompleted) {
-                                context.pushNamed(
-                                  AppRoutes.verifyBusiness,
-                                  extra: {
-                                    'businessId': businessId,
-                                    'businessName': businessName,
-                                    'dashboard': data,
-                                  },
-                                );
-                              } else {
-                                context.pushNamed(
-                                  AppRoutes.verificationDashboard,
-                                  extra: {
-                                    'businessId': businessId,
-                                    'businessName': businessName,
-                                  },
-                                );
-                              }
-                            },
+                            onTap: () => _checkLiveVerificationStatusAndNavigate(context, businessId, businessName),
                             borderRadius: BorderRadius.circular(10),
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -681,49 +794,52 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
 
                 // 3. Payment Methods Card
                 Card(
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    leading: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: Colors.blue.shade50,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Icon(Icons.qr_code_2_rounded, color: Colors.blue, size: 24),
-                    ),
-                    title: const Text(
-                      'Manage Payment Methods & QR',
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: Text(
-                      (data['upiId'] ?? data['upi_id'] ?? '').toString().isNotEmpty
-                          ? 'UPI ID: ${data['upiId'] ?? data['upi_id']}'
-                          : 'Set up Shop UPI ID & Payment QR Codes',
-                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () {
-                      List<String> parseQr(dynamic raw) {
-                        if (raw is List) {
-                          return raw.map((e) => e.toString()).where((e) => e.trim().isNotEmpty).toList();
-                        } else if (raw is String && raw.trim().isNotEmpty) {
-                          return raw.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
-                        }
-                        return const [];
-                      }
-
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => ManagePaymentMethodsPage(
-                            businessId: businessId,
-                            initialUpiId: (data['upiId'] ?? data['upi_id'] ?? '').toString(),
-                            initialQrCodes: parseQr(data['paymentQrCodes'] ?? data['payment_qr_codes']),
-                            initialNotes: (data['paymentNotes'] ?? data['payment_notes'] ?? '').toString(),
-                          ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      leading: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.blue.shade50,
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                      );
-                    },
+                        child: const Icon(Icons.qr_code_2_rounded, color: Colors.blue, size: 24),
+                      ),
+                      title: const Text(
+                        'Manage Payment Methods & QR',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      subtitle: Text(
+                        (data['upiId'] ?? data['upi_id'] ?? '').toString().isNotEmpty
+                            ? 'UPI ID: ${data['upiId'] ?? data['upi_id']}'
+                            : 'Set up Shop UPI ID & Payment QR Codes',
+                        style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () {
+                        List<String> parseQr(dynamic raw) {
+                          if (raw is List) {
+                            return raw.map((e) => e.toString()).where((e) => e.trim().isNotEmpty).toList();
+                          } else if (raw is String && raw.trim().isNotEmpty) {
+                            return raw.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+                          }
+                          return const [];
+                        }
+
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => ManagePaymentMethodsPage(
+                              businessId: businessId,
+                              initialUpiId: (data['upiId'] ?? data['upi_id'] ?? '').toString(),
+                              initialQrCodes: parseQr(data['paymentQrCodes'] ?? data['payment_qr_codes']),
+                              initialNotes: (data['paymentNotes'] ?? data['payment_notes'] ?? '').toString(),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
 
@@ -731,51 +847,54 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
 
                 // 3b. Manage Social Media Links Card
                 Card(
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    leading: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: Colors.purple.shade50,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Icon(Icons.share_rounded, color: Colors.purple, size: 24),
-                    ),
-                    title: const Text(
-                      'Manage Social Media & Links',
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: Text(
-                      'Set up YouTube, Instagram, Facebook, LinkedIn, Gmail & website links',
-                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () {
-                      List<Map<String, String>> parseSocials(dynamic raw) {
-                        if (raw is List) {
-                          return raw.map((item) {
-                            if (item is Map) {
-                              return {
-                                'platform': (item['platform'] ?? item['type'] ?? 'website').toString(),
-                                'url': (item['url'] ?? item['link'] ?? '').toString(),
-                              };
-                            }
-                            return <String, String>{};
-                          }).where((map) => map['url'] != null && map['url']!.isNotEmpty).toList();
-                        }
-                        return const [];
-                      }
-
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => ManageSocialLinksPage(
-                            businessId: businessId,
-                            initialSocialLinks: parseSocials(data['socialLinks'] ?? data['social_links']),
-                          ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      leading: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.purple.shade50,
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                      );
-                    },
+                        child: const Icon(Icons.share_rounded, color: Colors.purple, size: 24),
+                      ),
+                      title: const Text(
+                        'Manage Social Media & Links',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      subtitle: Text(
+                        'Set up YouTube, Instagram, Facebook, LinkedIn, Gmail & website links',
+                        style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () {
+                        List<Map<String, String>> parseSocials(dynamic raw) {
+                          if (raw is List) {
+                            return raw.map((item) {
+                              if (item is Map) {
+                                return {
+                                  'platform': (item['platform'] ?? item['type'] ?? 'website').toString(),
+                                  'url': (item['url'] ?? item['link'] ?? '').toString(),
+                                };
+                              }
+                              return <String, String>{};
+                            }).where((map) => map['url'] != null && map['url']!.isNotEmpty).toList();
+                          }
+                          return const [];
+                        }
+
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => ManageSocialLinksPage(
+                              businessId: businessId,
+                              initialSocialLinks: parseSocials(data['socialLinks'] ?? data['social_links']),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
 
@@ -845,27 +964,36 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                           ],
                         ),
                         const SizedBox(height: 8),
-                        ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.phone, color: AppTheme.primaryColor),
-                          title: const Text('Mobile Number'),
-                          subtitle: Text(phone),
-                        ),
-                        ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.location_on, color: AppTheme.primaryColor),
-                          title: const Text('Address'),
-                          subtitle: Text(address),
-                        ),
-                        if (data['district'] != null || data['state'] != null)
-                          ListTile(
+                        Material(
+                          color: Colors.transparent,
+                          child: ListTile(
                             dense: true,
                             contentPadding: EdgeInsets.zero,
-                            leading: const Icon(Icons.map, color: AppTheme.primaryColor),
-                            title: const Text('Region / State'),
-                            subtitle: Text('${data['district'] ?? ''}, ${data['state'] ?? ''} ${data['pincode'] ?? ''}'),
+                            leading: const Icon(Icons.phone, color: AppTheme.primaryColor),
+                            title: const Text('Mobile Number'),
+                            subtitle: Text(phone),
+                          ),
+                        ),
+                        Material(
+                          color: Colors.transparent,
+                          child: ListTile(
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            leading: const Icon(Icons.location_on, color: AppTheme.primaryColor),
+                            title: const Text('Address'),
+                            subtitle: Text(address),
+                          ),
+                        ),
+                        if (data['district'] != null || data['state'] != null)
+                          Material(
+                            color: Colors.transparent,
+                            child: ListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(Icons.map, color: AppTheme.primaryColor),
+                              title: const Text('Region / State'),
+                              subtitle: Text('${data['district'] ?? ''}, ${data['state'] ?? ''} ${data['pincode'] ?? ''}'),
+                            ),
                           ),
                       ],
                     ),

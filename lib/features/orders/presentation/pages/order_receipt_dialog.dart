@@ -397,7 +397,7 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
     final shopPhone = order.businessPhone ?? '+91-9876543210';
     final shopLogo = order.businessLogo;
     final shopBanner = order.businessBanner;
-    final qrData = 'http://whoamishop.in/s/${order.businessId}';
+    final qrData = '$qrBaseUrl/s/${order.businessId}';
 
     return Container(
       padding: const EdgeInsets.all(20),

@@ -69,15 +69,16 @@ class VerificationRepositoryImpl implements VerificationRepository {
   Future<BusinessVerification?> getVerification(String businessId) async {
     debugPrint('🛡️ [VERIFICATION REPO] GET /api/business-operations/verifications/$businessId');
     try {
-      final response = await _dio.get('/api/business-operations/verifications/$businessId');
+      final response = await _dio.get(
+        '/api/business-operations/verifications/$businessId',
+        options: Options(validateStatus: (status) => status != null && status < 500),
+      );
+      if (response.statusCode == 404) return null;
       final data = _cast(response.data);
       if (data.isEmpty) return null;
       return BusinessVerification.fromJson(data);
-    } on DioException catch (e) {
-      debugPrint('🛡️ [VERIFICATION REPO] getVerification status=${e.response?.statusCode}, message=${e.message}');
-      return null;
     } catch (e) {
-      debugPrint('🛡️ [VERIFICATION REPO] getVerification error: $e');
+      debugPrint('🛡️ [VERIFICATION REPO] getVerification note: $e');
       return null;
     }
   }
@@ -187,14 +188,18 @@ class VerificationRepositoryImpl implements VerificationRepository {
     debugPrint('🛡️ [VERIFICATION REPO] GET $url');
 
     try {
-      final response = await _dio.get(url);
+      final response = await _dio.get(
+        url,
+        options: Options(validateStatus: (status) => status != null && status < 500),
+      );
+      if (response.statusCode == 404) return [];
       final list = _castList(response.data);
       return list
           .map((e) => BusinessDocument.fromJson(_cast(e as Map)))
           .where((doc) => doc.documentId.isNotEmpty || doc.documentUrl.isNotEmpty)
           .toList();
-    } on DioException catch (e) {
-      debugPrint('❌ [VERIFICATION REPO] getDocuments Error: ${e.message}');
+    } catch (e) {
+      debugPrint('🛡️ [VERIFICATION REPO] getDocuments Note: $e');
       return [];
     }
   }

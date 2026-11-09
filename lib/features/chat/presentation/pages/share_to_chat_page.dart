@@ -154,17 +154,20 @@ class _ShareTile extends ConsumerWidget {
     final displayName = resolvedAsync.value?['name'] ?? convo.otherUserName;
     final displayImage = resolvedAsync.value?['image'] ?? convo.otherUserImageUrl;
 
-    return ListTile(
-      onTap: onTap,
-      leading: CommonCircleAvatar(displayImage, radius: 24),
-      title: Text(displayName, style: const TextStyle(fontWeight: FontWeight.w600)),
-      trailing: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        decoration: BoxDecoration(
-          color: Colors.black,
-          borderRadius: BorderRadius.circular(20),
+    return Material(
+      color: Colors.transparent,
+      child: ListTile(
+        onTap: onTap,
+        leading: CommonCircleAvatar(displayImage, radius: 24),
+        title: Text(displayName, style: const TextStyle(fontWeight: FontWeight.w600)),
+        trailing: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          decoration: BoxDecoration(
+            color: Colors.black,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Text(AppLocalizations.of(context)!.send, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
         ),
-        child: Text(AppLocalizations.of(context)!.send, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
       ),
     );
   }

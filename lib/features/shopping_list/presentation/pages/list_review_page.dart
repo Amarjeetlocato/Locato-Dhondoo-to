@@ -44,21 +44,23 @@ class ListReviewPage extends ConsumerWidget {
                 final item = items[index];
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4.0),
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: BorderSide(color: Colors.grey.withValues(alpha: 0.2)),
-                    ),
-                    onTap: () => _showEditItemDialog(context, ref, item),
-                    title: Text(
-                      item.name, 
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                    ),
-                    subtitle: Text(
-                      UnitTranslator.translate(context, item.unit),
-                      style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
-                    ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        side: BorderSide(color: Colors.grey.withValues(alpha: 0.2)),
+                      ),
+                      onTap: () => _showEditItemDialog(context, ref, item),
+                      title: Text(
+                        item.name, 
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                      ),
+                      subtitle: Text(
+                        UnitTranslator.translate(context, item.unit),
+                        style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
+                      ),
                     trailing: Container(
                       decoration: BoxDecoration(
                         color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
@@ -101,6 +103,7 @@ class ListReviewPage extends ConsumerWidget {
                         ],
                       ),
                     ),
+                  ),
                   ),
                 );
               },

@@ -321,8 +321,11 @@ class ShopkeeperDashboardController extends AsyncNotifier<Map<String, dynamic>> 
 
       // Fetch live business access state (subscriptionActive & verified) from shop-service
       try {
-        final accessRes = await ref.read(dioProvider).get('/internal/businesses/$bId/access-state');
-        if (accessRes.data != null) {
+        final accessRes = await ref.read(dioProvider).get(
+          '/internal/businesses/$bId/access-state',
+          options: Options(validateStatus: (status) => status != null && status < 500),
+        );
+        if (accessRes.statusCode != 404 && accessRes.data != null) {
           final Map<String, dynamic> accessData = Map<String, dynamic>.from(accessRes.data as Map);
           dashboard['subscriptionActive'] = accessData['subscriptionActive'] == true;
           dashboard['verified'] = accessData['verified'] == true;

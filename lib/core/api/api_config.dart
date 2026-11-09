@@ -18,8 +18,8 @@ String get activeGatewayUrl => EnvironmentConfig.apiUrl;
 String get active8080Url => activeGatewayUrl;
 String get active8084Url => activeGatewayUrl;
 
-// Base URL for QR codes and deep links
-String get qrBaseUrl => EnvironmentConfig.apiUrl;
+// Base URL for QR codes and deep links (points to the web app domain, not backend API)
+String get qrBaseUrl => EnvironmentConfig.webUrl;
 
 // WebSocket host/URL
 String get wsHostUrl => EnvironmentConfig.wsUrl;

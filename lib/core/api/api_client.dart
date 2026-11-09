@@ -7,6 +7,7 @@ import '../storage/storage_service.dart';
 import '../services/connectivity_service.dart';
 import '../services/crash_reporter.dart';
 import 'language_interceptor.dart';
+import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 
 export 'api_config.dart';
 
