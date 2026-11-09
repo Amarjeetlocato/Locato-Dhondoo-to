@@ -75,6 +75,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           state.matchedLocation == AppRoutes.explore ||
           state.matchedLocation == AppRoutes.reels ||
           state.matchedLocation.startsWith('/s/') ||
+          state.matchedLocation.startsWith('/shop/') ||
           state.matchedLocation.startsWith('/business/') ||
           state.matchedLocation.startsWith('/product/') ||
           state.matchedLocation.startsWith('/service/') ||

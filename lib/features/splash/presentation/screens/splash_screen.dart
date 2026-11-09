@@ -45,11 +45,32 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
     // Safety Timeout: Guarantee navigation within 3.5s max to prevent white screen deadlocks
     if (splashState.status == SplashStatus.success || elapsed >= 3500) {
       if (mounted) {
+        String destination = AppRoutes.explore;
+
+        // Detect if app was launched via deep link URL (/shop/..., /s/..., /product/...)
+        try {
+          final baseUri = Uri.base;
+          String rawPath = baseUri.path;
+          if (baseUri.hasFragment && baseUri.fragment.isNotEmpty) {
+            rawPath = baseUri.fragment;
+          }
+
+          if (rawPath.contains('/shop/') ||
+              rawPath.contains('/s/') ||
+              rawPath.contains('/business/') ||
+              rawPath.contains('/product/') ||
+              rawPath.contains('/service/') ||
+              rawPath.contains('/reel/')) {
+            destination = rawPath;
+            debugPrint('🔗 [DEEP LINK DETECTED] Preserving initial deep link path: $destination');
+          }
+        } catch (_) {}
+
         if (elapsed >= 1500) {
-          context.go(AppRoutes.explore);
+          context.go(destination);
         } else {
           Future.delayed(Duration(milliseconds: 1500 - elapsed), () {
-            if (mounted) context.go(AppRoutes.explore);
+            if (mounted) context.go(destination);
           });
         }
       }
