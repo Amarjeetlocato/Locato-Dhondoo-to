@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:locato/core/api/api_config.dart';
 import 'package:locato/core/theme/app_theme.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
 import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
@@ -41,9 +42,13 @@ class BusinessHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final qrData = (slug != null && slug!.isNotEmpty)
-        ? slug!
-        : (shopId != null && shopId!.isNotEmpty ? shopId! : name);
+    final cleanSlug = (slug != null && slug!.trim().isNotEmpty)
+        ? slug!.trim()
+        : (shopId != null && shopId!.trim().isNotEmpty ? shopId!.trim() : name);
+
+    final qrData = cleanSlug.startsWith('http')
+        ? cleanSlug
+        : '$qrBaseUrl/shop/$cleanSlug';
 
     return Card(
       clipBehavior: Clip.antiAlias,
