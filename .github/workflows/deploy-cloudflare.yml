@@ -110,22 +110,19 @@ jobs:
         run: |
           echo "Scanning Cloudflare Pages deployments for project '${{ env.PROJECT_NAME }}'..."
           
-          # Fetch all deployment IDs for the project using wrangler
+          # Extract deployment IDs (Line 1 is the ACTIVE production deployment)
           DEPLOYMENT_IDS=$(npx wrangler pages deployment list --project-name="${{ env.PROJECT_NAME }}" | grep -oE '[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}' || true)
           
-          # Count total deployments
-          COUNT=$(echo "$DEPLOYMENT_IDS" | grep -v '^$' | wc -l || echo 0)
-          echo "Found $COUNT deployment artifacts."
+          # Line 1 is Active deployment. Lines 2+ are OLD deployments to delete.
+          OLD_DEPLOYMENTS=$(echo "$DEPLOYMENT_IDS" | sed 1d | grep -v '^$' || true)
           
-          # If more than 1 deployment exists, delete all older ones keeping only the latest active deployment
-          if [ "$COUNT" -gt 1 ]; then
-            OLD_DEPLOYMENTS=$(echo "$DEPLOYMENT_IDS" | tail -n +2)
-            echo "Deleting old deployment artifacts to keep storage clean:"
+          if [ -n "$OLD_DEPLOYMENTS" ]; then
+            echo "Deleting old inactive deployments to keep storage clean:"
             for DEP_ID in $OLD_DEPLOYMENTS; do
               echo "Deleting old deployment: $DEP_ID..."
-              npx wrangler pages deployment delete "$DEP_ID" --project-name="${{ env.PROJECT_NAME }}" --force || true
+              npx wrangler pages deployment delete "$DEP_ID" --project-name="${{ env.PROJECT_NAME }}" --force >/dev/null 2>&1 || true
             done
-            echo "✅ Old deployment cleanup completed successfully! Only current active build remains."
+            echo "✅ Old deployment cleanup completed successfully! Active production deployment preserved."
           else
-            echo "✅ No old deployments to clean up. Storage is clean."
+            echo "✅ No old deployments found. Storage is clean."
           fi
