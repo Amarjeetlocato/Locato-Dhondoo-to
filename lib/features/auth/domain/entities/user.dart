@@ -12,12 +12,22 @@ this.verified = false,
 });
 
 factory User.fromJson(Map<String, dynamic> json) {
-return User(
-userId: json['userId']?.toString(),
-email: json['email']?.toString() ?? '',
-fullName: json['fullName']?.toString() ?? '',
-verified: json['verified'] == true,
-);
+  final nameCandidate = json['fullName']?.toString() ??
+      json['name']?.toString() ??
+      json['username']?.toString() ??
+      json['customerName']?.toString();
+
+  final email = json['email']?.toString() ?? '';
+  final cleanName = (nameCandidate != null && nameCandidate.trim().isNotEmpty)
+      ? nameCandidate.trim()
+      : (email.contains('@') ? email.split('@').first : 'User');
+
+  return User(
+    userId: json['userId']?.toString() ?? json['id']?.toString(),
+    email: email,
+    fullName: cleanName,
+    verified: json['verified'] == true,
+  );
 }
 
 Map<String, dynamic> toJson() {

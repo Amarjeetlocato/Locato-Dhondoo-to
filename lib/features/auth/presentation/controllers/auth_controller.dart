@@ -362,7 +362,10 @@ if (rootData['success'] == true) {
 final userData = rootData['data'];
 
 try {
-return User.fromJson(userData);
+final user = User.fromJson(userData);
+final storage = ref.read(storageServiceProvider);
+await storage.setUserName(user.fullName);
+return user;
 } catch (_) {
 final email =
 userData['email']?.toString() ?? '';
@@ -371,10 +374,15 @@ final id =
 userData['userId']?.toString() ??
 userData['id']?.toString();
 
+final name = userData['fullName']?.toString() ??
+userData['name']?.toString() ??
+userData['username']?.toString() ??
+(email.isNotEmpty ? email.split('@').first : 'User');
+
 return User(
 userId: id,
 email: email,
-fullName: email.split('@').first,
+fullName: name,
 );
 }
 }
@@ -385,12 +393,13 @@ final storage = ref.read(storageServiceProvider);
 
 final email = await storage.getUserEmail();
 final id = await storage.getUserId();
+final storedName = await storage.getUserName();
 
 if (email != null && email.isNotEmpty) {
 return User(
 userId: id,
 email: email,
-fullName: email.split('@').first,
+fullName: (storedName != null && storedName.isNotEmpty) ? storedName : email.split('@').first,
 );
 }
 

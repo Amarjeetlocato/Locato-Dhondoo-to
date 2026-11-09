@@ -10,6 +10,7 @@ class StorageService {
   static const _refreshTokenKey = 'refresh_token';
   static const _emailKey = 'user_email';
   static const _userIdKey = 'user_id';
+  static const _userNameKey = 'user_name';
 
   Future<void> setToken(String token) async {
     await _storage.write(key: _tokenKey, value: token);
@@ -43,11 +44,20 @@ class StorageService {
     return await _storage.read(key: _userIdKey);
   }
 
+  Future<void> setUserName(String name) async {
+    await _storage.write(key: _userNameKey, value: name);
+  }
+
+  Future<String?> getUserName() async {
+    return await _storage.read(key: _userNameKey);
+  }
+
   Future<void> deleteToken() async {
     await _storage.delete(key: _tokenKey);
     await _storage.delete(key: _refreshTokenKey);
     await _storage.delete(key: _emailKey);
     await _storage.delete(key: _userIdKey);
+    await _storage.delete(key: _userNameKey);
   }
 }
 
