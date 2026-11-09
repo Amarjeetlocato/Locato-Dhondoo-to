@@ -33,7 +33,7 @@ class _ProfileQrPageState extends State<ProfileQrPage> {
 
   String get _shopUrl {
     final cleanSlug = (widget.slug != null && widget.slug!.trim().isNotEmpty) ? widget.slug!.trim() : widget.shopId.trim();
-    return '$qrBaseUrl/s/$cleanSlug';
+    return '$qrBaseUrl/shop/$cleanSlug';
   }
 
   Future<void> _shareQr() async {

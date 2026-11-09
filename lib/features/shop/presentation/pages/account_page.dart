@@ -244,9 +244,26 @@ class _AccountPageState extends ConsumerState<AccountPage> {
       return s;
     }
 
+    final hasRealShop = dashboard['shopId'] != null &&
+        dashboard['shopName'] != null &&
+        dashboard['shopName'].toString().trim().isNotEmpty &&
+        dashboard['shopName'].toString().trim().toLowerCase() != 'my business' &&
+        !dashboard['shopName'].toString().contains('@');
+
     final hasShop = dashboard['shopId'] != null;
     final shopName = _clean(dashboard['shopName']) ?? (hasShop ? l10n.shops : '');
-    final topName = hasShop ? shopName : (user?.fullName ?? l10n.profile);
+
+    final userFullNameCandidate = (customerProfile?.fullName != null && customerProfile!.fullName!.trim().isNotEmpty && !customerProfile.fullName!.contains('@'))
+        ? customerProfile.fullName!.trim()
+        : (user?.fullName != null && user!.fullName.trim().isNotEmpty && !user.fullName.contains('@'))
+            ? user.fullName.trim()
+            : (dashboard['customerName'] != null && dashboard['customerName'].toString().trim().isNotEmpty && !dashboard['customerName'].toString().contains('@'))
+                ? dashboard['customerName'].toString().trim()
+                : (user?.email != null && user!.email.contains('@'))
+                    ? user.email.split('@').first
+                    : l10n.profile;
+
+    final topName = hasRealShop ? shopName : userFullNameCandidate;
     
     final phone = _clean(dashboard['mobileNumber']) ?? _clean(dashboard['phone']) ?? '';
     final address = _clean(dashboard['address']) ?? '';
