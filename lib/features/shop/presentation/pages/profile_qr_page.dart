@@ -31,7 +31,10 @@ class ProfileQrPage extends StatefulWidget {
 class _ProfileQrPageState extends State<ProfileQrPage> {
   final ScreenshotController _screenshotController = ScreenshotController();
 
-  String get _shopUrl => '$qrBaseUrl/s/${widget.slug ?? widget.shopId}';
+  String get _shopUrl {
+    final cleanSlug = (widget.slug != null && widget.slug!.trim().isNotEmpty) ? widget.slug!.trim() : widget.shopId.trim();
+    return '$qrBaseUrl/s/$cleanSlug';
+  }
 
   Future<void> _shareQr() async {
     try {
