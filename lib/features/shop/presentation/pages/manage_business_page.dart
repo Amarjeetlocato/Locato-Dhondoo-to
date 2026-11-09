@@ -833,6 +833,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                             builder: (context) => ManagePaymentMethodsPage(
                               businessId: businessId,
                               initialUpiId: (data['upiId'] ?? data['upi_id'] ?? '').toString(),
+                              initialUpiId2: (data['upiId2'] ?? data['upi_id_2'] ?? '').toString(),
                               initialQrCodes: parseQr(data['paymentQrCodes'] ?? data['payment_qr_codes']),
                               initialNotes: (data['paymentNotes'] ?? data['payment_notes'] ?? '').toString(),
                             ),

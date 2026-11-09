@@ -12,6 +12,7 @@ import 'package:locato/features/shop/presentation/controllers/shop_provider.dart
 class ManagePaymentMethodsPage extends ConsumerStatefulWidget {
   final String businessId;
   final String initialUpiId;
+  final String initialUpiId2;
   final List<String> initialQrCodes;
   final String initialNotes;
 
@@ -19,6 +20,7 @@ class ManagePaymentMethodsPage extends ConsumerStatefulWidget {
     super.key,
     required this.businessId,
     this.initialUpiId = '',
+    this.initialUpiId2 = '',
     this.initialQrCodes = const [],
     this.initialNotes = '',
   });
@@ -29,6 +31,7 @@ class ManagePaymentMethodsPage extends ConsumerStatefulWidget {
 
 class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsPage> {
   late TextEditingController _upiIdController;
+  late TextEditingController _upiId2Controller;
   late TextEditingController _notesController;
   late List<String> _qrCodes;
   bool _isSaving = false;
@@ -38,6 +41,7 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
   void initState() {
     super.initState();
     _upiIdController = TextEditingController(text: widget.initialUpiId);
+    _upiId2Controller = TextEditingController(text: widget.initialUpiId2);
     _notesController = TextEditingController(text: widget.initialNotes);
     _qrCodes = List<String>.from(widget.initialQrCodes);
   }
@@ -45,6 +49,7 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
   @override
   void dispose() {
     _upiIdController.dispose();
+    _upiId2Controller.dispose();
     _notesController.dispose();
     super.dispose();
   }
@@ -118,6 +123,9 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
       final dio = ref.read(dioProvider);
       final payload = {
         'upiId': upiId,
+        'upiId2': _upiId2Controller.text.trim(),
+        'paymentQrCode1Url': _qrCodes.isNotEmpty ? _qrCodes[0] : '',
+        'paymentQrCode2Url': _qrCodes.length > 1 ? _qrCodes[1] : '',
         'paymentQrCodes': _qrCodes,
         'paymentNotes': notes,
       };
@@ -199,8 +207,21 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
             TextField(
               controller: _upiIdController,
               decoration: InputDecoration(
+                labelText: 'Primary UPI ID',
                 hintText: 'e.g. yourshopname@ybl or 9876543210@paytm',
                 prefixIcon: const Icon(Icons.account_balance_wallet_outlined, color: Colors.blue),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                filled: true,
+                fillColor: Colors.grey.shade50,
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _upiId2Controller,
+              decoration: InputDecoration(
+                labelText: 'Secondary UPI ID (Optional)',
+                hintText: 'e.g. backup@upi or 9876543210@gpay',
+                prefixIcon: const Icon(Icons.account_balance_wallet_rounded, color: Colors.indigo),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 filled: true,
                 fillColor: Colors.grey.shade50,

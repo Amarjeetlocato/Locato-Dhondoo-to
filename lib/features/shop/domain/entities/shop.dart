@@ -21,6 +21,8 @@ class Shop {
   final int reelCount;
   final double distanceKm;
   final bool isVerified;
+  final bool paymentCompleted;
+  final bool subscriptionActive;
   final bool isFollowing;
   final String? originalLanguage;
   final String? englishName;
@@ -28,6 +30,9 @@ class Shop {
   final String? translatedNameCache;
   final String? translatedDescriptionCache;
   final String? upiId;
+  final String? upiId2;
+  final String? paymentQrCode1Url;
+  final String? paymentQrCode2Url;
   final List<String> paymentQrCodes;
   final String? paymentNotes;
   final List<Map<String, String>> socialLinks;
@@ -55,6 +60,8 @@ class Shop {
     this.reelCount = 0,
     this.distanceKm = 0.0,
     this.isVerified = false,
+    this.paymentCompleted = false,
+    this.subscriptionActive = false,
     this.isFollowing = false,
     this.originalLanguage,
     this.englishName,
@@ -62,6 +69,9 @@ class Shop {
     this.translatedNameCache,
     this.translatedDescriptionCache,
     this.upiId,
+    this.upiId2,
+    this.paymentQrCode1Url,
+    this.paymentQrCode2Url,
     this.paymentQrCodes = const [],
     this.paymentNotes,
     this.socialLinks = const [],
@@ -133,6 +143,12 @@ class Shop {
           json['verified'] == true ||
           json['verificationStatus']?.toString().toUpperCase() == 'VERIFICATION_APPROVED' ||
           json['verificationStatus']?.toString().toUpperCase() == 'APPROVED',
+      paymentCompleted: json['paymentCompleted'] == true ||
+          json['verificationStatus']?.toString().toUpperCase() == 'PAYMENT_COMPLETED' ||
+          json['verificationStatus']?.toString().toUpperCase() == 'VIDEO_SUBMITTED' ||
+          json['verificationStatus']?.toString().toUpperCase() == 'VIDEO_ADMIN_UNDER_REVIEW' ||
+          json['verificationStatus']?.toString().toUpperCase() == 'ADMIN_UNDER_REVIEW',
+      subscriptionActive: json['subscriptionActive'] == true,
       isFollowing: json['isFollowing'] ?? false,
       originalLanguage: json['originalLanguage']?.toString(),
       englishName: json['englishName']?.toString(),
@@ -140,7 +156,15 @@ class Shop {
       translatedNameCache: json['translatedNameCache']?.toString(),
       translatedDescriptionCache: json['translatedDescriptionCache']?.toString(),
       upiId: (json['upiId'] ?? json['upi_id'] ?? json['paymentUpiId'])?.toString(),
-      paymentQrCodes: parseQrList(rawQrList),
+      upiId2: (json['upiId2'] ?? json['upi_id_2'])?.toString(),
+      paymentQrCode1Url: (json['paymentQrCode1Url'] ?? json['payment_qr_code1_url'])?.toString(),
+      paymentQrCode2Url: (json['paymentQrCode2Url'] ?? json['payment_qr_code2_url'])?.toString(),
+      paymentQrCodes: parseQrList(rawQrList).isNotEmpty
+          ? parseQrList(rawQrList)
+          : [
+              if (json['paymentQrCode1Url'] != null && json['paymentQrCode1Url'].toString().trim().isNotEmpty) json['paymentQrCode1Url'].toString(),
+              if (json['paymentQrCode2Url'] != null && json['paymentQrCode2Url'].toString().trim().isNotEmpty) json['paymentQrCode2Url'].toString(),
+            ],
       paymentNotes: (json['paymentNotes'] ?? json['payment_notes'] ?? json['upiNotes'])?.toString(),
       socialLinks: parseSocialLinks(rawSocialLinks),
     );
@@ -174,6 +198,8 @@ class Shop {
       'reelCount': reelCount,
       'distanceKm': distanceKm,
       'isVerified': isVerified,
+      'paymentCompleted': paymentCompleted,
+      'subscriptionActive': subscriptionActive,
       'isFollowing': isFollowing,
       'originalLanguage': originalLanguage,
       'englishName': englishName,
@@ -181,7 +207,9 @@ class Shop {
       'translatedNameCache': translatedNameCache,
       'translatedDescriptionCache': translatedDescriptionCache,
       'upiId': upiId,
-      'paymentQrCodes': paymentQrCodes,
+      'upiId2': upiId2,
+      'paymentQrCode1Url': paymentQrCode1Url,
+      'paymentQrCode2Url': paymentQrCode2Url,
       'paymentNotes': paymentNotes,
       'socialLinks': socialLinks,
     };
@@ -210,6 +238,8 @@ class Shop {
     int? reelCount,
     double? distanceKm,
     bool? isVerified,
+    bool? paymentCompleted,
+    bool? subscriptionActive,
     bool? isFollowing,
     String? upiId,
     List<String>? paymentQrCodes,
@@ -239,8 +269,13 @@ class Shop {
       reelCount: reelCount ?? this.reelCount,
       distanceKm: distanceKm ?? this.distanceKm,
       isVerified: isVerified ?? this.isVerified,
+      paymentCompleted: paymentCompleted ?? this.paymentCompleted,
+      subscriptionActive: subscriptionActive ?? this.subscriptionActive,
       isFollowing: isFollowing ?? this.isFollowing,
       upiId: upiId ?? this.upiId,
+      upiId2: upiId2 ?? this.upiId2,
+      paymentQrCode1Url: paymentQrCode1Url ?? this.paymentQrCode1Url,
+      paymentQrCode2Url: paymentQrCode2Url ?? this.paymentQrCode2Url,
       paymentQrCodes: paymentQrCodes ?? this.paymentQrCodes,
       paymentNotes: paymentNotes ?? this.paymentNotes,
       socialLinks: socialLinks ?? this.socialLinks,

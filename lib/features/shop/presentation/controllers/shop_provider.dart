@@ -328,6 +328,7 @@ class ShopkeeperDashboardController extends AsyncNotifier<Map<String, dynamic>> 
         if (accessRes.statusCode != 404 && accessRes.data != null) {
           final Map<String, dynamic> accessData = Map<String, dynamic>.from(accessRes.data as Map);
           dashboard['subscriptionActive'] = accessData['subscriptionActive'] == true;
+          dashboard['paymentCompleted'] = accessData['paymentCompleted'] == true;
           dashboard['verified'] = accessData['verified'] == true;
           if (accessData['verified'] == true) {
             dashboard['isVerified'] = true;
