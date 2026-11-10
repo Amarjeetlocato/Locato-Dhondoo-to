@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -871,6 +872,15 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () {
                         List<Map<String, String>> parseSocials(dynamic raw) {
+                          if (raw == null) return const [];
+                          if (raw is String && raw.trim().isNotEmpty) {
+                            try {
+                              final decoded = jsonDecode(raw);
+                              if (decoded is List) {
+                                return parseSocials(decoded);
+                              }
+                            } catch (_) {}
+                          }
                           if (raw is List) {
                             return raw.map((item) {
                               if (item is Map) {

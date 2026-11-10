@@ -24,6 +24,7 @@ class ManageSocialLinksPage extends ConsumerStatefulWidget {
 class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
   late List<Map<String, String>> _links;
   bool _isSaving = false;
+  bool _isLoading = false;
 
   final List<Map<String, dynamic>> _platforms = [
     {'key': 'youtube', 'name': 'YouTube', 'hint': 'e.g. https://youtube.com/@yourchannel'},
@@ -40,6 +41,52 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
   void initState() {
     super.initState();
     _links = widget.initialSocialLinks.map((e) => Map<String, String>.from(e)).toList();
+    if (_links.isEmpty && widget.businessId.isNotEmpty) {
+      _fetchLiveSocialLinks();
+    }
+  }
+
+  Future<void> _fetchLiveSocialLinks() async {
+    setState(() => _isLoading = true);
+    try {
+      final dio = ref.read(dioProvider);
+      final res = await dio.get('/api/businesses/${widget.businessId}');
+      final data = res.data is Map ? (res.data['data'] ?? res.data) : res.data;
+      if (data is Map && mounted) {
+        final raw = data['socialLinks'] ?? data['social_links'];
+        final parsed = parseSocialsList(raw);
+        setState(() {
+          _links = parsed;
+          _isLoading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  static List<Map<String, String>> parseSocialsList(dynamic raw) {
+    if (raw == null) return [];
+    if (raw is String && raw.trim().isNotEmpty) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is List) {
+          return parseSocialsList(decoded);
+        }
+      } catch (_) {}
+    }
+    if (raw is List) {
+      return raw.map((item) {
+        if (item is Map) {
+          return {
+            'platform': (item['platform'] ?? item['type'] ?? 'website').toString(),
+            'url': (item['url'] ?? item['link'] ?? '').toString(),
+          };
+        }
+        return <String, String>{};
+      }).where((map) => map['url'] != null && map['url']!.isNotEmpty).toList();
+    }
+    return [];
   }
 
   void _addLink() {
@@ -76,13 +123,15 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
       ref.invalidate(shopkeeperDashboardControllerProvider);
 
       if (mounted) {
+        setState(() {
+          _links = validLinks.map((e) => Map<String, String>.from(e)).toList();
+        });
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Social media links saved successfully! ✅'),
             backgroundColor: AppTheme.successColor,
           ),
         );
-        Navigator.pop(context);
       }
     } catch (e) {
       if (mounted) {
@@ -116,7 +165,9 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
         title: const Text('Manage Social Media Links', style: TextStyle(fontWeight: FontWeight.bold)),
         centerTitle: true,
       ),
-      body: SingleChildScrollView(
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
