@@ -2,14 +2,60 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+class StickyShopSocialBottomBar extends StatelessWidget {
+  final List<Map<String, String>> socialLinks;
+  final String shopName;
+
+  const StickyShopSocialBottomBar({
+    super.key,
+    required this.socialLinks,
+    this.shopName = '',
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (socialLinks.isEmpty) return const SizedBox.shrink();
+
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Container(
+      padding: EdgeInsets.only(
+        left: 16,
+        right: 16,
+        top: 10,
+        bottom: MediaQuery.of(context).padding.bottom + 10,
+      ),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+        border: Border(top: BorderSide(color: isDark ? Colors.grey.shade800 : Colors.grey.shade200)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 10,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
+      child: ShopSocialFooter(
+        socialLinks: socialLinks,
+        shopName: shopName,
+        isCompact: true,
+      ),
+    );
+  }
+}
+
 class ShopSocialFooter extends StatelessWidget {
   final List<Map<String, String>> socialLinks;
   final String shopName;
+  final bool isCompact;
 
   const ShopSocialFooter({
     super.key,
     required this.socialLinks,
     this.shopName = '',
+    this.isCompact = false,
   });
 
   static String getOfficialLogoUrl(String platform) {
@@ -91,24 +137,10 @@ class ShopSocialFooter extends StatelessWidget {
 
     final links = socialLinks.take(5).toList();
 
-    return Container(
-      margin: const EdgeInsets.only(top: 24, bottom: 16),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (!isCompact) ...[
           Text(
             shopName.isNotEmpty ? 'Connect with $shopName' : 'Connect with Us',
             style: const TextStyle(
@@ -118,62 +150,67 @@ class ShopSocialFooter extends StatelessWidget {
               letterSpacing: 0.3,
             ),
           ),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 18,
-            runSpacing: 12,
-            alignment: WrapAlignment.center,
-            children: links.map((item) {
-              final platform = (item['platform'] ?? 'website').toString();
-              final url = (item['url'] ?? '').toString();
-              final logoUrl = getOfficialLogoUrl(platform);
-              final fallbackIcon = getFallbackIcon(platform);
+          const SizedBox(height: 10),
+        ],
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Wrap(
+              spacing: 16,
+              runSpacing: 10,
+              alignment: WrapAlignment.center,
+              children: links.map((item) {
+                final platform = (item['platform'] ?? 'website').toString();
+                final url = (item['url'] ?? '').toString();
+                final logoUrl = getOfficialLogoUrl(platform);
+                final fallbackIcon = getFallbackIcon(platform);
 
-              return Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: () => _launchSocialUrl(context, url, platform),
-                  borderRadius: BorderRadius.circular(24),
-                  child: Tooltip(
-                    message: '$platform: $url',
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: Colors.grey.shade50,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.grey.shade200, width: 1.5),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.04),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: CachedNetworkImage(
-                        imageUrl: logoUrl,
-                        fit: BoxFit.contain,
-                        placeholder: (context, url) => const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                return Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () => _launchSocialUrl(context, url, platform),
+                    borderRadius: BorderRadius.circular(24),
+                    child: Tooltip(
+                      message: '$platform: $url',
+                      child: Container(
+                        width: isCompact ? 40 : 44,
+                        height: isCompact ? 40 : 44,
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade50,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.grey.shade300, width: 1.5),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.04),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
                         ),
-                        errorWidget: (context, url, error) => Icon(
-                          fallbackIcon,
-                          color: Colors.blue.shade800,
-                          size: 22,
+                        child: CachedNetworkImage(
+                          imageUrl: logoUrl,
+                          fit: BoxFit.contain,
+                          placeholder: (context, url) => const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                          errorWidget: (context, url, error) => Icon(
+                            fallbackIcon,
+                            color: Colors.blue.shade800,
+                            size: 20,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              );
-            }).toList(),
-          ),
-        ],
-      ),
+                );
+              }).toList(),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

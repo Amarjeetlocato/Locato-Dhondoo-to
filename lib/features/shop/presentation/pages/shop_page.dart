@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -118,8 +119,40 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
 
           final currentShopId = (widget.shopId ?? data['shopId'] ?? data['businessId'] ?? '').toString();
 
+          List<Map<String, String>> parseSocials(dynamic raw) {
+            if (raw is String && raw.trim().isNotEmpty) {
+              try {
+                final decoded = jsonDecode(raw);
+                if (decoded is List) {
+                  return parseSocials(decoded);
+                }
+              } catch (_) {}
+            }
+            if (raw is List) {
+              return raw.map((item) {
+                if (item is Map) {
+                  return {
+                    'platform': (item['platform'] ?? item['type'] ?? 'website').toString(),
+                    'url': (item['url'] ?? item['link'] ?? '').toString(),
+                  };
+                }
+                return <String, String>{};
+              }).where((map) => map['url'] != null && map['url']!.isNotEmpty).toList();
+            }
+            return const [];
+          }
+
+          final rawSocials = data['socialLinks'] ?? data['social_links'];
+          final parsedSocials = parseSocials(rawSocials);
+
           return Scaffold(
             backgroundColor: theme.scaffoldBackgroundColor,
+            bottomNavigationBar: parsedSocials.isNotEmpty
+                ? StickyShopSocialBottomBar(
+                    socialLinks: parsedSocials,
+                    shopName: (data['shopName'] ?? data['businessName'] ?? '').toString(),
+                  )
+                : null,
             floatingActionButton: isOwner ? FloatingActionButton(
               onPressed: () => context.push(
                 '${AppRoutes.account}/${AppRoutes.createShop}',
