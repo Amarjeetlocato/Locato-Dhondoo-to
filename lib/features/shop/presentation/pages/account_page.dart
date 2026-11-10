@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +10,7 @@ import '../controllers/shop_provider.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/shop/presentation/widgets/business_header.dart';
 import 'package:locato/features/shop/presentation/widgets/profile_widgets.dart';
+import 'package:locato/features/shop/presentation/widgets/shop_social_footer.dart';
 
 import 'package:locato/core/services/media_service.dart';
 import 'package:locato/features/shop/domain/entities/customer_profile.dart';
@@ -292,6 +294,33 @@ class _AccountPageState extends ConsumerState<AccountPage> {
       dashboard['bannerUrl'],
     ]);
 
+    List<Map<String, String>> parseSocials(dynamic raw) {
+      if (raw == null) return const [];
+      if (raw is String && raw.trim().isNotEmpty) {
+        try {
+          final decoded = jsonDecode(raw);
+          if (decoded is List) {
+            return parseSocials(decoded);
+          }
+        } catch (_) {}
+      }
+      if (raw is List) {
+        return raw.map((item) {
+          if (item is Map) {
+            return {
+              'platform': (item['platform'] ?? item['type'] ?? 'website').toString(),
+              'url': (item['url'] ?? item['link'] ?? '').toString(),
+            };
+          }
+          return <String, String>{};
+        }).where((map) => map['url'] != null && map['url']!.isNotEmpty).toList();
+      }
+      return const [];
+    }
+
+    final rawSocials = dashboard['socialLinks'] ?? dashboard['social_links'];
+    final parsedSocials = parseSocials(rawSocials);
+
     void _validateAndPush(String route, {Object? extra}) {
       if (ModularLogic.validateShopOwnership(context, ref)) {
         context.push(route, extra: extra);
@@ -393,6 +422,14 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                       child: Text('Create Business', style: TextStyle(color: theme.colorScheme.onSurface, fontWeight: FontWeight.bold)),
                     ),
                   ),
+
+                if (parsedSocials.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  ShopSocialFooter(
+                    socialLinks: parsedSocials,
+                    shopName: topName,
+                  ),
+                ],
 
                 const Divider(thickness: 1, height: 32, color: Color(0xFFEEEEEE)),
                 

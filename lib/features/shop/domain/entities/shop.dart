@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 class Shop {
   final String id;
   final String? userId;
@@ -92,6 +94,15 @@ class Shop {
     }
 
     List<Map<String, String>> parseSocialLinks(dynamic raw) {
+      if (raw == null) return const [];
+      if (raw is String && raw.trim().isNotEmpty) {
+        try {
+          final decoded = jsonDecode(raw);
+          if (decoded != null) {
+            return parseSocialLinks(decoded);
+          }
+        } catch (_) {}
+      }
       if (raw is List) {
         return raw.map((item) {
           if (item is Map) {
