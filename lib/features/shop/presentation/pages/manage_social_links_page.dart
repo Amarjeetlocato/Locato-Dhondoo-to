@@ -85,9 +85,13 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
       }
     } catch (e) {
       if (mounted) {
+        final errText = getDioError(e);
+        final is401 = errText.contains('401') || e.toString().contains('401');
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to save social links: $e'),
+            content: Text(is401
+                ? 'Your login session has expired. Please log in again to save changes.'
+                : 'Failed to save social links: $errText'),
             backgroundColor: AppTheme.errorColor,
           ),
         );
