@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -69,7 +70,7 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
     setState(() => _isSaving = true);
     try {
       final dio = ref.read(dioProvider);
-      final payload = {'socialLinks': validLinks};
+      final payload = {'socialLinks': jsonEncode(validLinks)};
 
       await dio.patch('/api/businesses/${widget.businessId}', data: payload);
       ref.invalidate(shopkeeperDashboardControllerProvider);
