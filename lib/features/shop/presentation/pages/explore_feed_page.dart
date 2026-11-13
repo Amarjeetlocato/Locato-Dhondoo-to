@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/shop/presentation/widgets/discovery_components.dart';
+import 'package:locato/features/shop/presentation/widgets/distance_filter_bar.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/shop/presentation/widgets/accessibility_action_menu.dart';
 import 'package:locato/l10n/app_localizations.dart';
@@ -41,6 +42,9 @@ class _ExploreFeedPageState extends ConsumerState<ExploreFeedPage> {
               selectedCategory: _selectedCategory,
               onCategorySelected: (cat) => setState(() => _selectedCategory = cat),
             ),
+
+            // 2.1 Distance Radius Filter Bar
+            const DistanceFilterBar(),
 
             // 3. Main Mixed Feed
             Expanded(
@@ -117,13 +121,22 @@ class _ExploreFeedPageState extends ConsumerState<ExploreFeedPage> {
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     itemCount: data.length,
                     itemBuilder: (context, index) {
+                      final item = data[index];
                       final shopData = {
-                        'shopId': data[index].id,
-                        'userId': data[index].userId,
-                        'shopName': data[index].name,
-                        'imageUrl': data[index].imageUrl,
-                        'bannerUrl': data[index].bannerUrl,
-                        'distanceKm': data[index].distanceKm,
+                        'shopId': item.id,
+                        'userId': item.userId,
+                        'shopName': item.name,
+                        'imageUrl': item.imageUrl,
+                        'bannerUrl': item.bannerUrl,
+                        'distanceKm': item.distanceKm,
+                        'distance': item.distanceKm,
+                        'latitude': item.latitude,
+                        'longitude': item.longitude,
+                        'address': item.address,
+                        'rating': item.rating,
+                        'followerCount': item.followerCount,
+                        'isOpen': item.isOpen,
+                        'isVerified': item.isVerified,
                       };
                       return Padding(
                         padding: const EdgeInsets.only(right: 12),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/api/api_client.dart';
+import 'package:locato/core/utils/navigation_launcher.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class ParcelDispatchModal extends ConsumerStatefulWidget {
@@ -87,27 +88,19 @@ class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
     final lat = widget.customerLat;
     final lng = widget.customerLng;
     final address = widget.deliveryAddress;
+    final shortOrderId = widget.orderId.length > 6 ? widget.orderId.substring(widget.orderId.length - 6).toUpperCase() : widget.orderId.toUpperCase();
 
-    Uri mapUri;
-    if (lat != null && lng != null) {
-      mapUri = Uri.parse('https://www.google.com/maps/search/?api=1&query=$lat,$lng');
-    } else if (address != null && address.isNotEmpty) {
-      mapUri = Uri.parse('https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(address)}');
+    if ((lat != null && lng != null && lat != 0.0 && lng != 0.0) || (address != null && address.isNotEmpty)) {
+      NavigationLauncher.navigateToDestination(
+        latitude: lat ?? 0.0,
+        longitude: lng ?? 0.0,
+        name: 'Customer Delivery #$shortOrderId',
+        address: address,
+      );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('No delivery address or GPS coordinates available for this order.')),
       );
-      return;
-    }
-
-    try {
-      await launchUrl(mapUri, mode: LaunchMode.externalApplication);
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not open maps: $e')),
-        );
-      }
     }
   }
 

@@ -18,6 +18,7 @@ import 'package:locato/core/media/widgets/media_source_bottom_sheet.dart';
 import 'package:locato/core/media/widgets/image_preview_screen.dart';
 import 'package:locato/core/media/widgets/video_preview_screen.dart';
 import 'package:locato/core/widgets/common_circle_avatar.dart';
+import 'package:locato/core/utils/navigation_launcher.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class ChatDetailPage extends ConsumerStatefulWidget {
@@ -562,12 +563,16 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
           onPressed: () => setState(() => _isSearching = true),
         ),
         IconButton(
-          icon: const Icon(Icons.videocam_outlined, color: Colors.black87),
-          onPressed: () {},
-        ),
-        IconButton(
           icon: const Icon(Icons.call_outlined, color: Colors.black87, size: 22),
-          onPressed: () {},
+          onPressed: () {
+            final profile = ref.read(resolvedProfileProvider(userId)).value;
+            final phone = profile?['phone']?.toString();
+            if (phone != null && phone.isNotEmpty) {
+              NavigationLauncher.makePhoneCall(phone);
+            } else {
+              context.push('/chat/profile/$userId', extra: {'name': name, 'image': image});
+            }
+          },
         ),
         _buildMenuButton(),
       ],

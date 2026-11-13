@@ -34,9 +34,8 @@ class _AccountPageState extends ConsumerState<AccountPage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.invalidate(shopkeeperDashboardControllerProvider);
-    });
+    // ⚡ Eager network invalidation removed to avoid repeated API requests on tab switch.
+    // Fresh data is fetched on explicit user Pull-to-Refresh or state changes.
   }
 
   Future<void> _updateLogo() async {
@@ -387,25 +386,77 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                     children: [
                       Expanded(
                         child: OutlinedButton(
-                          onPressed: () => _validateAndPush('${AppRoutes.account}/${AppRoutes.analytics}'),
+                          onPressed: () {
+                            final shopId = (dashboard['shopId'] ?? dashboard['businessId'])?.toString();
+                            if (shopId != null && shopId.isNotEmpty) {
+                              context.push('/shop/$shopId');
+                            }
+                          },
                           style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
                             side: BorderSide(color: theme.colorScheme.onSurface.withValues(alpha: 0.1)),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                           ),
-                          child: Text(l10n.analytics, style: TextStyle(color: theme.colorScheme.onSurface)),
+                          child: Text(
+                            'Dashboard',
+                            style: TextStyle(
+                              color: theme.colorScheme.onSurface,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 11,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 6),
                       Expanded(
                         child: OutlinedButton(
                           onPressed: () {
                             context.pushNamed(AppRoutes.manageBusiness);
                           },
                           style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
                             side: BorderSide(color: theme.colorScheme.onSurface.withValues(alpha: 0.1)),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                           ),
-                          child: Text('Manage Business', style: TextStyle(color: theme.colorScheme.onSurface, fontWeight: FontWeight.bold)),
+                          child: Text(
+                            'Manage Business',
+                            style: TextStyle(
+                              color: theme.colorScheme.onSurface,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 11,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Analytics is currently in Beta version 🚀'),
+                                duration: Duration(seconds: 2),
+                              ),
+                            );
+                          },
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                            side: BorderSide(color: theme.colorScheme.onSurface.withValues(alpha: 0.1)),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          ),
+                          child: Text(
+                            l10n.analytics,
+                            style: TextStyle(
+                              color: theme.colorScheme.onSurface,
+                              fontSize: 11,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ),
                     ],
@@ -423,33 +474,20 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                     ),
                   ),
 
+                const Divider(thickness: 1, color: Color(0xFFEEEEEE)),
+                ProfileMenuItem(icon: Icons.video_library_outlined, title: l10n.yourReels, onTap: () => _openOwnerShopTab(0)),
+                ProfileMenuItem(icon: Icons.shopping_bag_outlined, title: l10n.yourOrders, onTap: () => context.push(AppRoutes.orders)),
+                ProfileMenuItem(icon: Icons.inventory_2_outlined, title: l10n.yourProducts, onTap: () => _openOwnerShopTab(1)),
+                ProfileMenuItem(icon: Icons.build_circle_outlined, title: l10n.yourServices, onTap: () => _openOwnerShopTab(2)),
+
                 if (parsedSocials.isNotEmpty) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 20),
                   ShopSocialFooter(
                     socialLinks: parsedSocials,
                     shopName: topName,
                   ),
                 ],
 
-                const Divider(thickness: 1, height: 32, color: Color(0xFFEEEEEE)),
-                
-                Text(l10n.dashboard, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    ProfileQuickAction(icon: Icons.dashboard_outlined, label: l10n.dashboard, color: Colors.orange, onTap: () => _validateAndPush('${AppRoutes.account}/${AppRoutes.dashboard}')),
-                    ProfileQuickAction(icon: Icons.add_box_outlined, label: l10n.addProduct, color: Colors.blue, onTap: () => _validateAndPush('${AppRoutes.account}/${AppRoutes.addProduct}')),
-                    ProfileQuickAction(icon: Icons.video_call_outlined, label: l10n.reels, color: Colors.red, onTap: () => _validateAndPush('${AppRoutes.account}/${AppRoutes.addReel}')),
-                    ProfileQuickAction(icon: Icons.design_services_outlined, label: l10n.services, color: Colors.green, onTap: () => _validateAndPush('${AppRoutes.account}/${AppRoutes.addService}')),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                const Divider(thickness: 1, color: Color(0xFFEEEEEE)),
-                ProfileMenuItem(icon: Icons.video_library_outlined, title: l10n.yourReels, onTap: () => _openOwnerShopTab(0)),
-                ProfileMenuItem(icon: Icons.shopping_bag_outlined, title: l10n.yourOrders, onTap: () => context.push(AppRoutes.orders)),
-                ProfileMenuItem(icon: Icons.inventory_2_outlined, title: l10n.yourProducts, onTap: () => _openOwnerShopTab(1)),
-                ProfileMenuItem(icon: Icons.build_circle_outlined, title: l10n.yourServices, onTap: () => _openOwnerShopTab(2)),
                 const SizedBox(height: 32),
               ],
             ),

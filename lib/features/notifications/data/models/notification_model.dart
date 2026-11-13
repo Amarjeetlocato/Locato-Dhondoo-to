@@ -1,4 +1,5 @@
 import 'package:locato/features/notifications/domain/entities/notification_type.dart';
+import 'package:locato/features/shop/data/repositories/shop_repository_impl.dart';
 
 class NotificationModel {
   final String notificationId;
@@ -71,20 +72,27 @@ class NotificationModel {
   });
 
   factory NotificationModel.fromJson(Map<String, dynamic> json) {
-    return NotificationModel(
-      notificationId: (json['notificationId'] ?? json['id'] ?? '').toString(),
-      userId: (json['userId'] ?? '').toString(),
-      title: (json['title'] ?? '').toString(),
-      message: (json['message'] ?? '').toString(),
-      imageUrl: (json['imageUrl'] ?? json['bannerUrl'] ?? json['productImage'] ?? json['serviceImage'] ?? json['reelThumbnail'] ?? json['mediaUrl'])?.toString(),
-      targetId: (json['targetId'] ?? json['chatId'] ?? json['conversationId'] ?? json['shopId'] ?? json['productId'] ?? json['serviceId'] ?? json['reelId'] ?? json['orderId'])?.toString(),
-      targetType: (json['targetType'] ?? json['type'])?.toString(),
-      
-      // Metadata Parsing
-      shopId: (json['shopId'] ?? json['channelEmail'] ?? json['shop']?['id'] ?? json['shop']?['shopId'])?.toString(),
-      shopName: (json['shopName'] ?? json['shop']?['shopName'] ?? json['shop']?['fullName'])?.toString(),
-      shopLogo: (json['shopLogo'] ?? json['shop']?['logoUrl'] ?? json['shop']?['imageUrl'])?.toString(),
-      shopBanner: (json['shopBanner'] ?? json['shop']?['bannerUrl'])?.toString(),
+      // Metadata Parsing with Modular Cache Enrichment
+      final resolvedShopId = (json['shopId'] ?? json['channelEmail'] ?? json['shop']?['id'] ?? json['shop']?['shopId'])?.toString();
+      final cachedShop = (resolvedShopId != null && resolvedShopId.isNotEmpty) ? ShopRepositoryImpl.getCachedShop(resolvedShopId) : null;
+
+      final sName = (json['shopName'] ?? json['shop']?['shopName'] ?? json['shop']?['fullName'] ?? cachedShop?['shopName'] ?? cachedShop?['businessName'])?.toString();
+      final sLogo = (json['shopLogo'] ?? json['shop']?['logoUrl'] ?? json['shop']?['imageUrl'] ?? cachedShop?['logoUrl'])?.toString();
+      final sBanner = (json['shopBanner'] ?? json['shop']?['bannerUrl'] ?? cachedShop?['bannerUrl'])?.toString();
+
+      return NotificationModel(
+        notificationId: (json['notificationId'] ?? json['id'] ?? '').toString(),
+        userId: (json['userId'] ?? '').toString(),
+        title: (json['title'] ?? '').toString(),
+        message: (json['message'] ?? '').toString(),
+        imageUrl: (json['imageUrl'] ?? json['bannerUrl'] ?? json['productImage'] ?? json['serviceImage'] ?? json['reelThumbnail'] ?? json['mediaUrl'])?.toString(),
+        targetId: (json['targetId'] ?? json['chatId'] ?? json['conversationId'] ?? json['shopId'] ?? json['productId'] ?? json['serviceId'] ?? json['reelId'] ?? json['orderId'])?.toString(),
+        targetType: (json['targetType'] ?? json['type'])?.toString(),
+        
+        shopId: resolvedShopId,
+        shopName: sName,
+        shopLogo: sLogo,
+        shopBanner: sBanner,
       
       productId: (json['productId'] ?? json['product']?['id'])?.toString(),
       productName: (json['productName'] ?? json['product']?['name'] ?? json['product']?['productName'])?.toString(),

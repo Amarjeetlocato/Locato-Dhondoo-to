@@ -20,27 +20,46 @@ class StickyShopSocialBottomBar extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     return Container(
+      width: double.infinity,
       padding: EdgeInsets.only(
-        left: 16,
-        right: 16,
+        left: 20,
+        right: 20,
         top: 10,
         bottom: MediaQuery.of(context).padding.bottom + 10,
       ),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-        border: Border(top: BorderSide(color: isDark ? Colors.grey.shade800 : Colors.grey.shade200)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 10,
+            color: Colors.black.withValues(alpha: 0.1),
+            blurRadius: 16,
             offset: const Offset(0, -4),
           ),
         ],
       ),
-      child: ShopSocialFooter(
-        socialLinks: socialLinks,
-        shopName: shopName,
-        isCompact: true,
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Top Ribbon Accent Line
+            Container(
+              width: 32,
+              height: 3,
+              margin: const EdgeInsets.only(bottom: 8),
+              decoration: BoxDecoration(
+                color: isDark ? Colors.grey.shade700 : Colors.grey.shade300,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            ShopSocialFooter(
+              socialLinks: socialLinks,
+              shopName: shopName,
+              isCompact: true,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -156,7 +175,7 @@ class ShopSocialFooter extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Wrap(
-              spacing: 16,
+              spacing: 18,
               runSpacing: 10,
               alignment: WrapAlignment.center,
               children: links.map((item) {
@@ -173,16 +192,16 @@ class ShopSocialFooter extends StatelessWidget {
                     child: Tooltip(
                       message: '$platform: $url',
                       child: Container(
-                        width: isCompact ? 40 : 44,
-                        height: isCompact ? 40 : 44,
+                        width: isCompact ? 42 : 46,
+                        height: isCompact ? 42 : 46,
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: Colors.grey.shade50,
+                          color: Colors.white,
                           shape: BoxShape.circle,
                           border: Border.all(color: Colors.grey.shade300, width: 1.5),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.04),
+                              color: Colors.black.withValues(alpha: 0.05),
                               blurRadius: 6,
                               offset: const Offset(0, 2),
                             ),

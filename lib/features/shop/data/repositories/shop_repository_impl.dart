@@ -9,10 +9,43 @@ import 'package:locato/features/shop/domain/entities/customer_profile.dart';
 import 'package:locato/features/shop/domain/repositories/shop_repository.dart';
 import 'package:locato/core/config/environment_config.dart';
 
+class _CacheEntry<T> {
+  final T data;
+  final DateTime expiry;
+  _CacheEntry(this.data, {Duration ttl = const Duration(minutes: 5)})
+      : expiry = DateTime.now().add(ttl);
+
+  bool get isExpired => DateTime.now().isAfter(expiry);
+}
+
 class ShopRepositoryImpl implements ShopRepository {
   final Dio _dio;
   final ShopFollowService _followService;
   ShopRepositoryImpl(this._dio, this._followService);
+
+  // ⚡ IN-MEMORY CACHES (5-minute TTL) TO DRASTICALLY REDUCE API HITS
+  static final Map<String, _CacheEntry<Map<String, dynamic>>> _shopDetailCache = {};
+  static final Map<String, _CacheEntry<Shop>> _publicShopCache = {};
+  static final Map<String, _CacheEntry<Map<String, dynamic>>> _userShopCache = {};
+
+  static void invalidateShopCache(String id) {
+    _shopDetailCache.remove(id);
+    _publicShopCache.remove(id);
+    _userShopCache.removeWhere((_, v) =>
+        v.data['shopId'] == id || v.data['businessId'] == id);
+  }
+
+  static void cacheShopData(String id, Map<String, dynamic> data) {
+    _shopDetailCache[id] = _CacheEntry(Map<String, dynamic>.from(data));
+  }
+
+  static Map<String, dynamic>? getCachedShop(String id) {
+    final entry = _shopDetailCache[id];
+    if (entry != null && !entry.isExpired) {
+      return entry.data;
+    }
+    return null;
+  }
 
   String _norm(String? u) {
     if (u == null || u.trim().isEmpty || u == 'null') return '';
@@ -51,13 +84,22 @@ class ShopRepositoryImpl implements ShopRepository {
       throw Exception('Invalid shop identifier');
     }
 
+    // ⚡ Fast cache hit check
+    final cachedShop = _publicShopCache[slug];
+    if (cachedShop != null && !cachedShop.isExpired) {
+      return cachedShop.data;
+    }
+
     // Helper to map detail map to Shop model
     Shop mapDetailToShop(Map<String, dynamic> detailMap) {
       final bid = (detailMap['shopId'] ?? detailMap['businessId'] ?? slug).toString();
       final bName = (detailMap['shopName'] ?? detailMap['businessName'] ?? 'Business').toString();
       final status = (detailMap['status'] ?? detailMap['businessStatus'] ?? 'OPEN').toString();
+      final lat = detailMap['latitude'] ?? detailMap['lat'] ?? detailMap['location']?['latitude'];
+      final lon = detailMap['longitude'] ?? detailMap['lng'] ?? detailMap['lon'] ?? detailMap['location']?['longitude'];
       return Shop(
         id: bid,
+        userId: detailMap['userId']?.toString(),
         name: bName,
         description: (detailMap['address'] ?? detailMap['description'] ?? '').toString(),
         imageUrl: _norm(detailMap['logoUrl'] ?? detailMap['imageUrl'] ?? 'assets/images/default_logo.png'),
@@ -66,11 +108,34 @@ class ShopRepositoryImpl implements ShopRepository {
         rating: (detailMap['rating'] ?? 4.5).toDouble(),
         followerCount: (detailMap['followerCount'] ?? 0).toInt(),
         distanceKm: (detailMap['distance'] ?? detailMap['distanceKm'] ?? 0.0).toDouble(),
+        latitude: lat is num ? lat.toDouble() : double.tryParse(lat?.toString() ?? ''),
+        longitude: lon is num ? lon.toDouble() : double.tryParse(lon?.toString() ?? ''),
         isOpen: status == 'OPEN' || status == 'ACTIVE',
         status: status,
         isVerified: true,
-        phone: detailMap['phone']?.toString(),
+        phone: detailMap['mobileNumber']?.toString() ?? detailMap['phone']?.toString(),
+        upiId: (detailMap['upiId'] ?? detailMap['upi_id'])?.toString(),
+        upiId2: (detailMap['upiId2'] ?? detailMap['upi_id_2'])?.toString(),
+        paymentQrCode1Url: (detailMap['paymentQrCode1Url'] ?? detailMap['payment_qr_code1_url'])?.toString(),
+        paymentQrCode2Url: (detailMap['paymentQrCode2Url'] ?? detailMap['payment_qr_code2_url'])?.toString(),
+        paymentNotes: (detailMap['paymentNotes'] ?? detailMap['payment_notes'])?.toString(),
       );
+    }
+
+    // Check if shop detail cache already has this shop
+    final cachedDetail = _shopDetailCache[slug];
+    if (cachedDetail != null && !cachedDetail.isExpired) {
+      final shop = mapDetailToShop(cachedDetail.data);
+      _publicShopCache[slug] = _CacheEntry(shop);
+      return shop;
+    }
+
+    Shop saveAndReturn(Shop shop) {
+      _publicShopCache[slug] = _CacheEntry(shop);
+      if (shop.id.isNotEmpty && shop.id != slug) {
+        _publicShopCache[shop.id] = _CacheEntry(shop);
+      }
+      return shop;
     }
 
     // If identifier starts with BUSINESS_ or SHOP_, it's a business ID, try getShopDetail first
@@ -79,32 +144,32 @@ class ShopRepositoryImpl implements ShopRepository {
       try {
         final detailMap = await getShopDetail(slug);
         if (detailMap['shopId'] != null || detailMap['businessId'] != null) {
-          return mapDetailToShop(detailMap);
+          return saveAndReturn(mapDetailToShop(detailMap));
         }
       } catch (_) {}
     }
 
     try {
       final res = await _dio.get('/api/public/businesses/$slug');
-      return Shop.fromJson(_cast(res.data));
+      return saveAndReturn(Shop.fromJson(_cast(res.data)));
     } catch (_) {
       try {
         final res = await _dio.get('/api/public/shops/$slug');
-        return Shop.fromJson(_cast(res.data));
+        return saveAndReturn(Shop.fromJson(_cast(res.data)));
       } catch (_) {
         try {
           final res = await _dio.get('/api/businesses/$slug');
-          return Shop.fromJson(_cast(res.data));
+          return saveAndReturn(Shop.fromJson(_cast(res.data)));
         } catch (_) {
           try {
             final res = await _dio.get('/api/shops/$slug');
-            return Shop.fromJson(_cast(res.data));
+            return saveAndReturn(Shop.fromJson(_cast(res.data)));
           } catch (_) {
             try {
               final detailMap = await getShopDetail(slug);
-              return mapDetailToShop(detailMap);
+              return saveAndReturn(mapDetailToShop(detailMap));
             } catch (_) {
-              return Shop(
+              return saveAndReturn(Shop(
                 id: slug,
                 name: 'Business',
                 description: '',
@@ -117,7 +182,7 @@ class ShopRepositoryImpl implements ShopRepository {
                 isOpen: true,
                 status: 'OPEN',
                 isVerified: true,
-              );
+              ));
             }
           }
         }
@@ -204,26 +269,33 @@ class ShopRepositoryImpl implements ShopRepository {
   }
 
   @override
-  Future<List<Shop>> getNearbyShops({double? lat, double? lon, String? query, String? userId}) async {
+  Future<List<Shop>> getNearbyShops({double? lat, double? lon, double? radiusKm, String? query, String? userId}) async {
     final isSearching = query != null && query.isNotEmpty;
     final url = isSearching ? '/api/businesses/search/query' : '/api/nearby/shops';
     
-    debugPrint('🌐 [BUSINESS REPO] GET $url (lat: $lat, lon: $lon, query: $query)');
+    debugPrint('🌐 [BUSINESS REPO] GET $url (lat: $lat, lon: $lon, radiusKm: $radiusKm, query: $query)');
     
     try {
-      var res = await _dio.get(
-        url, 
-        queryParameters: isSearching 
-            ? {'query': query} 
-            : {'latitude': lat ?? 28.6139, 'longitude': lon ?? 77.2090, 'radiusKm': 10, 'limit': 50}
-      );
+      final queryParams = isSearching 
+          ? {'query': query} 
+          : {
+              if (lat != null) 'latitude': lat,
+              if (lon != null) 'longitude': lon,
+              'radiusKm': radiusKm ?? 10.0,
+              'limit': 50,
+            };
+
+      var res = await _dio.get(url, queryParameters: queryParams);
       
       dynamic rawData = res.data;
       List dataList = _extractDataList(rawData);
       
-      if (dataList.isEmpty && !isSearching) {
-        final fallbackRes = await _dio.get('/api/businesses');
-        dataList = _extractDataList(fallbackRes.data);
+      // Fallback only if user explicitly searches or requests nationwide/unbounded (>50km)
+      if (dataList.isEmpty && !isSearching && (radiusKm != null && radiusKm >= 100.0)) {
+        try {
+          final fallbackRes = await _dio.get('/api/businesses');
+          dataList = _extractDataList(fallbackRes.data);
+        } catch (_) {}
       }
       
       return dataList.map((j) {
@@ -232,8 +304,11 @@ class ShopRepositoryImpl implements ShopRepository {
           final id = (map['businessId'] ?? map['shopId'] ?? map['id'] ?? map['email'] ?? map['userId'] ?? '').toString();
           final name = (map['businessName'] ?? map['shopName'] ?? map['name'] ?? map['fullName'] ?? 'Business').toString();
           final status = (map['businessStatus'] ?? map['status'] ?? map['activity'] ?? 'OPEN').toString();
+          final lat = map['latitude'] ?? map['lat'] ?? map['location']?['latitude'];
+          final lon = map['longitude'] ?? map['lng'] ?? map['lon'] ?? map['location']?['longitude'];
+          final phone = map['mobileNumber']?.toString() ?? map['phone']?.toString();
 
-          return Shop(
+          final shop = Shop(
             id: id,
             userId: map['userId']?.toString(),
             name: name,
@@ -241,14 +316,56 @@ class ShopRepositoryImpl implements ShopRepository {
             imageUrl: _norm(map['logoUrl'] ?? map['imageUrl'] ?? 'assets/images/default_logo.png'),
             bannerUrl: _norm(map['bannerUrl'] ?? 'assets/images/default_banner.png'),
             address: map['address'] ?? '',
+            phone: phone,
             rating: (map['rating'] ?? 4.5).toDouble(),
             followerCount: (map['followerCount'] ?? 0).toInt(),
             distanceKm: (map['distance'] ?? map['distanceKm'] ?? 0.0).toDouble(),
+            latitude: lat is num ? lat.toDouble() : double.tryParse(lat?.toString() ?? ''),
+            longitude: lon is num ? lon.toDouble() : double.tryParse(lon?.toString() ?? ''),
             isOpen: status == 'ACTIVE' || status == 'OPEN',
             status: status,
             isVerified: true,
             isFollowing: map['isFollowing'] ?? false,
           );
+
+          // ⚡ Hydrate cache immediately so opening cards/directions/chat uses 0 extra API hits
+          if (id.isNotEmpty) {
+            _publicShopCache[id] = _CacheEntry(shop);
+            if (!_shopDetailCache.containsKey(id) || _shopDetailCache[id]!.isExpired) {
+              _shopDetailCache[id] = _CacheEntry({
+                'shopId': id,
+                'businessId': id,
+                'userId': shop.userId,
+                'shopName': shop.name,
+                'businessName': shop.name,
+                'bannerUrl': shop.bannerUrl,
+                'logoUrl': shop.imageUrl,
+                'email': map['email'] ?? id,
+                'phone': shop.phone,
+                'address': shop.address,
+                'latitude': shop.latitude ?? 0.0,
+                'longitude': shop.longitude ?? 0.0,
+                'distance': shop.distanceKm,
+                'followerCount': shop.followerCount,
+                'isFollowing': shop.isFollowing,
+                'rating': shop.rating,
+                'status': shop.status,
+                'activity': map['activity'] ?? 'ACTIVE',
+                'isOpen': shop.isOpen,
+                'upiId': map['upiId'] ?? map['upi_id'],
+                'upiId2': map['upiId2'] ?? map['upi_id_2'],
+                'paymentQrCode1Url': map['paymentQrCode1Url'] ?? map['payment_qr_code1_url'],
+                'paymentQrCode2Url': map['paymentQrCode2Url'] ?? map['payment_qr_code2_url'],
+                'paymentNotes': map['paymentNotes'] ?? map['payment_notes'],
+                'socialLinks': map['socialLinks'] ?? map['social_links'],
+                'products': <dynamic>[],
+                'shorts': <dynamic>[],
+                'services': <dynamic>[],
+              });
+            }
+          }
+
+          return shop;
         } catch (e) {
           return null;
         }
@@ -268,7 +385,7 @@ class ShopRepositoryImpl implements ShopRepository {
   }
 
   @override
-  Future<List<dynamic>> getProducts({double? lat, double? lon, String? category, String? query, String? channelEmail, String? userId}) async {
+  Future<List<dynamic>> getProducts({double? lat, double? lon, double? radiusKm, String? category, String? query, String? channelEmail, String? userId}) async {
     final isSearching = query != null && query.isNotEmpty;
     final url = isSearching 
         ? '/api/products/search/query' 
@@ -278,13 +395,20 @@ class ShopRepositoryImpl implements ShopRepository {
         url, 
         queryParameters: isSearching 
             ? {'query': query} 
-            : (channelEmail != null ? null : {'latitude': lat ?? 28.6139, 'longitude': lon ?? 77.2090, 'radiusKm': 10, 'limit': 20})
+            : (channelEmail != null ? null : {
+                if (lat != null) 'latitude': lat,
+                if (lon != null) 'longitude': lon,
+                'radiusKm': radiusKm ?? 10.0,
+                'limit': 20,
+              })
       );
       List data = _extractDataList(res.data);
       
-      if (data.isEmpty && !isSearching && channelEmail == null) {
-        final fb = await _dio.get('/api/products');
-        data = _extractDataList(fb.data);
+      if (data.isEmpty && !isSearching && channelEmail == null && (radiusKm != null && radiusKm >= 100.0)) {
+        try {
+          final fb = await _dio.get('/api/products');
+          data = _extractDataList(fb.data);
+        } catch (_) {}
       }
 
       if (channelEmail != null && channelEmail.isNotEmpty) {
@@ -297,23 +421,12 @@ class ShopRepositoryImpl implements ShopRepository {
 
       return data.map((j) => _mapItem(j as Map, 'product')).where((m) => m.containsKey('id') && m['id'] != '').toList();
     } catch (_) {
-      try {
-        final fb = await _dio.get('/api/products');
-        List data = _extractDataList(fb.data);
-        if (channelEmail != null && channelEmail.isNotEmpty) {
-          data = data.where((item) {
-            final m = item is Map ? item : {};
-            final bId = (m['businessId'] ?? m['shopId'] ?? '').toString();
-            return bId == channelEmail;
-          }).toList();
-        }
-        return data.map((j) => _mapItem(j as Map, 'product')).where((m) => m.containsKey('id') && m['id'] != '').toList();
-      } catch (_) { return []; }
+      return [];
     }
   }
 
   @override
-  Future<List<dynamic>> getReels({double? lat, double? lon, String? category, String? query, String? channelEmail, String? userId}) async {
+  Future<List<dynamic>> getReels({double? lat, double? lon, double? radiusKm, String? category, String? query, String? channelEmail, String? userId}) async {
     final isSearching = query != null && query.isNotEmpty;
     final url = isSearching 
         ? '/api/reels/search/query' 
@@ -323,13 +436,20 @@ class ShopRepositoryImpl implements ShopRepository {
         url, 
         queryParameters: isSearching 
             ? {'query': query} 
-            : (channelEmail != null ? null : {'latitude': lat ?? 28.6139, 'longitude': lon ?? 77.2090, 'radiusKm': 10, 'limit': 20})
+            : (channelEmail != null ? null : {
+                if (lat != null) 'latitude': lat,
+                if (lon != null) 'longitude': lon,
+                'radiusKm': radiusKm ?? 10.0,
+                'limit': 20,
+              })
       );
       List data = _extractDataList(res.data);
 
-      if (data.isEmpty && !isSearching && channelEmail == null) {
-        final fb = await _dio.get('/api/reels');
-        data = _extractDataList(fb.data);
+      if (data.isEmpty && !isSearching && channelEmail == null && (radiusKm != null && radiusKm >= 100.0)) {
+        try {
+          final fb = await _dio.get('/api/reels');
+          data = _extractDataList(fb.data);
+        } catch (_) {}
       }
 
       if (channelEmail != null && channelEmail.isNotEmpty) {
@@ -342,23 +462,12 @@ class ShopRepositoryImpl implements ShopRepository {
 
       return data.map((j) => _mapItem(j as Map, 'reel')).where((m) => m.containsKey('id') && m['id'] != '').toList();
     } catch (_) {
-      try {
-        final fb = await _dio.get('/api/reels');
-        List data = _extractDataList(fb.data);
-        if (channelEmail != null && channelEmail.isNotEmpty) {
-          data = data.where((item) {
-            final m = item is Map ? item : {};
-            final bId = (m['businessId'] ?? m['shopId'] ?? '').toString();
-            return bId == channelEmail;
-          }).toList();
-        }
-        return data.map((j) => _mapItem(j as Map, 'reel')).where((m) => m.containsKey('id') && m['id'] != '').toList();
-      } catch (_) { return []; }
+      return [];
     }
   }
 
   @override
-  Future<List<dynamic>> getServices({double? lat, double? lon, String? category, String? query, String? channelEmail, String? userId}) async {
+  Future<List<dynamic>> getServices({double? lat, double? lon, double? radiusKm, String? category, String? query, String? channelEmail, String? userId}) async {
     final isSearching = query != null && query.isNotEmpty;
     final url = isSearching 
         ? '/api/services/search/query' 
@@ -368,13 +477,20 @@ class ShopRepositoryImpl implements ShopRepository {
         url, 
         queryParameters: isSearching 
             ? {'query': query} 
-            : (channelEmail != null ? null : {'latitude': lat ?? 28.6139, 'longitude': lon ?? 77.2090, 'radiusKm': 10, 'limit': 20})
+            : (channelEmail != null ? null : {
+                if (lat != null) 'latitude': lat,
+                if (lon != null) 'longitude': lon,
+                'radiusKm': radiusKm ?? 10.0,
+                'limit': 20,
+              })
       );
       List data = _extractDataList(res.data);
 
-      if (data.isEmpty && !isSearching && channelEmail == null) {
-        final fb = await _dio.get('/api/services');
-        data = _extractDataList(fb.data);
+      if (data.isEmpty && !isSearching && channelEmail == null && (radiusKm != null && radiusKm >= 100.0)) {
+        try {
+          final fb = await _dio.get('/api/services');
+          data = _extractDataList(fb.data);
+        } catch (_) {}
       }
 
       if (channelEmail != null && channelEmail.isNotEmpty) {
@@ -387,18 +503,7 @@ class ShopRepositoryImpl implements ShopRepository {
 
       return data.map((j) => _mapItem(j as Map, 'service')).where((m) => m.containsKey('id') && m['id'] != '').toList();
     } catch (_) {
-      try {
-        final fb = await _dio.get('/api/services');
-        List data = _extractDataList(fb.data);
-        if (channelEmail != null && channelEmail.isNotEmpty) {
-          data = data.where((item) {
-            final m = item is Map ? item : {};
-            final bId = (m['businessId'] ?? m['shopId'] ?? '').toString();
-            return bId == channelEmail;
-          }).toList();
-        }
-        return data.map((j) => _mapItem(j as Map, 'service')).where((m) => m.containsKey('id') && m['id'] != '').toList();
-      } catch (_) { return []; }
+      return [];
     }
   }
 
@@ -419,10 +524,17 @@ class ShopRepositoryImpl implements ShopRepository {
       String? logoUrl = _norm(d['logoUrl'] ?? d['imageUrl']);
       String? bannerUrl = _norm(d['bannerUrl']);
       final userId = d['userId']?.toString();
-      final businessId = d['businessId'] ?? d['shopId'] ?? shopId;
+      final businessId = (d['businessId'] ?? d['shopId'] ?? shopId).toString();
       final businessName = d['businessName'] ?? d['shopName'] ?? d['fullName'] ?? 'Business';
 
-      return { 
+      // ⚡ Parallel fetch for sub-items instead of 3 sequential blocking network calls
+      final subResults = await Future.wait([
+        getProducts(channelEmail: shopId),
+        getReels(channelEmail: shopId),
+        getServices(channelEmail: shopId),
+      ]);
+
+      final detail = { 
         'shopId': businessId,
         'businessId': businessId,
         'userId': userId, 
@@ -441,10 +553,23 @@ class ShopRepositoryImpl implements ShopRepository {
         'rating': (d['rating'] ?? 0.0).toDouble(), 
         'status': d['businessStatus'] ?? d['status'] ?? d['shopStatus'] ?? 'OPEN',
         'activity': d['activity'] ?? 'ACTIVE',
-        'products': await getProducts(channelEmail: shopId), 
-        'shorts': await getReels(channelEmail: shopId), 
-        'services': await getServices(channelEmail: shopId) 
+        'upiId': d['upiId'] ?? d['upi_id'],
+        'upiId2': d['upiId2'] ?? d['upi_id_2'],
+        'paymentQrCode1Url': d['paymentQrCode1Url'] ?? d['payment_qr_code1_url'],
+        'paymentQrCode2Url': d['paymentQrCode2Url'] ?? d['payment_qr_code2_url'],
+        'paymentNotes': d['paymentNotes'] ?? d['payment_notes'],
+        'socialLinks': d['socialLinks'] ?? d['social_links'],
+        'products': subResults[0], 
+        'shorts': subResults[1], 
+        'services': subResults[2],
+        '_hasFullDetails': true,
       };
+
+      _shopDetailCache[businessId] = _CacheEntry(detail);
+      if (businessId != shopId) {
+        _shopDetailCache[shopId] = _CacheEntry(detail);
+      }
+      return detail;
     } catch (e) { 
       return { 'shopName': 'Business', 'businessName': 'Business', 'email': shopId, 'products': [], 'shorts': [], 'services': [] }; 
     }
@@ -455,6 +580,12 @@ class ShopRepositoryImpl implements ShopRepository {
     if (userId.trim().isEmpty || userId == 'null') {
       return { 'shopName': 'Your Business', 'businessName': 'Your Business', 'email': userEmail ?? '', 'products': [], 'shorts': [], 'services': [] };
     }
+
+    final cached = _userShopCache[userId];
+    if (cached != null && !cached.isExpired && cached.data['_hasFullDetails'] == true) {
+      return cached.data;
+    }
+
     try {
       Response res;
       try {
@@ -465,9 +596,17 @@ class ShopRepositoryImpl implements ShopRepository {
       final list = res.data is List ? res.data : (res.data['data'] ?? []);
       if (list.isNotEmpty) {
         final d = _cast(list[0]);
-        final sid = d['businessId'] ?? d['shopId'];
+        final sid = (d['businessId'] ?? d['shopId']).toString();
         final bName = d['businessName'] ?? d['shopName'] ?? 'Your Business';
-        return { 
+
+        // ⚡ Parallel fetch for sub-items
+        final subResults = await Future.wait([
+          getProducts(channelEmail: sid),
+          getReels(channelEmail: sid),
+          getServices(channelEmail: sid),
+        ]);
+
+        final dashboard = { 
           'shopId': sid, 
           'businessId': sid,
           'userId': userId,
@@ -476,15 +615,28 @@ class ShopRepositoryImpl implements ShopRepository {
           'logoUrl': _norm(d['logoUrl'] ?? d['imageUrl']), 
           'bannerUrl': _norm(d['bannerUrl']), 
           'email': userEmail ?? d['email'] ?? '', 
-          'phone': d['mobileNumber'], 
+          'phone': d['mobileNumber'] ?? d['phone'], 
           'address': d['address'], 
+          'latitude': d['latitude'] ?? 0.0,
+          'longitude': d['longitude'] ?? 0.0,
           'status': d['businessStatus'] ?? d['status'] ?? 'OPEN',
           'acceptingOrders': d['acceptingOrders'], 
           'autoMode': d['autoMode'], 
-          'products': await getProducts(channelEmail: sid), 
-          'shorts': await getReels(channelEmail: sid), 
-          'services': await getServices(channelEmail: sid) 
+          'upiId': d['upiId'] ?? d['upi_id'],
+          'upiId2': d['upiId2'] ?? d['upi_id_2'],
+          'paymentQrCode1Url': d['paymentQrCode1Url'] ?? d['payment_qr_code1_url'],
+          'paymentQrCode2Url': d['paymentQrCode2Url'] ?? d['payment_qr_code2_url'],
+          'paymentNotes': d['paymentNotes'] ?? d['payment_notes'],
+          'socialLinks': d['socialLinks'] ?? d['social_links'],
+          'products': subResults[0], 
+          'shorts': subResults[1], 
+          'services': subResults[2],
+          '_hasFullDetails': true,
         };
+
+        _userShopCache[userId] = _CacheEntry(dashboard);
+        _shopDetailCache[sid] = _CacheEntry(dashboard);
+        return dashboard;
       }
       throw Exception();
     } catch (e) { 
@@ -501,12 +653,34 @@ class ShopRepositoryImpl implements ShopRepository {
     }
   }
 
+  void _updateCachedShop(String id, Map<String, dynamic> updates) {
+    if (_shopDetailCache.containsKey(id)) {
+      final old = _shopDetailCache[id]!.data;
+      _shopDetailCache[id] = _CacheEntry({...old, ...updates});
+    }
+    if (_publicShopCache.containsKey(id)) {
+      final old = _publicShopCache[id]!.data;
+      final status = (updates['status'] ?? updates['businessStatus'] ?? old.status).toString();
+      _publicShopCache[id] = _CacheEntry(old.copyWith(
+        name: (updates['name'] ?? updates['shopName'] ?? updates['businessName'] ?? old.name).toString(),
+        address: (updates['address'] ?? old.address).toString(),
+        phone: (updates['mobileNumber'] ?? updates['phone'] ?? old.phone)?.toString(),
+        status: status,
+        isOpen: updates['isOpen'] ?? (status == 'OPEN' || status == 'ACTIVE'),
+        latitude: updates['latitude'] is num ? (updates['latitude'] as num).toDouble() : old.latitude,
+        longitude: updates['longitude'] is num ? (updates['longitude'] as num).toDouble() : old.longitude,
+      ));
+    }
+    _userShopCache.removeWhere((_, v) => v.data['shopId'] == id || v.data['businessId'] == id);
+  }
+
   @override Future<void> patchShop(String id, Map<String, dynamic> d) async {
     try {
       await _dio.patch('/api/businesses/$id', data: d);
     } catch (_) {
       await _dio.patch('/api/shops/$id', data: d);
     }
+    _updateCachedShop(id, d);
   }
 
   @override Future<void> updateShopStatus(String id, String s) async {
@@ -515,22 +689,29 @@ class ShopRepositoryImpl implements ShopRepository {
     } catch (_) {
       await _dio.patch('/api/shops/$id/status', data: {'shopStatus': s, 'status': s});
     }
+    _updateCachedShop(id, {
+      'status': s,
+      'businessStatus': s,
+      'isOpen': s == 'OPEN' || s == 'ACTIVE',
+    });
   }
 
   @override Future<void> updateShopDetails(Map<String, dynamic> d) async {
-    final bid = d['businessId'] ?? d['shopId'];
-    if (bid != null) {
+    final bid = (d['businessId'] ?? d['shopId'])?.toString();
+    if (bid != null && bid.isNotEmpty) {
       try {
         await _dio.patch('/api/businesses/$bid', data: d);
       } catch (_) {
         await _dio.put('/api/shops/$bid', data: d);
       }
+      _updateCachedShop(bid, d);
     } else {
       try {
         await _dio.post('/api/businesses', data: d);
       } catch (_) {
         await _dio.post('/api/shops', data: d);
       }
+      clearCache();
     }
   }
 
@@ -598,7 +779,12 @@ class ShopRepositoryImpl implements ShopRepository {
   @override Future<Map<String, dynamic>> getProductDetail(String id) async => _mapItem((await _dio.get('/api/products/$id')).data?['data'] ?? (await _dio.get('/api/products/$id')).data ?? {}, 'product');
   @override Future<Map<String, dynamic>> getServiceDetail(String id) async => _mapItem((await _dio.get('/api/services/$id')).data?['data'] ?? (await _dio.get('/api/services/$id')).data ?? {}, 'service');
   @override Future<Map<String, dynamic>> getReelDetail(String id) async => _mapItem((await _dio.get('/api/reels/$id')).data?['data'] ?? (await _dio.get('/api/reels/$id')).data ?? {}, 'reel');
-  @override void clearCache() {}
+  @override
+  void clearCache() {
+    _shopDetailCache.clear();
+    _publicShopCache.clear();
+    _userShopCache.clear();
+  }
   @override Future<void> addProduct(Map<String, dynamic> d) async => await _dio.post('/api/products/create', data: d);
   @override Future<void> addService(Map<String, dynamic> d) async => await _dio.post('/api/services/create', data: d);
   @override Future<void> addReel(Map<String, dynamic> d) async => await _dio.post('/api/reels/create', data: d);

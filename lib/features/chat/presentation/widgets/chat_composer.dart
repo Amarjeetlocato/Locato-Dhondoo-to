@@ -152,8 +152,8 @@ class _ChatComposerState extends State<ChatComposer> {
                 child: IconButton(
                   onPressed: _hasText ? _onSend : null,
                   icon: Icon(
-                    _hasText ? Icons.send_rounded : Icons.mic_none_rounded,
-                    color: _hasText ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
+                    Icons.send_rounded,
+                    color: _hasText ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.38),
                   ),
                   padding: const EdgeInsets.all(10),
                 ),

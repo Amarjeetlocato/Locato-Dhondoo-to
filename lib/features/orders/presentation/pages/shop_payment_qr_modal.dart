@@ -1,12 +1,20 @@
+import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:screenshot/screenshot.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/theme/app_theme.dart';
+import 'package:locato/core/widgets/common_circle_avatar.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
+import 'package:locato/features/shop/data/repositories/shop_repository_impl.dart';
 
 class ShopPaymentQrModal extends ConsumerStatefulWidget {
   final String shopId;
@@ -17,6 +25,7 @@ class ShopPaymentQrModal extends ConsumerStatefulWidget {
   final String? initialUpiId2;
   final List<String>? initialQrCodes;
   final String? initialNotes;
+  final String? logoUrl;
 
   const ShopPaymentQrModal({
     super.key,
@@ -28,8 +37,10 @@ class ShopPaymentQrModal extends ConsumerStatefulWidget {
     this.initialUpiId2,
     this.initialQrCodes,
     this.initialNotes,
+    this.logoUrl,
   });
 
+  /// Opens the dedicated full-screen Payment & QR page
   static void show(
     BuildContext context, {
     required String shopId,
@@ -40,20 +51,21 @@ class ShopPaymentQrModal extends ConsumerStatefulWidget {
     String? initialUpiId2,
     List<String>? initialQrCodes,
     String? initialNotes,
+    String? logoUrl,
   }) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => ShopPaymentQrModal(
-        shopId: shopId,
-        shopName: shopName,
-        orderId: orderId,
-        amount: amount,
-        initialUpiId: initialUpiId,
-        initialUpiId2: initialUpiId2,
-        initialQrCodes: initialQrCodes,
-        initialNotes: initialNotes,
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (ctx) => ShopPaymentQrModal(
+          shopId: shopId,
+          shopName: shopName,
+          orderId: orderId,
+          amount: amount,
+          initialUpiId: initialUpiId,
+          initialUpiId2: initialUpiId2,
+          initialQrCodes: initialQrCodes,
+          initialNotes: initialNotes,
+          logoUrl: logoUrl,
+        ),
       ),
     );
   }
@@ -64,6 +76,7 @@ class ShopPaymentQrModal extends ConsumerStatefulWidget {
 
 class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
     with SingleTickerProviderStateMixin {
+  final ScreenshotController _screenshotController = ScreenshotController();
   bool _isLoading = true;
   String? _upiId;
   String? _upiId2;
@@ -71,6 +84,7 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
   String? _qr2Url;
   List<String> _qrCodes = [];
   String? _paymentNotes;
+  String? _resolvedLogo;
 
   late AnimationController _flipController;
   late Animation<double> _flipAnimation;
@@ -90,6 +104,23 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
     if (_qrCodes.isNotEmpty) _qr1Url = _qrCodes[0];
     if (_qrCodes.length > 1) _qr2Url = _qrCodes[1];
     _paymentNotes = widget.initialNotes;
+    _resolvedLogo = widget.logoUrl;
+
+    // Check fast cache first
+    final cached = ShopRepositoryImpl.getCachedShop(widget.shopId);
+    if (cached != null) {
+      _resolvedLogo ??= cached['logoUrl']?.toString();
+      _upiId ??= (cached['upiId'] ?? cached['upi_id'] ?? cached['paymentUpiId'])?.toString();
+      _upiId2 ??= (cached['upiId2'] ?? cached['upi_id_2'])?.toString();
+      _paymentNotes ??= (cached['paymentNotes'] ?? cached['payment_notes'] ?? cached['upiNotes'])?.toString();
+
+      final rawQr = cached['paymentQrCodes'] ?? cached['payment_qr_codes'];
+      if (rawQr is List && rawQr.isNotEmpty) {
+        _qrCodes = rawQr.map((e) => e.toString()).toList();
+        if (_qrCodes.isNotEmpty) _qr1Url ??= _qrCodes[0];
+        if (_qrCodes.length > 1) _qr2Url ??= _qrCodes[1];
+      }
+    }
 
     if (_upiId == null && _qrCodes.isEmpty) {
       _fetchShopPaymentDetails();
@@ -128,6 +159,7 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
         setState(() {
           _upiId = (data['upiId'] ?? data['upi_id'] ?? data['paymentUpiId'])?.toString();
           _upiId2 = (data['upiId2'] ?? data['upi_id_2'])?.toString();
+          _resolvedLogo ??= data['logoUrl']?.toString();
 
           _qr1Url = (data['paymentQrCode1Url'] ?? data['payment_qr_code1_url'])?.toString();
           _qr2Url = (data['paymentQrCode2Url'] ?? data['payment_qr_code2_url'])?.toString();
@@ -195,6 +227,84 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
     );
   }
 
+  Future<void> _shareQr() async {
+    try {
+      final Uint8List? image = await _screenshotController.capture();
+      if (image == null) return;
+
+      final shareText = 'Payment QR Code for Order #${widget.orderId} at ${widget.shopName}: ₹${widget.amount.toStringAsFixed(2)}';
+
+      if (kIsWeb) {
+        await Share.shareXFiles(
+          [XFile.fromData(image, name: 'payment_QR_${widget.orderId}.png', mimeType: 'image/png')],
+          text: shareText,
+        );
+      } else {
+        final directory = await getTemporaryDirectory();
+        final file = File('${directory.path}/payment_QR_${widget.orderId}.png');
+        await file.writeAsBytes(image);
+
+        await Share.shareXFiles(
+          [XFile(file.path)],
+          text: shareText,
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error sharing QR code: $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> _downloadQr() async {
+    try {
+      final Uint8List? image = await _screenshotController.capture();
+      if (image == null) return;
+
+      if (kIsWeb) {
+        await Share.shareXFiles(
+          [XFile.fromData(image, name: 'payment_QR_${widget.orderId}.png', mimeType: 'image/png')],
+          text: 'Payment QR Code - ${widget.shopName}',
+        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Payment QR code downloaded successfully! 📥')),
+          );
+        }
+        return;
+      }
+
+      Directory? directory;
+      if (Platform.isAndroid) {
+        directory = Directory('/storage/emulated/0/Download');
+        if (!await directory.exists()) {
+          directory = await getExternalStorageDirectory();
+        }
+      } else {
+        directory = await getApplicationDocumentsDirectory();
+      }
+
+      final dirPath = directory?.path ?? (await getApplicationDocumentsDirectory()).path;
+      final fileName = 'payment_QR_${widget.orderId}.png';
+      final file = File('$dirPath/$fileName');
+      await file.writeAsBytes(image);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Payment QR code saved to ${file.path} 📥')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error saving QR code: $e')),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -212,279 +322,316 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
 
     final isSingleQr = primaryQr == secondaryQr || secondaryQr.isEmpty;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+    return Scaffold(
+      backgroundColor: isDark ? const Color(0xFF121212) : const Color(0xFFF7F8FA),
+      appBar: AppBar(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Order Payment',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            Text(
+              'Order #$shortOrderId • ${widget.shopName}',
+              style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
+            ),
+          ],
+        ),
+        elevation: 0,
+        backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.pop(context),
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.share_outlined),
+            tooltip: 'Share QR',
+            onPressed: _shareQr,
+          ),
+          IconButton(
+            icon: const Icon(Icons.download_outlined),
+            tooltip: 'Download QR',
+            onPressed: _downloadQr,
+          ),
+        ],
       ),
-      padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
-        top: 16,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-      ),
-      child: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade400,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // Header: Shop Name & Amount
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.shopName,
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        Text(
-                          'Order ID: #$shortOrderId',
-                          style: const TextStyle(fontSize: 12, color: Colors.grey),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      const Text(
-                        'Total Payable',
-                        style: TextStyle(fontSize: 11, color: Colors.grey),
-                      ),
-                      Text(
-                        '₹$amountFormatted',
-                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.green),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              const Divider(height: 24),
-
-              if (_isLoading)
-                const Padding(
-                  padding: EdgeInsets.all(40.0),
-                  child: Center(child: CircularProgressIndicator()),
-                )
-              else ...[
-                // 1. Direct Pay via Primary & Secondary UPI App Buttons
-                if (_upiId != null && _upiId!.isNotEmpty) ...[
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: () => _launchUpiPay(_upiId!),
-                      icon: const Icon(Icons.flash_on_rounded, size: 22),
-                      label: const Text(
-                        'PAY VIA PRIMARY UPI (GPay/PhonePe) ⚡',
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 0.3),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF1B5E20),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                        elevation: 3,
-                      ),
-                    ),
-                  ),
-                  if (_upiId2 != null && _upiId2!.isNotEmpty) ...[
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: () => _launchUpiPay(_upiId2!),
-                        icon: const Icon(Icons.account_balance_wallet_rounded, size: 18, color: Colors.indigo),
-                        label: Text(
-                          'PAY VIA SECONDARY UPI (${_upiId2!})',
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.indigo),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          side: const BorderSide(color: Colors.indigo, width: 1.5),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                        ),
-                      ),
-                    ),
-                  ],
-                ] else if (_upiId2 != null && _upiId2!.isNotEmpty) ...[
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: () => _launchUpiPay(_upiId2!),
-                      icon: const Icon(Icons.flash_on_rounded, size: 22),
-                      label: const Text(
-                        'PAY VIA SECONDARY UPI ⚡',
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF1B5E20),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                      ),
-                    ),
-                  ),
-                ] else
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.amber.shade50,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.amber.shade300),
-                    ),
-                    child: const Row(
-                      children: [
-                        Icon(Icons.info_outline, color: Colors.amber),
-                        SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            'Shopkeeper UPI ID not configured for 1-tap app payment. Please scan the QR code below.',
-                            style: TextStyle(fontSize: 12, color: Colors.black87),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                const SizedBox(height: 20),
-
-                // 2. UPI ID Info Cards
-                if (_upiId != null && _upiId!.isNotEmpty)
-                  _buildUpiCard(context, label: 'Primary UPI ID', value: _upiId!, isDark: isDark),
-
-                if (_upiId2 != null && _upiId2!.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  _buildUpiCard(context, label: 'Secondary UPI ID', value: _upiId2!, isDark: isDark),
-                ],
-
-                const SizedBox(height: 24),
-
-                // 3. 3D Flippable Scanner QR Card (Front & Back)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                child: Column(
                   children: [
-                    const Icon(Icons.qr_code_scanner_rounded, size: 20, color: AppTheme.primaryColor),
-                    const SizedBox(width: 6),
-                    Text(
-                      isSingleQr ? 'Shop Scanner QR Code 📷' : 'Dual Scanner QR Card (Tap to Flip 🔄)',
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-
-                if (primaryQr.isNotEmpty)
-                  Center(
-                    child: _build3DFlipScannerCard(
-                      frontUrl: primaryQr,
-                      backUrl: secondaryQr,
-                      isSingleQr: isSingleQr,
-                      isDark: isDark,
-                      amountFormatted: amountFormatted,
-                    ),
-                  )
-                else if (_upiId != null && _upiId!.isNotEmpty)
-                  Center(
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.1),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: QrImageView(
-                        data: 'upi://pay?pa=$_upiId&pn=${Uri.encodeComponent(widget.shopName)}&am=$amountFormatted&cu=INR',
-                        version: QrVersions.auto,
-                        size: 200.0,
-                      ),
-                    ),
-                  )
-                else
-                  Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: isDark ? Colors.grey.shade900 : Colors.grey.shade100,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: const Column(
-                      children: [
-                        Icon(Icons.qr_code_scanner_rounded, size: 48, color: Colors.grey),
-                        SizedBox(height: 8),
-                        Text(
-                          'No QR code uploaded by shop yet.\nPlease contact the shopkeeper directly.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 12, color: Colors.grey),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                // 4. Payment Notes / Instructions
-                if (_paymentNotes != null && _paymentNotes!.isNotEmpty) ...[
-                  const SizedBox(height: 20),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.blue.shade50,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.blue.shade200),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Row(
-                          children: [
-                            Icon(Icons.notes_rounded, color: Colors.blue, size: 18),
-                            SizedBox(width: 6),
-                            Text('Shop Payment Note:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.blue)),
+                    // ============================================================
+                    // 1. LARGE PROMINENT SCANNER QR CARD (Styled like ProfileQrPage)
+                    // ============================================================
+                    Screenshot(
+                      controller: _screenshotController,
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(color: Colors.grey.shade200),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.06),
+                              blurRadius: 16,
+                              spreadRadius: 2,
+                              offset: const Offset(0, 4),
+                            ),
                           ],
                         ),
-                        const SizedBox(height: 4),
-                        Text(_paymentNotes!, style: const TextStyle(fontSize: 12, color: Colors.black87)),
-                      ],
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // Shop Logo & Name
+                            CommonCircleAvatar(_resolvedLogo, radius: 32),
+                            const SizedBox(height: 10),
+                            Text(
+                              widget.shopName,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black87,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 4),
+
+                            // Total Amount Highlight Banner
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: Colors.green.shade50,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: Colors.green.shade200),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Text(
+                                    'Amount to Pay: ',
+                                    style: TextStyle(fontSize: 13, color: Color(0xFF1B5E20), fontWeight: FontWeight.w600),
+                                  ),
+                                  Text(
+                                    '₹$amountFormatted',
+                                    style: const TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w900,
+                                      color: Color(0xFF1B5E20),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            const SizedBox(height: 20),
+
+                            // ========================================================
+                            // LARGE SCANNER DISPLAY (Physical QR or Dynamic UPI QR)
+                            // ========================================================
+                            if (primaryQr.isNotEmpty)
+                              _build3DFlipScannerCard(
+                                frontUrl: primaryQr,
+                                backUrl: secondaryQr,
+                                isSingleQr: isSingleQr,
+                                isDark: false,
+                                amountFormatted: amountFormatted,
+                              )
+                            else if (_upiId != null && _upiId!.isNotEmpty)
+                              Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  QrImageView(
+                                    data: 'upi://pay?pa=$_upiId&pn=${Uri.encodeComponent(widget.shopName)}&am=$amountFormatted&cu=INR&tn=${Uri.encodeComponent('Order_$shortOrderId')}',
+                                    version: QrVersions.auto,
+                                    size: 240.0,
+                                    gapless: false,
+                                    errorCorrectionLevel: QrErrorCorrectLevel.H,
+                                    embeddedImage: const AssetImage('assets/images/app_logo.png'),
+                                    embeddedImageStyle: const QrEmbeddedImageStyle(
+                                      size: Size(44, 44),
+                                    ),
+                                  ),
+                                  Container(
+                                    width: 48,
+                                    height: 48,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(color: Colors.white, width: 3),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withValues(alpha: 0.12),
+                                          blurRadius: 6,
+                                          spreadRadius: 1,
+                                        ),
+                                      ],
+                                    ),
+                                    child: ClipOval(
+                                      child: Image.asset(
+                                        'assets/images/app_logo.png',
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              )
+                            else
+                              Container(
+                                padding: const EdgeInsets.all(32),
+                                decoration: BoxDecoration(
+                                  color: Colors.grey.shade50,
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: const Column(
+                                  children: [
+                                    Icon(Icons.qr_code_scanner_rounded, size: 64, color: Colors.grey),
+                                    SizedBox(height: 12),
+                                    Text(
+                                      'No QR code uploaded by shop yet.\nPlease pay directly using UPI ID or in person.',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(fontSize: 13, color: Colors.grey),
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                            const SizedBox(height: 16),
+                            const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.verified_user_outlined, size: 16, color: Colors.green),
+                                SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    'Scan & Pay with any UPI app (GPay, PhonePe, Paytm, BHIM)',
+                                    style: TextStyle(color: Colors.black54, fontSize: 11, fontWeight: FontWeight.w600),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
-                ],
 
-                const SizedBox(height: 20),
+                    const SizedBox(height: 24),
 
-                // Close Button
-                SizedBox(
-                  width: double.infinity,
-                  child: TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('Close', style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
-                  ),
+                    // ============================================================
+                    // 2. BOTTOM MAIN ACTION: OPEN INSTALLED UPI PLATFORM / APP
+                    // ============================================================
+                    if (_upiId != null && _upiId!.isNotEmpty) ...[
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: () => _launchUpiPay(_upiId!),
+                          icon: const Icon(Icons.flash_on_rounded, size: 22),
+                          label: const Text(
+                            'PAY VIA UPI APP (GPay / PhonePe / Paytm) ⚡',
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 0.3),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF1B5E20),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            elevation: 3,
+                          ),
+                        ),
+                      ),
+                      if (_upiId2 != null && _upiId2!.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            onPressed: () => _launchUpiPay(_upiId2!),
+                            icon: const Icon(Icons.account_balance_wallet_rounded, size: 18, color: Colors.indigo),
+                            label: Text(
+                              'PAY VIA SECONDARY UPI (${_upiId2!})',
+                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.indigo),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              side: const BorderSide(color: Colors.indigo, width: 1.5),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ] else if (_upiId2 != null && _upiId2!.isNotEmpty) ...[
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: () => _launchUpiPay(_upiId2!),
+                          icon: const Icon(Icons.flash_on_rounded, size: 22),
+                          label: const Text(
+                            'PAY VIA SECONDARY UPI ⚡',
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF1B5E20),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          ),
+                        ),
+                      ),
+                    ],
+
+                    const SizedBox(height: 16),
+
+                    // ============================================================
+                    // 3. COPY UPI ID DETAILS
+                    // ============================================================
+                    if (_upiId != null && _upiId!.isNotEmpty)
+                      _buildUpiCard(context, label: 'Primary UPI ID', value: _upiId!, isDark: isDark),
+
+                    if (_upiId2 != null && _upiId2!.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      _buildUpiCard(context, label: 'Secondary UPI ID', value: _upiId2!, isDark: isDark),
+                    ],
+
+                    // 4. Payment Notes / Instructions
+                    if (_paymentNotes != null && _paymentNotes!.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: Colors.blue.shade50,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: Colors.blue.shade200),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Row(
+                              children: [
+                                Icon(Icons.notes_rounded, color: Colors.blue, size: 18),
+                                SizedBox(width: 6),
+                                Text('Shop Payment Note:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.blue)),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Text(_paymentNotes!, style: const TextStyle(fontSize: 12, color: Colors.black87)),
+                          ],
+                        ),
+                      ),
+                    ],
+
+                    const SizedBox(height: 24),
+                  ],
                 ),
-              ],
-            ],
-          ),
-        ),
-      ),
+              ),
+            ),
     );
   }
 
@@ -492,8 +639,8 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: isDark ? Colors.grey.shade900 : Colors.grey.shade100,
-        borderRadius: BorderRadius.circular(12),
+        color: isDark ? Colors.grey.shade900 : Colors.white,
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: isDark ? Colors.grey.shade800 : Colors.grey.shade300),
       ),
       child: Row(
@@ -549,7 +696,7 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
             child: showFront
                 ? _buildQrSideCard(
                     url: frontUrl,
-                    sideLabel: isSingleQr ? 'FRONT & BACK - MAIN SCANNER QR 🔄' : 'FRONT SIDE - SCANNER QR 1 🔄 (Tap to Flip)',
+                    sideLabel: isSingleQr ? 'MAIN SCANNER QR' : 'SCANNER QR 1 (Tap to Flip 🔄)',
                     badgeColor: Colors.blue,
                     isDark: isDark,
                   )
@@ -558,7 +705,7 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
                     alignment: Alignment.center,
                     child: _buildQrSideCard(
                       url: backUrl.isNotEmpty ? backUrl : frontUrl,
-                      sideLabel: isSingleQr ? 'BACK SIDE - MAIN SCANNER QR 🔄' : 'BACK SIDE - SCANNER QR 2 🔄 (Tap to Flip)',
+                      sideLabel: isSingleQr ? 'MAIN SCANNER QR' : 'SCANNER QR 2 (Tap to Flip 🔄)',
                       badgeColor: Colors.purple,
                       isDark: isDark,
                     ),
@@ -576,7 +723,7 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
     required bool isDark,
   }) {
     return Container(
-      width: 240,
+      width: 260,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF2A2A2A) : Colors.white,
@@ -617,8 +764,8 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
           ),
           const SizedBox(height: 10),
           Container(
-            width: 200,
-            height: 200,
+            width: 240,
+            height: 240,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
             ),

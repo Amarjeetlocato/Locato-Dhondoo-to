@@ -5,6 +5,7 @@ import 'package:locato/features/orders/domain/entities/order.dart';
 import 'package:locato/core/api/api_client.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
+import 'package:locato/features/shop/data/repositories/shop_repository_impl.dart';
 import 'package:dio/dio.dart';
 
 class OrderController extends AsyncNotifier<List<Order>> {
@@ -98,7 +99,24 @@ class OrderController extends AsyncNotifier<List<Order>> {
       data = responseData['orders'];
     }
     
-    final orders = data.map((e) => Order.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+    final orders = data.map((e) {
+      final map = Map<String, dynamic>.from(e as Map);
+      final sId = (map['businessId'] ?? map['business_id'] ?? map['shopId'] ?? map['shop_id'])?.toString();
+      // ⚡ Modular enrichment from local shop cache if order snapshot is incomplete
+      if (sId != null && sId.isNotEmpty) {
+        final cached = ShopRepositoryImpl.getCachedShop(sId);
+        if (cached != null) {
+          map['businessName'] ??= cached['shopName'] ?? cached['businessName'];
+          map['businessLogo'] ??= cached['logoUrl'];
+          map['businessBanner'] ??= cached['bannerUrl'];
+          map['businessAddress'] ??= cached['address'];
+          map['businessPhone'] ??= cached['phone'] ?? cached['mobileNumber'];
+          map['businessLat'] ??= cached['latitude'];
+          map['businessLng'] ??= cached['longitude'];
+        }
+      }
+      return Order.fromJson(map);
+    }).toList();
     orders.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return orders;
   }

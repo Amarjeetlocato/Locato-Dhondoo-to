@@ -5,6 +5,9 @@ import 'package:locato/features/chat/presentation/controllers/chat_provider.dart
 import 'package:locato/core/widgets/common_circle_avatar.dart';
 import 'package:locato/features/social/domain/entities/report.dart';
 import 'package:locato/features/social/presentation/widgets/report_bottom_sheet.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:locato/core/utils/navigation_launcher.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:locato/l10n/app_localizations.dart';
 
@@ -88,11 +91,17 @@ class ChatProfilePage extends ConsumerWidget {
                         context,
                         icon: Icons.call,
                         label: l10n.call,
-                        onTap: () {
+                        onTap: () async {
                           if (phone.isNotEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('${l10n.loading} $phone...')),
-                            );
+                            final ok = await NavigationLauncher.makePhoneCall(phone);
+                            if (!ok) {
+                              await Clipboard.setData(ClipboardData(text: phone));
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text('Copied $phone to clipboard')),
+                                );
+                              }
+                            }
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(content: Text(l10n.noData)),
@@ -105,13 +114,14 @@ class ChatProfilePage extends ConsumerWidget {
                         icon: Icons.directions,
                         label: l10n.direction,
                         onTap: () {
-                          if (lat != null && lon != null) {
-                             Share.share(l10n.shareLocationText('https://www.google.com/maps/search/?api=1&query=$lat,$lon'));
-                          } else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(l10n.noData)),
-                            );
-                          }
+                          final num? pLat = lat is num ? lat : double.tryParse(lat?.toString() ?? '');
+                          final num? pLon = lon is num ? lon : double.tryParse(lon?.toString() ?? '');
+                          NavigationLauncher.navigateToDestination(
+                            latitude: pLat?.toDouble() ?? 0.0,
+                            longitude: pLon?.toDouble() ?? 0.0,
+                            name: displayName,
+                            address: address,
+                          );
                         },
                       ),
                       _buildActionButton(
@@ -131,7 +141,7 @@ class ChatProfilePage extends ConsumerWidget {
             const SizedBox(height: 12),
             
             // About Section (Shop Info)
-            if (address.isNotEmpty || description.isNotEmpty)
+            if (address.isNotEmpty || description.isNotEmpty || phone.isNotEmpty)
               Container(
                 color: Colors.white,
                 width: double.infinity,
@@ -143,15 +153,69 @@ class ChatProfilePage extends ConsumerWidget {
                     const SizedBox(height: 8),
                     if (description.isNotEmpty)
                       Text(description, style: const TextStyle(fontSize: 16)),
-                    if (address.isNotEmpty)
+                    if (phone.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Row(
                           children: [
-                            const Icon(Icons.location_on_outlined, size: 18, color: Colors.grey),
+                            const Icon(Icons.phone_outlined, size: 18, color: Color(0xFF075E54)),
                             const SizedBox(width: 8),
-                            Expanded(child: Text(address, style: const TextStyle(color: Colors.black87))),
+                            Expanded(
+                              child: InkWell(
+                                onTap: () => NavigationLauncher.makePhoneCall(phone),
+                                child: Text(
+                                  phone,
+                                  style: const TextStyle(
+                                    color: Colors.black87,
+                                    fontWeight: FontWeight.w600,
+                                    decoration: TextDecoration.underline,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.copy, size: 16, color: Colors.grey),
+                              tooltip: 'Copy Phone',
+                              onPressed: () {
+                                Clipboard.setData(ClipboardData(text: phone));
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text('Copied $phone to clipboard')),
+                                );
+                              },
+                            ),
                           ],
+                        ),
+                      ),
+                    if (address.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: InkWell(
+                          onTap: () {
+                            final num? pLat = lat is num ? lat : double.tryParse(lat?.toString() ?? '');
+                            final num? pLon = lon is num ? lon : double.tryParse(lon?.toString() ?? '');
+                            NavigationLauncher.navigateToDestination(
+                              latitude: pLat?.toDouble() ?? 0.0,
+                              longitude: pLon?.toDouble() ?? 0.0,
+                              name: displayName,
+                              address: address,
+                            );
+                          },
+                          child: Row(
+                            children: [
+                              const Icon(Icons.location_on_outlined, size: 18, color: Color(0xFF075E54)),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  address,
+                                  style: const TextStyle(
+                                    color: Colors.black87,
+                                    decoration: TextDecoration.underline,
+                                  ),
+                                ),
+                              ),
+                              const Icon(Icons.directions, size: 18, color: Color(0xFF075E54)),
+                            ],
+                          ),
                         ),
                       ),
                   ],

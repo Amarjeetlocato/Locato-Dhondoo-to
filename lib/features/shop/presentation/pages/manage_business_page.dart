@@ -32,9 +32,8 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
       duration: const Duration(milliseconds: 1000),
       vsync: this,
     );
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _refreshAllData(showToast: false);
-    });
+    // ⚡ Eager network invalidation removed to avoid 6+ redundant API requests on page open.
+    // Fresh data is fetched on explicit user Pull-to-Refresh or Sync Live Data button tap.
   }
 
   @override
@@ -72,20 +71,19 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
     );
 
     try {
-      final freshDashboard = await ref.refresh(shopkeeperDashboardControllerProvider.future);
+      final dashboard = ref.read(shopkeeperDashboardControllerProvider).value ?? {};
       final verifRepo = ref.read(verificationRepositoryProvider);
       final verif = await verifRepo.getVerification(businessId);
-      final docs = await verifRepo.getDocuments(businessId);
 
       if (context.mounted) {
         Navigator.pop(context);
       }
 
-      final isVerifiedNow = freshDashboard['isVerified'] == true ||
-          freshDashboard['verified'] == true ||
+      final isVerifiedNow = dashboard['isVerified'] == true ||
+          dashboard['verified'] == true ||
           (verif != null && verif.isApproved);
 
-      final statusStr = (verif?.verificationStatus ?? freshDashboard['verificationStatus'] ?? '')
+      final statusStr = (verif?.verificationStatus ?? dashboard['verificationStatus'] ?? '')
           .toString()
           .toUpperCase();
 
@@ -94,10 +92,9 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
           statusStr != 'VERIFICATION_STARTED' &&
           statusStr != 'PAYMENT_INITIATED';
 
-      final hasDocsOrVideo = docs.isNotEmpty ||
-          (verif != null &&
-              verif.verificationVideoUrl != null &&
-              verif.verificationVideoUrl!.isNotEmpty);
+      final hasDocsOrVideo = (verif != null &&
+          ((verif.verificationVideoUrl != null && verif.verificationVideoUrl!.isNotEmpty) ||
+           (verif.verificationStatus != 'NOT_STARTED')));
 
       if (!context.mounted) return;
 
@@ -125,7 +122,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
           extra: {
             'businessId': businessId,
             'businessName': businessName,
-            'dashboard': freshDashboard,
+            'dashboard': dashboard,
           },
         );
       }
@@ -202,9 +199,12 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
   Future<void> _updateBusinessField(String businessId, Map<String, dynamic> data) async {
     setState(() => _isLoading = true);
     try {
-      final dio = ref.read(dioProvider);
-      await dio.patch('/api/businesses/$businessId', data: data);
+      await ref.read(shopRepositoryProvider).patchShop(businessId, data);
       ref.invalidate(shopkeeperDashboardControllerProvider);
+      ref.invalidate(userChannelControllerProvider);
+      ref.invalidate(userBusinessesProvider);
+      ref.invalidate(shopControllerProvider);
+      ref.invalidate(shopDetailControllerProvider(businessId));
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -227,12 +227,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
   Future<void> _updateStoreStatus(String businessId, String newStatus) async {
     setState(() => _isLoading = true);
     try {
-      final dio = ref.read(dioProvider);
-      await dio.patch(
-        '/api/businesses/$businessId/status',
-        data: {'businessStatus': newStatus},
-      );
-      ref.invalidate(shopkeeperDashboardControllerProvider);
+      await ref.read(shopManagementControllerProvider.notifier).updateShopStatus(businessId, newStatus);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Store status updated to $newStatus')),
@@ -481,40 +476,49 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
       ),
       body: dashboardAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, stack) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: Card(
-              color: Colors.red.shade50,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: Colors.red.shade200),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(24.0),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.error_outline_rounded, size: 56, color: AppTheme.errorColor),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Gateway API Connection Error',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.errorColor),
+        error: (err, stack) => RefreshIndicator(
+          onRefresh: () => _refreshAllData(showToast: false),
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+            child: SizedBox(
+              height: MediaQuery.of(context).size.height * 0.75,
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Card(
+                    color: Colors.red.shade50,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: BorderSide(color: Colors.red.shade200),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      getDioError(err),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 13, color: Colors.red.shade900),
+                    child: Padding(
+                      padding: const EdgeInsets.all(24.0),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.error_outline_rounded, size: 56, color: AppTheme.errorColor),
+                          const SizedBox(height: 16),
+                          const Text(
+                            'Gateway API Connection Error',
+                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.errorColor),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            getDioError(err),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 13, color: Colors.red.shade900),
+                          ),
+                          const SizedBox(height: 20),
+                          ElevatedButton.icon(
+                            icon: const Icon(Icons.refresh_rounded),
+                            label: const Text('Retry Connection'),
+                            onPressed: () => ref.invalidate(shopkeeperDashboardControllerProvider),
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 20),
-                    ElevatedButton.icon(
-                      icon: const Icon(Icons.refresh_rounded),
-                      label: const Text('Retry Connection'),
-                      onPressed: () => ref.invalidate(shopkeeperDashboardControllerProvider),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -522,25 +526,34 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
         ),
         data: (data) {
           if (data.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.store_outlined, size: 64, color: AppTheme.textMutedColor),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'No business found',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            return RefreshIndicator(
+              onRefresh: () => _refreshAllData(showToast: false),
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+                child: SizedBox(
+                  height: MediaQuery.of(context).size.height * 0.75,
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.store_outlined, size: 64, color: AppTheme.textMutedColor),
+                        const SizedBox(height: 16),
+                        const Text(
+                          'No business found',
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 8),
+                        const Text('Create or register your business to get started.'),
+                        const SizedBox(height: 20),
+                        ElevatedButton.icon(
+                          icon: const Icon(Icons.add),
+                          label: const Text('Create Business'),
+                          onPressed: () => context.pushNamed(AppRoutes.createShop),
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 8),
-                  const Text('Create or register your business to get started.'),
-                  const SizedBox(height: 20),
-                  ElevatedButton.icon(
-                    icon: const Icon(Icons.add),
-                    label: const Text('Create Business'),
-                    onPressed: () => context.pushNamed(AppRoutes.createShop),
-                  ),
-                ],
+                ),
               ),
             );
           }
@@ -582,12 +595,15 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
           final address = (data['address'] ?? 'No address set').toString();
           final phone = (data['mobileNumber'] ?? data['phone'] ?? 'No phone set').toString();
 
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // 1. Reusable Business Header Widget
+          return RefreshIndicator(
+            onRefresh: () => _refreshAllData(showToast: false),
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // 1. Reusable Business Header Widget
                 BusinessHeader(
                   name: businessName,
                   logoUrl: logoUrl,
@@ -1014,9 +1030,10 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                 const SizedBox(height: 24),
               ],
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
+    ),
     );
   }
 }

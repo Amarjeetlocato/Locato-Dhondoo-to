@@ -28,6 +28,16 @@ class ShopSearchQuery extends Notifier<String> {
   void updateQuery(String query) => state = query;
 }
 
+// 📍 User-adjustable Distance Radius Filter (in Kilometers)
+final nearbyRadiusProvider = NotifierProvider<NearbyRadiusNotifier, double>(NearbyRadiusNotifier.new);
+
+class NearbyRadiusNotifier extends Notifier<double> {
+  @override
+  double build() => 10.0;
+
+  void setRadius(double radius) => state = radius;
+}
+
 // 2. Main Shop List
 final shopControllerProvider = AsyncNotifierProvider<ShopController, List<Shop>>(ShopController.new);
 
@@ -38,9 +48,15 @@ class ShopController extends AsyncNotifier<List<Shop>> {
     final userId = userAsync.value?.userId;
     
     final locationAsync = ref.watch(locationServiceProvider); 
+    // Wait for real location to resolve rather than sending fake New Delhi coordinates
+    if (locationAsync.isLoading && !state.hasValue) {
+      return [];
+    }
+
     final pos = locationAsync.value;
-    final lat = pos?.latitude ?? 28.6139;
-    final lon = pos?.longitude ?? 77.2090;
+    final lat = pos?.latitude;
+    final lon = pos?.longitude;
+    final radius = ref.watch(nearbyRadiusProvider);
     
     final query = ref.watch(shopSearchQueryProvider);
     final repo = ref.watch(shopRepositoryProvider);
@@ -48,31 +64,16 @@ class ShopController extends AsyncNotifier<List<Shop>> {
     final results = await repo.getNearbyShops(
       lat: lat,
       lon: lon,
+      radiusKm: radius,
       userId: userId,
       query: query,
     );
-
-    // GLITCH FIX: If backend returns empty but we have data, KEEP THE OLD DATA
-    if (results.isEmpty && state.hasValue && state.value!.isNotEmpty && query.isEmpty) {
-      print('⚠️ [SHOP CTRL] Backend returned empty, preserving ${state.value!.length} shops');
-      return state.value!;
-    }
-
-    // MERGE LOGIC: Combine new results with old results to avoid flickering
-    if (state.hasValue && query.isEmpty) {
-      final existing = state.value!;
-      final Map<String, Shop> merged = {for (var s in existing) s.id: s};
-      for (var s in results) {
-        merged[s.id] = s;
-      }
-      return merged.values.toList();
-    }
 
     return results;
   }
 
   Future<void> refresh() async {
-    print('🔄 [SHOP CTRL] Refreshing shops');
+    debugPrint('🔄 [SHOP CTRL] Refreshing shops');
     ref.invalidateSelf();
     await future;
   }
@@ -86,9 +87,14 @@ class NearbyProductsController extends AsyncNotifier<List<dynamic>> {
   FutureOr<List<dynamic>> build() async {
     final user = ref.watch(authControllerProvider).value;
     final locationAsync = ref.watch(locationServiceProvider);
+    if (locationAsync.isLoading && !state.hasValue) {
+      return [];
+    }
+
     final pos = locationAsync.value;
-    final lat = pos?.latitude ?? 28.6139;
-    final lon = pos?.longitude ?? 77.2090;
+    final lat = pos?.latitude;
+    final lon = pos?.longitude;
+    final radius = ref.watch(nearbyRadiusProvider);
 
     final query = ref.watch(shopSearchQueryProvider);
     final repo = ref.watch(shopRepositoryProvider);
@@ -96,25 +102,11 @@ class NearbyProductsController extends AsyncNotifier<List<dynamic>> {
     final results = await repo.getProducts(
       lat: lat,
       lon: lon,
+      radiusKm: radius,
       userId: user?.userId,
       query: query,
     );
 
-    // GLITCH FIX: Preserve existing products if new fetch is empty
-    if (results.isEmpty && state.hasValue && state.value!.isNotEmpty && query.isEmpty) {
-      return state.value!;
-    }
-
-    // MERGE LOGIC
-    if (state.hasValue && query.isEmpty) {
-      final existing = state.value!;
-      final Map<String, dynamic> merged = {for (var item in existing) item['id'].toString(): item};
-      for (var item in results) {
-        merged[item['id'].toString()] = item;
-      }
-      return merged.values.toList();
-    }
-    
     return results;
   }
 
@@ -132,9 +124,14 @@ class NearbyServicesController extends AsyncNotifier<List<dynamic>> {
   FutureOr<List<dynamic>> build() async {
     final user = ref.watch(authControllerProvider).value;
     final locationAsync = ref.watch(locationServiceProvider);
+    if (locationAsync.isLoading && !state.hasValue) {
+      return [];
+    }
+
     final pos = locationAsync.value;
-    final lat = pos?.latitude ?? 28.6139;
-    final lon = pos?.longitude ?? 77.2090;
+    final lat = pos?.latitude;
+    final lon = pos?.longitude;
+    final radius = ref.watch(nearbyRadiusProvider);
 
     final query = ref.watch(shopSearchQueryProvider);
     final repo = ref.watch(shopRepositoryProvider);
@@ -142,22 +139,10 @@ class NearbyServicesController extends AsyncNotifier<List<dynamic>> {
     final results = await repo.getServices(
       lat: lat,
       lon: lon,
+      radiusKm: radius,
       userId: user?.userId,
       query: query,
     );
-
-    if (results.isEmpty && state.hasValue && state.value!.isNotEmpty && query.isEmpty) {
-      return state.value!;
-    }
-
-    if (state.hasValue && query.isEmpty) {
-      final existing = state.value!;
-      final Map<String, dynamic> merged = {for (var item in existing) item['id'].toString(): item};
-      for (var item in results) {
-        merged[item['id'].toString()] = item;
-      }
-      return merged.values.toList();
-    }
 
     return results;
   }
@@ -176,9 +161,14 @@ class NearbyReelsController extends AsyncNotifier<List<dynamic>> {
   FutureOr<List<dynamic>> build() async {
     final user = ref.watch(authControllerProvider).value;
     final locationAsync = ref.watch(locationServiceProvider);
+    if (locationAsync.isLoading && !state.hasValue) {
+      return [];
+    }
+
     final pos = locationAsync.value;
-    final lat = pos?.latitude ?? 28.6139;
-    final lon = pos?.longitude ?? 77.2090;
+    final lat = pos?.latitude;
+    final lon = pos?.longitude;
+    final radius = ref.watch(nearbyRadiusProvider);
 
     final query = ref.watch(shopSearchQueryProvider);
     final repo = ref.watch(shopRepositoryProvider);
@@ -186,22 +176,10 @@ class NearbyReelsController extends AsyncNotifier<List<dynamic>> {
     final results = await repo.getReels(
       lat: lat,
       lon: lon,
+      radiusKm: radius,
       userId: user?.userId,
       query: query,
     );
-
-    if (results.isEmpty && state.hasValue && state.value!.isNotEmpty && query.isEmpty) {
-      return state.value!;
-    }
-
-    if (state.hasValue && query.isEmpty) {
-      final existing = state.value!;
-      final Map<String, dynamic> merged = {for (var item in existing) item['id'].toString(): item};
-      for (var item in results) {
-        merged[item['id'].toString()] = item;
-      }
-      return merged.values.toList();
-    }
 
     return results;
   }
@@ -390,6 +368,17 @@ class CustomerProfileController extends AsyncNotifier<CustomerProfile?> {
         debugPrint('👤 [PROFILE CTRL] Update successful: ${result.logoUrl}');
         state = AsyncValue.data(result);
         ref.invalidate(shopkeeperDashboardControllerProvider);
+        final user = ref.read(authControllerProvider).value;
+        if (user?.userId != null) {
+          ref.invalidate(resolvedShopProfileProvider(user!.userId!));
+        }
+        final dashboard = ref.read(shopkeeperDashboardControllerProvider).value;
+        final bId = (dashboard?['businessId'] ?? dashboard?['shopId'])?.toString();
+        if (bId != null && bId.isNotEmpty) {
+          ShopRepositoryImpl.invalidateShopCache(bId);
+          ref.invalidate(resolvedShopProfileProvider(bId));
+          ref.invalidate(shopDetailControllerProvider(bId));
+        }
         if (email != null) {
            ref.invalidate(authControllerProvider);
         }
@@ -409,10 +398,18 @@ final shopDetailControllerProvider = AsyncNotifierProvider.family<ShopDetailCont
   (arg) => ShopDetailController(arg),
 );
 
-// 🎯 RESOLVED SHOP PROFILE (Lazily fetch profile images by userId)
+// 🎯 RESOLVED SHOP PROFILE (Lazily fetch profile images by userId or return cached shop assets)
 final resolvedShopProfileProvider = FutureProvider.family<Map<String, String?>, String>((ref, userId) async {
   if (userId.isEmpty || userId == 'null') {
     return {'logoUrl': null, 'bannerUrl': null};
+  }
+  // Check if repository already has cached data for this business / user
+  final cached = ShopRepositoryImpl.getCachedShop(userId);
+  if (cached != null && (cached['logoUrl'] != null || cached['bannerUrl'] != null)) {
+    return {
+      'logoUrl': cached['logoUrl']?.toString(),
+      'bannerUrl': cached['bannerUrl']?.toString(),
+    };
   }
   try {
     final res = await ref.read(dioProvider).get('/api/customer-profiles/user/$userId');
@@ -578,7 +575,14 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
         'openingTime': openingTime,
         'closingTime': closingTime,
       });
+      // ⚡ Modular reactive invalidation across all app screens
       ref.invalidate(shopkeeperDashboardControllerProvider);
+      ref.invalidate(userChannelControllerProvider);
+      ref.invalidate(userBusinessesProvider);
+      ref.invalidate(shopControllerProvider);
+      if (shopId != null && shopId.isNotEmpty) {
+        ref.invalidate(shopDetailControllerProvider(shopId));
+      }
     });
   }
 
@@ -597,7 +601,11 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
 
   Future<void> patchShop({required String shopId, required Map<String, dynamic> details}) async {
     await ref.read(shopRepositoryProvider).patchShop(shopId, details);
+    // ⚡ Modular reactive invalidation across all app screens
     ref.invalidate(shopkeeperDashboardControllerProvider);
+    ref.invalidate(userChannelControllerProvider);
+    ref.invalidate(userBusinessesProvider);
+    ref.invalidate(shopControllerProvider);
     ref.invalidate(shopDetailControllerProvider(shopId));
   }
 
@@ -605,7 +613,11 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       await ref.read(shopRepositoryProvider).updateShopStatus(shopId, status);
+      // ⚡ Modular reactive invalidation across all app screens
       ref.invalidate(shopkeeperDashboardControllerProvider);
+      ref.invalidate(userChannelControllerProvider);
+      ref.invalidate(userBusinessesProvider);
+      ref.invalidate(shopControllerProvider);
       ref.invalidate(shopDetailControllerProvider(shopId));
     });
   }
@@ -615,10 +627,13 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
     state = await AsyncValue.guard(() async {
       if (type == 'PRODUCT') {
         await ref.read(shopRepositoryProvider).deleteProduct(id);
+        ref.invalidate(nearbyProductsControllerProvider);
       } else if (type == 'SERVICE') {
         await ref.read(shopRepositoryProvider).deleteService(id);
+        ref.invalidate(nearbyServicesControllerProvider);
       } else if (type == 'REEL') {
         await ref.read(shopRepositoryProvider).deleteReel(id);
+        ref.invalidate(nearbyReelsControllerProvider);
       }
       ref.invalidate(shopkeeperDashboardControllerProvider);
     });
@@ -628,15 +643,15 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
     state = await AsyncValue.guard(() async {
       if (type == 'PRODUCT') {
         await ref.read(shopRepositoryProvider).updateProduct(id, {'visibility': status});
+        ref.invalidate(nearbyProductsControllerProvider);
       } else if (type == 'SERVICE') {
         await ref.read(shopRepositoryProvider).updateService(id, {'visibility': status});
+        ref.invalidate(nearbyServicesControllerProvider);
       } else if (type == 'REEL') {
         await ref.read(shopRepositoryProvider).updateReel(id, {'visibility': status});
+        ref.invalidate(nearbyReelsControllerProvider);
       }
       ref.invalidate(shopkeeperDashboardControllerProvider);
-      // Also invalidate shop detail if it's currently being viewed.
-      // Note: We don't have the shopId here easily, so we rely on dashboard refresh
-      // or manual refresh by the user. But most item updates happen from the dashboard.
     });
   }
 
@@ -670,6 +685,10 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
         'badges': badges is List ? badges.join(',') : badges?.toString(),
       });
       ref.invalidate(shopkeeperDashboardControllerProvider);
+      ref.invalidate(nearbyProductsControllerProvider);
+      if (shopId != null && shopId.isNotEmpty) {
+        ref.invalidate(shopDetailControllerProvider(shopId));
+      }
     });
   }
 
@@ -705,6 +724,10 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
         'badges': badges is List ? badges.join(',') : badges?.toString(),
       });
       ref.invalidate(shopkeeperDashboardControllerProvider);
+      ref.invalidate(nearbyProductsControllerProvider);
+      if (shopId != null && shopId.isNotEmpty) {
+        ref.invalidate(shopDetailControllerProvider(shopId));
+      }
     });
   }
 
@@ -746,6 +769,10 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
         'longitude': longitude,
       });
       ref.invalidate(shopkeeperDashboardControllerProvider);
+      ref.invalidate(nearbyServicesControllerProvider);
+      if (shopId != null && shopId.isNotEmpty) {
+        ref.invalidate(shopDetailControllerProvider(shopId));
+      }
     });
   }
 
@@ -788,6 +815,10 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
         'longitude': longitude,
       });
       ref.invalidate(shopkeeperDashboardControllerProvider);
+      ref.invalidate(nearbyServicesControllerProvider);
+      if (shopId != null && shopId.isNotEmpty) {
+        ref.invalidate(shopDetailControllerProvider(shopId));
+      }
     });
   }
 
@@ -817,6 +848,10 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
         'longitude': longitude,
       });
       ref.invalidate(shopkeeperDashboardControllerProvider);
+      ref.invalidate(nearbyReelsControllerProvider);
+      if (shopId != null && shopId.isNotEmpty) {
+        ref.invalidate(shopDetailControllerProvider(shopId));
+      }
     });
   }
 
@@ -847,6 +882,10 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
         'longitude': longitude,
       });
       ref.invalidate(shopkeeperDashboardControllerProvider);
+      ref.invalidate(nearbyReelsControllerProvider);
+      if (shopId != null && shopId.isNotEmpty) {
+        ref.invalidate(shopDetailControllerProvider(shopId));
+      }
     });
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:locato/core/utils/navigation_launcher.dart';
 import 'package:locato/features/orders/presentation/controllers/order_controller.dart';
 import 'package:locato/features/orders/domain/entities/order.dart';
 import 'package:locato/features/orders/presentation/pages/live_delivery_tracking_modal.dart';
@@ -113,16 +114,25 @@ class _OrdersList extends ConsumerWidget {
     return ordersAsync.when(
       data: (orders) {
         if (orders.isEmpty) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+          return RefreshIndicator(
+            onRefresh: () => ref.read(provider.notifier).fetchOrders(),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
               children: [
-                Icon(isShopView ? Icons.inventory_2_outlined : Icons.shopping_cart_outlined, size: 64, color: theme.colorScheme.onSurface.withValues(alpha: 0.2)),
-                const SizedBox(height: 16),
-                Text(isShopView 
-                  ? l10n.noOrdersReceived
-                  : l10n.noOrdersYet,
-                  style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
+                SizedBox(height: MediaQuery.of(context).size.height * 0.25),
+                Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(isShopView ? Icons.inventory_2_outlined : Icons.shopping_cart_outlined, size: 64, color: theme.colorScheme.onSurface.withValues(alpha: 0.2)),
+                      const SizedBox(height: 16),
+                      Text(isShopView 
+                        ? l10n.noOrdersReceived
+                        : l10n.noOrdersYet,
+                        style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -214,18 +224,67 @@ class _OrdersList extends ConsumerWidget {
                       ),
                       if (order.deliveryAddress != null) ...[
                         const SizedBox(height: 12),
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.onSurface.withValues(alpha: 0.03),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(Icons.location_on_outlined, size: 14, color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
-                              const SizedBox(width: 8),
-                              Expanded(child: Text(order.deliveryAddress!, style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)))),
-                            ],
+                        InkWell(
+                          onTap: () {
+                            final targetLat = isShopView ? order.customerLat : order.businessLat;
+                            final targetLng = isShopView ? order.customerLng : order.businessLng;
+                            final targetName = isShopView
+                                ? 'Customer Delivery #${order.orderId.length > 6 ? order.orderId.substring(order.orderId.length - 6).toUpperCase() : order.orderId}'
+                                : (order.businessName ?? 'Shop Location');
+                            final targetAddress = isShopView ? order.deliveryAddress : (order.businessAddress ?? order.deliveryAddress);
+
+                            NavigationLauncher.navigateToDestination(
+                              latitude: targetLat ?? 0.0,
+                              longitude: targetLng ?? 0.0,
+                              name: targetName,
+                              address: targetAddress,
+                            );
+                          },
+                          borderRadius: BorderRadius.circular(8),
+                          child: Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.onSurface.withValues(alpha: 0.03),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: Colors.blue.withValues(alpha: 0.2)),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.location_on, size: 16, color: Colors.blue),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        isShopView ? 'Deliver To Customer:' : 'Delivery Address:',
+                                        style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.blue),
+                                      ),
+                                      Text(
+                                        order.deliveryAddress!,
+                                        style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurface.withValues(alpha: 0.8)),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: Colors.blue.shade50,
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: const Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.directions, size: 12, color: Colors.blue),
+                                      SizedBox(width: 2),
+                                      Text('MAPS', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.blue)),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -527,22 +586,21 @@ class _OrdersList extends ConsumerWidget {
 
     return Column(
       children: [
-        // 1. Pay Shop via QR / UPI App Button for Customer
+        // 1. Pay Shop via UPI App (GPay/PhonePe/Paytm) Button for Customer
         if (order.status != 'CANCELLED' && order.status != 'REJECTED') ...[
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              onPressed: () {
-                ShopPaymentQrModal.show(
-                  context,
-                  shopId: order.shopId,
-                  shopName: order.businessName ?? 'Shop',
-                  orderId: order.orderId,
-                  amount: order.subtotal,
-                );
-              },
+              onPressed: () => NavigationLauncher.payOrderViaUpi(
+                context,
+                ref: ref,
+                shopId: order.shopId,
+                shopName: order.businessName ?? 'Shop',
+                orderId: order.orderId,
+                amount: order.subtotal,
+              ),
               icon: const Icon(Icons.flash_on_rounded, size: 18),
-              label: const Text('Pay Shop via QR / UPI App ⚡', style: TextStyle(fontWeight: FontWeight.bold)),
+              label: const Text('Pay Shop via UPI (GPay/PhonePe/Paytm) ⚡', style: TextStyle(fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF1B5E20),
                 foregroundColor: Colors.white,

@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:locato/core/utils/navigation_launcher.dart';
 import 'package:locato/core/router/route_helpers.dart';
 import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
+import 'package:locato/features/shop/domain/models/shop_preview_model.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/cart/presentation/controllers/cart_provider.dart';
@@ -70,6 +72,7 @@ abstract class BaseDiscoveryCard extends ConsumerWidget {
                   right: 4,
                   child: DiscoveryActionMenu(
                     size: 16,
+                    shopId: shopId,
                     isOwner: isOwner,
                     visibility: visibility,
                     latitude: latitude,
@@ -158,6 +161,10 @@ abstract class BaseDiscoveryCard extends ConsumerWidget {
                     shopId: shopId,
                     compact: true,
                     disableTap: true,
+                    overrideDistance: double.tryParse(distance ?? ''),
+                    fallbackLatitude: latitude,
+                    fallbackLongitude: longitude,
+                    fallbackAddress: shopAddress,
                   ),
                 ],
               ),
@@ -257,6 +264,7 @@ class DiscoveryShopCard extends ConsumerWidget {
                   child: DiscoveryActionMenu(
                     color: Colors.white,
                     size: 16,
+                    shopId: id,
                     latitude: (lat is num) ? lat.toDouble() : double.tryParse(lat?.toString() ?? ''),
                     longitude: (lon is num) ? lon.toDouble() : double.tryParse(lon?.toString() ?? ''),
                     shopAddress: address?.toString(),
@@ -296,7 +304,26 @@ class DiscoveryShopCard extends ConsumerWidget {
             const SizedBox(height: 6),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: UniversalShopPreviewCard(shopId: id, compact: true),
+              child: UniversalShopPreviewCard(
+                shopModel: ShopPreviewModel(
+                  shopId: id,
+                  userId: shopkeeperId,
+                  shopName: sName,
+                  logoUrl: logoUrl ?? '',
+                  rating: (shop['rating'] as num?)?.toDouble() ?? 4.5,
+                  followersCount: (shop['followerCount'] ?? shop['followersCount'] as num?)?.toInt() ?? 0,
+                  distance: (shop['distanceKm'] ?? shop['distance'] as num?)?.toDouble() ?? 0.0,
+                  latitude: (lat is num) ? lat.toDouble() : double.tryParse(lat?.toString() ?? ''),
+                  longitude: (lon is num) ? lon.toDouble() : double.tryParse(lon?.toString() ?? ''),
+                  address: address?.toString(),
+                  isOpen: shop['isOpen'] == true,
+                  isVerified: shop['isVerified'] == true,
+                ),
+                compact: true,
+                fallbackLatitude: (lat is num) ? lat.toDouble() : double.tryParse(lat?.toString() ?? ''),
+                fallbackLongitude: (lon is num) ? lon.toDouble() : double.tryParse(lon?.toString() ?? ''),
+                fallbackAddress: address?.toString(),
+              ),
             ),
             const SizedBox(height: 8),
           ],
@@ -333,7 +360,11 @@ class DiscoveryProductCard extends BaseDiscoveryCard {
             product['channel']?['email'] ??
             '')
         .toString();
-    final distance = product['distance']?.toString();
+    final distance = product['distance']?.toString() ?? product['distanceKm']?.toString();
+    final lat = product['latitude'] ?? product['lat'] ?? product['shop']?['latitude'];
+    final lon = product['longitude'] ?? product['lng'] ?? product['shop']?['longitude'];
+    final addr = product['address'] ?? product['shop']?['address'];
+    final sName = product['shopName'] ?? product['shop']?['businessName'] ?? product['shop']?['name'];
 
     final productId = (product['id'] ?? product['productId'] ?? '').toString();
     final cartItems = ref.watch(cartControllerProvider).value ?? [];
@@ -420,6 +451,10 @@ class DiscoveryProductCard extends BaseDiscoveryCard {
       title: product['name']?.toString() ?? product['productName']?.toString(),
       shopId: shopId,
       distance: distance,
+      latitude: (lat is num) ? lat.toDouble() : double.tryParse(lat?.toString() ?? ''),
+      longitude: (lon is num) ? lon.toDouble() : double.tryParse(lon?.toString() ?? ''),
+      shopAddress: addr?.toString(),
+      shopName: sName?.toString(),
       isOwner: isOwner,
       visibility: product['visibility']?.toString().toUpperCase(),
       onEdit: onEdit,
@@ -480,7 +515,11 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
             service['channel']?['email'] ??
             '')
         .toString();
-    final distance = service['distance']?.toString();
+    final distance = service['distance']?.toString() ?? service['distanceKm']?.toString();
+    final lat = service['latitude'] ?? service['lat'] ?? service['shop']?['latitude'];
+    final lon = service['longitude'] ?? service['lng'] ?? service['shop']?['longitude'];
+    final addr = service['address'] ?? service['shop']?['address'];
+    final sName = service['shopName'] ?? service['shop']?['businessName'] ?? service['shop']?['name'];
 
     final serviceId = (service['id'] ?? service['serviceId'] ?? '').toString();
     final cartItems = ref.watch(cartControllerProvider).value ?? [];
@@ -580,6 +619,10 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
       title: service['serviceName'] ?? service['name'] ?? context.l10n.service,
       shopId: shopId,
       distance: distance,
+      latitude: (lat is num) ? lat.toDouble() : double.tryParse(lat?.toString() ?? ''),
+      longitude: (lon is num) ? lon.toDouble() : double.tryParse(lon?.toString() ?? ''),
+      shopAddress: addr?.toString(),
+      shopName: sName?.toString(),
       isOwner: isOwner,
       visibility: service['visibility']?.toString().toUpperCase(),
       onEdit: onEdit,
@@ -641,7 +684,11 @@ class DiscoveryReelCard extends BaseDiscoveryCard {
             reel['channel']?['email'] ??
             '')
         .toString();
-    final distance = reel['distance']?.toString();
+    final distance = reel['distance']?.toString() ?? reel['distanceKm']?.toString();
+    final lat = reel['latitude'] ?? reel['lat'] ?? reel['shop']?['latitude'];
+    final lon = reel['longitude'] ?? reel['lng'] ?? reel['shop']?['longitude'];
+    final addr = reel['address'] ?? reel['shop']?['address'];
+    final sName = reel['shopName'] ?? reel['shop']?['businessName'] ?? reel['shop']?['name'] ?? reel['channel']?['shopName'];
 
     return buildCardFrame(
       context: context,
@@ -664,6 +711,10 @@ class DiscoveryReelCard extends BaseDiscoveryCard {
       title: reel['caption']?.toString() ?? reel['description']?.toString(),
       shopId: shopId,
       distance: distance,
+      latitude: (lat is num) ? lat.toDouble() : double.tryParse(lat?.toString() ?? ''),
+      longitude: (lon is num) ? lon.toDouble() : double.tryParse(lon?.toString() ?? ''),
+      shopAddress: addr?.toString(),
+      shopName: sName?.toString(),
       isOwner: isOwner,
       visibility: reel['visibility']?.toString().toUpperCase(),
       onEdit: onEdit,
@@ -842,6 +893,7 @@ class DiscoveryActionMenu extends ConsumerWidget {
   final VoidCallback? onAddToCart, onDirections, onShare, onChat, onReport, onEdit, onDelete, onToggleVisibility;
   final bool isOwner;
   final String? visibility;
+  final String? shopId;
   final double? latitude;
   final double? longitude;
   final String? shopAddress;
@@ -861,6 +913,7 @@ class DiscoveryActionMenu extends ConsumerWidget {
     this.onToggleVisibility,
     this.isOwner = false,
     this.visibility,
+    this.shopId,
     this.latitude,
     this.longitude,
     this.shopAddress,
@@ -873,26 +926,12 @@ class DiscoveryActionMenu extends ConsumerWidget {
     String? address,
     String? name,
   }) async {
-    Uri uri;
-    if (latitude != null && longitude != null && latitude != 0.0 && longitude != 0.0) {
-      uri = Uri.parse('https://www.google.com/maps/dir/?api=1&destination=$latitude,$longitude');
-    } else if (address != null && address.trim().isNotEmpty) {
-      uri = Uri.parse('https://www.google.com/maps/dir/?api=1&destination=${Uri.encodeComponent(address.trim())}');
-    } else if (name != null && name.trim().isNotEmpty) {
-      uri = Uri.parse('https://www.google.com/maps/dir/?api=1&destination=${Uri.encodeComponent(name.trim())}');
-    } else {
-      uri = Uri.parse('https://www.google.com/maps');
-    }
-
-    try {
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      } else {
-        await launchUrl(uri, mode: LaunchMode.platformDefault);
-      }
-    } catch (_) {
-      await launchUrl(uri, mode: LaunchMode.platformDefault);
-    }
+    await NavigationLauncher.openGoogleMaps(
+      latitude: latitude ?? 0.0,
+      longitude: longitude ?? 0.0,
+      address: address,
+      name: name,
+    );
   }
 
   @override
@@ -928,12 +967,49 @@ class DiscoveryActionMenu extends ConsumerWidget {
           case 'DIRECTION':
             if (onDirections != null) {
               onDirections!.call();
-            } else {
-              openGoogleMapsDirections(
-                latitude: latitude,
-                longitude: longitude,
-                address: shopAddress,
+            } else if (latitude != null && longitude != null && latitude != 0.0 && longitude != 0.0) {
+              NavigationLauncher.navigateToDestination(
+                latitude: latitude!,
+                longitude: longitude!,
                 name: shopName,
+                address: shopAddress,
+              );
+            } else if (shopId != null && shopId!.isNotEmpty) {
+              // Asynchronously fetch shop detail coordinates from repository before launching
+              () async {
+                try {
+                  final detail = await ref.read(shopRepositoryProvider).getShopDetail(shopId!);
+                  final lat = (detail['latitude'] ?? detail['lat'] ?? detail['location']?['latitude'] as num?)?.toDouble() ??
+                      double.tryParse((detail['latitude'] ?? detail['lat'] ?? detail['location']?['latitude'])?.toString() ?? '');
+                  final lon = (detail['longitude'] ?? detail['lng'] ?? detail['location']?['longitude'] as num?)?.toDouble() ??
+                      double.tryParse((detail['longitude'] ?? detail['lng'] ?? detail['location']?['longitude'])?.toString() ?? '');
+                  final addr = (detail['address'] ?? detail['fullAddress'] ?? shopAddress)?.toString();
+                  final name = (detail['shopName'] ?? detail['businessName'] ?? shopName)?.toString();
+                  if (context.mounted) {
+                    NavigationLauncher.navigateToDestination(
+                      latitude: lat ?? 0.0,
+                      longitude: lon ?? 0.0,
+                      name: name,
+                      address: addr,
+                    );
+                  }
+                } catch (_) {
+                  if (context.mounted) {
+                    NavigationLauncher.navigateToDestination(
+                      latitude: latitude ?? 0.0,
+                      longitude: longitude ?? 0.0,
+                      name: shopName,
+                      address: shopAddress,
+                    );
+                  }
+                }
+              }();
+            } else {
+              NavigationLauncher.navigateToDestination(
+                latitude: latitude ?? 0.0,
+                longitude: longitude ?? 0.0,
+                name: shopName,
+                address: shopAddress,
               );
             }
             break;

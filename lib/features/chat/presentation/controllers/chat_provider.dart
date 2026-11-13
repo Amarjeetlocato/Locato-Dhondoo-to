@@ -395,10 +395,15 @@ Future<Map<String, dynamic>> _fetchIdentity(Ref ref, String id) async {
   try {
     // Correct way: Resolve shop details to get the REAL userId of the seller
     final shopDetail = await ref.read(shopRepositoryProvider).getShopDetail(id);
-    if (shopDetail['userId'] != null) {
-      final sellerUserId = shopDetail['userId'].toString();
-      final shopName = shopDetail['shopName'] ?? shopDetail['fullName'];
+    if (shopDetail['userId'] != null || shopDetail['shopName'] != null) {
+      final sellerUserId = shopDetail['userId']?.toString() ?? id;
+      final shopName = shopDetail['shopName'] ?? shopDetail['businessName'] ?? shopDetail['fullName'];
       final logo = shopDetail['logoUrl'] ?? shopDetail['imageUrl'];
+      final phone = shopDetail['phone'] ?? shopDetail['mobileNumber'];
+      final address = shopDetail['address'];
+      final lat = shopDetail['latitude'];
+      final lon = shopDetail['longitude'];
+      final desc = shopDetail['description'] ?? shopDetail['address'];
       
       return {
         'id': sellerUserId,
@@ -406,6 +411,11 @@ Future<Map<String, dynamic>> _fetchIdentity(Ref ref, String id) async {
         'image': logo ?? '',
         'isShop': true,
         'shopId': id,
+        'phone': phone,
+        'address': address,
+        'latitude': lat,
+        'longitude': lon,
+        'description': desc,
       };
     }
   } catch (_) {}
@@ -415,8 +425,14 @@ Future<Map<String, dynamic>> _fetchIdentity(Ref ref, String id) async {
     final list = res.data is List ? res.data : (res.data['data'] ?? []);
     if (list is List && list.isNotEmpty) {
       final shop = list[0];
-      final shopName = shop['shopName'] ?? shop['fullName'];
+      final shopName = shop['shopName'] ?? shop['businessName'] ?? shop['fullName'];
       final username = shop['username'] ?? shop['email']?.toString().split('@')[0];
+      final phone = shop['mobileNumber'] ?? shop['phone'];
+      final address = shop['address'];
+      final lat = shop['latitude'];
+      final lon = shop['longitude'];
+      final desc = shop['description'] ?? shop['address'];
+      final sId = shop['businessId'] ?? shop['shopId'] ?? id;
       
       String displayName = shopName ?? username ?? id;
       if (shopName != null && username != null && shopName.toString().toLowerCase() != username.toString().toLowerCase()) {
@@ -428,6 +444,12 @@ Future<Map<String, dynamic>> _fetchIdentity(Ref ref, String id) async {
         'name': displayName,
         'image': shop['logoUrl'] ?? shop['imageUrl'] ?? '',
         'isShop': true,
+        'shopId': sId,
+        'phone': phone,
+        'address': address,
+        'latitude': lat,
+        'longitude': lon,
+        'description': desc,
       };
     }
   } catch (_) {}
@@ -438,6 +460,8 @@ Future<Map<String, dynamic>> _fetchIdentity(Ref ref, String id) async {
     if (data != null && data is Map) {
       final fullName = data['fullName'] ?? data['username'];
       final username = data['username'] ?? data['email']?.toString().split('@')[0];
+      final phone = data['phoneNumber'] ?? data['mobileNumber'] ?? data['phone'];
+      final address = data['address'];
       
       String displayName = fullName ?? username ?? id;
       if (fullName != null && username != null && fullName.toString().toLowerCase() != username.toString().toLowerCase()) {
@@ -448,6 +472,8 @@ Future<Map<String, dynamic>> _fetchIdentity(Ref ref, String id) async {
         'id': id,
         'name': displayName,
         'image': data['imageUrl'] ?? '',
+        'phone': phone,
+        'address': address,
         'isShop': false,
       };
     }

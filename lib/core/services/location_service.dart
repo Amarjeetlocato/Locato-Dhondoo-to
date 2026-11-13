@@ -17,10 +17,19 @@ class LocationService extends AsyncNotifier<Position?> {
     }
   }
 
+  static const double defaultLat = 28.6139;
+  static const double defaultLng = 77.2090;
+
+  /// Returns true if coordinates match the hardcoded New Delhi fallback
+  static bool isDefaultLocation(double? lat, double? lng) {
+    if (lat == null || lng == null) return false;
+    return (lat - defaultLat).abs() < 0.0001 && (lng - defaultLng).abs() < 0.0001;
+  }
+
   Position _defaultPosition() {
     return Position(
-      longitude: 77.2090,
-      latitude: 28.6139,
+      longitude: defaultLng,
+      latitude: defaultLat,
       timestamp: DateTime.now(),
       accuracy: 100,
       altitude: 0,
@@ -32,13 +41,17 @@ class LocationService extends AsyncNotifier<Position?> {
     );
   }
 
-  Future<Position?> getCurrentLocation() async {
+  Future<Position?> getCurrentLocation({
+    bool fallbackToDefault = true,
+    LocationAccuracy accuracy = LocationAccuracy.high,
+  }) async {
     bool serviceEnabled;
     LocationPermission permission;
 
     try {
       serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
+        if (!fallbackToDefault) return null;
         state = AsyncData(_defaultPosition());
         return _defaultPosition();
       }
@@ -47,20 +60,22 @@ class LocationService extends AsyncNotifier<Position?> {
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
+          if (!fallbackToDefault) return null;
           state = AsyncData(_defaultPosition());
           return _defaultPosition();
         }
       }
       
       if (permission == LocationPermission.deniedForever) {
+        if (!fallbackToDefault) return null;
         state = AsyncData(_defaultPosition());
         return _defaultPosition();
       } 
 
       final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.medium,
-          timeLimit: Duration(seconds: 8),
+        locationSettings: LocationSettings(
+          accuracy: accuracy,
+          timeLimit: const Duration(seconds: 10),
         ),
       );
       state = AsyncData(position);
@@ -71,6 +86,7 @@ class LocationService extends AsyncNotifier<Position?> {
       return position;
     } catch (e) {
       debugPrint('⚠️ [LOCATION SERVICE] Error getting location: $e');
+      if (!fallbackToDefault) return null;
       final def = _defaultPosition();
       state = AsyncData(def);
       return def;

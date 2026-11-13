@@ -8,6 +8,9 @@ class ShopPreviewModel {
   final double rating;
   final int followersCount;
   final double distance;
+  final double? latitude;
+  final double? longitude;
+  final String? address;
   final bool isOpen;
   final bool isVerified;
   final String? verificationVideoUrl;
@@ -20,6 +23,9 @@ class ShopPreviewModel {
     required this.rating,
     required this.followersCount,
     required this.distance,
+    this.latitude,
+    this.longitude,
+    this.address,
     required this.isOpen,
     required this.isVerified,
     this.verificationVideoUrl,
@@ -34,6 +40,9 @@ class ShopPreviewModel {
       rating: shop.rating,
       followersCount: shop.followerCount,
       distance: shop.distanceKm,
+      latitude: shop.latitude,
+      longitude: shop.longitude,
+      address: shop.address,
       isOpen: shop.isOpen,
       isVerified: shop.isVerified,
     );
@@ -76,6 +85,10 @@ class ShopPreviewModel {
   factory ShopPreviewModel.fromJson(Map<String, dynamic> json) {
     final businessId = (json['businessId'] ?? json['shopId'] ?? json['id'] ?? '').toString();
     final businessName = (json['businessName'] ?? json['shopName'] ?? json['name'] ?? 'Business').toString();
+    final lat = json['latitude'] ?? json['lat'] ?? json['location']?['latitude'];
+    final lon = json['longitude'] ?? json['lng'] ?? json['lon'] ?? json['location']?['longitude'];
+    final addr = (json['address'] ?? json['fullAddress'] ?? json['location']?['address'])?.toString();
+
     return ShopPreviewModel(
       shopId: businessId,
       userId: json['userId']?.toString(),
@@ -84,6 +97,9 @@ class ShopPreviewModel {
       rating: _parseNum(json['rating']),
       followersCount: _parseInt(json['followerCount'] ?? json['followersCount']),
       distance: _parseNum(json['distance'] ?? json['distanceKm']),
+      latitude: lat is num ? lat.toDouble() : double.tryParse(lat?.toString() ?? ''),
+      longitude: lon is num ? lon.toDouble() : double.tryParse(lon?.toString() ?? ''),
+      address: addr,
       isOpen: _parseBool(json['isOpen'], json['status'] ?? json['businessStatus']),
       isVerified: json['isVerified'] == true ||
           json['verified'] == true ||

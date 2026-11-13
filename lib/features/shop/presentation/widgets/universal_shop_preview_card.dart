@@ -2,10 +2,13 @@ import '../../../../l10n/app_localizations.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:locato/core/router/route_helpers.dart';
+import 'package:locato/core/services/location_service.dart';
 import 'package:locato/core/widgets/common_circle_avatar.dart';
 import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 import 'package:locato/features/business_verification/presentation/controllers/verification_controller.dart';
+import 'package:locato/core/utils/navigation_launcher.dart';
 import '../../domain/models/shop_preview_model.dart';
 import '../controllers/shop_follow_controller.dart';
 import '../controllers/shop_provider.dart';
@@ -16,6 +19,10 @@ class UniversalShopPreviewCard extends ConsumerWidget {
   final String? shopId;
   final bool compact;
   final bool disableTap;
+  final double? overrideDistance;
+  final double? fallbackLatitude;
+  final double? fallbackLongitude;
+  final String? fallbackAddress;
 
   const UniversalShopPreviewCard({
     super.key,
@@ -24,6 +31,10 @@ class UniversalShopPreviewCard extends ConsumerWidget {
     this.shopId,
     this.compact = false,
     this.disableTap = false,
+    this.overrideDistance,
+    this.fallbackLatitude,
+    this.fallbackLongitude,
+    this.fallbackAddress,
   }) : assert(shopModel != null || businessId != null || shopId != null, 'Either shopModel, businessId or shopId must be provided');
 
   @override
@@ -54,6 +65,23 @@ class UniversalShopPreviewCard extends ConsumerWidget {
       resolvedLogo = ref.watch(resolvedShopProfileProvider(shop.userId!)).value?['logoUrl'];
     } else if (shop.shopId.isNotEmpty) {
       resolvedLogo = ref.watch(resolvedShopProfileProvider(shop.shopId)).value?['logoUrl'];
+    }
+
+    // Dynamic distance calculation
+    double displayDistance = overrideDistance ?? shop.distance;
+    final shopLat = shop.latitude ?? fallbackLatitude;
+    final shopLng = shop.longitude ?? fallbackLongitude;
+
+    if (displayDistance <= 0.0 && shopLat != null && shopLng != null && shopLat != 0.0 && shopLng != 0.0) {
+      final userLocation = ref.watch(locationServiceProvider).value;
+      if (userLocation != null && userLocation.latitude != 0.0 && userLocation.longitude != 0.0) {
+        displayDistance = Geolocator.distanceBetween(
+          userLocation.latitude,
+          userLocation.longitude,
+          shopLat,
+          shopLng,
+        ) / 1000.0;
+      }
     }
 
     final content = Container(
@@ -168,16 +196,18 @@ class UniversalShopPreviewCard extends ConsumerWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.location_on, color: Colors.grey, size: 12),
-                          const SizedBox(width: 2),
-                          Text(
-                            context.l10n.distanceKm(shop.distance.toStringAsFixed(1)),
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: theme.colorScheme.onSurfaceVariant,
+                          if (displayDistance > 0.0) ...[
+                            const Icon(Icons.location_on, color: Colors.grey, size: 12),
+                            const SizedBox(width: 2),
+                            Text(
+                              NavigationLauncher.formatDistance(displayDistance),
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 8),
+                            const SizedBox(width: 8),
+                          ],
                           Container(
                             width: 6,
                             height: 6,
@@ -195,6 +225,20 @@ class UniversalShopPreviewCard extends ConsumerWidget {
                               color: shop.isOpen ? Colors.green : Colors.red,
                             ),
                           ),
+                          if (displayDistance <= 0.0 && ((shop.address != null && shop.address!.isNotEmpty) || (fallbackAddress != null && fallbackAddress!.isNotEmpty))) ...[
+                            const SizedBox(width: 6),
+                            const Icon(Icons.location_on, color: Colors.grey, size: 12),
+                            const SizedBox(width: 2),
+                            Text(
+                              shop.address ?? fallbackAddress!,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -224,13 +268,15 @@ class UniversalShopPreviewCard extends ConsumerWidget {
                               );
                             }
                           ),
-                          const SizedBox(width: 6),
-                          const Icon(Icons.location_on, color: Colors.grey, size: 10),
-                          const SizedBox(width: 2),
-                          Text(
-                            context.l10n.distanceKm(shop.distance.toStringAsFixed(1)),
-                            style: TextStyle(fontSize: 10, color: theme.colorScheme.onSurfaceVariant),
-                          ),
+                          if (displayDistance > 0.0) ...[
+                            const SizedBox(width: 6),
+                            const Icon(Icons.location_on, color: Colors.grey, size: 10),
+                            const SizedBox(width: 2),
+                            Text(
+                              NavigationLauncher.formatDistance(displayDistance),
+                              style: TextStyle(fontSize: 10, color: theme.colorScheme.onSurfaceVariant),
+                            ),
+                          ],
                           const SizedBox(width: 6),
                           Container(
                             width: 6,

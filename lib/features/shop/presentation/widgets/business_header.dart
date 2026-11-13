@@ -4,6 +4,7 @@ import 'package:locato/core/api/api_config.dart';
 import 'package:locato/core/theme/app_theme.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
 import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
+import 'package:locato/core/utils/navigation_launcher.dart';
 
 class BusinessHeader extends StatelessWidget {
   final String name;
@@ -16,6 +17,8 @@ class BusinessHeader extends StatelessWidget {
   final bool showBanner;
   final String? verificationVideoUrl;
   final String? shopId;
+  final double? latitude;
+  final double? longitude;
   final VoidCallback? onLogoTap;
   final VoidCallback? onBannerTap;
   final VoidCallback? onQrTap;
@@ -29,6 +32,8 @@ class BusinessHeader extends StatelessWidget {
     this.slug,
     this.phone,
     this.address,
+    this.latitude,
+    this.longitude,
     this.isVerified = false,
     this.showBanner = true,
     this.verificationVideoUrl,
@@ -152,44 +157,67 @@ class BusinessHeader extends StatelessWidget {
 
                       // Contact Number
                       if (phone != null && phone!.isNotEmpty)
-                        Row(
-                          children: [
-                            const Icon(Icons.phone_outlined, size: 14, color: AppTheme.textSecondaryColor),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
-                                phone!,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppTheme.textSecondaryColor,
+                        InkWell(
+                          onTap: () => NavigationLauncher.makePhoneCall(phone!),
+                          borderRadius: BorderRadius.circular(6),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 2.0),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.phone_outlined, size: 14, color: AppTheme.primaryColor),
+                                const SizedBox(width: 4),
+                                Expanded(
+                                  child: Text(
+                                    phone!,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: AppTheme.textSecondaryColor,
+                                      decoration: TextDecoration.underline,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
                       if (phone != null && phone!.isNotEmpty) const SizedBox(height: 4),
 
                       // Address
                       if (address != null && address!.isNotEmpty)
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Icon(Icons.location_on_outlined, size: 14, color: AppTheme.textSecondaryColor),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
-                                address!,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppTheme.textSecondaryColor,
+                        InkWell(
+                          onTap: () {
+                            NavigationLauncher.navigateToDestination(
+                              latitude: latitude ?? 0.0,
+                              longitude: longitude ?? 0.0,
+                              name: name,
+                              address: address,
+                            );
+                          },
+                          borderRadius: BorderRadius.circular(6),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 2.0),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Icon(Icons.location_on_outlined, size: 14, color: AppTheme.primaryColor),
+                                const SizedBox(width: 4),
+                                Expanded(
+                                  child: Text(
+                                    address!,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: AppTheme.textSecondaryColor,
+                                      decoration: TextDecoration.underline,
+                                    ),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
                     ],
                   ),

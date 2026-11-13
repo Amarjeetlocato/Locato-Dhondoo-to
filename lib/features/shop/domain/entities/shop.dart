@@ -22,6 +22,8 @@ class Shop {
   final int serviceCount;
   final int reelCount;
   final double distanceKm;
+  final double? latitude;
+  final double? longitude;
   final bool isVerified;
   final bool paymentCompleted;
   final bool subscriptionActive;
@@ -61,6 +63,8 @@ class Shop {
     this.serviceCount = 0,
     this.reelCount = 0,
     this.distanceKm = 0.0,
+    this.latitude,
+    this.longitude,
     this.isVerified = false,
     this.paymentCompleted = false,
     this.subscriptionActive = false,
@@ -150,6 +154,10 @@ class Shop {
       serviceCount: (json['serviceCount'] ?? json['totalServices'] ?? 0).toInt(),
       reelCount: (json['reelCount'] ?? json['totalReels'] ?? 0).toInt(),
       distanceKm: (json['distanceKm'] ?? json['distance'] ?? 0.0).toDouble(),
+      latitude: (json['latitude'] ?? json['lat'] ?? json['location']?['latitude'] as num?)?.toDouble() ??
+          double.tryParse((json['latitude'] ?? json['lat'] ?? json['location']?['latitude'])?.toString() ?? ''),
+      longitude: (json['longitude'] ?? json['lng'] ?? json['lon'] ?? json['location']?['longitude'] as num?)?.toDouble() ??
+          double.tryParse((json['longitude'] ?? json['lng'] ?? json['lon'] ?? json['location']?['longitude'])?.toString() ?? ''),
       isVerified: json['isVerified'] == true ||
           json['verified'] == true ||
           json['verificationStatus']?.toString().toUpperCase() == 'VERIFICATION_APPROVED' ||
@@ -208,6 +216,8 @@ class Shop {
       'serviceCount': serviceCount,
       'reelCount': reelCount,
       'distanceKm': distanceKm,
+      'latitude': latitude,
+      'longitude': longitude,
       'isVerified': isVerified,
       'paymentCompleted': paymentCompleted,
       'subscriptionActive': subscriptionActive,
@@ -248,6 +258,8 @@ class Shop {
     int? serviceCount,
     int? reelCount,
     double? distanceKm,
+    double? latitude,
+    double? longitude,
     bool? isVerified,
     bool? paymentCompleted,
     bool? subscriptionActive,
@@ -279,6 +291,8 @@ class Shop {
       serviceCount: serviceCount ?? this.serviceCount,
       reelCount: reelCount ?? this.reelCount,
       distanceKm: distanceKm ?? this.distanceKm,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
       isVerified: isVerified ?? this.isVerified,
       paymentCompleted: paymentCompleted ?? this.paymentCompleted,
       subscriptionActive: subscriptionActive ?? this.subscriptionActive,
@@ -318,6 +332,8 @@ class Shop {
           serviceCount == other.serviceCount &&
           reelCount == other.reelCount &&
           distanceKm == other.distanceKm &&
+          latitude == other.latitude &&
+          longitude == other.longitude &&
           isVerified == other.isVerified &&
           isFollowing == other.isFollowing;
 

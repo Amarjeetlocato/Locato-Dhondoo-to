@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
-import 'package:locato/features/chat/presentation/controllers/chat_provider.dart';
-import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/l10n/app_localizations.dart';
 
@@ -58,11 +56,6 @@ class _ShellPageState extends ConsumerState<ShellPage> {
       index,
       initialLocation: index == widget.navigationShell.currentIndex,
     );
-
-    // Specifically refresh chat conversations whenever the chat tab is clicked
-    if (index == 2) {
-      ref.read(conversationControllerProvider.notifier).refresh();
-    }
   }
 
   Future<void> _refreshExploreFeed() async {

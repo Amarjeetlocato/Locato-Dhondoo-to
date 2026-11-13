@@ -9,6 +9,7 @@ import 'package:locato/features/orders/presentation/controllers/order_controller
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/core/error/error_translator.dart';
 import 'package:locato/core/api/api_client.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:locato/core/services/location_service.dart';
 import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -33,20 +34,27 @@ class _CartPageState extends ConsumerState<CartPage> {
   Future<void> _useCurrentLocation() async {
     setState(() => _isGettingLocation = true);
     try {
-      final pos = await ref.read(locationServiceProvider.notifier).getCurrentLocation();
+      final pos = await ref.read(locationServiceProvider.notifier).getCurrentLocation(
+        fallbackToDefault: false,
+        accuracy: LocationAccuracy.high,
+      );
       if (pos != null) {
         setState(() {
           _selectedLat = pos.latitude;
           _selectedLng = pos.longitude;
-          if (_addressController.text.trim().isEmpty) {
-            _addressController.text = 'GPS: ${pos.latitude.toStringAsFixed(4)}, ${pos.longitude.toStringAsFixed(4)}';
+          if (_addressController.text.trim().isEmpty || _addressController.text.startsWith('GPS:')) {
+            _addressController.text = 'GPS: ${pos.latitude.toStringAsFixed(6)}, ${pos.longitude.toStringAsFixed(6)}';
           }
         });
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('GPS Delivery Location Captured for Uber Rider 📍')),
+            const SnackBar(content: Text('Accurate Delivery Location Captured for Courier/Rider 📍')),
           );
         }
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not detect GPS location. Please turn on Location.')),
+        );
       }
     } catch (_) {
     } finally {
@@ -519,6 +527,19 @@ class _CartPageState extends ConsumerState<CartPage> {
 
     setState(() => _isPlacingOrder = true);
     try {
+      if (isHomeDelivery && (_selectedLat == null || _selectedLng == null)) {
+        try {
+          final pos = await ref.read(locationServiceProvider.notifier).getCurrentLocation(
+            fallbackToDefault: false,
+            accuracy: LocationAccuracy.high,
+          );
+          if (pos != null) {
+            _selectedLat = pos.latitude;
+            _selectedLng = pos.longitude;
+          }
+        } catch (_) {}
+      }
+
       await ref.read(orderActionProvider).placeOrder(
             deliveryAddress: deliveryAddress,
             customerNote: _noteController.text.trim(),

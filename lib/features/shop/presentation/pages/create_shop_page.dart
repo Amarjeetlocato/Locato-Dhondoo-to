@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/core/services/location_service.dart';
@@ -93,17 +94,26 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
   Future<void> _fetchCurrentLocation() async {
     setState(() => _isLoadingLocation = true);
     try {
-      final pos = await ref.read(locationServiceProvider.notifier).getCurrentLocation();
+      final pos = await ref.read(locationServiceProvider.notifier).getCurrentLocation(
+        fallbackToDefault: false,
+        accuracy: LocationAccuracy.high,
+      );
       if (pos != null) {
         setState(() {
           _lat = pos.latitude;
           _lng = pos.longitude;
         });
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not detect high-accuracy GPS. Please ensure Location is enabled.')),
+        );
       }
     } catch (e) {
       debugPrint('Error getting location: $e');
     } finally {
-      setState(() => _isLoadingLocation = false);
+      if (mounted) {
+        setState(() => _isLoadingLocation = false);
+      }
     }
   }
 
@@ -124,10 +134,25 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
       return;
     }
 
+    if (LocationService.isDefaultLocation(_lat, _lng)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please tap the GPS button to detect your physical shop coordinates.')),
+      );
+      return;
+    }
+
     final user = ref.read(authControllerProvider).value;
     if (user == null) return;
 
-    final address = "${_villageController.text}, ${_blockController.text}, ${_districtController.text}";
+    final addressParts = [
+      _villageController.text.trim(),
+      _blockController.text.trim(),
+      _districtController.text.trim(),
+      _stateController.text.trim(),
+      _pincodeController.text.trim(),
+      _countryController.text.trim(),
+    ].where((s) => s.isNotEmpty).toList();
+    final address = addressParts.join(', ');
 
     await ref.read(shopManagementControllerProvider.notifier).updateShopDetails(
       shopId: _shopId,
@@ -346,7 +371,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                       child: _isLoadingLocation
                           ? Text(l10n.fetchingLocation, style: TextStyle(color: theme.colorScheme.onSurface.withOpacity(0.5)))
                           : Text(
-                              _lat != null ? l10n.coordinates(_lat!.toStringAsFixed(4), _lng!.toStringAsFixed(4)) : l10n.locationNotDetected,
+                              _lat != null ? l10n.coordinates(_lat!.toStringAsFixed(6), _lng!.toStringAsFixed(6)) : l10n.locationNotDetected,
                               style: TextStyle(color: theme.colorScheme.onSurface, fontWeight: FontWeight.w500),
                             ),
                     ),

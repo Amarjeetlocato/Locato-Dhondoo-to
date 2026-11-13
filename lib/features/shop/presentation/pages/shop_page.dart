@@ -361,6 +361,8 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
         slug: slug,
         phone: phone,
         address: address,
+        latitude: (data['latitude'] is num) ? (data['latitude'] as num).toDouble() : double.tryParse(data['latitude']?.toString() ?? ''),
+        longitude: (data['longitude'] is num) ? (data['longitude'] as num).toDouble() : double.tryParse(data['longitude']?.toString() ?? ''),
         isVerified: isVerified,
         showBanner: false,
         verificationVideoUrl: verificationVideoUrl,

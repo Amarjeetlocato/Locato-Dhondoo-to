@@ -4,7 +4,7 @@ import 'package:locato/features/shop/data/dto/follow_shop_response.dart';
 import 'package:locato/core/api/page_response.dart';
 
 abstract class ShopRepository {
-  Future<List<Shop>> getNearbyShops({double? lat, double? lon, String? query, String? userId});
+  Future<List<Shop>> getNearbyShops({double? lat, double? lon, double? radiusKm, String? query, String? userId});
   Future<Map<String, dynamic>> getShopkeeperDashboard(String userId, {String? userEmail});
   Future<Map<String, dynamic>> getShopDetail(String shopId, {String? userEmail});
   
@@ -16,9 +16,9 @@ abstract class ShopRepository {
   Future<PageResponse<Map<String, dynamic>>> getPublicReviews(String slug, {int page = 0, int size = 20});
 
   // Content Fetching
-  Future<List<dynamic>> getProducts({double? lat, double? lon, String? category, String? query, String? channelEmail, String? userId});
-  Future<List<dynamic>> getReels({double? lat, double? lon, String? category, String? query, String? channelEmail, String? userId});
-  Future<List<dynamic>> getServices({double? lat, double? lon, String? category, String? query, String? channelEmail, String? userId});
+  Future<List<dynamic>> getProducts({double? lat, double? lon, double? radiusKm, String? category, String? query, String? channelEmail, String? userId});
+  Future<List<dynamic>> getReels({double? lat, double? lon, double? radiusKm, String? category, String? query, String? channelEmail, String? userId});
+  Future<List<dynamic>> getServices({double? lat, double? lon, double? radiusKm, String? category, String? query, String? channelEmail, String? userId});
 
   // Detail Fetching
   Future<bool> checkShopExists(String shopId);
