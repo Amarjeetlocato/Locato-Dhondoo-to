@@ -60,18 +60,21 @@ class ShopDetailsSummaryBar extends ConsumerWidget {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
 
-    // Dynamic distance calculation
-    double displayDistance = distance ?? 0.0;
-    if (displayDistance <= 0.0 && latitude != null && longitude != null && latitude != 0.0 && longitude != 0.0) {
-      final userLocation = ref.watch(locationServiceProvider).value;
-      if (userLocation != null && userLocation.latitude != 0.0 && userLocation.longitude != 0.0) {
-        displayDistance = Geolocator.distanceBetween(
-          userLocation.latitude,
-          userLocation.longitude,
-          latitude!,
-          longitude!,
-        ) / 1000.0;
-      }
+    // Dynamic distance calculation:
+    // Prioritize real-time GPS distance calculation when physical coordinates are available
+    double displayDistance = 0.0;
+    final userLocation = ref.watch(locationServiceProvider).value;
+    if (latitude != null && longitude != null && latitude != 0.0 && longitude != 0.0 &&
+        userLocation != null && userLocation.latitude != 0.0 && userLocation.longitude != 0.0 &&
+        !LocationService.isDefaultLocation(userLocation.latitude, userLocation.longitude)) {
+      displayDistance = Geolocator.distanceBetween(
+        userLocation.latitude,
+        userLocation.longitude,
+        latitude!,
+        longitude!,
+      ) / 1000.0;
+    } else {
+      displayDistance = distance ?? 0.0;
     }
 
     // Dynamic follower count

@@ -63,21 +63,24 @@ class UniversalShopPreviewCard extends ConsumerWidget {
       resolvedLogo = ref.watch(resolvedShopProfileProvider(shop.shopId)).value?['logoUrl'];
     }
 
-    // Dynamic distance calculation
-    double displayDistance = overrideDistance ?? shop.distance;
+    // Dynamic distance calculation:
+    // Prioritize real-time GPS distance calculation when physical coordinates are available
+    double displayDistance = overrideDistance ?? 0.0;
     final shopLat = shop.latitude ?? fallbackLatitude;
     final shopLng = shop.longitude ?? fallbackLongitude;
 
-    if (displayDistance <= 0.0 && shopLat != null && shopLng != null && shopLat != 0.0 && shopLng != 0.0) {
-      final userLocation = ref.watch(locationServiceProvider).value;
-      if (userLocation != null && userLocation.latitude != 0.0 && userLocation.longitude != 0.0) {
-        displayDistance = Geolocator.distanceBetween(
-          userLocation.latitude,
-          userLocation.longitude,
-          shopLat,
-          shopLng,
-        ) / 1000.0;
-      }
+    final userLocation = ref.watch(locationServiceProvider).value;
+    if (shopLat != null && shopLng != null && shopLat != 0.0 && shopLng != 0.0 &&
+        userLocation != null && userLocation.latitude != 0.0 && userLocation.longitude != 0.0 &&
+        !LocationService.isDefaultLocation(userLocation.latitude, userLocation.longitude)) {
+      displayDistance = Geolocator.distanceBetween(
+        userLocation.latitude,
+        userLocation.longitude,
+        shopLat,
+        shopLng,
+      ) / 1000.0;
+    } else if (displayDistance <= 0.0) {
+      displayDistance = shop.distance;
     }
 
     final content = Container(
