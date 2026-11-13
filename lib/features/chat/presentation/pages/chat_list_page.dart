@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:intl/intl.dart';
-import 'package:locato/core/widgets/common_circle_avatar.dart';
+import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 import 'package:locato/features/chat/domain/entities/conversation.dart';
 import 'package:locato/features/chat/presentation/controllers/chat_provider.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
@@ -270,7 +270,12 @@ class _ConversationTile extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           children: [
-            CommonCircleAvatar(displayImage, radius: 28),
+            VerifiedBadgeAvatar(
+              logoUrl: displayImage,
+              radius: 28,
+              shopId: isSelf ? null : convo.otherUserId,
+              shopName: displayName,
+            ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(

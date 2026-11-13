@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:locato/features/orders/domain/entities/order.dart';
 import 'package:locato/features/orders/presentation/controllers/order_controller.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
+import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 import 'package:locato/core/api/api_client.dart';
 
 class OrderReceiptDialog extends ConsumerStatefulWidget {
@@ -485,19 +486,13 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
                 children: [
                   Text('Cell: $shopPhone', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 6),
-                  Container(
-                    width: 54,
-                    height: 54,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.black, width: 2),
-                    ),
-                    child: ClipOval(
-                      child: (shopLogo != null && shopLogo.isNotEmpty)
-                          ? CommonNetworkImage(imageUrl: shopLogo, fit: BoxFit.cover)
-                          : Image.asset('assets/images/default_avatar.png', fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.store, size: 28)),
-                    ),
+                  VerifiedBadgeAvatar(
+                    logoUrl: shopLogo,
+                    radius: 26,
+                    shopId: order.shopId,
+                    shopName: order.businessName,
                   ),
+                  const SizedBox(height: 2),
                   const Text('OWNER LOGO', style: TextStyle(fontSize: 8, fontWeight: FontWeight.bold)),
                 ],
               ),

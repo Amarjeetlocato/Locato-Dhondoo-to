@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/features/chat/presentation/controllers/chat_provider.dart';
-import 'package:locato/core/widgets/common_circle_avatar.dart';
+import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 import 'package:locato/features/social/domain/entities/report.dart';
 import 'package:locato/features/social/presentation/widgets/report_bottom_sheet.dart';
 import 'package:flutter/services.dart';
@@ -68,7 +68,13 @@ class ChatProfilePage extends ConsumerWidget {
                 children: [
                   Hero(
                     tag: 'profile_${profile['id']}',
-                    child: CommonCircleAvatar(displayImage, radius: 60),
+                    child: VerifiedBadgeAvatar(
+                      logoUrl: displayImage,
+                      radius: 60,
+                      shopId: profile['id']?.toString() ?? userId,
+                      shopName: displayName,
+                      isVerified: profile['isVerified'] == true,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   Text(

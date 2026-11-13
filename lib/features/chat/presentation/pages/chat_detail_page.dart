@@ -17,7 +17,7 @@ import 'package:locato/core/media/enums/media_type.dart' as core_media;
 import 'package:locato/core/media/widgets/media_source_bottom_sheet.dart';
 import 'package:locato/core/media/widgets/image_preview_screen.dart';
 import 'package:locato/core/media/widgets/video_preview_screen.dart';
-import 'package:locato/core/widgets/common_circle_avatar.dart';
+import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 import 'package:locato/core/utils/navigation_launcher.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -531,7 +531,12 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
         onTap: () => context.push('/chat/profile/$userId', extra: {'name': name, 'image': image}),
         child: Row(
           children: [
-            CommonCircleAvatar(image, radius: 18),
+            VerifiedBadgeAvatar(
+              logoUrl: image,
+              radius: 18,
+              shopId: isSelf ? null : userId,
+              shopName: name,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

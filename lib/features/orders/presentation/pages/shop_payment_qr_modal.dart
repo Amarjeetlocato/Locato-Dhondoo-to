@@ -12,7 +12,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/theme/app_theme.dart';
-import 'package:locato/core/widgets/common_circle_avatar.dart';
+import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
 import 'package:locato/features/shop/data/repositories/shop_repository_impl.dart';
 
@@ -388,8 +388,13 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            // Shop Logo & Name
-                            CommonCircleAvatar(_resolvedLogo, radius: 32),
+                            // Shop Logo & Name with Verified Badge
+                            VerifiedBadgeAvatar(
+                              logoUrl: _resolvedLogo,
+                              radius: 32,
+                              shopId: widget.shopId,
+                              shopName: widget.shopName,
+                            ),
                             const SizedBox(height: 10),
                             Text(
                               widget.shopName,

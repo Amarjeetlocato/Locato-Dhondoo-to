@@ -314,32 +314,26 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
     
     final currentUserId = ref.watch(authControllerProvider).value?.userId ?? '';
 
-    Color statusColor;
     String statusText;
 
     switch (status) {
       case 'OPEN':
       case 'AUTO':
       case 'ACTIVE':
-        statusColor = Colors.green;
         statusText = status == 'OPEN' ? l10n.open : (status == 'ACTIVE' ? l10n.active : l10n.autoMode);
         break;
       case 'CLOSED':
       case 'TEMPORARILY_CLOSED':
       case 'INACTIVE':
-        statusColor = Colors.red;
         statusText = status == 'INACTIVE' ? l10n.inactive : l10n.closed;
         break;
       case 'SUSPENDED':
-        statusColor = Colors.red[900]!;
         statusText = l10n.suspended;
         break;
       case 'UNDER_REVIEW':
-        statusColor = Colors.amber[700]!;
         statusText = l10n.underReview;
         break;
       default:
-        statusColor = Colors.grey;
         statusText = StatusTranslator.translate(context, status);
     }
 
@@ -397,74 +391,17 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 8),
-            Row(
-              children: [
-                if (shopId.isNotEmpty)
-                  Expanded(
-                    child: FollowersCounter(shopId: shopId),
-                  ),
-                const SizedBox(width: 12),
-                if (isOwner)
-                  Material(
-                    color: status == 'OPEN'
-                        ? Colors.red.withValues(alpha: 0.1)
-                        : Colors.green.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(20),
-                    child: InkWell(
-                      onTap: () {
-                        if (!ModularLogic.validateShopOwnership(context, ref)) return;
-                        final newStatus = status == 'OPEN' ? 'CLOSED' : 'OPEN';
-                        ref.read(shopManagementControllerProvider.notifier).updateShopStatus(shopId, newStatus);
-                      },
-                      borderRadius: BorderRadius.circular(20),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: status == 'OPEN' ? Colors.red : Colors.green,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              status == 'OPEN' ? Icons.do_not_disturb_on_outlined : Icons.check_circle_outline,
-                              size: 14,
-                              color: status == 'OPEN' ? Colors.red : Colors.green,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              status == 'OPEN' ? 'Close Shop' : 'Open Shop',
-                              style: TextStyle(
-                                color: status == 'OPEN' ? Colors.red : Colors.green,
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  )
-                else
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: statusColor.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: statusColor.withValues(alpha: 0.5)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(width: 8, height: 8, decoration: BoxDecoration(shape: BoxShape.circle, color: statusColor)),
-                        const SizedBox(width: 6),
-                        Text(statusText, style: TextStyle(color: statusColor, fontSize: 10, fontWeight: FontWeight.bold)),
-                      ],
-                    ),
-                  ),
-              ],
+            ShopDetailsSummaryBar(
+              shopId: shopId,
+              rating: (data['rating'] as num?)?.toDouble() ?? 4.5,
+              followersCount: (data['followerCount'] ?? data['followersCount'] as num?)?.toInt() ?? 0,
+              latitude: (data['latitude'] is num) ? (data['latitude'] as num).toDouble() : double.tryParse(data['latitude']?.toString() ?? ''),
+              longitude: (data['longitude'] is num) ? (data['longitude'] as num).toDouble() : double.tryParse(data['longitude']?.toString() ?? ''),
+              address: address,
+              isOpen: status == 'OPEN',
+              statusText: statusText,
+              isOwner: isOwner,
+              compact: false,
             ),
             if (!isOwner) ...[
               const SizedBox(height: 12),

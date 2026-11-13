@@ -8,7 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:locato/core/api/api_config.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
-import 'package:locato/core/widgets/common_circle_avatar.dart';
+import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 
 class ProfileQrPage extends StatefulWidget {
   final String name;
@@ -149,7 +149,12 @@ class _ProfileQrPageState extends State<ProfileQrPage> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      CommonCircleAvatar(widget.logoUrl, radius: 32),
+                      VerifiedBadgeAvatar(
+                        logoUrl: widget.logoUrl,
+                        radius: 32,
+                        shopId: widget.shopId,
+                        shopName: widget.name,
+                      ),
                       const SizedBox(height: 12),
                       Text(
                         widget.name,

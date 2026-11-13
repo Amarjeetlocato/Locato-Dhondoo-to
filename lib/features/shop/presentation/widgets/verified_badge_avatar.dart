@@ -3,30 +3,39 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/widgets/common_circle_avatar.dart';
 import 'package:locato/features/business_verification/presentation/controllers/verification_controller.dart';
+import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:video_player/video_player.dart';
 
 class VerifiedBadgeAvatar extends ConsumerWidget {
   final String? logoUrl;
   final double radius;
-  final bool isVerified;
+  final bool? isVerified;
   final String? verificationVideoUrl;
   final String? shopName;
   final VoidCallback? onLogoTap;
   final String? shopId;
+  final bool showBadge;
 
   const VerifiedBadgeAvatar({
     super.key,
-    required this.logoUrl,
+    this.logoUrl,
     this.radius = 40.0,
-    this.isVerified = false,
+    this.isVerified,
     this.verificationVideoUrl,
     this.shopName,
     this.onLogoTap,
     this.shopId,
+    this.showBadge = true,
   });
 
-  Future<void> _showVerificationVideoDialog(BuildContext context, WidgetRef ref) async {
-    String? resolvedVideoUrl = verificationVideoUrl;
+  Future<void> _showVerificationVideoDialog(
+    BuildContext context,
+    WidgetRef ref,
+    String? videoUrl,
+    String name,
+    bool verified,
+  ) async {
+    String? resolvedVideoUrl = videoUrl;
 
     if ((resolvedVideoUrl == null || resolvedVideoUrl.trim().isEmpty) && shopId != null && shopId!.isNotEmpty) {
       try {
@@ -42,7 +51,7 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              isVerified
+              verified
                   ? 'Official Verified Merchant ✓'
                   : 'Business Verification Pending',
             ),
@@ -57,7 +66,7 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
         context: context,
         builder: (dialogContext) => VerificationVideoModal(
           videoUrl: resolvedVideoUrl!,
-          shopName: shopName ?? 'Verified Business',
+          shopName: name,
         ),
       );
     }
@@ -65,21 +74,58 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    bool verified = isVerified ?? false;
+    String? resolvedVideo = verificationVideoUrl;
+    String? resolvedLogo = logoUrl;
+    String resolvedName = shopName ?? 'Verified Business';
+
+    if (shopId != null && shopId!.isNotEmpty) {
+      if (isVerified == null || !verified) {
+        final shopAsync = ref.watch(shopDetailControllerProvider(shopId!));
+        if (shopAsync.hasValue && shopAsync.value != null) {
+          final data = shopAsync.value!;
+          if (data['isVerified'] == true ||
+              data['verified'] == true ||
+              data['verificationStatus']?.toString().toUpperCase() == 'VERIFICATION_APPROVED' ||
+              data['verificationStatus']?.toString().toUpperCase() == 'APPROVED') {
+            verified = true;
+          }
+          resolvedVideo ??= data['verificationVideoUrl']?.toString();
+          if (resolvedLogo == null || resolvedLogo.isEmpty) {
+            resolvedLogo = data['logoUrl']?.toString() ?? data['imageUrl']?.toString();
+          }
+          if (shopName == null || shopName!.isEmpty) {
+            resolvedName = (data['shopName'] ?? data['name'] ?? 'Verified Business').toString();
+          }
+        }
+      }
+
+      if (resolvedLogo == null || resolvedLogo.isEmpty) {
+        final profileAsync = ref.watch(resolvedShopProfileProvider(shopId!));
+        if (profileAsync.hasValue && profileAsync.value != null) {
+          resolvedLogo = profileAsync.value?['logoUrl']?.toString();
+        }
+      }
+    }
+
+    final badgeSize = (radius * 0.55).clamp(11.0, 26.0);
+    final badgeOffset = radius < 20 ? -1.0 : -2.0;
+
     return Stack(
       clipBehavior: Clip.none,
       children: [
         GestureDetector(
           onTap: onLogoTap,
-          child: CommonCircleAvatar(logoUrl, radius: radius),
+          child: CommonCircleAvatar(resolvedLogo, radius: radius),
         ),
-        if (isVerified)
+        if (showBadge && verified)
           Positioned(
-            right: -2,
-            bottom: -2,
+            right: badgeOffset,
+            bottom: badgeOffset,
             child: GestureDetector(
-              onTap: () => _showVerificationVideoDialog(context, ref),
+              onTap: () => _showVerificationVideoDialog(context, ref, resolvedVideo, resolvedName, verified),
               child: Container(
-                padding: const EdgeInsets.all(2),
+                padding: EdgeInsets.all((radius * 0.05).clamp(1.5, 3.0)),
                 decoration: const BoxDecoration(
                   color: Colors.white,
                   shape: BoxShape.circle,
@@ -94,7 +140,7 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
                 child: Icon(
                   Icons.verified,
                   color: Colors.blue.shade700,
-                  size: radius * 0.55,
+                  size: badgeSize,
                 ),
               ),
             ),
