@@ -31,7 +31,7 @@ class UniversalShopPreviewCard extends ConsumerWidget {
     this.fallbackLatitude,
     this.fallbackLongitude,
     this.fallbackAddress,
-  }) : assert(shopModel != null || businessId != null || shopId != null, 'Either shopModel, businessId or shopId must be provided');
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -39,7 +39,11 @@ class UniversalShopPreviewCard extends ConsumerWidget {
       return _buildCard(context, ref, shopModel!);
     }
 
-    final targetId = businessId ?? shopId!;
+    final targetId = businessId ?? shopId;
+    if (targetId == null || targetId.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
     final shopAsync = ref.watch(shopDetailControllerProvider(targetId));
 
     return shopAsync.when(
@@ -64,13 +68,16 @@ class UniversalShopPreviewCard extends ConsumerWidget {
     }
 
     // Dynamic distance calculation:
-    // Prioritize real-time GPS distance calculation when physical coordinates are available
-    double displayDistance = overrideDistance ?? 0.0;
+    // Prioritize real-time GPS distance calculation when physical coordinates are available.
+    // If user is at or very near the shop (< 10 m), distance will be 0.0 km and formatted as '< 10 m'.
     final shopLat = shop.latitude ?? fallbackLatitude;
     final shopLng = shop.longitude ?? fallbackLongitude;
-
     final userLocation = ref.watch(locationServiceProvider).value;
-    if (shopLat != null && shopLng != null && shopLat != 0.0 && shopLng != 0.0 &&
+
+    double? displayDistance;
+    if (overrideDistance != null && overrideDistance! >= 0.0) {
+      displayDistance = overrideDistance;
+    } else if (shopLat != null && shopLng != null && shopLat != 0.0 && shopLng != 0.0 &&
         userLocation != null && userLocation.latitude != 0.0 && userLocation.longitude != 0.0 &&
         !LocationService.isDefaultLocation(userLocation.latitude, userLocation.longitude)) {
       displayDistance = Geolocator.distanceBetween(
@@ -79,7 +86,7 @@ class UniversalShopPreviewCard extends ConsumerWidget {
         shopLat,
         shopLng,
       ) / 1000.0;
-    } else if (displayDistance <= 0.0) {
+    } else if (shop.distance >= 0.0) {
       displayDistance = shop.distance;
     }
 
@@ -102,6 +109,7 @@ class UniversalShopPreviewCard extends ConsumerWidget {
             verificationVideoUrl: shop.verificationVideoUrl,
             shopName: shop.shopName,
             shopId: shop.shopId,
+            showBadge: false,
           ),
             const SizedBox(width: 8),
             Expanded(

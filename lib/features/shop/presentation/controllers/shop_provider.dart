@@ -285,36 +285,29 @@ class ShopkeeperDashboardController extends AsyncNotifier<Map<String, dynamic>> 
       } catch (_) {}
     }
     
-    // Attempt to fetch verification detail for verified badge & video
+    // ⚡ Cached live business access state & on-demand verification details
     final bId = dashboard['shopId'] ?? dashboard['businessId'] ?? selectedId;
     if (bId != null && bId.toString().isNotEmpty) {
       try {
-        final verif = await ref.read(verificationRepositoryProvider).getVerification(bId.toString());
-        if (verif != null) {
-          dashboard['isVerified'] = verif.isApproved;
-          dashboard['verificationVideoUrl'] = verif.verificationVideoUrl;
-          dashboard['verificationStatus'] = verif.verificationStatus;
-        }
-      } catch (_) {}
-
-      // Fetch live business access state (subscriptionActive & verified) from shop-service
-      try {
-        final accessRes = await ref.read(dioProvider).get(
-          '/internal/businesses/$bId/access-state',
-          options: Options(validateStatus: (status) => status != null && status < 500),
-        );
-        if (accessRes.statusCode != 404 && accessRes.data != null) {
-          final Map<String, dynamic> accessData = Map<String, dynamic>.from(accessRes.data as Map);
-          dashboard['subscriptionActive'] = accessData['subscriptionActive'] == true;
-          dashboard['paymentCompleted'] = accessData['paymentCompleted'] == true;
-          dashboard['verified'] = accessData['verified'] == true;
-          if (accessData['verified'] == true) {
-            dashboard['isVerified'] = true;
-          }
-          debugPrint('📊 [DASHBOARD] Access State for $bId: verified=${dashboard['isVerified']}, subscriptionActive=${dashboard['subscriptionActive']}');
+        final accessData = await ref.read(shopRepositoryProvider).getBusinessAccessState(bId.toString());
+        dashboard['subscriptionActive'] = accessData['subscriptionActive'] == true;
+        dashboard['paymentCompleted'] = accessData['paymentCompleted'] == true;
+        dashboard['verified'] = accessData['verified'] == true;
+        if (accessData['verified'] == true) {
+          dashboard['isVerified'] = true;
         }
       } catch (e) {
         debugPrint('⚠️ [DASHBOARD] Could not fetch access state for $bId: $e');
+      }
+
+      if (dashboard['isVerified'] == true) {
+        try {
+          final verif = await ref.read(verificationRepositoryProvider).getVerification(bId.toString());
+          if (verif != null) {
+            dashboard['verificationVideoUrl'] = verif.verificationVideoUrl;
+            dashboard['verificationStatus'] = verif.verificationStatus;
+          }
+        } catch (_) {}
       }
     }
 
@@ -434,16 +427,12 @@ class ShopDetailController extends AsyncNotifier<Map<String, dynamic>> {
     final user = ref.read(authControllerProvider).value;
     final details = await ref.watch(shopRepositoryProvider).getShopDetail(arg, userEmail: user?.email);
 
-    final sId = details['shopId'] ?? details['businessId'] ?? arg;
-    if (sId.isNotEmpty) {
-      try {
-        final verif = await ref.read(verificationRepositoryProvider).getVerification(sId.toString());
-        if (verif != null) {
-          details['isVerified'] = verif.isApproved;
-          details['verificationVideoUrl'] = verif.verificationVideoUrl;
-          details['verificationStatus'] = verif.verificationStatus;
-        }
-      } catch (_) {}
+    final sId = (details['shopId'] ?? details['businessId'] ?? arg).toString();
+    if (sId.isNotEmpty && details['isVerified'] != true) {
+      final access = await ref.read(shopRepositoryProvider).getBusinessAccessState(sId);
+      if (access['verified'] == true) {
+        details['isVerified'] = true;
+      }
     }
 
     return details;

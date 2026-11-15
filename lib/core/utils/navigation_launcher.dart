@@ -10,9 +10,9 @@ class NavigationLauncher {
   NavigationLauncher._();
 
   /// Formats distance with meter-level precision for < 1km and kilometer precision for >= 1km
-  /// Example: 0.05 km -> "50 m", 0.12 km -> "120 m", 1.24 km -> "1.2 km"
+  /// Example: 0.0 km -> "< 10 m", 0.05 km -> "50 m", 0.12 km -> "120 m", 1.24 km -> "1.2 km"
   static String formatDistance(double? distanceInKm) {
-    if (distanceInKm == null || distanceInKm <= 0.0) return '';
+    if (distanceInKm == null || distanceInKm < 0.0) return '';
     if (distanceInKm < 1.0) {
       final meters = (distanceInKm * 1000).round();
       if (meters < 10) return '< 10 m';

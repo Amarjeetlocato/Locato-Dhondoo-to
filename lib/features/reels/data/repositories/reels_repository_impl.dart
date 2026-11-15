@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import 'package:locato/features/reels/domain/entities/reel.dart';
 import 'package:locato/features/reels/domain/repositories/reels_repository.dart';
@@ -18,9 +19,15 @@ class ReelsRepositoryImpl implements ReelsRepository {
     String? userId,
   }) async {
     try {
-      final response = await _dio.get('/api/nearby/reels', queryParameters: {
+      final hasCoords = lat != null && lon != null;
+      final url = hasCoords ? '/api/nearby/reels' : '/api/reels';
+      final response = await _dio.get(url, queryParameters: {
         if (userId != null) 'userId': userId,
-        'radiusKm': 10,
+        if (hasCoords) ...{
+          'latitude': lat,
+          'longitude': lon,
+          'radiusKm': 10,
+        },
         'limit': size,
       });
       
@@ -32,7 +39,7 @@ class ReelsRepositoryImpl implements ReelsRepository {
         return Reel.fromJson(json as Map<String, dynamic>);
       }).toList();
     } catch (e) {
-      print('❌ Error fetching reels: $e');
+      debugPrint('❌ Error fetching reels: $e');
       rethrow;
     }
   }

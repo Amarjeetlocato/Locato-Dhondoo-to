@@ -58,5 +58,8 @@ abstract class ShopRepository {
   // Customer Profile
   Future<CustomerProfile?> updateCustomerProfile(String customerId, CustomerProfile profile);
 
+  // Access State (Cached)
+  Future<Map<String, dynamic>> getBusinessAccessState(String businessId);
+
   void clearCache();
 }

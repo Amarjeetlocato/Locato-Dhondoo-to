@@ -78,7 +78,8 @@ bool _isPublicGetRequest(String method, String path) {
       path.contains('/api/services') ||
       path.contains('/api/reels') ||
       path.contains('/api/businesses') ||
-      path.contains('/api/shops');
+      path.contains('/api/shops') ||
+      path.contains('/api/reviews');
 }
 
 void _addInterceptors(Dio dio, dynamic ref) {

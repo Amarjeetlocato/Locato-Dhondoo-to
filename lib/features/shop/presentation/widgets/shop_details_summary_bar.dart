@@ -29,7 +29,7 @@ class ShopDetailsSummaryBar extends ConsumerWidget {
   const ShopDetailsSummaryBar({
     super.key,
     required this.shopId,
-    this.rating = 4.5,
+    this.rating = 0.0,
     this.followersCount = 0,
     this.distance,
     this.latitude,
@@ -61,8 +61,10 @@ class ShopDetailsSummaryBar extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     // Dynamic distance calculation:
-    // Prioritize real-time GPS distance calculation when physical coordinates are available
-    double displayDistance = 0.0;
+    // Prioritize real-time GPS distance calculation when physical coordinates are available.
+    // If coordinates are identical or < 10m away, display '< 10 m'.
+    // Do NOT show distance if distance is null or invalid.
+    double? displayDistance;
     final userLocation = ref.watch(locationServiceProvider).value;
     if (latitude != null && longitude != null && latitude != 0.0 && longitude != 0.0 &&
         userLocation != null && userLocation.latitude != 0.0 && userLocation.longitude != 0.0 &&
@@ -73,8 +75,8 @@ class ShopDetailsSummaryBar extends ConsumerWidget {
         latitude!,
         longitude!,
       ) / 1000.0;
-    } else {
-      displayDistance = distance ?? 0.0;
+    } else if (distance != null && distance! >= 0.0) {
+      displayDistance = distance;
     }
 
     // Dynamic follower count
@@ -123,8 +125,8 @@ class ShopDetailsSummaryBar extends ConsumerWidget {
               const SizedBox(width: 8),
             ],
 
-            // 3. Distance
-            if (showDistance && displayDistance > 0.0) ...[
+            // 3. Distance (Supports < 10 m when distance is 0.0 km)
+            if (showDistance && displayDistance != null && displayDistance >= 0.0) ...[
               Icon(Icons.location_on_outlined, color: theme.colorScheme.onSurfaceVariant, size: 13),
               const SizedBox(width: 2),
               Text(
@@ -221,8 +223,8 @@ class ShopDetailsSummaryBar extends ConsumerWidget {
             ),
           ),
 
-        // 3. Distance Pill
-        if (showDistance && displayDistance > 0.0)
+        // 3. Distance Pill (Supports < 10 m when distance is 0.0 km)
+        if (showDistance && displayDistance != null && displayDistance >= 0.0)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
@@ -294,30 +296,32 @@ class ShopDetailsSummaryBar extends ConsumerWidget {
             )
           else
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
                 color: (isOpen ? Colors.green : Colors.red).withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: (isOpen ? Colors.green : Colors.red).withValues(alpha: 0.3)),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: (isOpen ? Colors.green : Colors.red).withValues(alpha: 0.3),
+                ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    width: 7,
-                    height: 7,
+                    width: 6,
+                    height: 6,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: isOpen ? Colors.green : Colors.red,
                     ),
                   ),
-                  const SizedBox(width: 5),
+                  const SizedBox(width: 4),
                   Text(
-                    statusText ?? (isOpen ? (l10n?.open ?? 'OPEN') : (l10n?.closed ?? 'CLOSED')),
+                    statusText ?? (isOpen ? (l10n?.open ?? 'Open') : (l10n?.closed ?? 'Closed')),
                     style: TextStyle(
-                      color: isOpen ? Colors.green : Colors.red,
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
+                      color: isOpen ? Colors.green : Colors.red,
                     ),
                   ),
                 ],
