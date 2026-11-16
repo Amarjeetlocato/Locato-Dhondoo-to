@@ -126,7 +126,6 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
         'upiId2': _upiId2Controller.text.trim(),
         'paymentQrCode1Url': _qrCodes.isNotEmpty ? _qrCodes[0] : '',
         'paymentQrCode2Url': _qrCodes.length > 1 ? _qrCodes[1] : '',
-        'paymentQrCodes': _qrCodes,
         'paymentNotes': notes,
       };
 

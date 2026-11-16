@@ -42,100 +42,52 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
     super.dispose();
   }
 
-  Future<void> _checkLiveVerificationStatusAndNavigate(
+  void _navigateToVerification(
     BuildContext context,
     String businessId,
     String businessName,
-  ) async {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => const Center(
-        child: Card(
-          child: Padding(
-            padding: EdgeInsets.all(24.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CircularProgressIndicator(),
-                SizedBox(height: 16),
-                Text(
-                  'Checking live verification status... 🔍',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+    Map<String, dynamic> data,
+  ) {
+    final isVerified = data['isVerified'] == true ||
+        data['verified'] == true ||
+        data['verificationStatus']?.toString().toUpperCase() == 'VERIFICATION_APPROVED' ||
+        data['verificationStatus']?.toString().toUpperCase() == 'APPROVED';
 
-    try {
-      final dashboard = ref.read(shopkeeperDashboardControllerProvider).value ?? {};
-      final verifRepo = ref.read(verificationRepositoryProvider);
-      final verif = await verifRepo.getVerification(businessId);
+    final statusStr = (data['verificationStatus'] ?? '').toString().toUpperCase();
 
-      if (context.mounted) {
-        Navigator.pop(context);
-      }
+    final isPaymentDone = statusStr.isNotEmpty &&
+        statusStr != 'NOT_STARTED' &&
+        statusStr != 'VERIFICATION_STARTED' &&
+        statusStr != 'PAYMENT_INITIATED';
 
-      final isVerifiedNow = dashboard['isVerified'] == true ||
-          dashboard['verified'] == true ||
-          (verif != null && verif.isApproved);
+    if (isVerified) {
+      context.pushNamed(
+        AppRoutes.verificationDashboard,
+        extra: {
+          'businessId': businessId,
+          'businessName': businessName,
+        },
+      );
+      return;
+    }
 
-      final statusStr = (verif?.verificationStatus ?? dashboard['verificationStatus'] ?? '')
-          .toString()
-          .toUpperCase();
-
-      final isPaymentDone = statusStr.isNotEmpty &&
-          statusStr != 'NOT_STARTED' &&
-          statusStr != 'VERIFICATION_STARTED' &&
-          statusStr != 'PAYMENT_INITIATED';
-
-      final hasDocsOrVideo = (verif != null &&
-          ((verif.verificationVideoUrl != null && verif.verificationVideoUrl!.isNotEmpty) ||
-           (verif.verificationStatus != 'NOT_STARTED')));
-
-      if (!context.mounted) return;
-
-      if (isVerifiedNow) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Your business is officially VERIFIED! ✓'),
-            backgroundColor: AppTheme.successColor,
-          ),
-        );
-        return;
-      }
-
-      if (isPaymentDone || hasDocsOrVideo) {
-        context.pushNamed(
-          AppRoutes.verificationDashboard,
-          extra: {
-            'businessId': businessId,
-            'businessName': businessName,
-          },
-        );
-      } else {
-        context.pushNamed(
-          AppRoutes.verifyBusiness,
-          extra: {
-            'businessId': businessId,
-            'businessName': businessName,
-            'dashboard': dashboard,
-          },
-        );
-      }
-    } catch (e) {
-      if (context.mounted) {
-        Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error checking live status: $e'),
-            backgroundColor: AppTheme.errorColor,
-          ),
-        );
-      }
+    if (isPaymentDone) {
+      context.pushNamed(
+        AppRoutes.verificationDashboard,
+        extra: {
+          'businessId': businessId,
+          'businessName': businessName,
+        },
+      );
+    } else {
+      context.pushNamed(
+        AppRoutes.verifyBusiness,
+        extra: {
+          'businessId': businessId,
+          'businessName': businessName,
+          'dashboard': data,
+        },
+      );
     }
   }
 
@@ -635,7 +587,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                         // Verification Status Badge (Clickable)
                         Expanded(
                           child: InkWell(
-                            onTap: () => _checkLiveVerificationStatusAndNavigate(context, businessId, businessName),
+                            onTap: () => _navigateToVerification(context, businessId, businessName, data),
                             borderRadius: BorderRadius.circular(10),
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -844,6 +796,15 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                           return const [];
                         }
 
+                        List<String> resolvedQrs = [];
+                        final qr1 = (data['paymentQrCode1Url'] ?? data['payment_qr_code1_url'] ?? '').toString().trim();
+                        final qr2 = (data['paymentQrCode2Url'] ?? data['payment_qr_code2_url'] ?? '').toString().trim();
+                        if (qr1.isNotEmpty && qr1 != 'null') resolvedQrs.add(qr1);
+                        if (qr2.isNotEmpty && qr2 != 'null') resolvedQrs.add(qr2);
+                        if (resolvedQrs.isEmpty) {
+                          resolvedQrs = parseQr(data['paymentQrCodes'] ?? data['payment_qr_codes']);
+                        }
+
                         Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -851,7 +812,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                               businessId: businessId,
                               initialUpiId: (data['upiId'] ?? data['upi_id'] ?? '').toString(),
                               initialUpiId2: (data['upiId2'] ?? data['upi_id_2'] ?? '').toString(),
-                              initialQrCodes: parseQr(data['paymentQrCodes'] ?? data['payment_qr_codes']),
+                              initialQrCodes: resolvedQrs,
                               initialNotes: (data['paymentNotes'] ?? data['payment_notes'] ?? '').toString(),
                             ),
                           ),
