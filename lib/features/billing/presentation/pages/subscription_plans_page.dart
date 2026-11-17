@@ -340,10 +340,30 @@ class _SubscriptionPlansModalState extends ConsumerState<SubscriptionPlansModal>
                         child: ElevatedButton.icon(
                           onPressed: () {
                             Navigator.pop(context);
-                            context.push(
-                              '${AppRoutes.account}/${AppRoutes.verificationDashboard}',
-                              extra: widget.dashboard,
-                            );
+                            final verifStatus = (widget.dashboard['verificationStatus'] ?? '').toString().toUpperCase();
+                            final isPaymentCompleted = verifStatus.isNotEmpty &&
+                                verifStatus != 'NOT_STARTED' &&
+                                verifStatus != 'VERIFICATION_STARTED' &&
+                                verifStatus != 'PAYMENT_INITIATED';
+
+                            if (isPaymentCompleted) {
+                              context.pushNamed(
+                                AppRoutes.verificationDashboard,
+                                extra: {
+                                  'businessId': _businessId,
+                                  'businessName': _businessName,
+                                },
+                              );
+                            } else {
+                              context.pushNamed(
+                                AppRoutes.verifyBusiness,
+                                extra: {
+                                  'businessId': _businessId,
+                                  'businessName': _businessName,
+                                  'dashboard': widget.dashboard,
+                                },
+                              );
+                            }
                           },
                           icon: const Icon(Icons.verified),
                           label: const Text(

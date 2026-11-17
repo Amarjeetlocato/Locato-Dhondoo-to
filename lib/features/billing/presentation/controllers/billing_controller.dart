@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/config/environment_config.dart';
-import 'package:locato/core/error/error_translator.dart';
 import 'package:locato/features/billing/data/repositories/billing_repository_impl.dart';
 import 'package:locato/features/billing/data/services/razorpay_checkout_service.dart';
 import 'package:locato/features/billing/domain/models/billing_transaction.dart';
@@ -28,6 +27,7 @@ enum VerificationPaymentStep {
 class BusinessVerificationPaymentState {
   final VerificationPaymentStep step;
   final bool isGuidelinesAccepted;
+  final bool isComboSelected;
   final String? idempotencyKey;
   final BillingTransaction? transaction;
   final PaymentResponse? payment;
@@ -36,6 +36,7 @@ class BusinessVerificationPaymentState {
   const BusinessVerificationPaymentState({
     this.step = VerificationPaymentStep.initial,
     this.isGuidelinesAccepted = false,
+    this.isComboSelected = true,
     this.idempotencyKey,
     this.transaction,
     this.payment,
@@ -53,6 +54,7 @@ class BusinessVerificationPaymentState {
   BusinessVerificationPaymentState copyWith({
     VerificationPaymentStep? step,
     bool? isGuidelinesAccepted,
+    bool? isComboSelected,
     String? idempotencyKey,
     BillingTransaction? transaction,
     PaymentResponse? payment,
@@ -61,6 +63,7 @@ class BusinessVerificationPaymentState {
     return BusinessVerificationPaymentState(
       step: step ?? this.step,
       isGuidelinesAccepted: isGuidelinesAccepted ?? this.isGuidelinesAccepted,
+      isComboSelected: isComboSelected ?? this.isComboSelected,
       idempotencyKey: idempotencyKey ?? this.idempotencyKey,
       transaction: transaction ?? this.transaction,
       payment: payment ?? this.payment,
@@ -94,10 +97,22 @@ class BusinessVerificationController
     );
   }
 
+  void selectPlan({required bool isCombo}) {
+    if (state.isComboSelected != isCombo) {
+      state = BusinessVerificationPaymentState(
+        isGuidelinesAccepted: state.isGuidelinesAccepted,
+        isComboSelected: isCombo,
+      );
+    }
+  }
+
   Future<void> initiateVerificationPayment({
     required String businessId,
     required Map<String, dynamic> dashboard,
+    bool? isCombo,
   }) async {
+    final useCombo = isCombo ?? state.isComboSelected;
+
     if (!state.isGuidelinesAccepted) {
       state = state.copyWith(
         step: VerificationPaymentStep.failed,
@@ -124,43 +139,111 @@ class BusinessVerificationController
               'USER_$businessId')
           .toString();
 
-      final idempotencyKey =
-          'VERIF_${businessId}_${DateTime.now().millisecondsSinceEpoch}';
+      final purpose = useCombo
+          ? 'COMBO_VERIFICATION_SUBSCRIPTION'
+          : 'VERIFICATION_FEE';
+      final baseAmount = useCombo ? 399.00 : 149.00;
 
-      // 1. Create Transaction
-      final transaction = await billingRepo.createTransaction(
-        customerId: customerId,
-        businessId: businessId,
-        idempotencyKey: idempotencyKey,
-        amount: 149.00,
-        currency: 'INR',
-      );
+      // Deterministic idempotency key per business & purpose to prevent duplicate transactions
+      final idempotencyKey = 'VERIF_${businessId}_$purpose';
 
-      state = state.copyWith(
-        step: VerificationPaymentStep.creatingPayment,
-        transaction: transaction,
-      );
+      BillingTransaction transaction;
+      PaymentResponse payment;
 
-      // 2. Create Payment Order
-      final payment = await billingRepo.createPayment(
-        transactionUuid: transaction.id,
-        gateway: 'RAZORPAY',
-        amount: 149.00,
-        currency: 'INR',
-      );
+      // Check if we already have an existing transaction & payment order in state
+      if (state.transaction != null &&
+          state.payment != null &&
+          state.transaction!.referenceId == businessId &&
+          state.transaction!.purpose == purpose &&
+          (state.payment!.gatewayOrderId?.isNotEmpty ?? false)) {
+        debugPrint(
+          '♻️ [BILLING CTRL] Reusing existing in-memory transaction: '
+          '${state.transaction!.id} and payment order: ${state.payment!.id}',
+        );
+        transaction = state.transaction!;
+        payment = state.payment!;
+      } else {
+        // 1. Create or retrieve existing transaction from backend (backend reuses active unpaid transaction)
+        transaction = await billingRepo.createTransaction(
+          customerId: customerId,
+          businessId: businessId,
+          idempotencyKey: idempotencyKey,
+          purpose: purpose,
+          amount: baseAmount,
+          currency: 'INR',
+        );
+
+        // Check if already paid
+        if (transaction.status.toUpperCase() == 'PAID') {
+          debugPrint('✅ [BILLING CTRL] Transaction is already PAID in backend! Completing verification.');
+          await ref.read(verificationRepositoryProvider).markPaymentCompleted(businessId);
+          try {
+            await ref
+                .read(verificationDashboardControllerProvider(businessId).notifier)
+                .loadOrInitDashboard(businessId: businessId);
+          } catch (_) {}
+
+          state = state.copyWith(
+            step: VerificationPaymentStep.paymentSuccess,
+            transaction: transaction,
+            errorMessage: null,
+          );
+          return;
+        }
+
+        state = state.copyWith(
+          step: VerificationPaymentStep.creatingPayment,
+          transaction: transaction,
+        );
+
+        // 2. Create or retrieve existing payment order from backend
+        payment = await billingRepo.createPayment(
+          transactionUuid: transaction.id,
+          gateway: 'RAZORPAY',
+          amount: transaction.amount,
+          currency: transaction.currency.isNotEmpty ? transaction.currency : 'INR',
+        );
+
+        state = state.copyWith(
+          transaction: transaction,
+          payment: payment,
+        );
+      }
+
+      // Check if payment was already verified/success
+      if (payment.status.toUpperCase() == 'SUCCESS') {
+        debugPrint('✅ [BILLING CTRL] Payment order is already SUCCESS! Completing verification.');
+        await ref.read(verificationRepositoryProvider).markPaymentCompleted(businessId);
+        try {
+          await ref
+              .read(verificationDashboardControllerProvider(businessId).notifier)
+              .loadOrInitDashboard(businessId: businessId);
+        } catch (_) {}
+
+        state = state.copyWith(
+          step: VerificationPaymentStep.paymentSuccess,
+          transaction: transaction,
+          payment: payment,
+          errorMessage: null,
+        );
+        return;
+      }
 
       state = state.copyWith(
         step: VerificationPaymentStep.processingGateway,
         payment: payment,
+        transaction: transaction,
       );
 
-      // 3. Launch Razorpay Checkout
+      // 3. Launch Razorpay Checkout directly with the existing order
       RazorpayCheckoutService.openCheckout(
         keyId: EnvironmentConfig.razorpayKeyId,
         orderId: payment.gatewayOrderId ?? '',
-        amount: 149.00,
-        currency: 'INR',
-        businessName: (dashboard['businessName'] ?? 'Business Verification').toString(),
+        amount: transaction.amount,
+        currency: transaction.currency.isNotEmpty ? transaction.currency : 'INR',
+        businessName: useCombo
+            ? 'Verification + Subscription Combo'
+            : (dashboard['businessName'] ?? 'Business Verification').toString(),
         userEmail: (dashboard['email'] ?? '').toString(),
         userPhone: (dashboard['phone'] ?? '').toString(),
         onSuccess: (Map<String, dynamic> response) async {

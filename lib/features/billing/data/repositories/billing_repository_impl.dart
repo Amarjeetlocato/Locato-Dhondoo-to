@@ -8,6 +8,7 @@ abstract class BillingRepository {
     required String customerId,
     required String businessId,
     required String idempotencyKey,
+    String purpose = 'VERIFICATION_FEE',
     double amount = 149.00,
     String currency = 'INR',
   });
@@ -52,6 +53,7 @@ class BillingRepositoryImpl implements BillingRepository {
     required String customerId,
     required String businessId,
     required String idempotencyKey,
+    String purpose = 'VERIFICATION_FEE',
     double amount = 149.00,
     String currency = 'INR',
   }) async {
@@ -59,7 +61,7 @@ class BillingRepositoryImpl implements BillingRepository {
       'customerId': customerId,
       'referenceType': 'BUSINESS_VERIFICATION',
       'referenceId': businessId,
-      'purpose': 'VERIFICATION_FEE',
+      'purpose': purpose,
       'amount': amount,
       'currency': currency,
       'idempotencyKey': idempotencyKey,
@@ -115,7 +117,6 @@ class BillingRepositoryImpl implements BillingRepository {
       rethrow;
     }
   }
-
 
   @override
   Future<PaymentResponse> verifyRazorpayPayment({
