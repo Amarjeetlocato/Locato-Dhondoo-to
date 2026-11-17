@@ -33,17 +33,19 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         );
         
         if (!mounted) return;
-        setState(() => _isLoading = false);
         
         if (error == null) {
           context.go('/explore');
         } else {
+          setState(() => _isLoading = false);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(ErrorTranslator.translate(context, error))),
           );
         }
       } catch (e) {
-        setState(() => _isLoading = false);
+        if (mounted) {
+          setState(() => _isLoading = false);
+        }
       }
     }
   }

@@ -44,12 +44,17 @@ class _NotificationInitializerState extends ConsumerState<NotificationInitialize
   Widget build(BuildContext context) {
     // Listen for login/logout to manage device token registration
     ref.listen(isLoggedInProvider, (previous, next) {
+      if (previous == next) return;
       if (next == true) {
-        // Register token after login
-        ref.read(firebaseNotificationServiceProvider).registerAfterLogin();
+        // Register token after login safely after current frame
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          ref.read(firebaseNotificationServiceProvider).registerAfterLogin();
+        });
       } else if (next == false) {
-        // Remove token after logout
-        ref.read(firebaseNotificationServiceProvider).removeToken();
+        // Remove token after logout safely after current frame
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          ref.read(firebaseNotificationServiceProvider).removeToken();
+        });
       }
     });
 

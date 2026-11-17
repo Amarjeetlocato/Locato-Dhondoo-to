@@ -594,7 +594,13 @@ class RouterNotifier extends Notifier<void> implements Listenable {
 
   @override
   void build() {
-    ref.listen(isLoggedInProvider, (previous, next) => _listener?.call());
+    ref.listen(isLoggedInProvider, (previous, next) {
+      if (previous != next) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _listener?.call();
+        });
+      }
+    });
   }
 
   @override
