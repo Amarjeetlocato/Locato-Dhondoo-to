@@ -11,3 +11,42 @@ firebase.initializeApp({
 });
 
 const messaging = firebase.messaging();
+
+messaging.onBackgroundMessage((payload) => {
+  const title = (payload.notification && payload.notification.title) || (payload.data && payload.data.title) || "Dhondoo To";
+  const body = (payload.notification && payload.notification.body) || (payload.data && (payload.data.body || payload.data.message)) || "";
+  const icon = (payload.data && (payload.data.imageUrl || payload.data.avatarUrl)) || "/icons/Icon-192.png";
+  const deepLink = (payload.data && payload.data.deepLink) || "/";
+
+  const options = {
+    body: body,
+    icon: icon,
+    badge: "/icons/Icon-192.png",
+    data: {
+      url: deepLink,
+      ...payload.data
+    }
+  };
+
+  return self.registration.showNotification(title, options);
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const urlToOpen = (event.notification.data && event.notification.data.url) || "/";
+
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
+      for (let i = 0; i < windowClients.length; i++) {
+        const client = windowClients[i];
+        if (client.url && "focus" in client) {
+          client.navigate(urlToOpen);
+          return client.focus();
+        }
+      }
+      if (clients.openWindow) {
+        return clients.openWindow(urlToOpen);
+      }
+    })
+  );
+});
