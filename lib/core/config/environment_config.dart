@@ -28,23 +28,27 @@ class EnvironmentConfig {
   static String get wsUrl {
     const rawWs = String.fromEnvironment(
       'WS_URL',
-      defaultValue: 'wss://api.dhondooto.com',
+      defaultValue: 'wss://api.dhondooto.com/ws',
     );
-    if (rawWs.isEmpty || rawWs.contains('localhost') || rawWs.contains('127.0.0.1')) {
+    var url = rawWs;
+    if (url.isEmpty || url.contains('localhost') || url.contains('127.0.0.1')) {
       if (kReleaseMode || isProduction) {
-        return 'wss://api.dhondooto.com';
+        url = 'wss://api.dhondooto.com/ws';
       }
     }
     if (kIsWeb) {
       final host = Uri.base.host;
       if (host.isNotEmpty && host != 'localhost' && host != '127.0.0.1') {
-        final parsed = Uri.tryParse(rawWs);
+        final parsed = Uri.tryParse(url);
         if (parsed != null && (parsed.host == 'localhost' || parsed.host == '127.0.0.1' || parsed.host == 'gateway.local')) {
-          return 'wss://api.dhondooto.com';
+          url = 'wss://api.dhondooto.com/ws';
         }
       }
     }
-    return rawWs;
+    if (!url.endsWith('/ws') && !url.endsWith('/ws/')) {
+      url = '$url/ws';
+    }
+    return url;
   }
 
   static String get webUrl {

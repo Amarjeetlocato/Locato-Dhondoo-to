@@ -498,7 +498,7 @@ final resolvedProfileProvider = FutureProvider.family<Map<String, dynamic>, Stri
             ? m.receiverId
             : m.senderId;
         if (otherId.isNotEmpty && otherId != userId) {
-          return _fetchIdentity(ref, otherId);
+          return await _fetchIdentity(ref, otherId);
         }
       }
     } catch (_) {}

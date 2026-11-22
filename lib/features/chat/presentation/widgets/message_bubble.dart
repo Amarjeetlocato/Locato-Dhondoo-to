@@ -304,7 +304,7 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              senderName ?? l10n.profile,
+              senderName,
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 12,

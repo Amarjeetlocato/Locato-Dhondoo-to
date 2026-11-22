@@ -180,15 +180,15 @@ class OrderController extends AsyncNotifier<List<Order>> {
       final dio = ref.read(dioProvider);
       try {
         await dio.put(
-          '/api/orders/shop/orders/status/$orderId',
-          data: payload,
-          queryParameters: {'shopId': targetShopId},
-        );
-      } catch (_) {
-        await dio.put(
           '/api/orders/business/orders/status/$orderId',
           data: payload,
           queryParameters: {'businessId': targetShopId, 'shopId': targetShopId},
+        );
+      } catch (_) {
+        await dio.put(
+          '/api/orders/shop/orders/status/$orderId',
+          data: payload,
+          queryParameters: {'shopId': targetShopId, 'businessId': targetShopId},
         );
       }
       await fetchOrders(isBackground: true);
@@ -309,11 +309,19 @@ class OrderActions {
   }
 
   Future<void> updateOrderStatus(String orderId, String status, String shopId) async {
-    await _dio.put(
-      '/api/orders/shop/orders/status/$orderId', 
-      data: {'status': status},
-      queryParameters: {'shopId': shopId, 'businessId': shopId},
-    );
+    try {
+      await _dio.put(
+        '/api/orders/business/orders/status/$orderId', 
+        data: {'status': status},
+        queryParameters: {'businessId': shopId, 'shopId': shopId},
+      );
+    } catch (_) {
+      await _dio.put(
+        '/api/orders/shop/orders/status/$orderId', 
+        data: {'status': status},
+        queryParameters: {'shopId': shopId, 'businessId': shopId},
+      );
+    }
     _ref.read(customerOrdersProvider.notifier).fetchOrders(isBackground: true);
     _ref.read(shopOrdersProvider.notifier).fetchOrders(isBackground: true);
   }
