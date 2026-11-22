@@ -37,6 +37,12 @@ class NotificationActionHandler {
     }
 
     if (route != null && route.isNotEmpty) {
+      if (route.startsWith('http://') || route.startsWith('https://')) {
+        final uri = Uri.tryParse(route);
+        if (uri != null) {
+          route = uri.path + (uri.hasQuery ? '?${uri.query}' : '');
+        }
+      }
       await executor.executeDeepLink(route);
     }
   }
@@ -44,15 +50,30 @@ class NotificationActionHandler {
   String? _buildFallbackRoute(Map<String, dynamic> payload) {
     final type = payload['type']?.toString().toUpperCase();
     final targetId = payload['targetId']?.toString();
-    if (targetId == null) return null;
+
+    if (targetId == null || targetId.isEmpty) {
+      switch (type) {
+        case 'CHAT':
+          return '/chat';
+        case 'ORDER':
+          return '/orders';
+        case 'REEL':
+          return '/reels';
+        case 'SHOP':
+        case 'FOLLOW':
+          return '/account';
+        default:
+          return '/explore';
+      }
+    }
 
     switch (type) {
       case 'CHAT':
         return '/chat/detail/$targetId';
       case 'PRODUCT':
-        return '/explore/detail'; // Map correctly based on your routing
+        return '/product/$targetId';
       case 'SERVICE':
-        return '/explore/detail';
+        return '/service/$targetId';
       case 'SHOP':
       case 'FOLLOW':
         return '/shop/$targetId';

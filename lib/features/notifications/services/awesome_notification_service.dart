@@ -27,7 +27,7 @@ class AwesomeNotificationService {
       return;
     }
     await AwesomeNotifications().initialize(
-      null,
+      'resource://mipmap/ic_launcher',
       [
         NotificationChannel(
           channelKey: 'chat_messages',
@@ -169,18 +169,29 @@ class AwesomeNotificationService {
   }) async {
     List<NotificationActionButton>? actionButtons;
     if (actions != null && actions.isNotEmpty) {
-      debugPrint('   [Awesome] Actions Count: ${actions.length}');
-      actionButtons = actions.map((a) {
-        final isReply = a.key == 'REPLY_MESSAGE' || a.type.toUpperCase() == 'INLINE_REPLY';
-        debugPrint('   [Awesome] Attaching Action: ${a.key} (Type: ${a.type})');
-        return NotificationActionButton(
-          key: a.key,
-          label: a.label,
-          actionType: isReply ? ActionType.SilentBackgroundAction : ActionType.Default,
-          requireInputText: isReply,
-          autoDismissible: !isReply,
-        );
+      // Filter out redundant DEEP_LINK actions that just duplicate opening the notification card
+      final effectiveActions = actions.where((a) {
+        final type = a.type.toUpperCase();
+        final key = a.key.toUpperCase();
+        if (type == 'INLINE_REPLY' || type == 'SILENT_API') return true;
+        if (key.contains('REPLY') || key.contains('LIKE') || key.contains('READ') || key.contains('FOLLOW')) return true;
+        return false;
       }).toList();
+
+      debugPrint('   [Awesome] Actions Count: ${effectiveActions.length}');
+      if (effectiveActions.isNotEmpty) {
+        actionButtons = effectiveActions.map((a) {
+          final isReply = a.key == 'REPLY_MESSAGE' || a.type.toUpperCase() == 'INLINE_REPLY';
+          debugPrint('   [Awesome] Attaching Action: ${a.key} (Type: ${a.type})');
+          return NotificationActionButton(
+            key: a.key,
+            label: a.label,
+            actionType: isReply ? ActionType.SilentBackgroundAction : ActionType.Default,
+            requireInputText: isReply,
+            autoDismissible: !isReply,
+          );
+        }).toList();
+      }
     } else {
       debugPrint('   [Awesome] Actions Count: 0');
     }
@@ -200,6 +211,7 @@ class AwesomeNotificationService {
           channelKey: channelKey ?? 'shop_updates',
           title: title,
           body: body,
+          icon: 'resource://mipmap/ic_launcher',
           largeIcon: largeIcon,
           bigPicture: bigPicture,
           notificationLayout: layout,

@@ -502,6 +502,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const OrdersPage(),
       ),
       GoRoute(
+        path: '/orders/:id',
+        name: 'order-detail',
+        builder: (context, state) => const OrdersPage(),
+      ),
+      GoRoute(
         path: AppRoutes.notifications,
         name: 'notifications',
         builder: (context, state) => const NotificationScreen(),

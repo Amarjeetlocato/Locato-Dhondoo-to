@@ -49,10 +49,27 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="http" />
                 <data android:scheme="https" />
+                <data android:host="dhondooto.com" />
                 <data android:host="dhondoto.com" />
                 <data android:pathPrefix="/s" />
+                <data android:pathPrefix="/shop" />
+                <data android:pathPrefix="/business" />
+                <data android:pathPrefix="/product" />
+                <data android:pathPrefix="/service" />
+                <data android:pathPrefix="/reel" />
+                <data android:pathPrefix="/reels" />
+                <data android:pathPrefix="/orders" />
+                <data android:pathPrefix="/chat" />
             </intent-filter>
         </activity>
+
+        <!-- FCM default notification icon & color -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@mipmap/ic_launcher" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@android:color/white" />
 
         <activity
             android:name="com.yalantis.ucrop.UCropActivity"

@@ -258,33 +258,76 @@ class FirebaseNotificationService {
   void _onMessageOpenedApp(RemoteMessage message) {
     debugPrint('🔔 NOTIFICATION TAPPED: ${message.data}');
     final data = message.data;
+    
+    // Check if deepLink is provided
+    String? deepLink = data['deepLink']?.toString();
+    if (deepLink != null && deepLink.isNotEmpty) {
+      if (deepLink.startsWith('http://') || deepLink.startsWith('https://')) {
+        final uri = Uri.tryParse(deepLink);
+        if (uri != null) {
+          deepLink = uri.path + (uri.hasQuery ? '?${uri.query}' : '');
+        }
+      }
+      if (deepLink.isNotEmpty) {
+        rootNavigatorKey.currentContext?.go(deepLink);
+        return;
+      }
+    }
+
     final type = data['type']?.toString().toUpperCase();
     final targetId = data['targetId']?.toString();
 
-    if (targetId == null || targetId.isEmpty) return;
+    if (targetId == null || targetId.isEmpty) {
+      switch (type) {
+        case 'ORDER':
+          rootNavigatorKey.currentContext?.go('/orders');
+          break;
+        case 'CHAT':
+          rootNavigatorKey.currentContext?.go('/chat');
+          break;
+        case 'REEL':
+          rootNavigatorKey.currentContext?.go('/reels');
+          break;
+        case 'SHOP':
+        case 'FOLLOW':
+          rootNavigatorKey.currentContext?.go('/account');
+          break;
+        default:
+          rootNavigatorKey.currentContext?.go('/explore');
+          break;
+      }
+      return;
+    }
 
     switch (type) {
       case 'PRODUCT':
         // Navigate to Product Detail
         _ref.read(shopRepositoryProvider).getProductDetail(targetId).then((product) {
           rootNavigatorKey.currentContext?.goNamed('product-detail', extra: product);
+        }).catchError((_) {
+          rootNavigatorKey.currentContext?.go('/product/$targetId');
         });
         break;
       case 'SERVICE':
         // Navigate to Service Detail
         _ref.read(shopRepositoryProvider).getServiceDetail(targetId).then((service) {
           rootNavigatorKey.currentContext?.goNamed('product-detail', extra: service);
+        }).catchError((_) {
+          rootNavigatorKey.currentContext?.go('/service/$targetId');
         });
         break;
       case 'REEL':
-        // Navigate to Reel
         rootNavigatorKey.currentContext?.go('/reels?reelId=$targetId');
         break;
       case 'CHAT':
         rootNavigatorKey.currentContext?.go('/chat/detail/$targetId');
         break;
       case 'SHOP':
+      case 'FOLLOW':
         rootNavigatorKey.currentContext?.go('/shop/$targetId');
+        break;
+      case 'ORDER':
+        rootNavigatorKey.currentContext?.go('/orders/$targetId');
         break;
     }
   }
