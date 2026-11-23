@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:locato/core/router/route_names.dart';
 
 class DeveloperToolsPage extends StatelessWidget {
   const DeveloperToolsPage({super.key});
@@ -19,42 +20,42 @@ class DeveloperToolsPage extends StatelessWidget {
             icon: Icons.camera_alt_outlined,
             title: l10n.cameraTest,
             subtitle: l10n.testCameraCapture,
-            route: '/dev/camera-test',
+            route: AppRoutes.devCameraTest,
           ),
           _buildTile(
             context,
             icon: Icons.videocam_outlined,
             title: l10n.videoRecordingTest,
             subtitle: l10n.testVideoRecording,
-            route: '/dev/video-test',
+            route: AppRoutes.devVideoTest,
           ),
           _buildTile(
             context,
             icon: Icons.image_outlined,
             title: l10n.galleryImageTest,
             subtitle: l10n.testImagePicking,
-            route: '/dev/gallery-image-test',
+            route: AppRoutes.devGalleryImageTest,
           ),
           _buildTile(
             context,
             icon: Icons.movie_outlined,
             title: l10n.galleryVideo,
             subtitle: l10n.testVideoPicking,
-            route: '/dev/gallery-video-test',
+            route: AppRoutes.devGalleryVideoTest,
           ),
           _buildTile(
             context,
             icon: Icons.cloud_upload_outlined,
             title: l10n.cloudinaryUploadTest,
             subtitle: l10n.testCloudinaryUpload,
-            route: '/dev/cloudinary-test',
+            route: AppRoutes.devCloudinaryTest,
           ),
           _buildTile(
             context,
             icon: Icons.biotech_outlined,
             title: l10n.mediaDiagnostics,
             subtitle: l10n.checkPermissionsInfo,
-            route: '/dev/diagnostics',
+            route: AppRoutes.devDiagnostics,
           ),
         ],
       ),

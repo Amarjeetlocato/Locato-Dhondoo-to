@@ -94,11 +94,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return AppRoutes.explore;
       }
 
-      final isDevRoute = state.matchedLocation.startsWith('/dev');
-      if (isDevRoute && EnvironmentConfig.isProduction) {
-        return AppRoutes.explore;
-      }
-
       return null;
     },
     errorBuilder: (context, state) {
