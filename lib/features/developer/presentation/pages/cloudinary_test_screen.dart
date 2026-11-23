@@ -39,6 +39,46 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
     'Verification_Video',
   ];
 
+  final ImagePicker _picker = ImagePicker();
+
+  @override
+  void initState() {
+    super.initState();
+    _handleLostData();
+  }
+
+  Future<void> _handleLostData() async {
+    if (kIsWeb) return;
+    try {
+      final response = await _picker.retrieveLostData();
+      if (response.isEmpty || response.file == null) return;
+      final file = response.file!;
+      final stats = await File(file.path).stat();
+      final isVideo = response.type == RetrieveType.video;
+      final result = CameraResult(
+        path: file.path,
+        name: file.name.isNotEmpty ? file.name : 'upload_${DateTime.now().millisecondsSinceEpoch}.${isVideo ? 'mp4' : 'jpg'}',
+        type: isVideo ? MediaType.video : MediaType.image,
+        size: stats.size,
+        captureTime: DateTime.now(),
+      );
+      if (mounted) {
+        setState(() {
+          _capturedMedia = result;
+          _uploadResult = null;
+        });
+        if (isVideo) {
+          _videoController?.dispose();
+          _videoController = VideoPlayerController.file(File(result.path));
+          await _videoController!.initialize();
+          setState(() {});
+        }
+      }
+    } catch (e) {
+      debugPrint('Error retrieving lost data: $e');
+    }
+  }
+
   @override
   void dispose() {
     _videoController?.dispose();
@@ -46,10 +86,9 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
   }
 
   Future<void> _pickNative(bool isVideo) async {
-    final picker = ImagePicker();
     final XFile? file = isVideo 
-        ? await picker.pickVideo(source: ImageSource.camera, maxDuration: const Duration(minutes: 3))
-        : await picker.pickImage(source: ImageSource.camera, maxWidth: 1920, maxHeight: 1920, imageQuality: 85);
+        ? await _picker.pickVideo(source: ImageSource.camera, maxDuration: const Duration(minutes: 1))
+        : await _picker.pickImage(source: ImageSource.camera, maxWidth: 1280, maxHeight: 1280, imageQuality: 75);
 
     if (file != null) {
       int fileSize = 0;

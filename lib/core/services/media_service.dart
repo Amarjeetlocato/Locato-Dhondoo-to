@@ -120,12 +120,12 @@ class MediaService {
         }
       } else {
         pickedXFile = isVideo 
-            ? await _picker.pickVideo(source: source, maxDuration: const Duration(minutes: 3))
+            ? await _picker.pickVideo(source: source, maxDuration: const Duration(minutes: 1))
             : await _picker.pickImage(
                 source: source,
-                maxWidth: 1920,
-                maxHeight: 1920,
-                imageQuality: 85,
+                maxWidth: 1280,
+                maxHeight: 1280,
+                imageQuality: 75,
               );
       }
 

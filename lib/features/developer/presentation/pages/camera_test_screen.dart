@@ -16,15 +16,43 @@ class CameraTestScreen extends StatefulWidget {
 }
 
 class _CameraTestScreenState extends State<CameraTestScreen> {
+  final ImagePicker _picker = ImagePicker();
   CameraResult? _result;
-
   bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _handleLostData();
+  }
+
+  Future<void> _handleLostData() async {
+    if (kIsWeb) return;
+    try {
+      final response = await _picker.retrieveLostData();
+      if (response.isEmpty || response.file == null) return;
+      final file = response.file!;
+      final stats = await File(file.path).stat();
+      if (mounted) {
+        setState(() {
+          _result = CameraResult(
+            path: file.path,
+            name: file.name.isNotEmpty ? file.name : 'photo_${DateTime.now().millisecondsSinceEpoch}.jpg',
+            type: MediaType.image,
+            size: stats.size,
+            captureTime: DateTime.now(),
+          );
+        });
+      }
+    } catch (e) {
+      debugPrint('Error retrieving lost camera data: $e');
+    }
+  }
 
   Future<void> _openCamera() async {
     setState(() => _isLoading = true);
     try {
-      final picker = ImagePicker();
-      final XFile? file = await picker.pickImage(
+      final XFile? file = await _picker.pickImage(
         source: ImageSource.camera, 
         maxWidth: 1280, 
         maxHeight: 1280, 

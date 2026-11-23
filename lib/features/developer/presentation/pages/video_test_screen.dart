@@ -17,8 +17,39 @@ class VideoTestScreen extends StatefulWidget {
 }
 
 class _VideoTestScreenState extends State<VideoTestScreen> {
+  final ImagePicker _picker = ImagePicker();
   CameraResult? _result;
   VideoPlayerController? _videoController;
+  bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _handleLostData();
+  }
+
+  Future<void> _handleLostData() async {
+    if (kIsWeb) return;
+    try {
+      final response = await _picker.retrieveLostData();
+      if (response.isEmpty || response.file == null) return;
+      final file = response.file!;
+      final stats = await File(file.path).stat();
+      final result = CameraResult(
+        path: file.path,
+        name: file.name.isNotEmpty ? file.name : 'video_${DateTime.now().millisecondsSinceEpoch}.mp4',
+        type: MediaType.video,
+        size: stats.size,
+        captureTime: DateTime.now(),
+      );
+      if (mounted) {
+        setState(() => _result = result);
+        await _initVideo(result.path);
+      }
+    } catch (e) {
+      debugPrint('Error retrieving lost video data: $e');
+    }
+  }
 
   @override
   void dispose() {
@@ -36,13 +67,10 @@ class _VideoTestScreenState extends State<VideoTestScreen> {
     setState(() {});
   }
 
-  bool _isLoading = false;
-
   Future<void> _recordVideo() async {
     setState(() => _isLoading = true);
     try {
-      final picker = ImagePicker();
-      final XFile? file = await picker.pickVideo(
+      final XFile? file = await _picker.pickVideo(
         source: ImageSource.camera, 
         maxDuration: const Duration(minutes: 1),
       );
