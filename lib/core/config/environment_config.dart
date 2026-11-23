@@ -54,7 +54,7 @@ class EnvironmentConfig {
   static String get webUrl {
     const rawWebUrl = String.fromEnvironment(
       'WEB_URL',
-      defaultValue: 'https://dhondoto.com',
+      defaultValue: 'https://dhondooto.com',
     );
     if (kIsWeb) {
       final origin = Uri.base.origin;

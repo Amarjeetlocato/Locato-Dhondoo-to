@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:locato/core/router/app_nav.dart';
+import 'package:locato/core/router/route_helpers.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
 import 'package:locato/features/chat/presentation/controllers/chat_provider.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';

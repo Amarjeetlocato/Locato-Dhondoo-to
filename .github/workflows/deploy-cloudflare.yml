@@ -41,8 +41,8 @@ jobs:
           SECRET_API_URL: ${{ secrets.PROD_API_URL }}
           SECRET_WS_URL: ${{ secrets.PROD_WS_URL }}
         run: |
-          API_URL="${SECRET_API_URL:-http://gateway.local}"
-          WS_URL="${SECRET_WS_URL:-ws://gateway.local/ws}"
+          API_URL="${SECRET_API_URL:-https://api.dhondooto.com}"
+          WS_URL="${SECRET_WS_URL:-wss://api.dhondooto.com/ws}"
           BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ')
           
           echo "Building Flutter Web Client..."
