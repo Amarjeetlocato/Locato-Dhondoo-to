@@ -93,25 +93,37 @@ class UniversalShopPreviewCard extends ConsumerWidget {
     final content = Container(
       padding: EdgeInsets.all(compact ? 4 : 10),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(12),
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.25),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.3),
+          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.35),
           width: 0.5,
         ),
       ),
       child: Row(
         children: [
-          VerifiedBadgeAvatar(
-            logoUrl: resolvedLogo,
-            radius: compact ? 14 : 22,
-            isVerified: shop.isVerified,
-            verificationVideoUrl: shop.verificationVideoUrl,
-            shopName: shop.shopName,
-            shopId: shop.shopId,
-            showBadge: false,
+          Container(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.08),
+                  blurRadius: 4,
+                  offset: const Offset(0, 1),
+                ),
+              ],
+            ),
+            child: VerifiedBadgeAvatar(
+              logoUrl: resolvedLogo,
+              radius: compact ? 15 : 24,
+              isVerified: shop.isVerified,
+              verificationVideoUrl: shop.verificationVideoUrl,
+              shopName: shop.shopName,
+              shopId: shop.shopId,
+              showBadge: false,
+            ),
           ),
-            const SizedBox(width: 8),
+          const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

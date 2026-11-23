@@ -18,6 +18,7 @@ import 'package:locato/core/media/widgets/media_source_bottom_sheet.dart';
 import 'package:locato/core/media/widgets/image_preview_screen.dart';
 import 'package:locato/core/media/widgets/video_preview_screen.dart';
 import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
+import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/core/utils/navigation_launcher.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -207,9 +208,12 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
     
     final rId = widget.receiverId ?? widget.conversationId;
     final resolvedAsync = ref.watch(resolvedProfileProvider(rId));
+    final cachedShop = ref.watch(resolvedShopProfileProvider(rId)).value;
 
     final displayName = resolvedAsync.value?['name'] ?? widget.name;
-    final displayImage = resolvedAsync.value?['image'] ?? widget.imageUrl;
+    final displayImage = (resolvedAsync.value?['image'] != null && resolvedAsync.value!['image'].toString().isNotEmpty)
+        ? resolvedAsync.value!['image']
+        : (cachedShop?['logoUrl'] ?? widget.imageUrl);
     
     final isOnline = ref.watch(onlineStatusProvider(widget.conversationId));
     final isSelf = resolvedAsync.value?['isSelf'] ?? false;
@@ -531,11 +535,20 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
         onTap: () => context.push('/chat/profile/$userId', extra: {'name': name, 'image': image}),
         child: Row(
           children: [
-            VerifiedBadgeAvatar(
-              logoUrl: image,
-              radius: 18,
-              shopId: isSelf ? null : userId,
-              shopName: name,
+            Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: Colors.black.withValues(alpha: 0.08),
+                  width: 1.5,
+                ),
+              ),
+              child: VerifiedBadgeAvatar(
+                logoUrl: image,
+                radius: 20,
+                shopId: isSelf ? null : userId,
+                shopName: name,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(

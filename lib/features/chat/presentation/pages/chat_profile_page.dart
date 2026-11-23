@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:locato/core/router/app_nav.dart';
+import 'package:locato/core/widgets/common_network_image.dart';
 import 'package:locato/features/chat/presentation/controllers/chat_provider.dart';
+import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 import 'package:locato/features/social/domain/entities/report.dart';
 import 'package:locato/features/social/presentation/widgets/report_bottom_sheet.dart';
@@ -45,6 +48,13 @@ class ChatProfilePage extends ConsumerWidget {
     final address = profile['address'] ?? '';
     final description = profile['description'] ?? '';
 
+    final targetId = profile['id']?.toString() ?? userId;
+    final shopId = profile['shopId']?.toString();
+    final cachedShop = ref.watch(resolvedShopProfileProvider(shopId ?? targetId)).value;
+    final bannerUrl = profile['bannerUrl'] ?? cachedShop?['bannerUrl'];
+    final hasBanner = bannerUrl != null && bannerUrl.toString().trim().isNotEmpty;
+    final isShop = profile['isShop'] == true || shopId != null;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF0F2F5),
       appBar: AppBar(
@@ -59,32 +69,103 @@ class ChatProfilePage extends ConsumerWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            // Top Profile Card
+            // Top Profile Card (with Banner & Logo support)
             Container(
               color: Colors.white,
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 24),
+              padding: hasBanner ? const EdgeInsets.only(bottom: 24) : const EdgeInsets.symmetric(vertical: 24),
               child: Column(
                 children: [
-                  Hero(
-                    tag: 'profile_${profile['id']}',
-                    child: VerifiedBadgeAvatar(
-                      logoUrl: displayImage,
-                      radius: 60,
-                      shopId: profile['id']?.toString() ?? userId,
-                      shopName: displayName,
-                      isVerified: profile['isVerified'] == true,
+                  if (hasBanner)
+                    Stack(
+                      clipBehavior: Clip.none,
+                      alignment: Alignment.bottomCenter,
+                      children: [
+                        AspectRatio(
+                          aspectRatio: 16 / 9,
+                          child: Container(
+                            width: double.infinity,
+                            color: Colors.grey[200],
+                            child: CommonNetworkImage(
+                              imageUrl: bannerUrl,
+                              fit: BoxFit.cover,
+                              placeholderAsset: 'assets/images/default_banner.png',
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          bottom: -46,
+                          child: Hero(
+                            tag: 'profile_${profile['id']}',
+                            child: Container(
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.white, width: 4),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.15),
+                                    blurRadius: 12,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: VerifiedBadgeAvatar(
+                                logoUrl: displayImage,
+                                radius: 50,
+                                shopId: targetId,
+                                shopName: displayName,
+                                isVerified: profile['isVerified'] == true,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  else
+                    Hero(
+                      tag: 'profile_${profile['id']}',
+                      child: Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.12),
+                              blurRadius: 16,
+                              spreadRadius: 2,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: VerifiedBadgeAvatar(
+                          logoUrl: displayImage,
+                          radius: 64,
+                          shopId: targetId,
+                          shopName: displayName,
+                          isVerified: profile['isVerified'] == true,
+                        ),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    displayName,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                  SizedBox(height: hasBanner ? 54 : 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          displayName,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (profile['isVerified'] == true) ...[
+                        const SizedBox(width: 6),
+                        const Icon(Icons.verified, color: Colors.blue, size: 20),
+                      ],
+                    ],
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    profile['id']?.toString() ?? userId,
+                    targetId,
                     style: const TextStyle(color: Colors.grey, fontSize: 14),
                   ),
                   const SizedBox(height: 24),
@@ -93,6 +174,13 @@ class ChatProfilePage extends ConsumerWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
+                      if (isShop)
+                        _buildActionButton(
+                          context,
+                          icon: Icons.storefront_outlined,
+                          label: l10n.shop,
+                          onTap: () => AppNav.toShop(context, shopId ?? targetId),
+                        ),
                       _buildActionButton(
                         context,
                         icon: Icons.call,

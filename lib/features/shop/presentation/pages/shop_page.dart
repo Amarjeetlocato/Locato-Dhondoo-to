@@ -273,14 +273,17 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
 
   Widget _buildSliverBanner(Map<String, dynamic> data, bool isOwner) {
     final theme = Theme.of(context);
+    final screenWidth = MediaQuery.of(context).size.width;
+    final bannerHeight = (screenWidth * (9 / 16)).clamp(180.0, 260.0);
+
     return SliverAppBar(
-      expandedHeight: 180,
+      expandedHeight: bannerHeight,
       pinned: true,
       backgroundColor: theme.scaffoldBackgroundColor,
       elevation: 0,
       leading: IconButton(
         icon: const CircleAvatar(
-          backgroundColor: Colors.black26, 
+          backgroundColor: Colors.black45, 
           child: Icon(Icons.arrow_back, color: Colors.white, size: 20)
         ), 
         onPressed: () {
@@ -291,7 +294,7 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
       ),
       flexibleSpace: FlexibleSpaceBar(
         background: Padding(
-          padding: const EdgeInsets.all(12.0),
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
           child: ProfileBanner(
             bannerUrl: data['bannerUrl'], 
             isOwner: isOwner, 

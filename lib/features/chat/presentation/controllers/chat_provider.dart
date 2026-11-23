@@ -399,6 +399,7 @@ Future<Map<String, dynamic>> _fetchIdentity(Ref ref, String id) async {
       final sellerUserId = shopDetail['userId']?.toString() ?? id;
       final shopName = shopDetail['shopName'] ?? shopDetail['businessName'] ?? shopDetail['fullName'];
       final logo = shopDetail['logoUrl'] ?? shopDetail['imageUrl'];
+      final banner = shopDetail['bannerUrl'];
       final phone = shopDetail['phone'] ?? shopDetail['mobileNumber'];
       final address = shopDetail['address'];
       final lat = shopDetail['latitude'];
@@ -409,6 +410,7 @@ Future<Map<String, dynamic>> _fetchIdentity(Ref ref, String id) async {
         'id': sellerUserId,
         'name': shopName ?? id,
         'image': logo ?? '',
+        'bannerUrl': banner,
         'isShop': true,
         'shopId': id,
         'phone': phone,
@@ -433,6 +435,7 @@ Future<Map<String, dynamic>> _fetchIdentity(Ref ref, String id) async {
       final lon = shop['longitude'];
       final desc = shop['description'] ?? shop['address'];
       final sId = shop['businessId'] ?? shop['shopId'] ?? id;
+      final banner = shop['bannerUrl'];
       
       String displayName = shopName ?? username ?? id;
       if (shopName != null && username != null && shopName.toString().toLowerCase() != username.toString().toLowerCase()) {
@@ -443,6 +446,7 @@ Future<Map<String, dynamic>> _fetchIdentity(Ref ref, String id) async {
         'id': id,
         'name': displayName,
         'image': shop['logoUrl'] ?? shop['imageUrl'] ?? '',
+        'bannerUrl': banner,
         'isShop': true,
         'shopId': sId,
         'phone': phone,
@@ -462,6 +466,7 @@ Future<Map<String, dynamic>> _fetchIdentity(Ref ref, String id) async {
       final username = data['username'] ?? data['email']?.toString().split('@')[0];
       final phone = data['phoneNumber'] ?? data['mobileNumber'] ?? data['phone'];
       final address = data['address'];
+      final banner = data['bannerUrl'];
       
       String displayName = fullName ?? username ?? id;
       if (fullName != null && username != null && fullName.toString().toLowerCase() != username.toString().toLowerCase()) {
@@ -472,6 +477,7 @@ Future<Map<String, dynamic>> _fetchIdentity(Ref ref, String id) async {
         'id': id,
         'name': displayName,
         'image': data['imageUrl'] ?? '',
+        'bannerUrl': banner,
         'phone': phone,
         'address': address,
         'isShop': false,
