@@ -481,6 +481,11 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                 ProfileMenuItem(icon: Icons.shopping_bag_outlined, title: l10n.yourOrders, onTap: () => context.push(AppRoutes.orders)),
                 ProfileMenuItem(icon: Icons.inventory_2_outlined, title: l10n.yourProducts, onTap: () => _openOwnerShopTab(1)),
                 ProfileMenuItem(icon: Icons.build_circle_outlined, title: l10n.yourServices, onTap: () => _openOwnerShopTab(2)),
+                ProfileMenuItem(
+                  icon: Icons.bug_report_outlined,
+                  title: 'Developer Tools (Camera & Media Test)',
+                  onTap: () => context.push(AppRoutes.devTools),
+                ),
 
                 if (parsedSocials.isNotEmpty) ...[
                   const SizedBox(height: 20),

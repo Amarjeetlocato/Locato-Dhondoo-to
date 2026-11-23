@@ -31,6 +31,34 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
     super.dispose();
   }
 
+  Future<void> _pickNative(bool isVideo) async {
+    final picker = ImagePicker();
+    final XFile? file = isVideo 
+        ? await picker.pickVideo(source: ImageSource.camera, maxDuration: const Duration(minutes: 3))
+        : await picker.pickImage(source: ImageSource.camera, maxWidth: 1920, maxHeight: 1920, imageQuality: 85);
+
+    if (file != null) {
+      final stats = await File(file.path).stat();
+      final result = CameraResult(
+        path: file.path,
+        name: file.name,
+        type: isVideo ? MediaType.video : MediaType.image,
+        size: stats.size,
+        captureTime: DateTime.now(),
+      );
+      setState(() {
+        _capturedMedia = result;
+        _uploadResult = null;
+      });
+      if (isVideo) {
+        _videoController?.dispose();
+        _videoController = VideoPlayerController.file(File(result.path));
+        await _videoController!.initialize();
+        setState(() {});
+      }
+    }
+  }
+
   Future<void> _capture(CameraMode mode) async {
     if (kIsWeb) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -122,17 +150,24 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
                     const Icon(Icons.cloud_upload_outlined, size: 64, color: Colors.grey),
                     const SizedBox(height: 24),
                     ElevatedButton.icon(
-                      onPressed: () => _capture(CameraMode.photo),
+                      onPressed: () => _pickNative(false),
                       icon: const Icon(Icons.camera_alt),
-                      label: Text(l10n.capturePhoto),
-                      style: ElevatedButton.styleFrom(minimumSize: const Size(200, 50)),
+                      label: const Text('Capture Photo (Native Camera)'),
+                      style: ElevatedButton.styleFrom(minimumSize: const Size(260, 50)),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 12),
                     ElevatedButton.icon(
-                      onPressed: () => _capture(CameraMode.video),
+                      onPressed: () => _pickNative(true),
                       icon: const Icon(Icons.videocam),
-                      label: Text(l10n.recordVideo),
-                      style: ElevatedButton.styleFrom(minimumSize: const Size(200, 50)),
+                      label: const Text('Record Video (Native Camera)'),
+                      style: ElevatedButton.styleFrom(minimumSize: const Size(260, 50)),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: () => _capture(CameraMode.photo),
+                      icon: const Icon(Icons.camera),
+                      label: const Text('Capture with CamerAwesome'),
+                      style: OutlinedButton.styleFrom(minimumSize: const Size(260, 44)),
                     ),
                   ],
                 ),
