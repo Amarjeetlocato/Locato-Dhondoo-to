@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/features/notifications/services/notification_service_initializer.dart';
 import 'package:locato/features/chat/presentation/controllers/chat_presence_controller.dart';
+import 'package:locato/features/chat/domain/repositories/chat_repository.dart';
 import 'package:locato/features/notifications/presentation/providers/notifications_provider.dart';
 
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
@@ -21,6 +22,10 @@ class _NotificationInitializerState extends ConsumerState<NotificationInitialize
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       NotificationServiceInitializer.init(ref);
+      final user = ref.read(authControllerProvider).value;
+      if (user?.userId != null && user!.userId!.isNotEmpty) {
+        ref.read(chatRepositoryProvider).initSocket(user.userId!);
+      }
     });
   }
 
@@ -37,6 +42,10 @@ class _NotificationInitializerState extends ConsumerState<NotificationInitialize
     if (state == AppLifecycleState.resumed) {
       // Refresh unread count when app comes to foreground
       ref.invalidate(unreadCountProvider);
+      final user = ref.read(authControllerProvider).value;
+      if (user?.userId != null && user!.userId!.isNotEmpty) {
+        ref.read(chatRepositoryProvider).initSocket(user.userId!);
+      }
     }
   }
 
@@ -49,6 +58,10 @@ class _NotificationInitializerState extends ConsumerState<NotificationInitialize
         // Register token after login safely after current frame
         WidgetsBinding.instance.addPostFrameCallback((_) {
           ref.read(firebaseNotificationServiceProvider).registerAfterLogin();
+          final user = ref.read(authControllerProvider).value;
+          if (user?.userId != null && user!.userId!.isNotEmpty) {
+            ref.read(chatRepositoryProvider).initSocket(user.userId!);
+          }
         });
       } else if (next == false) {
         // Remove token after logout safely after current frame
@@ -61,3 +74,4 @@ class _NotificationInitializerState extends ConsumerState<NotificationInitialize
     return widget.child;
   }
 }
+

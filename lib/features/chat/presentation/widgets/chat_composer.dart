@@ -10,6 +10,8 @@ class ChatComposer extends StatefulWidget {
   final ChatMessage? replyingTo;
   final VoidCallback? onCancelReply;
   final Function(bool)? onTyping;
+  final Widget? attachmentPreview;
+  final bool canSendWithoutText;
 
   const ChatComposer({
     super.key,
@@ -18,6 +20,8 @@ class ChatComposer extends StatefulWidget {
     this.replyingTo,
     this.onCancelReply,
     this.onTyping,
+    this.attachmentPreview,
+    this.canSendWithoutText = false,
   });
 
   @override
@@ -79,7 +83,7 @@ class _ChatComposerState extends State<ChatComposer> {
 
   void _onSend() {
     final text = _controller.text.trim();
-    if (text.isNotEmpty) {
+    if (text.isNotEmpty || widget.canSendWithoutText) {
       widget.onSend(text);
       _controller.clear();
       _isTyping = false;
@@ -92,11 +96,13 @@ class _ChatComposerState extends State<ChatComposer> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final canSend = _hasText || widget.canSendWithoutText;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (widget.replyingTo != null) _buildReplyPreview(theme),
+        if (widget.attachmentPreview != null) widget.attachmentPreview!,
         Container(
           padding: EdgeInsets.only(
             left: 8,
@@ -148,12 +154,12 @@ class _ChatComposerState extends State<ChatComposer> {
               const SizedBox(width: 4),
               AnimatedScale(
                 duration: const Duration(milliseconds: 200),
-                scale: _hasText ? 1.0 : 0.8,
+                scale: canSend ? 1.0 : 0.8,
                 child: IconButton(
-                  onPressed: _hasText ? _onSend : null,
+                  onPressed: canSend ? _onSend : null,
                   icon: Icon(
                     Icons.send_rounded,
-                    color: _hasText ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.38),
+                    color: canSend ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.38),
                   ),
                   padding: const EdgeInsets.all(10),
                 ),

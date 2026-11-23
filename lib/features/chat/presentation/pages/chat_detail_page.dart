@@ -48,61 +48,156 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
   List<int> _searchResults = [];
   int _currentSearchIndex = -1;
   late ChatPresenceController _presenceController;
+  Map<String, dynamic>? _pendingAttachment;
 
   @override
   void initState() {
     super.initState();
     _presenceController = ref.read(chatPresenceProvider.notifier);
+    _pendingAttachment = widget.prefilledItem;
     _handleLostData();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         _presenceController.setActiveConversation(widget.conversationId);
-        
-        // Auto-send prefilled item if provided
-        if (widget.prefilledItem != null) {
-          _sendPrefilledItem();
-        }
       }
     });
   }
 
-  void _sendPrefilledItem() {
-    final item = widget.prefilledItem!;
+  Widget _buildPendingAttachmentPreview() {
+    if (_pendingAttachment == null) return const SizedBox.shrink();
+    final item = _pendingAttachment!;
+    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    String? referenceId;
-    String? referenceType;
-    String content = '';
+
+    String title = '';
+    String subtitle = '';
+    String? imageUrl;
+    IconData icon = Icons.attachment_rounded;
+    Color iconColor = theme.colorScheme.primary;
 
     if (item.containsKey('productId') || item.containsKey('productName')) {
-      referenceId = (item['productId'] ?? item['id']).toString();
-      referenceType = 'PRODUCT';
-      content = item['name'] ?? item['productName'] ?? l10n.addProduct;
+      title = item['name'] ?? item['productName'] ?? l10n.addProduct;
+      final price = item['price'] ?? item['sellingPrice'];
+      subtitle = price != null ? '₹$price • ${l10n.addProduct}' : l10n.addProduct;
+      imageUrl = item['imageUrl'] ?? (item['images'] is List && (item['images'] as List).isNotEmpty ? item['images'][0] : null);
+      icon = Icons.shopping_bag_rounded;
     } else if (item.containsKey('serviceId') || item.containsKey('serviceName')) {
-      referenceId = (item['serviceId'] ?? item['id']).toString();
-      referenceType = 'SERVICE';
-      content = item['name'] ?? item['serviceName'] ?? l10n.services;
-    } else if (item.containsKey('reelId')) {
-      referenceId = (item['reelId'] ?? item['id']).toString();
-      referenceType = 'REEL';
-      content = item['caption'] ?? l10n.reels;
+      title = item['name'] ?? item['serviceName'] ?? l10n.services;
+      final price = item['price'];
+      subtitle = price != null ? '₹$price • ${l10n.services}' : l10n.services;
+      imageUrl = item['imageUrl'];
+      icon = Icons.handyman_rounded;
     } else if (item.containsKey('shopId')) {
-      referenceId = (item['shopId'] ?? item['id']).toString();
-      referenceType = 'SHOP';
-      content = item['shopName'] ?? l10n.shop;
+      title = item['shopName'] ?? item['name'] ?? l10n.shop;
+      subtitle = l10n.shop;
+      imageUrl = item['logoUrl'] ?? item['imageUrl'];
+      icon = Icons.storefront_rounded;
+    } else if (item.containsKey('reelId')) {
+      title = item['caption'] ?? l10n.reels;
+      subtitle = l10n.reels;
+      imageUrl = item['thumbnailUrl'];
+      icon = Icons.video_collection_rounded;
     } else if (item.containsKey('orderId')) {
-      referenceId = (item['orderId'] ?? item['id']).toString();
-      referenceType = 'ORDER';
-      content = '${l10n.orders} #${item['orderId']}';
+      title = '${l10n.orders} #${item['orderId']}';
+      subtitle = l10n.orders;
+      icon = Icons.receipt_long_rounded;
     }
 
-    if (referenceId != null && referenceType != null) {
-      ref.read(chatControllerProvider(widget.conversationId).notifier).sendMessage(
-        content,
-        type: MessageType.values.firstWhere((e) => e.name == referenceType, orElse: () => MessageType.TEXT),
-        referenceId: referenceId,
-        referenceType: referenceType,
-      );
-    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
+        border: Border(
+          top: BorderSide(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5), width: 0.8),
+        ),
+      ),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: imageUrl != null && imageUrl.isNotEmpty
+                ? Image.network(
+                    imageUrl,
+                    width: 44,
+                    height: 44,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(
+                      width: 44,
+                      height: 44,
+                      color: iconColor.withValues(alpha: 0.1),
+                      child: Icon(icon, color: iconColor, size: 22),
+                    ),
+                  )
+                : Container(
+                    width: 44,
+                    height: 44,
+                    color: iconColor.withValues(alpha: 0.1),
+                    child: Icon(icon, color: iconColor, size: 22),
+                  ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: iconColor.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        subtitle,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: iconColor,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Tooltip(
+            message: 'Remove attachment',
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () {
+                  setState(() {
+                    _pendingAttachment = null;
+                  });
+                },
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Icon(
+                    Icons.close_rounded,
+                    size: 20,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -118,15 +213,91 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
   void _onSend(String text) {
     _onComposerInteraction();
     final replyingTo = ref.read(replyingToProvider(widget.conversationId));
-    ref.read(chatControllerProvider(widget.conversationId).notifier).sendMessage(text, replyingTo: replyingTo);
-    ref.read(replyingToProvider(widget.conversationId).notifier).update(null);
-    
-    if (_scrollController.hasClients) {
-      _scrollController.animateTo(
-        0, 
-        duration: const Duration(milliseconds: 300), 
-        curve: Curves.easeOut
+
+    if (_pendingAttachment != null) {
+      final item = _pendingAttachment!;
+      final l10n = AppLocalizations.of(context)!;
+      String? referenceId;
+      String? referenceType;
+      String defaultContent = '';
+
+      if (item.containsKey('productId') || item.containsKey('productName')) {
+        referenceId = (item['productId'] ?? item['id']).toString();
+        referenceType = 'PRODUCT';
+        defaultContent = item['name'] ?? item['productName'] ?? l10n.addProduct;
+      } else if (item.containsKey('serviceId') || item.containsKey('serviceName')) {
+        referenceId = (item['serviceId'] ?? item['id']).toString();
+        referenceType = 'SERVICE';
+        defaultContent = item['name'] ?? item['serviceName'] ?? l10n.services;
+      } else if (item.containsKey('reelId')) {
+        referenceId = (item['reelId'] ?? item['id']).toString();
+        referenceType = 'REEL';
+        defaultContent = item['caption'] ?? l10n.reels;
+      } else if (item.containsKey('shopId')) {
+        referenceId = (item['shopId'] ?? item['id']).toString();
+        referenceType = 'SHOP';
+        defaultContent = item['shopName'] ?? l10n.shop;
+      } else if (item.containsKey('orderId')) {
+        referenceId = (item['orderId'] ?? item['id']).toString();
+        referenceType = 'ORDER';
+        defaultContent = '${l10n.orders} #${item['orderId']}';
+      }
+
+      if (referenceId != null && referenceType != null) {
+        final msgType = MessageType.values.firstWhere(
+          (e) => e.name == referenceType,
+          orElse: () => MessageType.TEXT,
+        );
+
+        ref.read(chatControllerProvider(widget.conversationId).notifier).sendMessage(
+          defaultContent,
+          type: msgType,
+          referenceId: referenceId,
+          referenceType: referenceType,
+          replyingTo: replyingTo,
+        );
+
+        if (text.trim().isNotEmpty && text.trim() != defaultContent) {
+          ref.read(chatControllerProvider(widget.conversationId).notifier).sendMessage(
+            text.trim(),
+            type: MessageType.TEXT,
+          );
+        }
+
+        setState(() {
+          _pendingAttachment = null;
+        });
+
+        if (replyingTo != null) {
+          ref.read(replyingToProvider(widget.conversationId).notifier).update(null);
+        }
+
+        if (_scrollController.hasClients) {
+          _scrollController.animateTo(
+            0,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOut,
+          );
+        }
+        return;
+      }
+    }
+
+    if (text.trim().isNotEmpty) {
+      ref.read(chatControllerProvider(widget.conversationId).notifier).sendMessage(
+        text.trim(),
+        replyingTo: replyingTo,
       );
+      if (replyingTo != null) {
+        ref.read(replyingToProvider(widget.conversationId).notifier).update(null);
+      }
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          0,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      }
     }
   }
 
@@ -263,7 +434,7 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
                         
                         final msgItem = item as _MessageItem;
                         final m = msgItem.message;
-                        final isMe = (user != null) && (m.senderId == user.userId || m.senderId == user.email);
+                        final isMe = (user != null) && (idsMatch(m.senderId, user.userId) || m.senderId == user.email);
                         
                         final repliedMessage = m.replyToMessageId != null 
                             ? msgs.firstWhere((element) => element.id == m.replyToMessageId, orElse: () => ChatMessage(id: 'deleted', senderId: '', receiverId: '', content: l10n.messageDeleted, createdAt: DateTime.now()))
@@ -308,6 +479,8 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
             onSend: _onSend,
             replyingTo: replyingTo,
             onCancelReply: () => ref.read(replyingToProvider(widget.conversationId).notifier).update(null),
+            attachmentPreview: _pendingAttachment != null ? _buildPendingAttachmentPreview() : null,
+            canSendWithoutText: _pendingAttachment != null,
             onTyping: (typing) {
               if (typing) _onComposerInteraction();
               ref.read(chatControllerProvider(widget.conversationId).notifier).setTyping(typing);

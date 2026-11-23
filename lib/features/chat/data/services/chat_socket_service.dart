@@ -67,33 +67,68 @@ class ChatSocketService {
   }
 
   void _subscribe(String userId) {
-    _stompClient?.subscribe(
-      destination: '/topic/messages/$userId',
-      callback: (frame) {
-        if (frame.body != null) {
-          final data = json.decode(frame.body!);
-          _messageController.add(ChatMessage.fromJson(data));
-        }
-      },
-    );
+    final targets = <String>{userId};
+    if (userId.startsWith('USER_')) {
+      final stripped = userId.replaceFirst('USER_', '');
+      if (stripped.isNotEmpty) targets.add(stripped);
+    } else {
+      targets.add('USER_$userId');
+    }
 
-    _stompClient?.subscribe(
-      destination: '/topic/typing/$userId',
-      callback: (frame) {
-        if (frame.body != null) {
-          _typingController.add(json.decode(frame.body!));
-        }
-      },
-    );
+    for (final target in targets) {
+      _stompClient?.subscribe(
+        destination: '/topic/messages/$target',
+        callback: (frame) {
+          if (frame.body != null) {
+            try {
+              final data = json.decode(frame.body!);
+              _messageController.add(ChatMessage.fromJson(data));
+            } catch (e) {
+              debugPrint('⚠️ [SOCKET] Error decoding message: $e');
+            }
+          }
+        },
+      );
 
-    _stompClient?.subscribe(
-      destination: '/topic/status/$userId',
-      callback: (frame) {
-        if (frame.body != null) {
-          _statusController.add(json.decode(frame.body!));
-        }
-      },
-    );
+      _stompClient?.subscribe(
+        destination: '/topic/typing/$target',
+        callback: (frame) {
+          if (frame.body != null) {
+            try {
+              _typingController.add(json.decode(frame.body!));
+            } catch (e) {
+              debugPrint('⚠️ [SOCKET] Error decoding typing: $e');
+            }
+          }
+        },
+      );
+
+      _stompClient?.subscribe(
+        destination: '/topic/status/$target',
+        callback: (frame) {
+          if (frame.body != null) {
+            try {
+              _statusController.add(json.decode(frame.body!));
+            } catch (e) {
+              debugPrint('⚠️ [SOCKET] Error decoding status: $e');
+            }
+          }
+        },
+      );
+
+      _stompClient?.subscribe(
+        destination: '/topic/presence/$target',
+        callback: (frame) {
+          if (frame.body != null) {
+            try {
+              _statusController.add(json.decode(frame.body!));
+            } catch (e) {
+              debugPrint('⚠️ [SOCKET] Error decoding presence: $e');
+            }
+          }
+        },
+      );
+    }
   }
 
   void sendMessage(Map<String, dynamic> data) {
@@ -124,6 +159,17 @@ class ChatSocketService {
       debugPrint(json.encode(data));
       _stompClient?.send(
         destination: '/app/status',
+        body: json.encode(data),
+      );
+    }
+  }
+
+  void sendPresence(Map<String, dynamic> data) {
+    if (_isConnected) {
+      debugPrint("===== SOCKET PAYLOAD (sendPresence) =====");
+      debugPrint(json.encode(data));
+      _stompClient?.send(
+        destination: '/app/presence',
         body: json.encode(data),
       );
     }

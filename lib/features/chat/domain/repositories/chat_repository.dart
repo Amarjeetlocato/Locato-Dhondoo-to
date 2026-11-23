@@ -9,6 +9,7 @@ abstract class ChatRepository {
   void sendMessage(Map<String, dynamic> data);
   void sendTyping(String senderId, String receiverId, bool typing, {String? conversationId});
   void sendStatus(String messageId, String receiverId, String status);
+  void sendPresence(String userId, String receiverId, bool online);
 
   Stream<ChatMessage> get messageStream;
   Stream<Map<String, dynamic>> get typingStream;

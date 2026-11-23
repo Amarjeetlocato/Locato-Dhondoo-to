@@ -95,6 +95,7 @@ class ChatRepositoryImpl implements ChatRepository {
       'senderId': senderId,
       'receiverId': receiverId,
       'typing': typing,
+      'isTyping': typing,
       if (conversationId != null) 'conversationId': conversationId,
     });
   }
@@ -119,6 +120,17 @@ class ChatRepositoryImpl implements ChatRepository {
       'messageId': messageId,
       'receiverId': receiverId,
       'status': status,
+    });
+  }
+
+  @override
+  void sendPresence(String userId, String receiverId, bool online) {
+    _socketService.sendPresence({
+      'userId': userId,
+      'senderId': userId,
+      'receiverId': receiverId,
+      'online': online,
+      'status': online ? 'ONLINE' : 'OFFLINE',
     });
   }
 

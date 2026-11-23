@@ -72,7 +72,7 @@ void validateId(String id, String label) {
   }
 }
 
-bool _idsMatch(String? a, String? b) {
+bool idsMatch(String? a, String? b) {
   if (a == null || b == null || a.isEmpty || b.isEmpty) return false;
   
   // Clean prefixes and normalize
@@ -93,9 +93,10 @@ bool _idsMatch(String? a, String? b) {
   if (cleanA.contains('@') && cleanB.contains('@')) {
     return cleanA == cleanB;
   }
-  
   return false;
 }
+
+bool _idsMatch(String? a, String? b) => idsMatch(a, b);
 
 class TypingStatus {
   final bool isTyping;
@@ -151,8 +152,11 @@ class ConversationController extends AsyncNotifier<List<Conversation>> {
     if (!isLoggedIn) return [];
     final user = ref.watch(authControllerProvider).value;
     if (user == null || user.userId == null) return [];
+
+    final repository = ref.watch(chatRepositoryProvider);
+    repository.initSocket(user.userId!);
     
-    final allConvos = await ref.watch(chatRepositoryProvider).getConversations(user.userId!, email: user.email);
+    final allConvos = await repository.getConversations(user.userId!, email: user.email);
     debugPrint('💬 CONVERSATION FETCH: Loaded ${allConvos.length} total from API');
 
     ref.onDispose(() {
@@ -286,7 +290,7 @@ class ConversationController extends AsyncNotifier<List<Conversation>> {
     final user = ref.read(authControllerProvider).value;
     if (user == null || user.userId == null) return;
     
-    final otherId = (message.senderId == user.userId || message.senderId == user.email) 
+    final otherId = (_idsMatch(message.senderId, user.userId) || message.senderId == user.email) 
         ? message.receiverId 
         : message.senderId;
         
@@ -301,7 +305,7 @@ class ConversationController extends AsyncNotifier<List<Conversation>> {
       return;
     }
 
-    final bool isFromMe = (message.senderId == user.userId || message.senderId == user.email);
+    final bool isFromMe = (_idsMatch(message.senderId, user.userId) || message.senderId == user.email);
 
     final newConvo = Conversation(
       id: message.chatId ?? '',
@@ -324,7 +328,6 @@ class ConversationController extends AsyncNotifier<List<Conversation>> {
   }
 
   void _showLocalNotification(ChatMessage message, String senderName) {
-    final presenceState = ref.read(chatPresenceProvider);
     final presenceNotifier = ref.read(chatPresenceProvider.notifier);
     
     // Notification Rules
@@ -724,7 +727,7 @@ class ChatController extends AsyncNotifier<List<ChatMessage>> {
     // Resolution of receiver ID from history if not already resolved
     if (history.isNotEmpty) {
       final m = history.first;
-      final candidateId = (m.senderId == user.userId || m.senderId == user.email) ? m.receiverId : m.senderId;
+      final candidateId = (_idsMatch(m.senderId, user.userId) || m.senderId == user.email) ? m.receiverId : m.senderId;
       
       final resolved = resolveCleanParticipantId(
         rawId: candidateId,
@@ -739,6 +742,10 @@ class ChatController extends AsyncNotifier<List<ChatMessage>> {
       }
     }
 
+    if (_receiverUserId != null) {
+      repository.sendPresence(user.userId!, _receiverUserId!, true);
+    }
+
     // Automatic Read Receipts
     final presence = ref.read(chatPresenceProvider);
     final isCurrentChat = presence.activeConversationId == arg;
@@ -746,14 +753,14 @@ class ChatController extends AsyncNotifier<List<ChatMessage>> {
     if (isCurrentChat && presence.isChatScreenVisible && presence.lifecycleState == AppLifecycleState.resumed) {
       bool anyUnread = false;
       for (var m in history) {
-        if (m.status != MessageStatus.READ && m.receiverId == user.userId) {
+        if (m.status != MessageStatus.READ && _idsMatch(m.receiverId, user.userId)) {
           repository.sendStatus(m.id, m.senderId, 'READ');
           anyUnread = true;
         }
       }
       if (anyUnread) {
         // Mark all as read locally for instant UI feedback
-        history = history.map((m) => m.receiverId == user.userId ? _updateMessageStatus(m, MessageStatus.READ) : m).toList();
+        history = history.map((m) => _idsMatch(m.receiverId, user.userId) ? _updateMessageStatus(m, MessageStatus.READ) : m).toList();
       }
     }
 
@@ -768,6 +775,9 @@ class ChatController extends AsyncNotifier<List<ChatMessage>> {
     });
 
     ref.onDispose(() {
+      if (_receiverUserId != null) {
+        repository.sendPresence(user.userId!, _receiverUserId!, false);
+      }
       _messageSubscription?.cancel();
       _typingSubscription?.cancel();
       _statusSubscription?.cancel();
@@ -942,7 +952,7 @@ class ChatController extends AsyncNotifier<List<ChatMessage>> {
 
     final user = ref.read(authControllerProvider).value;
     final currentUserId = user?.userId;
-    if (message.receiverId == currentUserId && message.status != MessageStatus.READ) {
+    if (_idsMatch(message.receiverId, currentUserId) && message.status != MessageStatus.READ) {
       final sender = resolveCleanParticipantId(
         rawId: message.senderId,
         currentUserId: currentUserId!,
@@ -994,7 +1004,7 @@ class ChatController extends AsyncNotifier<List<ChatMessage>> {
     bool anyMarked = false;
 
     for (var m in messages) {
-      if (m.status != MessageStatus.READ && m.receiverId == user.userId) {
+      if (m.status != MessageStatus.READ && _idsMatch(m.receiverId, user.userId)) {
         final sender = resolveCleanParticipantId(
           rawId: m.senderId,
           currentUserId: user.userId!,
@@ -1054,7 +1064,7 @@ class ChatController extends AsyncNotifier<List<ChatMessage>> {
     MessageType? replyToType = replyingTo?.type;
 
     if (replyingTo != null) {
-      if (replyingTo.senderId == user.userId || replyingTo.senderId == user.email) {
+      if (_idsMatch(replyingTo.senderId, user.userId) || replyingTo.senderId == user.email) {
         replyToSenderName = 'You';
       } else {
         // We can try to get the name from the active conversation or identity provider
