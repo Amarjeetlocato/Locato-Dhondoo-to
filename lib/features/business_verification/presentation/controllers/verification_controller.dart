@@ -145,7 +145,7 @@ class VerificationDashboardController
 
       // Pick file / image for document
       final uploaded = await mediaService.uploadMedia(
-        folder: 'business_documents',
+        folder: 'document',
       );
 
       if (uploaded == null || uploaded.url.isEmpty) {
@@ -229,7 +229,7 @@ class VerificationDashboardController
         );
 
         final uploadedVideo = await mediaService.uploadMedia(
-          folder: 'verification_videos',
+          folder: 'verification_video',
           isVideo: true,
           source: ImageSource.camera, // Forces Live Camera Recording!
         );

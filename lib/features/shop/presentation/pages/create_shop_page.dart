@@ -5,6 +5,7 @@ import 'package:locato/features/auth/presentation/controllers/auth_controller.da
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/core/services/location_service.dart';
 import 'package:locato/core/services/geocoding_service.dart';
+import 'package:locato/core/services/media_service.dart';
 
 import 'package:locato/core/l10n/l10n_extension.dart';
 
@@ -373,6 +374,18 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
     final state = ref.read(shopManagementControllerProvider);
     if (!state.hasError) {
       if (mounted) {
+        // Clean replaced media from Cloudflare R2 if shop logo or banner was updated
+        if (widget.initialData != null) {
+          final oldLogo = widget.initialData!['logoUrl']?.toString();
+          final oldBanner = widget.initialData!['bannerUrl']?.toString();
+          final mediaService = ref.read(mediaServiceProvider);
+          if (oldLogo != null && oldLogo.isNotEmpty && oldLogo != _logoUrl) {
+            mediaService.deleteMedia(oldLogo);
+          }
+          if (oldBanner != null && oldBanner.isNotEmpty && oldBanner != _bannerUrl) {
+            mediaService.deleteMedia(oldBanner);
+          }
+        }
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(_shopId != null ? context.l10n.shopUpdated : context.l10n.shopCreated)),
         );

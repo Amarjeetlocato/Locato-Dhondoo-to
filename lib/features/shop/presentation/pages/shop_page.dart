@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:locato/core/services/media_service.dart';
 import 'package:locato/features/chat/presentation/controllers/chat_provider.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
@@ -54,7 +55,7 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
     }
   }
 
-  void _onDelete(String type, String id) {
+  void _onDelete(String type, String id, [Map<String, dynamic>? item]) {
     final l10n = AppLocalizations.of(context)!;
     final translatedType = ModelTypeTranslator.translate(context, type);
     showDialog(
@@ -66,7 +67,38 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
           TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () {
+              // Delete item from backend database
               ref.read(shopManagementControllerProvider.notifier).deleteItem(id, type);
+              
+              // Clean media from Cloudflare R2 immediately
+              if (item != null) {
+                final mediaService = ref.read(mediaServiceProvider);
+                if (type == 'PRODUCT') {
+                  final images = item['productImages'] ?? item['images'];
+                  if (images is List) {
+                    for (final img in images) {
+                      mediaService.deleteMedia(img.toString());
+                    }
+                  } else if (item['imageUrl'] != null) {
+                    mediaService.deleteMedia(item['imageUrl'].toString());
+                  }
+                } else if (type == 'SERVICE') {
+                  if (item['thumbnailUrl'] != null || item['imageUrl'] != null) {
+                    mediaService.deleteMedia((item['thumbnailUrl'] ?? item['imageUrl']).toString());
+                  }
+                  if (item['videoUrl'] != null) {
+                    mediaService.deleteMedia(item['videoUrl'].toString());
+                  }
+                } else if (type == 'REEL') {
+                  if (item['videoUrl'] != null || item['reelVideo'] != null) {
+                    mediaService.deleteMedia((item['videoUrl'] ?? item['reelVideo']).toString());
+                  }
+                  if (item['thumbnailUrl'] != null) {
+                    mediaService.deleteMedia(item['thumbnailUrl'].toString());
+                  }
+                }
+              }
+
               Navigator.pop(context);
             },
             child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
@@ -556,7 +588,7 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
           reel: item,
           isOwner: isOwner,
           onEdit: () => _onEdit('REEL', item),
-          onDelete: () => _onDelete('REEL', id),
+          onDelete: () => _onDelete('REEL', id, item),
           onToggleVisibility: () => _onToggleVisibility('REEL', id, item['visibility']?.toString() ?? 'PUBLIC'),
         );
       },
@@ -598,7 +630,7 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
           product: item,
           isOwner: isOwner,
           onEdit: () => _onEdit('PRODUCT', item),
-          onDelete: () => _onDelete('PRODUCT', id),
+          onDelete: () => _onDelete('PRODUCT', id, item),
           onToggleVisibility: () => _onToggleVisibility('PRODUCT', id, item['visibility']?.toString() ?? 'PUBLIC'),
         );
       },
@@ -640,7 +672,7 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
           service: item,
           isOwner: isOwner,
           onEdit: () => _onEdit('SERVICE', item),
-          onDelete: () => _onDelete('SERVICE', id),
+          onDelete: () => _onDelete('SERVICE', id, item),
           onToggleVisibility: () => _onToggleVisibility('SERVICE', id, item['visibility']?.toString() ?? 'PUBLIC'),
         );
       },

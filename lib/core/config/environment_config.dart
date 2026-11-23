@@ -75,6 +75,25 @@ class EnvironmentConfig {
     defaultValue: '',
   );
 
+  // --- Media & Cloudflare R2 Storage Config ---
+  static String get mediaApiUrl {
+    const rawUrl = String.fromEnvironment(
+      'MEDIA_API_URL',
+      defaultValue: 'https://dhondooto-media-api.workers.dev',
+    );
+    return rawUrl;
+  }
+
+  static const String mediaCdnUrl = String.fromEnvironment(
+    'MEDIA_CDN_URL',
+    defaultValue: 'https://media.dhondooto.com',
+  );
+
+  static const String mediaApiToken = String.fromEnvironment(
+    'MEDIA_API_TOKEN',
+    defaultValue: 'dhondooto_media_secret_token',
+  );
+
 
 
   static const String appVersion = String.fromEnvironment(

@@ -10,22 +10,82 @@ import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter/material.dart';
 import 'package:image_cropper/image_cropper.dart';
+import 'package:locato/core/config/environment_config.dart';
 
 class CloudinaryResponse {
   final String url;
   final String publicId;
+  final String provider; // 'cloudflare' or 'cloudinary'
 
-  CloudinaryResponse({required this.url, required this.publicId});
+  CloudinaryResponse({
+    required this.url,
+    required this.publicId,
+    this.provider = 'cloudflare',
+  });
 }
+
+typedef MediaUploadResponse = CloudinaryResponse;
 
 class MediaService {
   final ImagePicker _picker = ImagePicker();
   final Dio _dio = Dio();
 
+  // Cloudinary fallback credentials
   final String _cloudName = 'djgic5a4h';
   final String _uploadPreset = 'ml_default'; 
 
-  /// Picks and uploads media to Cloudinary
+  /// Normalizes folder names to Cloudflare R2 standard folder prefixes:
+  /// 'banner', 'qr', 'logo', 'product', 'service', 'reel', 'document', 'verification_video'
+  static String normalizeFolder(String folder) {
+    final f = folder.toLowerCase().trim();
+    switch (f) {
+      case 'banners':
+      case 'banner':
+        return 'banner';
+      case 'logos':
+      case 'logo':
+        return 'logo';
+      case 'products':
+      case 'product':
+        return 'product';
+      case 'services':
+      case 'service':
+        return 'service';
+      case 'reels':
+      case 'reel':
+        return 'reel';
+      case 'qr':
+      case 'qrs':
+      case 'payment_qr':
+        return 'qr';
+      case 'document':
+      case 'documents':
+      case 'business_documents':
+      case 'doc':
+        return 'document';
+      case 'verification_video':
+      case 'verification_videos':
+      case 'verification':
+        return 'verification_video';
+      default:
+        const validFolders = [
+          'banner',
+          'qr',
+          'logo',
+          'product',
+          'service',
+          'reel',
+          'document',
+          'verification_video',
+        ];
+        if (validFolders.contains(f)) {
+          return f;
+        }
+        return 'product';
+    }
+  }
+
+  /// Picks and uploads media to Cloudflare R2 (with Cloudinary fallback)
   Future<CloudinaryResponse?> uploadMedia({
     required String folder, 
     bool isVideo = false, 
@@ -89,7 +149,7 @@ class MediaService {
     }
   }
 
-  /// Uploads an XFile directly to Cloudinary with validation & compression
+  /// Uploads an XFile directly to Cloudflare R2 (via Worker API) with Cloudinary fallback
   Future<CloudinaryResponse?> uploadXFile(
     XFile xFile, {
     required String folder, 
@@ -97,59 +157,129 @@ class MediaService {
     bool isAudio = false,
     void Function(double)? onProgress,
   }) async {
-    debugPrint('☁️ [CLOUDINARY] Upload started for: ${xFile.name}');
-    debugPrint('☁️ [CLOUDINARY] Path: ${xFile.path}');
-    debugPrint('☁️ [CLOUDINARY] Target Folder: $folder');
+    final normalizedFolder = normalizeFolder(folder);
+    debugPrint('🚀 [MEDIA_SERVICE] Upload started for: ${xFile.name}');
+    debugPrint('🚀 [MEDIA_SERVICE] Path: ${xFile.path}');
+    debugPrint('🚀 [MEDIA_SERVICE] Target Folder: $normalizedFolder (raw: $folder)');
 
     try {
       String fileName = xFile.name;
-      dynamic fileToUpload;
+      List<int>? fileBytes;
+      String? localFilePath;
 
       // VALIDATION & COMPRESSION FLOW
       if (!kIsWeb) {
-        debugPrint('☁️ [CLOUDINARY] Processing file for Mobile/Desktop...');
+        debugPrint('🚀 [MEDIA_SERVICE] Processing file for Mobile/Desktop...');
         File file = File(xFile.path);
         if (isVideo) {
-          debugPrint('☁️ [CLOUDINARY] Compressing video...');
+          debugPrint('🚀 [MEDIA_SERVICE] Compressing video...');
           file = await _processVideo(file);
         } else if (!isAudio) {
-          debugPrint('☁️ [CLOUDINARY] Compressing image...');
+          debugPrint('🚀 [MEDIA_SERVICE] Compressing image...');
           file = await _processImage(file);
         }
         fileName = p.basename(file.path);
-        debugPrint('☁️ [CLOUDINARY] Final filename: $fileName');
-        fileToUpload = await MultipartFile.fromFile(file.path, filename: fileName);
+        localFilePath = file.path;
+        debugPrint('🚀 [MEDIA_SERVICE] Final filename: $fileName');
       } else {
-        debugPrint('☁️ [CLOUDINARY] Processing file for Web...');
+        debugPrint('🚀 [MEDIA_SERVICE] Processing file for Web...');
         // On Web, read bytes directly as File(path) doesn't exist
-        final bytes = await xFile.readAsBytes();
-        debugPrint('☁️ [CLOUDINARY] Read ${bytes.length} bytes');
+        fileBytes = await xFile.readAsBytes();
+        debugPrint('🚀 [MEDIA_SERVICE] Read ${fileBytes.length} bytes');
         
         // Fallback filename if empty or blob URL
         if (fileName.isEmpty || fileName.contains('blob:')) {
           final ext = isVideo ? 'mp4' : (isAudio ? 'mp3' : 'jpg');
           fileName = 'upload_${DateTime.now().millisecondsSinceEpoch}.$ext';
-          debugPrint('☁️ [CLOUDINARY] Generated filename: $fileName');
+          debugPrint('🚀 [MEDIA_SERVICE] Generated filename: $fileName');
         }
-
-        fileToUpload = MultipartFile.fromBytes(
-          bytes, 
-          filename: fileName,
-          contentType: DioMediaType.parse(isVideo ? 'video/mp4' : (isAudio ? 'audio/mpeg' : 'image/jpeg')),
-        );
       }
 
+      final mediaMimeType = isVideo ? 'video/mp4' : (isAudio ? 'audio/mpeg' : 'image/jpeg');
+
+      // Helper to generate a fresh MultipartFile
+      Future<MultipartFile> createMultipartFile() async {
+        if (kIsWeb || fileBytes != null) {
+          return MultipartFile.fromBytes(
+            fileBytes!,
+            filename: fileName,
+            contentType: DioMediaType.parse(mediaMimeType),
+          );
+        } else {
+          return await MultipartFile.fromFile(
+            localFilePath!,
+            filename: fileName,
+            contentType: DioMediaType.parse(mediaMimeType),
+          );
+        }
+      }
+
+      // --- 1. ATTEMPT CLOUDFLARE R2 WORKER UPLOAD ---
+      final workerBaseUrl = EnvironmentConfig.mediaApiUrl.trim().replaceAll(RegExp(r'/+$'), '');
+      if (workerBaseUrl.isNotEmpty) {
+        try {
+          final workerUploadUrl = '$workerBaseUrl/upload?folder=$normalizedFolder';
+          debugPrint('⚡ [R2_WORKER] Uploading to Cloudflare R2 Worker: $workerUploadUrl');
+
+          final r2Multipart = await createMultipartFile();
+          final r2FormData = FormData.fromMap({
+            'file': r2Multipart,
+          });
+
+          final headers = <String, dynamic>{};
+          if (EnvironmentConfig.mediaApiToken.isNotEmpty) {
+            headers['Authorization'] = 'Bearer ${EnvironmentConfig.mediaApiToken}';
+          }
+
+          final response = await _dio.post(
+            workerUploadUrl,
+            data: r2FormData,
+            options: Options(
+              headers: headers,
+              sendTimeout: const Duration(seconds: 90),
+              receiveTimeout: const Duration(seconds: 90),
+            ),
+            onSendProgress: (sent, total) {
+              if (onProgress != null && total > 0) {
+                final progress = sent / total;
+                debugPrint('⚡ [R2_WORKER] Progress: ${(progress * 100).toStringAsFixed(1)}%');
+                onProgress(progress);
+              }
+            },
+          );
+
+          debugPrint('⚡ [R2_WORKER] Response status: ${response.statusCode}');
+          if (response.statusCode == 200 && response.data != null) {
+            final data = response.data;
+            if (data is Map && data['success'] == true && data['url'] != null) {
+              final String uploadedUrl = data['url'];
+              final String key = data['key'] ?? uploadedUrl;
+              debugPrint('✅ [R2_WORKER] Upload success! Public URL: $uploadedUrl, Key: $key');
+              return CloudinaryResponse(
+                url: uploadedUrl,
+                publicId: key,
+                provider: 'cloudflare',
+              );
+            }
+          }
+        } catch (r2Error) {
+          debugPrint('⚠️ [R2_WORKER] Cloudflare Worker upload failed: $r2Error');
+          debugPrint('⚠️ [R2_WORKER] Falling back to Cloudinary...');
+        }
+      }
+
+      // --- 2. FALLBACK TO CLOUDINARY ---
+      debugPrint('☁️ [CLOUDINARY] Uploading to fallback Cloudinary...');
       final String resourceType = (isVideo || isAudio) ? 'video' : 'image';
       final String uploadUrl = 'https://api.cloudinary.com/v1_1/$_cloudName/$resourceType/upload';
-      debugPrint('☁️ [CLOUDINARY] Target URL: $uploadUrl');
 
+      final fallbackMultipart = await createMultipartFile();
       final formData = FormData.fromMap({
-        'file': fileToUpload,
+        'file': fallbackMultipart,
         'upload_preset': _uploadPreset,
-        'folder': folder,
+        'folder': normalizedFolder,
       });
 
-      debugPrint('☁️ [CLOUDINARY] Sending request...');
       final response = await _dio.post(
         uploadUrl,
         data: formData,
@@ -168,14 +298,50 @@ class MediaService {
         return CloudinaryResponse(
           url: response.data['secure_url'],
           publicId: response.data['public_id'],
+          provider: 'cloudinary',
         );
       }
       debugPrint('☁️ [CLOUDINARY] Upload failed with status ${response.statusCode}');
       return null;
     } catch (e, stack) {
-      debugPrint('❌ [CLOUDINARY] ERROR: $e');
-      debugPrint('❌ [CLOUDINARY] STACK: $stack');
+      debugPrint('❌ [MEDIA_SERVICE] ERROR: $e');
+      debugPrint('❌ [MEDIA_SERVICE] STACK: $stack');
       rethrow;
+    }
+  }
+
+  /// Deletes a file from Cloudflare R2 bucket via the Worker API
+  Future<bool> deleteMedia(String key) async {
+    final workerBaseUrl = EnvironmentConfig.mediaApiUrl.trim().replaceAll(RegExp(r'/+$'), '');
+    if (workerBaseUrl.isEmpty || key.isEmpty) return false;
+
+    debugPrint('🗑️ [R2_WORKER] Deleting file from R2: $key');
+    try {
+      final deleteUrl = '$workerBaseUrl/delete?key=${Uri.encodeQueryComponent(key)}';
+      final headers = <String, dynamic>{};
+      if (EnvironmentConfig.mediaApiToken.isNotEmpty) {
+        headers['Authorization'] = 'Bearer ${EnvironmentConfig.mediaApiToken}';
+      }
+
+      final response = await _dio.delete(
+        deleteUrl,
+        options: Options(
+          headers: headers,
+          sendTimeout: const Duration(seconds: 30),
+          receiveTimeout: const Duration(seconds: 30),
+        ),
+      );
+
+      if (response.statusCode == 200 && response.data != null) {
+        final data = response.data;
+        final bool success = data is Map && data['success'] == true;
+        debugPrint('🗑️ [R2_WORKER] Delete response for $key: $success');
+        return success;
+      }
+      return false;
+    } catch (e) {
+      debugPrint('❌ [R2_WORKER] Delete error for $key: $e');
+      return false;
     }
   }
 
@@ -210,10 +376,10 @@ class MediaService {
   }
 
   // Specialized Upload Helpers
-  Future<CloudinaryResponse?> uploadLogo() => uploadMedia(folder: 'logos');
-  Future<CloudinaryResponse?> uploadBanner() => uploadMedia(folder: 'banners');
-  Future<CloudinaryResponse?> uploadProductImage() => uploadMedia(folder: 'products');
-  Future<CloudinaryResponse?> uploadServiceImage() => uploadMedia(folder: 'services');
+  Future<CloudinaryResponse?> uploadLogo() => uploadMedia(folder: 'logo');
+  Future<CloudinaryResponse?> uploadBanner() => uploadMedia(folder: 'banner');
+  Future<CloudinaryResponse?> uploadProductImage() => uploadMedia(folder: 'product');
+  Future<CloudinaryResponse?> uploadServiceImage() => uploadMedia(folder: 'service');
 
   Future<String?> cropImage(
     String path, {

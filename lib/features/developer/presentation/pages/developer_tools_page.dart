@@ -46,8 +46,8 @@ class DeveloperToolsPage extends StatelessWidget {
           _buildTile(
             context,
             icon: Icons.cloud_upload_outlined,
-            title: l10n.cloudinaryUploadTest,
-            subtitle: l10n.testCloudinaryUpload,
+            title: '${l10n.cloudinaryUploadTest} (R2)',
+            subtitle: 'Cloudflare R2 & Cloudinary upload test',
             route: AppRoutes.devCloudinaryTest,
           ),
           _buildTile(

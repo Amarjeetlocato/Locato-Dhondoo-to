@@ -11,6 +11,7 @@ import 'package:locato/core/media/camera/camera_result.dart';
 import 'package:locato/core/media/camera/camera_controller.dart';
 import 'package:locato/core/media/enums/media_type.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:locato/core/config/environment_config.dart';
 
 class CloudinaryTestScreen extends ConsumerStatefulWidget {
   const CloudinaryTestScreen({super.key});
@@ -23,7 +24,20 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
   CameraResult? _capturedMedia;
   VideoPlayerController? _videoController;
   bool _isUploading = false;
+  bool _isDeleting = false;
   Map<String, dynamic>? _uploadResult;
+  String _selectedFolder = 'product';
+
+  final List<String> _folders = const [
+    'banner',
+    'qr',
+    'logo',
+    'product',
+    'service',
+    'reel',
+    'document',
+    'verification_video',
+  ];
 
   @override
   void dispose() {
@@ -107,7 +121,11 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
     setState(() => _isUploading = true);
     
     final service = ref.read(cameraServiceProvider);
-    service.logEvent('Upload Started', data: {'file': _capturedMedia!.name, 'type': _capturedMedia!.type.name});
+    service.logEvent('Upload Started', data: {
+      'file': _capturedMedia!.name,
+      'type': _capturedMedia!.type.name,
+      'folder': _selectedFolder,
+    });
     
     final stopwatch = Stopwatch()..start();
     
@@ -117,18 +135,24 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
       
       final result = await mediaService.uploadXFile(
         xFile, 
-        folder: 'dev_test',
+        folder: _selectedFolder,
         isVideo: _capturedMedia!.type == MediaType.video,
       );
       stopwatch.stop();
       
       if (result != null) {
-        service.logEvent('Upload Completed', data: {'url': result.url, 'publicId': result.publicId});
+        service.logEvent('Upload Completed', data: {
+          'url': result.url,
+          'publicId': result.publicId,
+          'provider': result.provider,
+        });
         setState(() {
           _uploadResult = {
             l10n.status: l10n.success,
-            'URL': result.url,
-            'Public ID': result.publicId,
+            'Provider': result.provider.toUpperCase(),
+            'Target Folder': _selectedFolder,
+            'Public URL': result.url,
+            'R2 Key / ID': result.publicId,
             l10n.duration: '${stopwatch.elapsed.inSeconds} ${l10n.seconds}',
           };
         });
@@ -138,10 +162,35 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
       }
     } catch (e, stack) {
       service.logError('Upload Failed', e, stack);
-      final l10n = context.l10n;
       setState(() => _uploadResult = {l10n.status: 'Error', 'Exception': e.toString()});
     } finally {
       setState(() => _isUploading = false);
+    }
+  }
+
+  Future<void> _deleteUploaded() async {
+    final key = _uploadResult?['R2 Key / ID'] as String?;
+    if (key == null || key.isEmpty) return;
+
+    setState(() => _isDeleting = true);
+    try {
+      final mediaService = ref.read(mediaServiceProvider);
+      final ok = await mediaService.deleteMedia(key);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(ok ? 'Deleted successfully from R2: $key' : 'Failed to delete key: $key'),
+            backgroundColor: ok ? Colors.green : Colors.red,
+          ),
+        );
+      }
+      if (ok) {
+        setState(() {
+          _uploadResult?['Deleted'] = 'YES';
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _isDeleting = false);
     }
   }
 
@@ -149,11 +198,87 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text('${l10n.camera} + Cloudinary Test')),
+      appBar: AppBar(title: const Text('Media & Cloudflare R2 Upload')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Destination info card
+            Card(
+              elevation: 0,
+              color: Colors.blue.shade50,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: Colors.blue.shade200),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: const [
+                        Icon(Icons.cloud_done, color: Colors.blue, size: 20),
+                        SizedBox(width: 8),
+                        Text(
+                          'Upload Destination: Cloudflare R2',
+                          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blue),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'API Worker: ${EnvironmentConfig.mediaApiUrl}',
+                      style: const TextStyle(fontSize: 12, color: Colors.black87),
+                    ),
+                    Text(
+                      'Public CDN: ${EnvironmentConfig.mediaCdnUrl}',
+                      style: const TextStyle(fontSize: 12, color: Colors.black87),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Target Folder Selector
+            Card(
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: Colors.grey.shade300),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Row(
+                  children: [
+                    const Icon(Icons.folder_outlined, color: Colors.deepPurple),
+                    const SizedBox(width: 12),
+                    const Text('Target Folder:', style: TextStyle(fontWeight: FontWeight.bold)),
+                    const Spacer(),
+                    DropdownButton<String>(
+                      value: _selectedFolder,
+                      underline: const SizedBox(),
+                      items: _folders.map((f) {
+                        return DropdownMenuItem(
+                          value: f,
+                          child: Text(
+                            f,
+                            style: const TextStyle(fontWeight: FontWeight.w600, color: Colors.deepPurple),
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: (val) {
+                        if (val != null) setState(() => _selectedFolder = val);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+
             if (_capturedMedia == null)
               Center(
                 child: Column(
@@ -207,17 +332,17 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
                       child: ElevatedButton.icon(
                         onPressed: _upload,
                         icon: const Icon(Icons.cloud_upload),
-                        label: Text(l10n.upload),
+                        label: const Text('Upload to R2'),
                       ),
                     ),
                   ],
                 ),
               if (_isUploading)
                 Column(
-                  children: [
-                    const CircularProgressIndicator(),
-                    const SizedBox(height: 8),
-                    Text(l10n.uploadingToCloudinary),
+                  children: const [
+                    CircularProgressIndicator(),
+                    SizedBox(height: 8),
+                    Text('Uploading media to Cloudflare R2...'),
                   ],
                 ),
               if (_uploadResult != null) ...[
@@ -225,10 +350,24 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
                 Text(l10n.uploadResult, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
                 const Divider(),
                 ..._uploadResult!.entries.map((e) => _buildResultItem(e.key, e.value.toString())),
-                const SizedBox(height: 24),
+                const SizedBox(height: 16),
+                if (_uploadResult?['R2 Key / ID'] != null && _uploadResult?['Deleted'] != 'YES') ...[
+                  ElevatedButton.icon(
+                    onPressed: _isDeleting ? null : _deleteUploaded,
+                    icon: _isDeleting
+                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        : const Icon(Icons.delete_outline),
+                    label: const Text('Delete from R2 Storage'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.red.shade700,
+                      foregroundColor: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 SizedBox(
                   width: double.infinity,
-                  child: ElevatedButton(
+                  child: OutlinedButton(
                     onPressed: () => setState(() {
                       _capturedMedia = null;
                       _uploadResult = null;

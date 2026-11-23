@@ -68,10 +68,10 @@ abstract class BaseDiscoveryCard extends ConsumerWidget {
                   ),
                 ),
                 Positioned(
-                  top: 4,
-                  right: 4,
+                  top: 6,
+                  right: 6,
                   child: DiscoveryActionMenu(
-                    size: 16,
+                    size: 18,
                     shopId: shopId,
                     isOwner: isOwner,
                     visibility: visibility,
@@ -946,12 +946,17 @@ class DiscoveryActionMenu extends ConsumerWidget {
       options.addAll(['DIRECTION', 'SHOPS', 'SHARE', 'CHAT', 'RATINGS', 'REPORT']);
     }
 
-    return PopupMenuButton<String>(
-      icon: Icon(Icons.more_vert, color: color ?? (isDark ? Colors.white70 : Colors.black54), size: size),
-      padding: EdgeInsets.zero,
-      constraints: const BoxConstraints(minWidth: 180),
-      color: theme.colorScheme.surface,
-      surfaceTintColor: Colors.transparent,
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.55),
+        shape: BoxShape.circle,
+      ),
+      child: PopupMenuButton<String>(
+        icon: Icon(Icons.more_vert, color: color ?? Colors.white, size: size),
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints(minWidth: 180),
+        color: theme.colorScheme.surface,
+        surfaceTintColor: Colors.transparent,
       onSelected: (value) {
         switch (value.toUpperCase()) {
           case 'EDIT':
@@ -1042,6 +1047,7 @@ class DiscoveryActionMenu extends ConsumerWidget {
                 Text(_getMenuLabel(context, c), style: TextStyle(fontSize: 14, color: c == 'DELETE' ? Colors.red : theme.colorScheme.onSurface))
               ])))
           .toList(),
+      ),
     );
   }
 

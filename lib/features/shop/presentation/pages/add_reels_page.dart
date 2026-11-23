@@ -150,7 +150,17 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
     setState(() { _backendError = _captionError = null; });
     final notifier = ref.read(shopManagementControllerProvider.notifier);
     if (widget.initialData != null) {
+      final oldVideo = (widget.initialData!['videoUrl'] ?? widget.initialData!['reelVideo'])?.toString();
+      final oldThumb = widget.initialData!['thumbnailUrl']?.toString();
       await notifier.updateReel(id: widget.initialData!['id'].toString(), videoUrl: _videoUrl!, thumbnail: _thumbnailUrl, caption: _captionController.text, shopId: _shopId, category: _categoryController.text.isEmpty ? 'general' : _categoryController.text, latitude: _lat!, longitude: _lng!);
+      // Clean previous media from Cloudflare R2 if replaced
+      final mediaService = ref.read(mediaServiceProvider);
+      if (oldVideo != null && oldVideo.isNotEmpty && oldVideo != _videoUrl) {
+        mediaService.deleteMedia(oldVideo);
+      }
+      if (oldThumb != null && oldThumb.isNotEmpty && oldThumb != _thumbnailUrl) {
+        mediaService.deleteMedia(oldThumb);
+      }
     } else {
       await notifier.addReel(videoUrl: _videoUrl!, thumbnail: _thumbnailUrl, caption: _captionController.text, shopId: _shopId, category: _categoryController.text.isEmpty ? 'general' : _categoryController.text, latitude: _lat!, longitude: _lng!);
     }

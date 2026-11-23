@@ -172,7 +172,17 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
       'longitude': _lng,
     };
     if (widget.initialData != null) {
+      final oldThumb = (widget.initialData!['thumbnailUrl'] ?? widget.initialData!['imageUrl'])?.toString();
+      final oldVideo = widget.initialData!['promoVideoUrl']?.toString();
       await notifier.updateService(id: (widget.initialData!['serviceId'] ?? widget.initialData!['id']).toString(), name: params['name'] as String, price: params['price'] as double, duration: params['duration'] as String, description: params['description'] as String, thumbnailUrl: params['thumbnailUrl'] as String, promoVideoUrl: params['promoVideoUrl'] as String?, suggestion: params['suggestion'] as String, badges: params['badges'], visibility: params['visibility'] as String, shopId: params['shopId'] as String, orderType: params['orderType'] as String, latitude: params['latitude'] as double?, longitude: params['longitude'] as double?);
+      // Clean previous media from Cloudflare R2 if replaced
+      final mediaService = ref.read(mediaServiceProvider);
+      if (oldThumb != null && oldThumb.isNotEmpty && oldThumb != _thumbnailUrl) {
+        mediaService.deleteMedia(oldThumb);
+      }
+      if (oldVideo != null && oldVideo.isNotEmpty && oldVideo != _promoVideoUrl) {
+        mediaService.deleteMedia(oldVideo);
+      }
     } else {
       await notifier.addService(name: params['name'] as String, price: params['price'] as double, duration: params['duration'] as String, description: params['description'] as String, thumbnailUrl: params['thumbnailUrl'] as String, promoVideoUrl: params['promoVideoUrl'] as String?, suggestion: params['suggestion'] as String, badges: params['badges'], visibility: params['visibility'] as String, shopId: params['shopId'] as String, orderType: params['orderType'] as String, latitude: params['latitude'] as double?, longitude: params['longitude'] as double?);
     }

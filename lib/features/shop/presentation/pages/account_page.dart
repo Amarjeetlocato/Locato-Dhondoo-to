@@ -71,7 +71,12 @@ class _AccountPageState extends ConsumerState<AccountPage> {
         
         if (response != null) {
           debugPrint('🖼️ [ACCOUNT] Upload success, updating backend: ${response.url}');
+          final currentProfile = ref.read(customerProfileControllerProvider).value;
+          final oldLogo = currentProfile?.logoUrl;
           await ref.read(customerProfileControllerProvider.notifier).updateProfile(logoUrl: response.url);
+          if (oldLogo != null && oldLogo.isNotEmpty && oldLogo != response.url) {
+            ref.read(mediaServiceProvider).deleteMedia(oldLogo);
+          }
           if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.logoUpdated)));
         } else {
           debugPrint('🖼️ [ACCOUNT] Cloudinary upload returned null');
@@ -119,7 +124,12 @@ class _AccountPageState extends ConsumerState<AccountPage> {
         
         if (response != null) {
           debugPrint('🖼️ [ACCOUNT] Upload success, updating backend: ${response.url}');
+          final currentProfile = ref.read(customerProfileControllerProvider).value;
+          final oldBanner = currentProfile?.bannerUrl;
           await ref.read(customerProfileControllerProvider.notifier).updateProfile(bannerUrl: response.url);
+          if (oldBanner != null && oldBanner.isNotEmpty && oldBanner != response.url) {
+            ref.read(mediaServiceProvider).deleteMedia(oldBanner);
+          }
           if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.bannerUpdated)));
         } else {
           debugPrint('🖼️ [ACCOUNT] Cloudinary upload returned null');
