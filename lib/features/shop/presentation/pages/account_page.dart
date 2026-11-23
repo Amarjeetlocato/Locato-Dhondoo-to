@@ -54,11 +54,12 @@ class _AccountPageState extends ConsumerState<AccountPage> {
       debugPrint('🖼️ [ACCOUNT] Selected logo path: $logoPath');
 
       if (!kIsWeb) {
-        debugPrint('🖼️ [ACCOUNT] Cropping image (Mobile)...');
+        debugPrint('🖼️ [ACCOUNT] Cropping circle logo (Mobile)...');
         logoPath = await mediaService.cropImage(
           media.path, 
-          cropStyle: CropStyle.rectangle,
-          aspectRatio: CropAspectRatio(ratioX: 1, ratioY: 1),
+          cropStyle: CropStyle.circle,
+          aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
+          title: 'Crop Shop Logo',
         );
         debugPrint('🖼️ [ACCOUNT] Cropped path: $logoPath');
       }
@@ -101,11 +102,12 @@ class _AccountPageState extends ConsumerState<AccountPage> {
       debugPrint('🖼️ [ACCOUNT] Selected banner path: $bannerPath');
 
       if (!kIsWeb) {
-        debugPrint('🖼️ [ACCOUNT] Cropping banner (Mobile)...');
+        debugPrint('🖼️ [ACCOUNT] Cropping 16:9 banner (Mobile)...');
         bannerPath = await mediaService.cropImage(
           media.path, 
           cropStyle: CropStyle.rectangle,
-          aspectRatio: CropAspectRatio(ratioX: 16, ratioY: 9),
+          aspectRatio: const CropAspectRatio(ratioX: 16, ratioY: 9),
+          title: 'Crop Shop Banner (16:9)',
         );
         debugPrint('🖼️ [ACCOUNT] Cropped path: $bannerPath');
       }

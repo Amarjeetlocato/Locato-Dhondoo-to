@@ -69,27 +69,26 @@ class BusinessHeader extends StatelessWidget {
           if (showBanner)
             InkWell(
               onTap: onBannerTap,
-              child: Container(
-                height: 130,
-                width: double.infinity,
-                color: theme.colorScheme.primaryContainer,
-                child: CommonNetworkImage(
-                  imageUrl: bannerUrl,
-                  placeholderAsset: 'assets/images/default_banner.png',
-                  fit: BoxFit.cover,
+              child: AspectRatio(
+                aspectRatio: 16 / 9,
+                child: Container(
                   width: double.infinity,
-                  height: 130,
-                  errorWidget: Image.asset(
-                    'assets/images/default_banner.png',
+                  color: theme.colorScheme.primaryContainer,
+                  child: CommonNetworkImage(
+                    imageUrl: bannerUrl,
+                    placeholderAsset: 'assets/images/default_banner.png',
                     fit: BoxFit.cover,
                     width: double.infinity,
-                    height: 130,
-                    errorBuilder: (_, __, ___) => Container(
-                      height: 130,
+                    errorWidget: Image.asset(
+                      'assets/images/default_banner.png',
+                      fit: BoxFit.cover,
                       width: double.infinity,
-                      color: theme.colorScheme.primaryContainer,
-                      child: const Center(
-                        child: Icon(Icons.storefront, size: 44, color: AppTheme.primaryColor),
+                      errorBuilder: (_, __, ___) => Container(
+                        width: double.infinity,
+                        color: theme.colorScheme.primaryContainer,
+                        child: const Center(
+                          child: Icon(Icons.storefront, size: 44, color: AppTheme.primaryColor),
+                        ),
                       ),
                     ),
                   ),

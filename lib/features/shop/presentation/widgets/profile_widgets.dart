@@ -14,37 +14,39 @@ class ProfileBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: isOwner ? onEdit : null,
-      child: Container(
-        height: 180,
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: Colors.grey[200],
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: CommonNetworkImage(
-                  imageUrl: bannerUrl,
-                  fit: BoxFit.cover,
-                  placeholderAsset: 'assets/images/default_banner.png',
-                ),
-              ),
-              if (isOwner)
-                Positioned(
-                  bottom: 12,
-                  right: 12,
-                  child: CircleAvatar(
-                    backgroundColor: Colors.black54,
-                    child: IconButton(
-                      icon: const Icon(Icons.camera_alt, color: Colors.white),
-                      onPressed: onEdit,
-                    ),
+      child: AspectRatio(
+        aspectRatio: 16 / 9,
+        child: Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: Colors.grey[200],
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: CommonNetworkImage(
+                    imageUrl: bannerUrl,
+                    fit: BoxFit.cover,
+                    placeholderAsset: 'assets/images/default_banner.png',
                   ),
                 ),
-            ],
+                if (isOwner)
+                  Positioned(
+                    bottom: 12,
+                    right: 12,
+                    child: CircleAvatar(
+                      backgroundColor: Colors.black54,
+                      child: IconButton(
+                        icon: const Icon(Icons.camera_alt, color: Colors.white),
+                        onPressed: onEdit,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

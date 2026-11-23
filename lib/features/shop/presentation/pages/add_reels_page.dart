@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -72,11 +74,29 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
     }
 
     if (media.type == core_media.MediaType.image) {
+      String? finalPath = media.path;
+      if (!kIsWeb) {
+        finalPath = await ref.read(mediaServiceProvider).cropImage(
+          media.path,
+          cropStyle: CropStyle.rectangle,
+          aspectRatio: const CropAspectRatio(ratioX: 9, ratioY: 16),
+          title: 'Crop Reel Cover (9:16 Vertical)',
+        );
+        if (finalPath == null) return;
+      }
+
+      if (!mounted) return;
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => ImagePreviewScreen(
-            imagePath: media.path,
-            onConfirm: () => _uploadMedia(media, false),
+            imagePath: finalPath!,
+            onConfirm: () => _uploadMedia(MediaFile(
+              path: finalPath!,
+              fileName: media.fileName,
+              extension: media.extension,
+              type: media.type,
+              fileSize: media.fileSize,
+            ), false),
           ),
         ),
       );

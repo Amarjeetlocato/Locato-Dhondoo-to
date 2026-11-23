@@ -83,7 +83,8 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
         finalPath = await ref.read(mediaServiceProvider).cropImage(
           media.path,
           cropStyle: CropStyle.rectangle,
-          aspectRatio: CropAspectRatio(ratioX: 1, ratioY: 1),
+          aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
+          title: 'Crop Service Photo (1:1 Square)',
         );
         if (finalPath == null) return;
       }

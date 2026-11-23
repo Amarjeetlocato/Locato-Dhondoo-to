@@ -223,15 +223,20 @@ class MediaService {
     String path, {
     CropStyle cropStyle = CropStyle.rectangle, 
     CropAspectRatio? aspectRatio,
+    String title = 'Edit Image',
   }) async {
     final croppedFile = await ImageCropper().cropImage(
       sourcePath: path,
       aspectRatio: aspectRatio,
       uiSettings: [
         AndroidUiSettings(
-          toolbarTitle: 'Edit Image',
-          toolbarColor: Colors.black,
+          toolbarTitle: title,
+          toolbarColor: const Color(0xFF311B92),
           toolbarWidgetColor: Colors.white,
+          activeControlsWidgetColor: const Color(0xFF311B92),
+          dimmedLayerColor: Colors.black.withValues(alpha: 0.8),
+          cropFrameColor: Colors.white,
+          cropGridColor: Colors.white70,
           initAspectRatio: aspectRatio != null ? CropAspectRatioPreset.square : CropAspectRatioPreset.original,
           lockAspectRatio: aspectRatio != null,
           cropStyle: cropStyle,
@@ -239,7 +244,7 @@ class MediaService {
           hideBottomControls: false,
         ),
         IOSUiSettings(
-          title: 'Edit Image',
+          title: title,
           cropStyle: cropStyle,
           aspectRatioLockEnabled: aspectRatio != null,
           resetAspectRatioEnabled: false,

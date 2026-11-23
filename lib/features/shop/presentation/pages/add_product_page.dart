@@ -76,7 +76,8 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
       finalPath = await ref.read(mediaServiceProvider).cropImage(
         media.path,
         cropStyle: CropStyle.rectangle,
-        aspectRatio: CropAspectRatio(ratioX: 1, ratioY: 1),
+        aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
+        title: 'Crop Product Photo (1:1 Square)',
       );
       if (finalPath == null) return;
     }
