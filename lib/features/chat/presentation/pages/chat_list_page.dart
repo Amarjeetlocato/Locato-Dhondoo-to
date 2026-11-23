@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:intl/intl.dart';
 import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
+import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/chat/domain/entities/conversation.dart';
 import 'package:locato/features/chat/presentation/controllers/chat_provider.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
@@ -253,10 +254,14 @@ class _ConversationTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final resolvedAsync = ref.watch(resolvedProfileProvider(convo.otherUserId));
+    final cachedShop = ref.watch(resolvedShopProfileProvider(convo.otherUserId)).value;
     final l10n = AppLocalizations.of(context)!;
     
     final displayName = resolvedAsync.value?['name'] ?? convo.otherUserName;
-    final displayImage = resolvedAsync.value?['image'] ?? convo.otherUserImageUrl;
+    final rawImage = resolvedAsync.value?['image'] ?? convo.otherUserImageUrl;
+    final displayImage = (rawImage.isNotEmpty && rawImage != 'null')
+        ? rawImage
+        : (cachedShop?['logoUrl'] ?? '');
     final isSelf = displayName.toLowerCase() == 'saved messages' || displayName == l10n.savedMessages;
     final time = _formatTimestamp(convo.lastMessageTimestamp, context);
 

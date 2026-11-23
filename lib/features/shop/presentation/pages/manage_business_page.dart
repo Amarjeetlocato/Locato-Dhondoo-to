@@ -523,17 +523,23 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
           }
 
           final customerProfile = ref.watch(customerProfileControllerProvider).value;
+          final cachedShop = ref.watch(resolvedShopProfileProvider(businessId)).value;
           final logoUrl = firstNonEmpty([
             data['logoUrl'],
             data['customerLogo'],
             data['imageUrl'],
+            data['logo_url'],
             customerProfile?.logoUrl,
+            cachedShop?['logoUrl'],
           ]);
 
           final bannerUrl = firstNonEmpty([
             data['bannerUrl'],
             data['customerBanner'],
+            data['banner_url'],
+            data['shopBanner'],
             customerProfile?.bannerUrl,
+            cachedShop?['bannerUrl'],
           ]);
           final slug = (data['slug'] ?? data['shopId'] ?? data['businessId'] ?? '').toString();
           final isVerified = data['isVerified'] == true || data['verified'] == true;

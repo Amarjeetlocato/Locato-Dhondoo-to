@@ -32,7 +32,13 @@ class CommonNetworkImage extends StatelessWidget {
     return s;
   }
 
-  bool _isAsset(String? url) => url != null && url.contains('assets/');
+  bool _isAsset(String? url) =>
+      url != null &&
+      !url.startsWith('http://') &&
+      !url.startsWith('https://') &&
+      !url.startsWith('blob:') &&
+      !url.startsWith('data:') &&
+      url.contains('assets/');
 
   bool _isValidNetworkUrl(String url) {
     return url.startsWith('http://') ||

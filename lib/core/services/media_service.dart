@@ -8,7 +8,6 @@ import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:video_compress/video_compress.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
-import 'package:locato/core/media/services/media_picker_service.dart';
 import 'package:flutter/material.dart';
 import 'package:image_cropper/image_cropper.dart';
 
@@ -55,18 +54,15 @@ class MediaService {
           if (platformFile.path == null) return null;
           pickedXFile = XFile(platformFile.path!, name: platformFile.name);
         }
-      } else if (source == ImageSource.camera && !kIsWeb && context != null) {
-        // Use CamerAwesome on mobile via MediaPickerService
-        final mediaFile = isVideo 
-            ? await MediaPickerService.pickVideoFromCamera(context)
-            : await MediaPickerService.pickImageFromCamera(context);
-        
-        if (mediaFile == null) return null;
-        pickedXFile = XFile(mediaFile.path, name: mediaFile.fileName);
       } else {
         pickedXFile = isVideo 
-            ? await _picker.pickVideo(source: source)
-            : await _picker.pickImage(source: source);
+            ? await _picker.pickVideo(source: source, maxDuration: const Duration(minutes: 3))
+            : await _picker.pickImage(
+                source: source,
+                maxWidth: 1920,
+                maxHeight: 1920,
+                imageQuality: 85,
+              );
       }
 
       if (pickedXFile == null) return null;
@@ -255,10 +251,10 @@ class MediaService {
   }
 
   Future<File> _processImage(File file) async {
-    const int maxImageSize = 10 * 1024 * 1024; // 10 MB
+    const int targetMaxFileSize = 2 * 1024 * 1024; // 2 MB
     int fileSize = await file.length();
 
-    if (fileSize > maxImageSize) {
+    if (fileSize > targetMaxFileSize) {
       // Auto compress
       final String dir = (await getTemporaryDirectory()).path;
       final String targetPath = p.join(dir, "${DateTime.now().millisecondsSinceEpoch}_compressed.jpg");
@@ -266,17 +262,13 @@ class MediaService {
       final XFile? compressedFile = await FlutterImageCompress.compressAndGetFile(
         file.absolute.path,
         targetPath,
-        quality: 75,
-        minWidth: 1080, // WhatsApp/Instagram style resize
+        quality: 80,
+        minWidth: 1440,
+        minHeight: 1440,
       );
 
-      if (compressedFile == null) throw Exception("Failed to compress image");
-      
-      file = File(compressedFile.path);
-      fileSize = await file.length();
-
-      if (fileSize > maxImageSize) {
-        throw Exception("Image size must be less than 10 MB even after compression.");
+      if (compressedFile != null) {
+        file = File(compressedFile.path);
       }
     }
     return file;

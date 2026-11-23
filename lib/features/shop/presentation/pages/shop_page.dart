@@ -145,6 +145,37 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
           final rawSocials = data['socialLinks'] ?? data['social_links'];
           final parsedSocials = parseSocials(rawSocials);
 
+          final customerProfile = ref.watch(customerProfileControllerProvider).value;
+          final shopkeeperId = (data['userId'] ?? data['id'] ?? widget.shopId ?? '').toString();
+          final cachedShop = ref.watch(resolvedShopProfileProvider(shopkeeperId)).value;
+
+          String? firstNonEmpty(List<dynamic> candidates) {
+            for (final c in candidates) {
+              if (c != null && c.toString().trim().isNotEmpty && c != 'null' && c != 'undefined') {
+                return c.toString().trim();
+              }
+            }
+            return null;
+          }
+
+          final resolvedBanner = firstNonEmpty([
+            data['bannerUrl'],
+            data['customerBanner'],
+            data['banner_url'],
+            data['shopBanner'],
+            customerProfile?.bannerUrl,
+            cachedShop?['bannerUrl'],
+          ]);
+
+          final resolvedLogo = firstNonEmpty([
+            data['logoUrl'],
+            data['customerLogo'],
+            data['imageUrl'],
+            data['logo_url'],
+            customerProfile?.logoUrl,
+            cachedShop?['logoUrl'],
+          ]);
+
           return Scaffold(
             backgroundColor: theme.scaffoldBackgroundColor,
             bottomNavigationBar: parsedSocials.isNotEmpty
@@ -177,8 +208,8 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
                 physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
                 controller: _scrollController,
                 headerSliverBuilder: (context, _) => [
-                  _buildSliverBanner(data, isOwner),
-                  SliverToBoxAdapter(child: _buildHeaderSection(data, isOwner, user?.email, theme)),
+                  _buildSliverBanner(data, isOwner, resolvedBanner),
+                  SliverToBoxAdapter(child: _buildHeaderSection(data, isOwner, user?.email, theme, resolvedBanner, resolvedLogo)),
                   SliverToBoxAdapter(
                     child: Container(
                       color: theme.scaffoldBackgroundColor,
@@ -271,7 +302,7 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
     );
   }
 
-  Widget _buildSliverBanner(Map<String, dynamic> data, bool isOwner) {
+  Widget _buildSliverBanner(Map<String, dynamic> data, bool isOwner, String? bannerUrl) {
     final theme = Theme.of(context);
     final screenWidth = MediaQuery.of(context).size.width;
     final bannerHeight = (screenWidth * (9 / 16)).clamp(180.0, 260.0);
@@ -293,11 +324,13 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
         }
       ),
       flexibleSpace: FlexibleSpaceBar(
+        collapseMode: CollapseMode.parallax,
         background: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
           child: ProfileBanner(
-            bannerUrl: data['bannerUrl'], 
+            bannerUrl: bannerUrl, 
             isOwner: isOwner, 
+            height: bannerHeight - 16,
             onEdit: () => context.push(
               '${AppRoutes.account}/${AppRoutes.createShop}',
               extra: data,
@@ -308,7 +341,14 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
     );
   }
 
-  Widget _buildHeaderSection(Map<String, dynamic> data, bool isOwner, String? userEmail, ThemeData theme) {
+  Widget _buildHeaderSection(
+    Map<String, dynamic> data, 
+    bool isOwner, 
+    String? userEmail, 
+    ThemeData theme,
+    String? bannerUrl,
+    String? logoUrl,
+  ) {
     final l10n = AppLocalizations.of(context)!;
     final shopName = data['shopName'] ?? data['fullName'] ?? l10n.shop;
     final shopkeeperId = data['userId']?.toString() ?? data['email']?.toString() ?? '';
@@ -353,8 +393,8 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       child: BusinessHeader(
         name: shopName,
-        logoUrl: data['logoUrl'] ?? data['imageUrl'],
-        bannerUrl: data['bannerUrl'],
+        logoUrl: logoUrl ?? (data['logoUrl'] ?? data['imageUrl']),
+        bannerUrl: bannerUrl ?? data['bannerUrl'],
         slug: slug,
         phone: phone,
         address: address,

@@ -4,8 +4,6 @@ import 'package:locato/core/media/models/media_file.dart';
 import 'package:locato/core/media/services/media_permission_service.dart';
 import 'package:locato/core/media/services/media_validation_service.dart';
 import 'package:locato/core/media/services/media_compression_service.dart';
-import 'package:locato/core/media/camera/camera_screen.dart';
-import 'package:locato/core/media/camera/camera_controller.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -13,47 +11,14 @@ import 'package:flutter/material.dart';
 class MediaPickerService {
   static final ImagePicker _picker = ImagePicker();
 
-  /// Picks an image using CameraAwesome on Mobile, or ImagePicker on Web.
+  /// Picks an image using native device camera with downsampling and memory safeguards.
   static Future<MediaFile?> pickImageFromCamera(BuildContext context) async {
-    if (kIsWeb) {
-      return _pickMedia(ImageSource.camera, MediaType.image);
-    }
-    
-    return _pickWithCameraAwesome(context, CameraMode.photo);
+    return _pickMedia(ImageSource.camera, MediaType.image);
   }
 
-  /// Picks a video using CameraAwesome on Mobile, or ImagePicker on Web.
+  /// Picks a video using native camera recorder.
   static Future<MediaFile?> pickVideoFromCamera(BuildContext context) async {
-    if (kIsWeb) {
-      return _pickMedia(ImageSource.camera, MediaType.video);
-    }
-
-    return _pickWithCameraAwesome(context, CameraMode.video);
-  }
-
-  static Future<MediaFile?> _pickWithCameraAwesome(BuildContext context, CameraMode mode) async {
-    final result = await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => CameraScreen(
-          initialMode: mode,
-          onMediaCaptured: (result) {
-            Navigator.of(context).pop(result);
-          },
-        ),
-      ),
-    );
-
-    if (result != null) {
-      final cameraResult = result as dynamic; // CameraResult
-      return MediaFile(
-        path: cameraResult.path,
-        fileName: cameraResult.name,
-        extension: p.extension(cameraResult.path),
-        fileSize: cameraResult.size,
-        type: cameraResult.type,
-      );
-    }
-    return null;
+    return _pickMedia(ImageSource.camera, MediaType.video);
   }
 
   static Future<MediaFile?> pickImageFromGallery() async {
@@ -81,12 +46,20 @@ class MediaPickerService {
         }
       }
 
-      // 2. Pick File
+      // 2. Pick File using hardware-accelerated downsampled buffer
       XFile? xFile;
       if (type == MediaType.image) {
-        xFile = await _picker.pickImage(source: source, imageQuality: 85);
+        xFile = await _picker.pickImage(
+          source: source, 
+          imageQuality: 85,
+          maxWidth: 1920,
+          maxHeight: 1920,
+        );
       } else {
-        xFile = await _picker.pickVideo(source: source);
+        xFile = await _picker.pickVideo(
+          source: source,
+          maxDuration: const Duration(minutes: 3),
+        );
       }
 
       if (xFile == null) return null;

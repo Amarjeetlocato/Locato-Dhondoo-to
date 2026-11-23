@@ -7,49 +7,62 @@ class ProfileBanner extends StatelessWidget {
   final String? bannerUrl;
   final VoidCallback? onEdit;
   final bool isOwner;
+  final double? height;
 
-  const ProfileBanner({super.key, this.bannerUrl, this.onEdit, this.isOwner = false});
+  const ProfileBanner({
+    super.key, 
+    this.bannerUrl, 
+    this.onEdit, 
+    this.isOwner = false,
+    this.height,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: isOwner ? onEdit : null,
-      child: AspectRatio(
-        aspectRatio: 16 / 9,
-        child: Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: Colors.grey[200],
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: CommonNetworkImage(
-                    imageUrl: bannerUrl,
-                    fit: BoxFit.cover,
-                    placeholderAsset: 'assets/images/default_banner.png',
+    Widget imageContainer = Container(
+      width: double.infinity,
+      height: height,
+      decoration: BoxDecoration(
+        color: Colors.grey[200],
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            CommonNetworkImage(
+              imageUrl: bannerUrl,
+              fit: BoxFit.cover,
+              placeholderAsset: 'assets/images/default_banner.png',
+            ),
+            if (isOwner)
+              Positioned(
+                bottom: 12,
+                right: 12,
+                child: CircleAvatar(
+                  backgroundColor: Colors.black54,
+                  child: IconButton(
+                    icon: const Icon(Icons.camera_alt, color: Colors.white),
+                    onPressed: onEdit,
                   ),
                 ),
-                if (isOwner)
-                  Positioned(
-                    bottom: 12,
-                    right: 12,
-                    child: CircleAvatar(
-                      backgroundColor: Colors.black54,
-                      child: IconButton(
-                        icon: const Icon(Icons.camera_alt, color: Colors.white),
-                        onPressed: onEdit,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
+              ),
+          ],
         ),
       ),
+    );
+
+    if (height == null) {
+      imageContainer = AspectRatio(
+        aspectRatio: 16 / 9,
+        child: imageContainer,
+      );
+    }
+
+    return GestureDetector(
+      onTap: isOwner ? onEdit : null,
+      child: imageContainer,
     );
   }
 }
