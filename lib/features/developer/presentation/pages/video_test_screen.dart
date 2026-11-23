@@ -36,27 +36,39 @@ class _VideoTestScreenState extends State<VideoTestScreen> {
     setState(() {});
   }
 
+  bool _isLoading = false;
+
   Future<void> _recordVideo() async {
-    final picker = ImagePicker();
-    final XFile? file = await picker.pickVideo(source: ImageSource.camera, maxDuration: const Duration(minutes: 3));
-    if (file != null) {
-      int size = 0;
-      if (!kIsWeb) {
-        final stats = await File(file.path).stat();
-        size = stats.size;
-      } else {
-        final bytes = await file.readAsBytes();
-        size = bytes.length;
-      }
-      final result = CameraResult(
-        path: file.path,
-        name: file.name.isNotEmpty ? file.name : 'video_${DateTime.now().millisecondsSinceEpoch}.mp4',
-        type: MediaType.video,
-        size: size,
-        captureTime: DateTime.now(),
+    setState(() => _isLoading = true);
+    try {
+      final picker = ImagePicker();
+      final XFile? file = await picker.pickVideo(
+        source: ImageSource.camera, 
+        maxDuration: const Duration(minutes: 1),
       );
-      setState(() => _result = result);
-      await _initVideo(result.path);
+      if (file != null) {
+        int size = 0;
+        if (!kIsWeb) {
+          final stats = await File(file.path).stat();
+          size = stats.size;
+        } else {
+          final bytes = await file.readAsBytes();
+          size = bytes.length;
+        }
+        final result = CameraResult(
+          path: file.path,
+          name: file.name.isNotEmpty ? file.name : 'video_${DateTime.now().millisecondsSinceEpoch}.mp4',
+          type: MediaType.video,
+          size: size,
+          captureTime: DateTime.now(),
+        );
+        setState(() => _result = result);
+        await _initVideo(result.path);
+      }
+    } catch (e) {
+      debugPrint('Video recording error: $e');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -65,15 +77,26 @@ class _VideoTestScreenState extends State<VideoTestScreen> {
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.videoRecordingTest)),
-      body: _result == null
-          ? Center(
-              child: ElevatedButton.icon(
-                onPressed: _recordVideo,
-                icon: const Icon(Icons.videocam),
-                label: Text(l10n.recordVideo),
+      body: _isLoading
+          ? const Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CircularProgressIndicator(),
+                  SizedBox(height: 12),
+                  Text('Processing recorded video...'),
+                ],
               ),
             )
-          : SingleChildScrollView(
+          : _result == null
+              ? Center(
+                  child: ElevatedButton.icon(
+                    onPressed: _recordVideo,
+                    icon: const Icon(Icons.videocam),
+                    label: Text(l10n.recordVideo),
+                  ),
+                )
+              : SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

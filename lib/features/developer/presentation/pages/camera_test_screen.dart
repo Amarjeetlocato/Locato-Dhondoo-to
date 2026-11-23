@@ -18,27 +18,41 @@ class CameraTestScreen extends StatefulWidget {
 class _CameraTestScreenState extends State<CameraTestScreen> {
   CameraResult? _result;
 
+  bool _isLoading = false;
+
   Future<void> _openCamera() async {
-    final picker = ImagePicker();
-    final XFile? file = await picker.pickImage(source: ImageSource.camera, maxWidth: 1920, maxHeight: 1920, imageQuality: 85);
-    if (file != null) {
-      int size = 0;
-      if (!kIsWeb) {
-        final stats = await File(file.path).stat();
-        size = stats.size;
-      } else {
-        final bytes = await file.readAsBytes();
-        size = bytes.length;
+    setState(() => _isLoading = true);
+    try {
+      final picker = ImagePicker();
+      final XFile? file = await picker.pickImage(
+        source: ImageSource.camera, 
+        maxWidth: 1280, 
+        maxHeight: 1280, 
+        imageQuality: 75,
+      );
+      if (file != null) {
+        int size = 0;
+        if (!kIsWeb) {
+          final stats = await File(file.path).stat();
+          size = stats.size;
+        } else {
+          final bytes = await file.readAsBytes();
+          size = bytes.length;
+        }
+        setState(() {
+          _result = CameraResult(
+            path: file.path,
+            name: file.name.isNotEmpty ? file.name : 'photo_${DateTime.now().millisecondsSinceEpoch}.jpg',
+            type: MediaType.image,
+            size: size,
+            captureTime: DateTime.now(),
+          );
+        });
       }
-      setState(() {
-        _result = CameraResult(
-          path: file.path,
-          name: file.name.isNotEmpty ? file.name : 'photo_${DateTime.now().millisecondsSinceEpoch}.jpg',
-          type: MediaType.image,
-          size: size,
-          captureTime: DateTime.now(),
-        );
-      });
+    } catch (e) {
+      debugPrint('Camera error: $e');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -47,15 +61,26 @@ class _CameraTestScreenState extends State<CameraTestScreen> {
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.cameraTest)),
-      body: _result == null
-          ? Center(
-              child: ElevatedButton.icon(
-                onPressed: _openCamera,
-                icon: const Icon(Icons.camera_alt),
-                label: Text(l10n.openCamera),
+      body: _isLoading
+          ? const Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CircularProgressIndicator(),
+                  SizedBox(height: 12),
+                  Text('Processing captured photo...'),
+                ],
               ),
             )
-          : SingleChildScrollView(
+          : _result == null
+              ? Center(
+                  child: ElevatedButton.icon(
+                    onPressed: _openCamera,
+                    icon: const Icon(Icons.camera_alt),
+                    label: Text(l10n.openCamera),
+                  ),
+                )
+              : SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
