@@ -27,11 +27,17 @@
   Pragma: no-cache
   Expires: 0
 
+/favicon.png
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/favicon.ico
+  Cache-Control: no-cache, no-store, must-revalidate
+
 /version.json
   Cache-Control: no-cache, no-store, must-revalidate
 
 /manifest.json
-  Cache-Control: public, max-age=3600
+  Cache-Control: no-cache, no-store, must-revalidate
 
 # Immutable caching for static assets, CanvasKit, WASM, fonts & images (1 Lakh requests/min optimized)
 /assets/*
