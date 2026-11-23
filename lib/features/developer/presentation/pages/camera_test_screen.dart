@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:io' show File;
 import 'package:flutter/material.dart';
-import 'package:locato/core/media/camera/camera_screen.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:locato/core/media/enums/media_type.dart';
 import 'package:locato/core/media/camera/camera_result.dart';
-import 'package:locato/core/media/camera/camera_controller.dart';
 
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/l10n/app_localizations.dart';
@@ -18,6 +18,30 @@ class CameraTestScreen extends StatefulWidget {
 class _CameraTestScreenState extends State<CameraTestScreen> {
   CameraResult? _result;
 
+  Future<void> _openCamera() async {
+    final picker = ImagePicker();
+    final XFile? file = await picker.pickImage(source: ImageSource.camera, maxWidth: 1920, maxHeight: 1920, imageQuality: 85);
+    if (file != null) {
+      int size = 0;
+      if (!kIsWeb) {
+        final stats = await File(file.path).stat();
+        size = stats.size;
+      } else {
+        final bytes = await file.readAsBytes();
+        size = bytes.length;
+      }
+      setState(() {
+        _result = CameraResult(
+          path: file.path,
+          name: file.name.isNotEmpty ? file.name : 'photo_${DateTime.now().millisecondsSinceEpoch}.jpg',
+          type: MediaType.image,
+          size: size,
+          captureTime: DateTime.now(),
+        );
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -26,19 +50,7 @@ class _CameraTestScreenState extends State<CameraTestScreen> {
       body: _result == null
           ? Center(
               child: ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => CameraScreen(
-                        initialMode: CameraMode.photo,
-                        onMediaCaptured: (result) {
-                          setState(() => _result = result);
-                          Navigator.of(context).pop();
-                        },
-                      ),
-                    ),
-                  );
-                },
+                onPressed: _openCamera,
                 icon: const Icon(Icons.camera_alt),
                 label: Text(l10n.openCamera),
               ),
@@ -55,7 +67,7 @@ class _CameraTestScreenState extends State<CameraTestScreen> {
                       border: Border.all(color: Colors.grey),
                     ),
                     child: kIsWeb 
-                        ? Center(child: Text(l10n.imagePreviewNotAvailable))
+                        ? Image.network(_result!.path, fit: BoxFit.contain)
                         : Image.file(File(_result!.path), fit: BoxFit.contain),
                   ),
                   const SizedBox(height: 16),

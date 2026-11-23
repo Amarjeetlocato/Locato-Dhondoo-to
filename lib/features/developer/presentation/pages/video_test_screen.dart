@@ -2,9 +2,9 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:io' show File;
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
-import 'package:locato/core/media/camera/camera_screen.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:locato/core/media/enums/media_type.dart';
 import 'package:locato/core/media/camera/camera_result.dart';
-import 'package:locato/core/media/camera/camera_controller.dart';
 
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/l10n/app_localizations.dart';
@@ -27,10 +27,37 @@ class _VideoTestScreenState extends State<VideoTestScreen> {
   }
 
   Future<void> _initVideo(String path) async {
-    if (kIsWeb) return;
-    _videoController = VideoPlayerController.file(File(path));
+    if (kIsWeb) {
+      _videoController = VideoPlayerController.networkUrl(Uri.parse(path));
+    } else {
+      _videoController = VideoPlayerController.file(File(path));
+    }
     await _videoController!.initialize();
     setState(() {});
+  }
+
+  Future<void> _recordVideo() async {
+    final picker = ImagePicker();
+    final XFile? file = await picker.pickVideo(source: ImageSource.camera, maxDuration: const Duration(minutes: 3));
+    if (file != null) {
+      int size = 0;
+      if (!kIsWeb) {
+        final stats = await File(file.path).stat();
+        size = stats.size;
+      } else {
+        final bytes = await file.readAsBytes();
+        size = bytes.length;
+      }
+      final result = CameraResult(
+        path: file.path,
+        name: file.name.isNotEmpty ? file.name : 'video_${DateTime.now().millisecondsSinceEpoch}.mp4',
+        type: MediaType.video,
+        size: size,
+        captureTime: DateTime.now(),
+      );
+      setState(() => _result = result);
+      await _initVideo(result.path);
+    }
   }
 
   @override
@@ -41,20 +68,7 @@ class _VideoTestScreenState extends State<VideoTestScreen> {
       body: _result == null
           ? Center(
               child: ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => CameraScreen(
-                        initialMode: CameraMode.video,
-                        onMediaCaptured: (result) {
-                          setState(() => _result = result);
-                          _initVideo(result.path);
-                          Navigator.of(context).pop();
-                        },
-                      ),
-                    ),
-                  );
-                },
+                onPressed: _recordVideo,
                 icon: const Icon(Icons.videocam),
                 label: Text(l10n.recordVideo),
               ),

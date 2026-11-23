@@ -38,12 +38,20 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
         : await picker.pickImage(source: ImageSource.camera, maxWidth: 1920, maxHeight: 1920, imageQuality: 85);
 
     if (file != null) {
-      final stats = await File(file.path).stat();
+      int fileSize = 0;
+      if (!kIsWeb) {
+        final stats = await File(file.path).stat();
+        fileSize = stats.size;
+      } else {
+        final bytes = await file.readAsBytes();
+        fileSize = bytes.length;
+      }
+
       final result = CameraResult(
         path: file.path,
-        name: file.name,
+        name: file.name.isNotEmpty ? file.name : 'upload_${DateTime.now().millisecondsSinceEpoch}.${isVideo ? 'mp4' : 'jpg'}',
         type: isVideo ? MediaType.video : MediaType.image,
-        size: stats.size,
+        size: fileSize,
         captureTime: DateTime.now(),
       );
       setState(() {
@@ -52,7 +60,11 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
       });
       if (isVideo) {
         _videoController?.dispose();
-        _videoController = VideoPlayerController.file(File(result.path));
+        if (kIsWeb) {
+          _videoController = VideoPlayerController.networkUrl(Uri.parse(file.path));
+        } else {
+          _videoController = VideoPlayerController.file(File(result.path));
+        }
         await _videoController!.initialize();
         setState(() {});
       }
@@ -152,23 +164,25 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
                     ElevatedButton.icon(
                       onPressed: () => _pickNative(false),
                       icon: const Icon(Icons.camera_alt),
-                      label: const Text('Capture Photo (Native Camera)'),
+                      label: Text(kIsWeb ? 'Take Photo / Pick Image' : 'Capture Photo (Native Camera)'),
                       style: ElevatedButton.styleFrom(minimumSize: const Size(260, 50)),
                     ),
                     const SizedBox(height: 12),
                     ElevatedButton.icon(
                       onPressed: () => _pickNative(true),
                       icon: const Icon(Icons.videocam),
-                      label: const Text('Record Video (Native Camera)'),
+                      label: Text(kIsWeb ? 'Record / Pick Video' : 'Record Video (Native Camera)'),
                       style: ElevatedButton.styleFrom(minimumSize: const Size(260, 50)),
                     ),
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      onPressed: () => _capture(CameraMode.photo),
-                      icon: const Icon(Icons.camera),
-                      label: const Text('Capture with CamerAwesome'),
-                      style: OutlinedButton.styleFrom(minimumSize: const Size(260, 44)),
-                    ),
+                    if (!kIsWeb) ...[
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () => _capture(CameraMode.photo),
+                        icon: const Icon(Icons.camera),
+                        label: const Text('Capture with CamerAwesome'),
+                        style: OutlinedButton.styleFrom(minimumSize: const Size(260, 44)),
+                      ),
+                    ],
                   ],
                 ),
               )
@@ -239,7 +253,9 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
         width: double.infinity,
         decoration: BoxDecoration(border: Border.all(color: Colors.grey.shade300), borderRadius: BorderRadius.circular(12)),
         clipBehavior: Clip.antiAlias,
-        child: Image.file(File(_capturedMedia!.path), fit: BoxFit.contain),
+        child: kIsWeb 
+            ? Image.network(_capturedMedia!.path, fit: BoxFit.contain)
+            : Image.file(File(_capturedMedia!.path), fit: BoxFit.contain),
       );
     } else {
       if (_videoController != null && _videoController!.value.isInitialized) {
