@@ -15,6 +15,7 @@ import 'package:locato/features/chat/presentation/controllers/chat_presence_cont
 import 'package:locato/features/notifications/services/awesome_notification_service.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/orders/presentation/controllers/order_controller.dart';
+import 'package:locato/core/storage/storage_service.dart';
 
 enum ChatFilter { all, unread, favorites, groups, dynamic }
 
@@ -154,7 +155,8 @@ class ConversationController extends AsyncNotifier<List<Conversation>> {
     if (user == null || user.userId == null) return [];
 
     final repository = ref.watch(chatRepositoryProvider);
-    repository.initSocket(user.userId!);
+    final token = await ref.watch(storageServiceProvider).getToken();
+    repository.initSocket(user.userId!, token: token);
     
     final allConvos = await repository.getConversations(user.userId!, email: user.email);
     debugPrint('💬 CONVERSATION FETCH: Loaded ${allConvos.length} total from API');
@@ -670,7 +672,8 @@ class ChatController extends AsyncNotifier<List<ChatMessage>> {
     
     debugPrint('💬 ChatController.build ($arg)');
     
-    repository.initSocket(user.userId!);
+    final token = await ref.watch(storageServiceProvider).getToken();
+    repository.initSocket(user.userId!, token: token);
     
     // Robust ID resolution
     final bool isUuid = RegExp(r'^[0-9a-fA-F-]{36}$').hasMatch(arg);

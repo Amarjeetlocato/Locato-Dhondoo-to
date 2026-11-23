@@ -28,10 +28,15 @@ class ChatSocketService {
 
   bool get isConnected => _isConnected;
 
-  void init(String userId) {
+  void init(String userId, {String? token}) {
     if (_stompClient != null && _stompClient!.isActive) return;
 
-    final wsUrl = wsHostUrl;
+    var wsUrl = wsHostUrl;
+    if (token != null && token.isNotEmpty && !wsUrl.contains('token=')) {
+      final separator = wsUrl.contains('?') ? '&' : '?';
+      wsUrl = '$wsUrl${separator}token=$token';
+    }
+
     debugPrint('🔌 [SOCKET] Attempting connection...');
     debugPrint('   - URL: $wsUrl');
     debugPrint('   - UserID: $userId');
@@ -43,6 +48,12 @@ class ChatSocketService {
     _stompClient = StompClient(
       config: StompConfig(
         url: wsUrl,
+        stompConnectHeaders: {
+          if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+        },
+        webSocketConnectHeaders: {
+          if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+        },
         reconnectDelay: const Duration(seconds: 5),
         onConnect: (frame) {
           debugPrint('✅ [SOCKET] Connected');

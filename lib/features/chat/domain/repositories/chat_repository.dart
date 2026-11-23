@@ -5,7 +5,7 @@ abstract class ChatRepository {
   Future<List<Conversation>> getConversations(String userId, {String? email});
   Future<List<ChatMessage>> getMessages(String conversationId, {int page = 0});
   
-  void initSocket(String userId);
+  void initSocket(String userId, {String? token});
   void sendMessage(Map<String, dynamic> data);
   void sendTyping(String senderId, String receiverId, bool typing, {String? conversationId});
   void sendStatus(String messageId, String receiverId, String status);

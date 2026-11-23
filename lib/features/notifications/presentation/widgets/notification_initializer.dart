@@ -7,6 +7,7 @@ import 'package:locato/features/chat/data/repositories/chat_repository_impl.dart
 import 'package:locato/features/notifications/presentation/providers/notifications_provider.dart';
 
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:locato/core/storage/storage_service.dart';
 
 class NotificationInitializer extends ConsumerStatefulWidget {
   final Widget child;
@@ -21,11 +22,12 @@ class _NotificationInitializerState extends ConsumerState<NotificationInitialize
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       NotificationServiceInitializer.init(ref);
       final user = ref.read(authControllerProvider).value;
       if (user?.userId != null && user!.userId!.isNotEmpty) {
-        ref.read(chatRepositoryProvider).initSocket(user.userId!);
+        final token = await ref.read(storageServiceProvider).getToken();
+        ref.read(chatRepositoryProvider).initSocket(user.userId!, token: token);
       }
     });
   }
@@ -45,7 +47,9 @@ class _NotificationInitializerState extends ConsumerState<NotificationInitialize
       ref.invalidate(unreadCountProvider);
       final user = ref.read(authControllerProvider).value;
       if (user?.userId != null && user!.userId!.isNotEmpty) {
-        ref.read(chatRepositoryProvider).initSocket(user.userId!);
+        ref.read(storageServiceProvider).getToken().then((token) {
+          ref.read(chatRepositoryProvider).initSocket(user.userId!, token: token);
+        });
       }
     }
   }
@@ -61,7 +65,9 @@ class _NotificationInitializerState extends ConsumerState<NotificationInitialize
           ref.read(firebaseNotificationServiceProvider).registerAfterLogin();
           final user = ref.read(authControllerProvider).value;
           if (user?.userId != null && user!.userId!.isNotEmpty) {
-            ref.read(chatRepositoryProvider).initSocket(user.userId!);
+            ref.read(storageServiceProvider).getToken().then((token) {
+              ref.read(chatRepositoryProvider).initSocket(user.userId!, token: token);
+            });
           }
         });
       } else if (next == false) {

@@ -31,8 +31,8 @@ class ChatRepositoryImpl implements ChatRepository {
   }
 
   @override
-  void initSocket(String userId) {
-    _socketService.init(userId);
+  void initSocket(String userId, {String? token}) {
+    _socketService.init(userId, token: token);
   }
 
   @override
