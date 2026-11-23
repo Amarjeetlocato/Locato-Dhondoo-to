@@ -34,54 +34,58 @@ class MediaService {
   final String _cloudName = 'djgic5a4h';
   final String _uploadPreset = 'ml_default'; 
 
-  /// Normalizes folder names to Cloudflare R2 standard folder prefixes:
-  /// 'banner', 'qr', 'logo', 'product', 'service', 'reel', 'document', 'verification_video'
+  /// Normalizes folder names to exact Cloudflare R2 bucket folder names:
+  /// 'Banner', 'Document', 'Logo', 'Product', 'QR Code', 'Reel', 'Service', 'Verification_Video'
   static String normalizeFolder(String folder) {
     final f = folder.toLowerCase().trim();
     switch (f) {
       case 'banners':
       case 'banner':
-        return 'banner';
+        return 'Banner';
       case 'logos':
       case 'logo':
-        return 'logo';
+        return 'Logo';
       case 'products':
       case 'product':
-        return 'product';
+        return 'Product';
       case 'services':
       case 'service':
-        return 'service';
+        return 'Service';
       case 'reels':
       case 'reel':
-        return 'reel';
+        return 'Reel';
       case 'qr':
       case 'qrs':
+      case 'qr code':
+      case 'qr_code':
       case 'payment_qr':
-        return 'qr';
+        return 'QR Code';
       case 'document':
       case 'documents':
       case 'business_documents':
       case 'doc':
-        return 'document';
+        return 'Document';
       case 'verification_video':
       case 'verification_videos':
       case 'verification':
-        return 'verification_video';
+      case 'verfication_video':
+      case 'verfication_videos':
+        return 'Verification_Video';
       default:
         const validFolders = [
-          'banner',
-          'qr',
-          'logo',
-          'product',
-          'service',
-          'reel',
-          'document',
-          'verification_video',
+          'Banner',
+          'Document',
+          'Logo',
+          'Product',
+          'QR Code',
+          'Reel',
+          'Service',
+          'Verification_Video',
         ];
-        if (validFolders.contains(f)) {
-          return f;
+        for (final v in validFolders) {
+          if (v.toLowerCase() == f) return v;
         }
-        return 'product';
+        return 'Product';
     }
   }
 
@@ -311,11 +315,23 @@ class MediaService {
   }
 
   /// Deletes a file from Cloudflare R2 bucket via the Worker API
-  Future<bool> deleteMedia(String key) async {
+  Future<bool> deleteMedia(String mediaUrlOrKey) async {
     final workerBaseUrl = EnvironmentConfig.mediaApiUrl.trim().replaceAll(RegExp(r'/+$'), '');
-    if (workerBaseUrl.isEmpty || key.isEmpty) return false;
+    if (workerBaseUrl.isEmpty || mediaUrlOrKey.isEmpty) return false;
 
-    debugPrint('🗑️ [R2_WORKER] Deleting file from R2: $key');
+    // Clean key if a full URL was passed
+    String key = mediaUrlOrKey.trim();
+    final cdn = EnvironmentConfig.mediaCdnUrl.replaceAll(RegExp(r'/+$'), '');
+    if (key.startsWith(cdn)) {
+      key = key.substring(cdn.length);
+    } else if (key.startsWith('https://media.dhondooto.com')) {
+      key = key.substring('https://media.dhondooto.com'.length);
+    } else if (key.startsWith('http://media.dhondooto.com')) {
+      key = key.substring('http://media.dhondooto.com'.length);
+    }
+    key = key.replaceAll(RegExp(r'^/+'), '');
+
+    debugPrint('🗑️ [R2_WORKER] Deleting file from R2. Key: $key (Raw: $mediaUrlOrKey)');
     try {
       final deleteUrl = '$workerBaseUrl/delete?key=${Uri.encodeQueryComponent(key)}';
       final headers = <String, dynamic>{};
@@ -332,10 +348,10 @@ class MediaService {
         ),
       );
 
+      debugPrint('🗑️ [R2_WORKER] Delete response status: ${response.statusCode}, data: ${response.data}');
       if (response.statusCode == 200 && response.data != null) {
         final data = response.data;
         final bool success = data is Map && data['success'] == true;
-        debugPrint('🗑️ [R2_WORKER] Delete response for $key: $success');
         return success;
       }
       return false;

@@ -79,7 +79,7 @@ class EnvironmentConfig {
   static String get mediaApiUrl {
     const rawUrl = String.fromEnvironment(
       'MEDIA_API_URL',
-      defaultValue: 'https://dhondooto-media-api.workers.dev',
+      defaultValue: 'https://dhondooto-media-api.dhondooto.workers.dev',
     );
     return rawUrl;
   }

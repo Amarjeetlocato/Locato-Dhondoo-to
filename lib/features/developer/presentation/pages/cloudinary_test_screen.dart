@@ -29,14 +29,14 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
   String _selectedFolder = 'product';
 
   final List<String> _folders = const [
-    'banner',
-    'qr',
-    'logo',
-    'product',
-    'service',
-    'reel',
-    'document',
-    'verification_video',
+    'Banner',
+    'Document',
+    'Logo',
+    'Product',
+    'QR Code',
+    'Reel',
+    'Service',
+    'Verification_Video',
   ];
 
   @override
