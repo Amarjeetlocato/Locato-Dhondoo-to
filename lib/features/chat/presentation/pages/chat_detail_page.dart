@@ -20,6 +20,7 @@ import 'package:locato/core/media/widgets/video_preview_screen.dart';
 import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/core/utils/navigation_launcher.dart';
+import 'package:locato/features/chat/presentation/pages/chat_profile_page.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class ChatDetailPage extends ConsumerStatefulWidget {
@@ -801,20 +802,110 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
             }
           },
         ),
-        _buildMenuButton(),
+        _buildMenuButton(context, userId, name, image),
       ],
     );
   }
 
-  Widget _buildMenuButton() {
+  Widget _buildMenuButton(BuildContext context, String targetUserId, String targetName, String targetImage) {
     final l10n = AppLocalizations.of(context)!;
+    final blocked = ref.watch(blockedUsersProvider);
+    final isBlocked = blocked.contains(targetUserId);
+
     return PopupMenuButton<String>(
       icon: const Icon(Icons.more_vert_rounded, color: Colors.black87),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      onSelected: (value) async {
+        if (value == 'view_profile') {
+          context.push('/chat/profile/$targetUserId', extra: {'name': targetName, 'image': targetImage});
+        } else if (value == 'block') {
+          if (isBlocked) {
+            ref.read(blockedUsersProvider.notifier).toggle(targetUserId);
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Unblocked $targetName')),
+            );
+          } else {
+            showDialog(
+              context: context,
+              builder: (c) => AlertDialog(
+                title: Text('${l10n.blockUser} $targetName?'),
+                content: const Text('Blocked contacts will no longer be able to call you or send you messages.'),
+                actions: [
+                  TextButton(onPressed: () => Navigator.pop(c), child: Text(l10n.cancel)),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(c);
+                      ref.read(blockedUsersProvider.notifier).toggle(targetUserId);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Blocked $targetName')),
+                      );
+                    },
+                    child: Text(l10n.blockUser, style: const TextStyle(color: Colors.red)),
+                  ),
+                ],
+              ),
+            );
+          }
+        } else if (value == 'clear_chat') {
+          showDialog(
+            context: context,
+            builder: (c) => AlertDialog(
+              title: Text(l10n.clearChat),
+              content: const Text('Are you sure you want to clear all messages in this conversation?'),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(c), child: Text(l10n.cancel)),
+                TextButton(
+                  onPressed: () async {
+                    Navigator.pop(c);
+                    await ref.read(conversationControllerProvider.notifier).deleteConversation(targetUserId);
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('${l10n.clearChat} ${l10n.successful}')),
+                      );
+                      context.go('/chat');
+                    }
+                  },
+                  child: Text(l10n.clearChat, style: const TextStyle(color: Colors.red)),
+                ),
+              ],
+            ),
+          );
+        }
+      },
       itemBuilder: (context) => [
-        PopupMenuItem(value: 'view_profile', child: Text(l10n.viewProfile)),
-        PopupMenuItem(value: 'block', child: Text(l10n.blockUser, style: const TextStyle(color: Colors.red))),
-        PopupMenuItem(value: 'clear_chat', child: Text(l10n.clearChat)),
+        PopupMenuItem(
+          value: 'view_profile',
+          child: Row(
+            children: [
+              const Icon(Icons.person_outline, size: 20, color: Colors.black87),
+              const SizedBox(width: 10),
+              Text(l10n.viewProfile),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 'block',
+          child: Row(
+            children: [
+              Icon(Icons.block, size: 20, color: isBlocked ? Colors.grey[700] : Colors.red),
+              const SizedBox(width: 10),
+              Text(
+                isBlocked ? 'Unblock $targetName' : l10n.blockUser,
+                style: TextStyle(color: isBlocked ? Colors.grey[700] : Colors.red),
+              ),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 'clear_chat',
+          child: Row(
+            children: [
+              const Icon(Icons.delete_sweep_outlined, size: 20, color: Colors.red),
+              const SizedBox(width: 10),
+              Text(l10n.clearChat, style: const TextStyle(color: Colors.red)),
+            ],
+          ),
+        ),
       ],
     );
   }

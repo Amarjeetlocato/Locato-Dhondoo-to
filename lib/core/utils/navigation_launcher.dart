@@ -157,27 +157,26 @@ class NavigationLauncher {
     }
   }
 
-  /// Cleans raw phone input: strips non-digit characters except leading +,
-  /// strips any country-code prefixes like +91, 91, 0 if appended/duplicated,
-  /// and ensures a clean 10-digit standard phone or standard E.164 phone.
+  /// Cleans raw phone input: strips non-digit characters,
+  /// strips any country-code prefixes like +91, 91, 0,
+  /// and returns a clean 10-digit standard mobile number.
   static String cleanPhoneNumber(String? raw) {
     if (raw == null) return '';
     var s = raw.trim();
-    // Remove all non-numeric characters except leading +
-    final hasPlus = s.startsWith('+');
+    // Remove all non-numeric characters
     s = s.replaceAll(RegExp(r'[^0-9]'), '');
     if (s.isEmpty) return '';
 
-    // If user has 91 prefixed and length is 12 (e.g. 919876543210)
+    // If starts with 91 and has 12 digits (e.g. 919876543210 -> 9876543210)
     if (s.length == 12 && s.startsWith('91')) {
       s = s.substring(2);
     } else if (s.length == 11 && s.startsWith('0')) {
       s = s.substring(1);
+    } else if (s.length > 10) {
+      // If still longer than 10 digits, extract the last 10 digits
+      s = s.substring(s.length - 10);
     }
 
-    if (hasPlus) {
-      return '+$s';
-    }
     return s;
   }
 
