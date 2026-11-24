@@ -115,18 +115,25 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
       _upiId2 ??= (cached['upiId2'] ?? cached['upi_id_2'])?.toString();
       _paymentNotes ??= (cached['paymentNotes'] ?? cached['payment_notes'] ?? cached['upiNotes'])?.toString();
 
+      final cQr1 = (cached['paymentQrCode1Url'] ?? cached['payment_qr_code1_url'])?.toString();
+      final cQr2 = (cached['paymentQrCode2Url'] ?? cached['payment_qr_code2_url'])?.toString();
+      if (cQr1 != null && cQr1.trim().isNotEmpty && cQr1 != 'null') _qr1Url ??= cQr1.trim();
+      if (cQr2 != null && cQr2.trim().isNotEmpty && cQr2 != 'null') _qr2Url ??= cQr2.trim();
+
       final rawQr = cached['paymentQrCodes'] ?? cached['payment_qr_codes'];
       if (rawQr is List && rawQr.isNotEmpty) {
-        _qrCodes = rawQr.map((e) => e.toString()).toList();
+        _qrCodes = rawQr.map((e) => e.toString()).where((e) => e.trim().isNotEmpty && e != 'null').toList();
         if (_qrCodes.isNotEmpty) _qr1Url ??= _qrCodes[0];
         if (_qrCodes.length > 1) _qr2Url ??= _qrCodes[1];
       }
     }
 
-    if (_upiId == null && _qrCodes.isEmpty) {
+    // Always fetch authoritative live payment details in background to ensure fresh QR
+    if (_qr1Url == null && _qrCodes.isEmpty) {
       _fetchShopPaymentDetails();
     } else {
       _isLoading = false;
+      _fetchShopPaymentDetails();
     }
   }
 

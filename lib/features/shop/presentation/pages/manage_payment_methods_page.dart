@@ -1,13 +1,17 @@
 import 'dart:io';
+import 'dart:typed_data';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/media/widgets/media_source_bottom_sheet.dart';
 import 'package:locato/core/services/media_provider.dart';
 import 'package:locato/core/theme/app_theme.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
+import 'package:locato/core/widgets/interactive_square_cropper_dialog.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 
 class ManagePaymentMethodsPage extends ConsumerStatefulWidget {
@@ -36,8 +40,9 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
   late TextEditingController _notesController;
   late List<String> _qrCodes;
   bool _isSaving = false;
+  bool _isLoading = false;
   final Map<int, bool> _uploadingSlots = {};
-  final Map<int, File> _localPreviewFiles = {};
+  final Map<int, Uint8List> _croppedBytesSlots = {};
 
   @override
   void initState() {
@@ -46,6 +51,63 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
     _upiId2Controller = TextEditingController(text: widget.initialUpiId2);
     _notesController = TextEditingController(text: widget.initialNotes);
     _qrCodes = List<String>.from(widget.initialQrCodes);
+
+    // Fetch authoritative live payment details from the backend
+    _fetchLivePaymentDetails();
+  }
+
+  Future<void> _fetchLivePaymentDetails() async {
+    if (widget.businessId.isEmpty || widget.businessId == 'null') return;
+    try {
+      setState(() => _isLoading = true);
+      final dio = ref.read(dioProvider);
+      dynamic res;
+      try {
+        res = await dio.get('/api/businesses/${widget.businessId}/payment-methods');
+      } catch (_) {
+        res = await dio.get('/api/businesses/${widget.businessId}');
+      }
+
+      final data = res.data is Map ? (res.data['data'] ?? res.data) : res.data;
+      if (data is Map && mounted) {
+        final qr1 = (data['paymentQrCode1Url'] ?? data['payment_qr_code1_url'] ?? '').toString().trim();
+        final qr2 = (data['paymentQrCode2Url'] ?? data['payment_qr_code2_url'] ?? '').toString().trim();
+        List<String> list = [];
+        if (qr1.isNotEmpty && qr1 != 'null') list.add(qr1);
+        if (qr2.isNotEmpty && qr2 != 'null') list.add(qr2);
+
+        if (list.isEmpty) {
+          final rawQr = data['paymentQrCodes'] ?? data['payment_qr_codes'];
+          if (rawQr is List) {
+            list = rawQr.map((e) => e.toString().trim()).where((e) => e.isNotEmpty && e != 'null').toList();
+          } else if (rawQr is String && rawQr.trim().isNotEmpty) {
+            list = rawQr.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty && e != 'null').toList();
+          }
+        }
+
+        setState(() {
+          if (list.isNotEmpty) {
+            _qrCodes = list;
+          }
+          final upi = (data['upiId'] ?? data['upi_id'] ?? data['paymentUpiId'])?.toString();
+          if (upi != null && upi.isNotEmpty && _upiIdController.text.isEmpty) {
+            _upiIdController.text = upi;
+          }
+          final upi2 = (data['upiId2'] ?? data['upi_id_2'])?.toString();
+          if (upi2 != null && upi2.isNotEmpty && _upiId2Controller.text.isEmpty) {
+            _upiId2Controller.text = upi2;
+          }
+          final notes = (data['paymentNotes'] ?? data['payment_notes'] ?? data['upiNotes'])?.toString();
+          if (notes != null && notes.isNotEmpty && _notesController.text.isEmpty) {
+            _notesController.text = notes;
+          }
+        });
+      }
+    } catch (e) {
+      debugPrint('ℹ️ [PAYMENT] Error fetching live payment details: $e');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override
@@ -56,6 +118,11 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
     super.dispose();
   }
 
+  /// Flow:
+  /// 1. User picks/takes a picture.
+  /// 2. InteractiveSquareCropperDialog opens -> user adjusts/zooms/pans inside the square box.
+  /// 3. The exact square area is captured at high resolution (100% WYSIWYG).
+  /// 4. That exact cropped image is uploaded to server & shown in the QR slot.
   Future<void> _pickAndUploadQr(int index) async {
     final media = await MediaSourceBottomSheet.show(
       context,
@@ -64,16 +131,44 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
 
     if (media == null) return;
 
-    final pickedFile = File(media.path);
+    final mediaService = ref.read(mediaServiceProvider);
+
+    // Read picked image bytes
+    final rawBytes = await XFile(media.path).readAsBytes();
+    if (!mounted) return;
+
+    // Show Square Cropper dialog (Drag, Pinch & Zoom within square)
+    final croppedBytes = await InteractiveSquareCropperDialog.show(context, rawBytes);
+    if (croppedBytes == null) {
+      // User cancelled crop
+      return;
+    }
+
+    final String fileName = 'payment_qr_${DateTime.now().millisecondsSinceEpoch}.png';
+
+    // Prepare XFile for upload (Web uses fromData, Mobile writes to temp file)
+    XFile xfileToUpload;
+    if (kIsWeb) {
+      xfileToUpload = XFile.fromData(
+        croppedBytes,
+        name: fileName,
+        mimeType: 'image/png',
+      );
+    } else {
+      final tempDir = await getTemporaryDirectory();
+      final file = File('${tempDir.path}/$fileName');
+      await file.writeAsBytes(croppedBytes);
+      xfileToUpload = XFile(file.path, name: fileName, mimeType: 'image/png');
+    }
+
     setState(() {
       _uploadingSlots[index] = true;
-      _localPreviewFiles[index] = pickedFile;
+      _croppedBytesSlots[index] = croppedBytes; // Instant local memory preview
     });
 
     try {
-      final mediaService = ref.read(mediaServiceProvider);
       final response = await mediaService.uploadXFile(
-        XFile(media.path),
+        xfileToUpload,
         folder: 'payment_qr',
       );
 
@@ -85,12 +180,11 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
           } else {
             _qrCodes.add(uploadedUrl);
           }
-          _localPreviewFiles.remove(index);
         });
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('QR Code image uploaded successfully! ✅'),
+              content: Text('Cropped QR code uploaded successfully! ✅'),
               backgroundColor: AppTheme.successColor,
             ),
           );
@@ -116,7 +210,7 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
 
   void _removeQr(int index) {
     setState(() {
-      _localPreviewFiles.remove(index);
+      _croppedBytesSlots.remove(index);
       if (index < _qrCodes.length) {
         _qrCodes.removeAt(index);
       }
@@ -130,11 +224,15 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
     setState(() => _isSaving = true);
     try {
       final dio = ref.read(dioProvider);
+      final qr1 = _qrCodes.isNotEmpty ? _qrCodes[0].trim() : '';
+      final qr2 = _qrCodes.length > 1 ? _qrCodes[1].trim() : '';
+
       final payload = {
         'upiId': upiId,
         'upiId2': _upiId2Controller.text.trim(),
-        'paymentQrCode1Url': _qrCodes.isNotEmpty ? _qrCodes[0] : '',
-        'paymentQrCode2Url': _qrCodes.length > 1 ? _qrCodes[1] : '',
+        'paymentQrCode1Url': qr1,
+        'paymentQrCode2Url': qr2,
+        'paymentQrCodes': _qrCodes.where((e) => e.trim().isNotEmpty).toList(),
         'paymentNotes': notes,
       };
 
@@ -148,7 +246,7 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
             backgroundColor: AppTheme.successColor,
           ),
         );
-        Navigator.pop(context);
+        Navigator.pop(context, true);
       }
     } catch (e) {
       if (mounted) {
@@ -245,10 +343,17 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
                   'Payment QR Codes (Max 2)',
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                 ),
-                Text(
-                  '${_qrCodes.length}/2 Uploaded',
-                  style: const TextStyle(fontSize: 12, color: Colors.grey, fontWeight: FontWeight.bold),
-                ),
+                if (_isLoading)
+                  const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                else
+                  Text(
+                    '${_qrCodes.length}/2 Uploaded',
+                    style: const TextStyle(fontSize: 12, color: Colors.grey, fontWeight: FontWeight.bold),
+                  ),
               ],
             ),
             const SizedBox(height: 4),
@@ -259,9 +364,9 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
             const SizedBox(height: 16),
 
             // Full-size 1:1 square display matching the actual shop payment QR scanner size
-            _buildQrSlot(0, 'Primary Payment QR Code (Main Scanner)'),
+            _buildQrSlot(0, 'Primary QR (Main)'),
             const SizedBox(height: 18),
-            _buildQrSlot(1, 'Secondary Payment QR Code (Backup)'),
+            _buildQrSlot(1, 'Secondary QR (Backup)'),
             const SizedBox(height: 28),
 
             // 4. Payment Notes & Instructions
@@ -323,14 +428,14 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
 
   Widget _buildQrSlot(int index, String label) {
     final bool isUploading = _uploadingSlots[index] == true;
-    final bool hasNetworkImage = index < _qrCodes.length && _qrCodes[index].isNotEmpty;
-    final String? imageUrl = hasNetworkImage ? _qrCodes[index] : null;
-    final File? localFile = _localPreviewFiles[index];
-    final bool hasImage = hasNetworkImage || localFile != null;
+    final bool hasNetworkImage = index < _qrCodes.length && _qrCodes[index].trim().isNotEmpty;
+    final String? networkUrl = hasNetworkImage ? _qrCodes[index].trim() : null;
+    final Uint8List? croppedBytes = _croppedBytesSlots[index];
+    final bool hasImage = hasNetworkImage || croppedBytes != null;
 
     return Center(
       child: Container(
-        width: 270,
+        width: 280,
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
@@ -351,53 +456,54 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
           children: [
             // Header Tag with Slot Name and Action
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 color: hasImage ? Colors.blue.shade50 : Colors.grey.shade100,
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
               ),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Icon(
-                        hasImage ? Icons.qr_code_rounded : Icons.qr_code_scanner_rounded,
-                        size: 16,
-                        color: hasImage ? Colors.blue.shade700 : Colors.grey.shade700,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        label,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: hasImage ? Colors.blue.shade800 : Colors.grey.shade800,
-                        ),
-                      ),
-                    ],
+                  Icon(
+                    hasImage ? Icons.qr_code_rounded : Icons.qr_code_scanner_rounded,
+                    size: 16,
+                    color: hasImage ? Colors.blue.shade700 : Colors.grey.shade700,
                   ),
-                  if (hasImage && !isUploading)
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: hasImage ? Colors.blue.shade800 : Colors.grey.shade800,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (hasImage && !isUploading) ...[
+                    const SizedBox(width: 6),
                     InkWell(
                       onTap: () => _removeQr(index),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(8),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
                           color: Colors.red.shade50,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(6),
                           border: Border.all(color: Colors.red.shade200),
                         ),
                         child: const Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.delete_outline, size: 14, color: Colors.red),
+                            Icon(Icons.delete_outline, size: 13, color: Colors.red),
                             SizedBox(width: 2),
                             Text('Remove', style: TextStyle(fontSize: 11, color: Colors.red, fontWeight: FontWeight.bold)),
                           ],
                         ),
                       ),
                     ),
+                  ],
                 ],
               ),
             ),
@@ -422,22 +528,18 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  // 1. Content: Image (Local file or Network) OR Empty Placeholder
+                  // 1. Content: Display exact cropped bytes or network image
                   if (hasImage)
-                    ClipRRect(
+                    InkWell(
+                      onTap: () => _pickAndUploadQr(index),
                       borderRadius: BorderRadius.circular(16),
-                      child: Container(
-                        color: Colors.white,
-                        padding: const EdgeInsets.all(6),
-                        child: localFile != null
-                            ? Image.file(
-                                localFile,
-                                fit: BoxFit.contain, // preserve QR integrity without cropping
-                              )
-                            : CommonNetworkImage(
-                                imageUrl: imageUrl,
-                                fit: BoxFit.contain, // preserve QR integrity without cropping
-                              ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: Container(
+                          color: Colors.white,
+                          padding: const EdgeInsets.all(6),
+                          child: _buildQrDisplayWidget(networkUrl, croppedBytes),
+                        ),
                       ),
                     )
                   else
@@ -469,7 +571,7 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
                       ),
                     ),
 
-                  // 2. Uploading Indicator Overlay (If currently uploading, QR remains full size behind overlay!)
+                  // 2. Uploading Indicator Overlay
                   if (isUploading)
                     Container(
                       decoration: BoxDecoration(
@@ -503,6 +605,7 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
               ),
             ),
 
+            // Bottom Action: Single Clean "Change Image" Button
             if (hasImage && !isUploading)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
@@ -528,5 +631,39 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
         ),
       ),
     );
+  }
+
+  /// Displays either the exact cropped memory bytes or the network URL
+  Widget _buildQrDisplayWidget(String? networkUrl, Uint8List? croppedBytes) {
+    if (croppedBytes != null && croppedBytes.isNotEmpty) {
+      return Image.memory(
+        croppedBytes,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.high,
+        errorBuilder: (_, __, ___) => _buildNetworkFallback(networkUrl),
+      );
+    }
+    return _buildNetworkFallback(networkUrl);
+  }
+
+  Widget _buildNetworkFallback(String? networkUrl) {
+    if (networkUrl != null && networkUrl.isNotEmpty) {
+      return CommonNetworkImage(
+        imageUrl: networkUrl,
+        fit: BoxFit.contain,
+        placeholderAsset: 'assets/images/app_logo.png',
+        errorWidget: const Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.qr_code_2_rounded, color: Colors.blue, size: 48),
+              SizedBox(height: 6),
+              Text('Scannable QR', style: TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.bold)),
+            ],
+          ),
+        ),
+      );
+    }
+    return const SizedBox.shrink();
   }
 }

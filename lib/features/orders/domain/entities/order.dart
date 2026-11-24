@@ -127,6 +127,9 @@ class Order {
     );
   }
 
+  /// Calculates grand total including subtotal and delivery fee
+  double get grandTotal => subtotal + (deliveryFee > 0 ? deliveryFee : 0.0);
+
   Map<String, dynamic> toJson() => {
     'orderId': orderId,
     'order_id': orderId,

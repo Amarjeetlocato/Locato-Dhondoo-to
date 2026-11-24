@@ -597,7 +597,7 @@ class _OrdersList extends ConsumerWidget {
                 shopId: order.shopId,
                 shopName: order.businessName ?? 'Shop',
                 orderId: order.orderId,
-                amount: order.subtotal,
+                amount: order.grandTotal > 0 ? order.grandTotal : order.subtotal,
               ),
               icon: const Icon(Icons.flash_on_rounded, size: 18),
               label: const Text('Pay Shop via UPI (GPay/PhonePe/Paytm) ⚡', style: TextStyle(fontWeight: FontWeight.bold)),

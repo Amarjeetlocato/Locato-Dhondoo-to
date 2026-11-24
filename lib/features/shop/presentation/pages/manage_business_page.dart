@@ -800,7 +800,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                         style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                       ),
                       trailing: const Icon(Icons.chevron_right),
-                      onTap: () {
+                      onTap: () async {
                         List<String> parseQr(dynamic raw) {
                           if (raw is List) {
                             return raw.map((e) => e.toString()).where((e) => e.trim().isNotEmpty).toList();
@@ -819,7 +819,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                           resolvedQrs = parseQr(data['paymentQrCodes'] ?? data['payment_qr_codes']);
                         }
 
-                        Navigator.push(
+                        await Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (context) => ManagePaymentMethodsPage(
@@ -831,6 +831,9 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                             ),
                           ),
                         );
+                        if (context.mounted) {
+                          ref.invalidate(shopkeeperDashboardControllerProvider);
+                        }
                       },
                     ),
                   ),
