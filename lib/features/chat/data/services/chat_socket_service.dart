@@ -45,36 +45,75 @@ class ChatSocketService {
       debugPrint('💡 [TIP] Running on Android? Ensure you ran: adb reverse tcp:8085 tcp:8085');
     }
 
-    _stompClient = StompClient(
-      config: StompConfig(
-        url: wsUrl,
-        stompConnectHeaders: {
-          if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
-        },
-        webSocketConnectHeaders: {
-          if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
-        },
-        reconnectDelay: const Duration(seconds: 5),
-        onConnect: (frame) {
-          debugPrint('✅ [SOCKET] Connected');
-          _isConnected = true;
-          _connectionController.add(true);
-          _subscribe(userId);
-        },
-        onWebSocketError: (e) {
-          debugPrint('🚨 [SOCKET] Error: $e');
-          _isConnected = false;
-          _connectionController.add(false);
-        },
-        onDisconnect: (frame) {
-          debugPrint('🔌 [SOCKET] Disconnected');
-          _isConnected = false;
-          _connectionController.add(false);
-        },
-        onStompError: (frame) => debugPrint('🚨 [SOCKET] STOMP Error: ${frame.body}'),
-      ),
-    );
-    _stompClient?.activate();
+    void createClient(bool useSockJs) {
+      final endpoint = useSockJs
+          ? (wsUrl.contains('/ws-sockjs') ? wsUrl : wsUrl.replaceAll('/ws', '/ws-sockjs'))
+          : wsUrl;
+
+      final config = useSockJs
+          ? StompConfig.sockJS(
+              url: endpoint.replaceFirst('wss://', 'https://').replaceFirst('ws://', 'http://'),
+              stompConnectHeaders: {
+                if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+              },
+              webSocketConnectHeaders: {
+                if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+              },
+              reconnectDelay: const Duration(seconds: 5),
+              onConnect: (frame) {
+                debugPrint('✅ [SOCKET] Connected via SockJS');
+                _isConnected = true;
+                _connectionController.add(true);
+                _subscribe(userId);
+              },
+              onWebSocketError: (e) {
+                debugPrint('🚨 [SOCKET] SockJS Error: $e');
+                _isConnected = false;
+                _connectionController.add(false);
+              },
+              onDisconnect: (frame) {
+                debugPrint('🔌 [SOCKET] Disconnected');
+                _isConnected = false;
+                _connectionController.add(false);
+              },
+              onStompError: (frame) => debugPrint('🚨 [SOCKET] STOMP Error: ${frame.body}'),
+            )
+          : StompConfig(
+              url: endpoint,
+              stompConnectHeaders: {
+                if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+              },
+              webSocketConnectHeaders: {
+                if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+              },
+              reconnectDelay: const Duration(seconds: 5),
+              onConnect: (frame) {
+                debugPrint('✅ [SOCKET] Connected via raw WebSocket');
+                _isConnected = true;
+                _connectionController.add(true);
+                _subscribe(userId);
+              },
+              onWebSocketError: (e) {
+                debugPrint('🚨 [SOCKET] Raw WebSocket Error: $e. Falling back to SockJS...');
+                _isConnected = false;
+                _connectionController.add(false);
+                // Attempt automatic SockJS fallback
+                _stompClient?.deactivate();
+                createClient(true);
+              },
+              onDisconnect: (frame) {
+                debugPrint('🔌 [SOCKET] Disconnected');
+                _isConnected = false;
+                _connectionController.add(false);
+              },
+              onStompError: (frame) => debugPrint('🚨 [SOCKET] STOMP Error: ${frame.body}'),
+            );
+
+      _stompClient = StompClient(config: config);
+      _stompClient?.activate();
+    }
+
+    createClient(false);
   }
 
   void _subscribe(String userId) {
