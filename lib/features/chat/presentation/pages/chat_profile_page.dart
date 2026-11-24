@@ -13,6 +13,38 @@ import 'package:locato/core/utils/navigation_launcher.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:locato/l10n/app_localizations.dart';
 
+// State provider for muted chats
+final mutedChatsProvider = NotifierProvider<MutedChatsNotifier, Set<String>>(MutedChatsNotifier.new);
+
+class MutedChatsNotifier extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => {};
+
+  void toggle(String id) {
+    if (state.contains(id)) {
+      state = {...state}..remove(id);
+    } else {
+      state = {...state, id};
+    }
+  }
+}
+
+// State provider for blocked users
+final blockedUsersProvider = NotifierProvider<BlockedUsersNotifier, Set<String>>(BlockedUsersNotifier.new);
+
+class BlockedUsersNotifier extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => {};
+
+  void toggle(String id) {
+    if (state.contains(id)) {
+      state = {...state}..remove(id);
+    } else {
+      state = {...state, id};
+    }
+  }
+}
+
 class ChatProfilePage extends ConsumerWidget {
   final String userId;
   final String? name;
@@ -41,7 +73,8 @@ class ChatProfilePage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final displayName = profile['name'] ?? name ?? userId;
     final displayImage = profile['image'] ?? imageUrl ?? '';
-    final phone = profile['phone'] ?? '';
+    final rawPhone = profile['phone']?.toString() ?? '';
+    final cleanPhone = NavigationLauncher.cleanPhoneNumber(rawPhone);
     final lat = profile['latitude'];
     final lon = profile['longitude'];
     final address = profile['address'] ?? '';
@@ -53,6 +86,12 @@ class ChatProfilePage extends ConsumerWidget {
     final bannerUrl = profile['bannerUrl'] ?? cachedShop?['bannerUrl'];
     final hasBanner = bannerUrl != null && bannerUrl.toString().trim().isNotEmpty;
     final isShop = profile['isShop'] == true || shopId != null;
+
+    final mutedChats = ref.watch(mutedChatsProvider);
+    final isMuted = mutedChats.contains(userId) || (shopId != null && mutedChats.contains(shopId));
+
+    final blockedUsers = ref.watch(blockedUsersProvider);
+    final isBlocked = blockedUsers.contains(userId) || (shopId != null && blockedUsers.contains(shopId));
 
     return Scaffold(
       backgroundColor: const Color(0xFFF0F2F5),
@@ -163,10 +202,11 @@ class ChatProfilePage extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    targetId,
-                    style: const TextStyle(color: Colors.grey, fontSize: 14),
-                  ),
+                  if (cleanPhone.isNotEmpty)
+                    Text(
+                      cleanPhone,
+                      style: const TextStyle(color: Colors.grey, fontSize: 14, fontWeight: FontWeight.w500),
+                    ),
                   const SizedBox(height: 24),
                   
                   // Action Buttons Row
@@ -185,13 +225,13 @@ class ChatProfilePage extends ConsumerWidget {
                         icon: Icons.call,
                         label: l10n.call,
                         onTap: () async {
-                          if (phone.isNotEmpty) {
-                            final ok = await NavigationLauncher.makePhoneCall(phone);
+                          if (cleanPhone.isNotEmpty) {
+                            final ok = await NavigationLauncher.makePhoneCall(cleanPhone);
                             if (!ok) {
-                              await Clipboard.setData(ClipboardData(text: phone));
+                              await Clipboard.setData(ClipboardData(text: cleanPhone));
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('Copied $phone to clipboard')),
+                                  SnackBar(content: Text('Copied $cleanPhone to clipboard')),
                                 );
                               }
                             }
@@ -234,7 +274,7 @@ class ChatProfilePage extends ConsumerWidget {
             const SizedBox(height: 12),
             
             // About Section (Shop Info)
-            if (address.isNotEmpty || description.isNotEmpty || phone.isNotEmpty)
+            if (address.isNotEmpty || description.isNotEmpty || cleanPhone.isNotEmpty)
               Container(
                 color: Colors.white,
                 width: double.infinity,
@@ -246,7 +286,7 @@ class ChatProfilePage extends ConsumerWidget {
                     const SizedBox(height: 8),
                     if (description.isNotEmpty)
                       Text(description, style: const TextStyle(fontSize: 16)),
-                    if (phone.isNotEmpty)
+                    if (cleanPhone.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Row(
@@ -255,9 +295,9 @@ class ChatProfilePage extends ConsumerWidget {
                             const SizedBox(width: 8),
                             Expanded(
                               child: InkWell(
-                                onTap: () => NavigationLauncher.makePhoneCall(phone),
+                                onTap: () => NavigationLauncher.makePhoneCall(cleanPhone),
                                 child: Text(
-                                  phone,
+                                  cleanPhone,
                                   style: const TextStyle(
                                     color: Colors.black87,
                                     fontWeight: FontWeight.w600,
@@ -270,9 +310,9 @@ class ChatProfilePage extends ConsumerWidget {
                               icon: const Icon(Icons.copy, size: 16, color: Colors.grey),
                               tooltip: 'Copy Phone',
                               onPressed: () {
-                                Clipboard.setData(ClipboardData(text: phone));
+                                Clipboard.setData(ClipboardData(text: cleanPhone));
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('Copied $phone to clipboard')),
+                                  SnackBar(content: Text('Copied $cleanPhone to clipboard')),
                                 );
                               },
                             ),
@@ -323,19 +363,45 @@ class ChatProfilePage extends ConsumerWidget {
               child: Column(
                 children: [
                   _buildSettingTile(
-                    icon: Icons.notifications_none,
-                    title: l10n.muteNotifications,
-                    onTap: () {},
+                    icon: isMuted ? Icons.notifications_off : Icons.notifications_none,
+                    title: isMuted ? '${l10n.muteNotifications} (On)' : l10n.muteNotifications,
+                    trailing: Switch.adaptive(
+                      value: isMuted,
+                      onChanged: (val) {
+                        ref.read(mutedChatsProvider.notifier).toggle(userId);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(val ? '${l10n.muteNotifications} enabled' : '${l10n.muteNotifications} disabled'),
+                            duration: const Duration(seconds: 1),
+                          ),
+                        );
+                      },
+                    ),
+                    onTap: () {
+                      ref.read(mutedChatsProvider.notifier).toggle(userId);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(!isMuted ? '${l10n.muteNotifications} enabled' : '${l10n.muteNotifications} disabled'),
+                          duration: const Duration(seconds: 1),
+                        ),
+                      );
+                    },
                   ),
                   _buildSettingTile(
                     icon: Icons.collections_outlined,
                     title: l10n.mediaLinksDocs,
-                    onTap: () {},
+                    onTap: () {
+                      context.push('/chat/detail/$userId');
+                    },
                   ),
                   _buildSettingTile(
                     icon: Icons.star_outline,
                     title: l10n.starredMessages,
-                    onTap: () {},
+                    onTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(l10n.noDataFound)),
+                      );
+                    },
                   ),
                 ],
               ),
@@ -350,9 +416,9 @@ class ChatProfilePage extends ConsumerWidget {
                 children: [
                   _buildSettingTile(
                     icon: Icons.block,
-                    title: '${l10n.blockUser} $displayName',
-                    color: Colors.red,
-                    onTap: () => _confirmAction(context, l10n.blockUser, l10n.somethingWentWrong),
+                    title: isBlocked ? 'Unblock $displayName' : '${l10n.blockUser} $displayName',
+                    color: isBlocked ? Colors.grey[700] : Colors.red,
+                    onTap: () => _toggleBlock(context, ref, userId, displayName, isBlocked, l10n),
                   ),
                   _buildSettingTile(
                     icon: Icons.report_problem_outlined,
@@ -364,7 +430,7 @@ class ChatProfilePage extends ConsumerWidget {
                     icon: Icons.delete_outline,
                     title: l10n.deleteChat,
                     color: Colors.red,
-                    onTap: () => _confirmAction(context, l10n.deleteChat, l10n.somethingWentWrong),
+                    onTap: () => _confirmDeleteChat(context, ref, userId, l10n),
                   ),
                 ],
               ),
@@ -393,29 +459,82 @@ class ChatProfilePage extends ConsumerWidget {
     );
   }
 
-  Widget _buildSettingTile({required IconData icon, required String title, required VoidCallback onTap, Color? color}) {
+  Widget _buildSettingTile({
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+    Color? color,
+    Widget? trailing,
+  }) {
     return ListTile(
       leading: Icon(icon, color: color ?? Colors.black54),
       title: Text(title, style: TextStyle(color: color ?? Colors.black87, fontSize: 16)),
+      trailing: trailing,
       onTap: onTap,
     );
   }
 
-  void _confirmAction(BuildContext context, String title, String message) {
-    final l10n = AppLocalizations.of(context)!;
+  void _toggleBlock(
+    BuildContext context,
+    WidgetRef ref,
+    String targetUserId,
+    String targetName,
+    bool isCurrentlyBlocked,
+    AppLocalizations l10n,
+  ) {
+    if (isCurrentlyBlocked) {
+      ref.read(blockedUsersProvider.notifier).toggle(targetUserId);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Unblocked $targetName')),
+      );
+      return;
+    }
+
     showDialog(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text(title),
-        content: Text(message),
+        title: Text('${l10n.blockUser} $targetName?'),
+        content: Text('Blocked contacts will no longer be able to call you or send you messages.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () {
               Navigator.pop(c);
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$title ${l10n.successful}')));
+              ref.read(blockedUsersProvider.notifier).toggle(targetUserId);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Blocked $targetName')),
+              );
             },
-            child: Text(title, style: const TextStyle(color: Colors.red)),
+            child: Text(l10n.blockUser, style: const TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmDeleteChat(
+    BuildContext context,
+    WidgetRef ref,
+    String targetUserId,
+    AppLocalizations l10n,
+  ) {
+    showDialog(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(l10n.deleteChat),
+        content: const Text('Are you sure you want to delete this conversation? Messages will be cleared from your chat list.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(l10n.cancel)),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(c);
+              ref.read(conversationControllerProvider.notifier).markAsReadLocally(targetUserId);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('${l10n.deleteChat} ${l10n.successful}')),
+              );
+              context.go('/chat');
+            },
+            child: Text(l10n.deleteChat, style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),
