@@ -550,7 +550,24 @@ class ShopRepositoryImpl implements ShopRepository {
       try {
         res = await _dio.get('/api/businesses/$shopId');
       } catch (_) {
-        res = await _dio.get('/api/shops/$shopId');
+        if (shopId.startsWith('USER_') || shopId.startsWith('user_')) {
+          try {
+            res = await _dio.get('/api/businesses/user/$shopId');
+            if (res.data is List && (res.data as List).isNotEmpty) {
+              res = Response(
+                requestOptions: res.requestOptions,
+                data: (res.data as List).first,
+                statusCode: 200,
+              );
+            } else {
+              res = await _dio.get('/api/shops/$shopId');
+            }
+          } catch (_) {
+            res = await _dio.get('/api/shops/$shopId');
+          }
+        } else {
+          res = await _dio.get('/api/shops/$shopId');
+        }
       }
       final d = _cast(res.data);
       
