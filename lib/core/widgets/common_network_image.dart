@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
@@ -70,6 +71,22 @@ class CommonNetworkImage extends StatelessWidget {
 
     if (!_isValidNetworkUrl(cleanedUrl)) {
       return _buildPlaceholder();
+    }
+
+    // On Flutter Web, CachedNetworkImage uses XHR/fetch which triggers CORS restrictions.
+    // Using standard Image.network allows the browser to render the image directly without CORS fetch blocks.
+    if (kIsWeb) {
+      return Image.network(
+        cleanedUrl,
+        width: width,
+        height: height,
+        fit: fit,
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+          return _buildShimmer(isDark);
+        },
+        errorBuilder: (context, error, stackTrace) => errorWidget ?? _buildPlaceholder(),
+      );
     }
 
     return CachedNetworkImage(
