@@ -11,6 +11,8 @@ class Conversation {
   final DateTime lastMessageTimestamp;
   final int unreadCount;
   final List<ChatMessage> messages;
+  final bool isShop;
+  final String? shopId;
 
   Conversation({
     required this.id,
@@ -21,6 +23,8 @@ class Conversation {
     required this.lastMessageTimestamp,
     this.unreadCount = 0,
     this.messages = const [],
+    this.isShop = false,
+    this.shopId,
   });
 
   factory Conversation.fromJson(Map<String, dynamic> json, {String? currentUserId, String? currentUserEmail}) {
@@ -40,6 +44,7 @@ class Conversation {
     String otherId = 'Unknown';
     String otherName = '';
     String otherImage = '';
+    dynamic otherParticipant;
 
     // Robust Participant Resolution Diagnostic
     if (participants.isNotEmpty) {
@@ -52,7 +57,7 @@ class Conversation {
       debugPrint('   - participants: $participants');
 
       // 1. Try to find someone who ISN'T me
-      dynamic otherParticipant = participants.firstWhere(
+      otherParticipant = participants.firstWhere(
         (p) {
           final pId = (p is Map) ? (p['userId'] ?? p['id'] ?? p['email'] ?? p['participantId']) : p;
           final String pidStr = pId?.toString().toLowerCase().trim() ?? '';
@@ -171,6 +176,13 @@ class Conversation {
       }
     }
     
+    final bool isShop = (otherParticipant is Map) 
+        ? (otherParticipant['isShop'] == true || otherParticipant['shopId'] != null || otherParticipant['businessId'] != null)
+        : (json['isShop'] == true || json['shopId'] != null || json['businessId'] != null);
+    final String? shopId = (otherParticipant is Map)
+        ? (otherParticipant['shopId'] ?? otherParticipant['businessId'])?.toString()
+        : (json['shopId'] ?? json['businessId'])?.toString();
+
     return Conversation(
       id: id,
       otherUserId: otherId,
@@ -180,6 +192,8 @@ class Conversation {
       lastMessageTimestamp: displayTimestamp,
       unreadCount: json['unreadCount'] ?? 0,
       messages: messagesList,
+      isShop: isShop,
+      shopId: shopId,
     );
   }
 
@@ -192,6 +206,8 @@ class Conversation {
     DateTime? lastMessageTimestamp,
     int? unreadCount,
     List<ChatMessage>? messages,
+    bool? isShop,
+    String? shopId,
   }) {
     return Conversation(
       id: id ?? this.id,
@@ -202,6 +218,8 @@ class Conversation {
       lastMessageTimestamp: lastMessageTimestamp ?? this.lastMessageTimestamp,
       unreadCount: unreadCount ?? this.unreadCount,
       messages: messages ?? this.messages,
+      isShop: isShop ?? this.isShop,
+      shopId: shopId ?? this.shopId,
     );
   }
 }

@@ -321,6 +321,8 @@ class ConversationController extends AsyncNotifier<List<Conversation>> {
       lastMessageTimestamp: message.createdAt,
       unreadCount: isFromMe ? 0 : 1,
       messages: [message],
+      isShop: identity['isShop'] == true,
+      shopId: identity['shopId']?.toString(),
     );
 
     final newList = [newConvo, ...currentList];
@@ -463,6 +465,32 @@ Future<Map<String, dynamic>> _fetchIdentity(Ref ref, String id) async {
         'longitude': lon,
         'description': desc,
       };
+    }
+  } catch (_) {}
+
+  try {
+    final res = await dio.get('/api/customer-profiles/user/$id');
+    final data = res.data;
+    final p = data is List ? (data.isNotEmpty ? data[0] : null) : (data['data'] ?? data);
+    if (p != null && p is Map) {
+      final username = p['username']?.toString();
+      final fullName = p['fullName']?.toString();
+      final logo = p['logoUrl']?.toString() ?? p['avatarUrl']?.toString() ?? p['imageUrl']?.toString();
+      final banner = p['bannerUrl']?.toString();
+
+      String? displayName = (fullName != null && fullName.isNotEmpty && !fullName.startsWith('USER_'))
+          ? fullName
+          : (username != null && username.isNotEmpty ? username : null);
+
+      if (displayName != null) {
+        return {
+          'id': id,
+          'name': displayName,
+          'image': logo ?? '',
+          'bannerUrl': banner,
+          'isShop': false,
+        };
+      }
     }
   } catch (_) {}
 

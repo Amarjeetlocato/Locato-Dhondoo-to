@@ -388,13 +388,14 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
     
     final isOnline = ref.watch(onlineStatusProvider(widget.conversationId));
     final isSelf = resolvedAsync.value?['isSelf'] ?? false;
+    final isShop = (resolvedAsync.value?['isShop'] == true) || (cachedShop?['logoUrl'] != null && cachedShop!['logoUrl']!.isNotEmpty);
     final user = ref.watch(authControllerProvider).value;
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: _isSearching 
           ? _buildSearchAppBar(chatAsync.value ?? [])
-          : _buildAppBar(context, displayName, displayImage, isSelf ? false : isOnline, isSelf ? false : typingStatus.isTyping, rId),
+          : _buildAppBar(context, displayName, displayImage, isSelf ? false : isOnline, isSelf ? false : typingStatus.isTyping, rId, isShop: isShop),
       body: Column(
         children: [
           Expanded(
@@ -690,8 +691,9 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
     String image, 
     bool online, 
     bool isTyping,
-    String userId,
-  ) {
+    String userId, {
+    bool isShop = false,
+  }) {
     final l10n = AppLocalizations.of(context)!;
     final isSelf = name.toLowerCase() == 'saved messages' || name == l10n.savedMessages;
     return AppBar(
@@ -728,10 +730,44 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    isSelf ? l10n.savedMessages : name, 
-                    style: const TextStyle(color: Colors.black87, fontSize: 16, fontWeight: FontWeight.bold),
-                    overflow: TextOverflow.ellipsis,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          isSelf ? l10n.savedMessages : name, 
+                          style: const TextStyle(color: Colors.black87, fontSize: 16, fontWeight: FontWeight.bold),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (!isSelf && isShop) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE8F5E9),
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(color: const Color(0xFF81C784), width: 0.8),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: const [
+                              Icon(Icons.storefront_rounded, size: 11, color: Color(0xFF2E7D32)),
+                              SizedBox(width: 3),
+                              Text(
+                                'SHOP',
+                                style: TextStyle(
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF2E7D32),
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                   if (!isSelf)
                     Text(

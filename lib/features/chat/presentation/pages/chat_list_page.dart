@@ -263,11 +263,15 @@ class _ConversationTile extends ConsumerWidget {
     final isSelf = displayName.toLowerCase() == 'saved messages' || displayName == l10n.savedMessages;
     final time = _formatTimestamp(convo.lastMessageTimestamp, context);
 
+    final bool isShop = (resolvedAsync.value?['isShop'] == true) || convo.isShop;
+
     return InkWell(
       onTap: () => context.push('/chat/detail/${convo.id}', extra: {
         'receiverId': convo.otherUserId,
         'name': displayName, 
-        'image': displayImage
+        'image': displayImage,
+        'isShop': isShop,
+        'shopId': resolvedAsync.value?['shopId'] ?? convo.shopId,
       }),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -276,7 +280,7 @@ class _ConversationTile extends ConsumerWidget {
             VerifiedBadgeAvatar(
               logoUrl: displayImage,
               radius: 28,
-              shopId: isSelf ? null : convo.otherUserId,
+              shopId: isSelf ? null : (isShop ? (resolvedAsync.value?['shopId']?.toString() ?? convo.shopId ?? convo.otherUserId) : convo.otherUserId),
               shopName: displayName,
             ),
             const SizedBox(width: 14),
@@ -288,17 +292,51 @@ class _ConversationTile extends ConsumerWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
-                        child: Text(
-                          isSelf ? l10n.savedMessages : displayName,
-                          style: TextStyle(
-                            fontWeight: convo.unreadCount > 0 ? FontWeight.bold : FontWeight.w600, 
-                            fontSize: 16,
-                            color: Colors.black87,
-                            letterSpacing: -0.2,
-                          ),
-                          overflow: TextOverflow.ellipsis,
+                        child: Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                isSelf ? l10n.savedMessages : displayName,
+                                style: TextStyle(
+                                  fontWeight: convo.unreadCount > 0 ? FontWeight.bold : FontWeight.w600, 
+                                  fontSize: 16,
+                                  color: Colors.black87,
+                                  letterSpacing: -0.2,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            if (!isSelf && isShop) ...[
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFE8F5E9),
+                                  borderRadius: BorderRadius.circular(4),
+                                  border: Border.all(color: const Color(0xFF81C784), width: 0.8),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: const [
+                                    Icon(Icons.storefront_rounded, size: 11, color: Color(0xFF2E7D32)),
+                                    SizedBox(width: 3),
+                                    Text(
+                                      'SHOP',
+                                      style: TextStyle(
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF2E7D32),
+                                        letterSpacing: 0.5,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Text(
                         time, 
                         style: TextStyle(
