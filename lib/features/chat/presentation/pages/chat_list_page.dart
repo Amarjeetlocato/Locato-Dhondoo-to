@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:intl/intl.dart';
 import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
@@ -11,7 +10,6 @@ import 'package:locato/features/auth/presentation/controllers/auth_controller.da
 import 'package:locato/features/chat/presentation/widgets/chat_ui_components.dart';
 import 'package:locato/core/error/error_translator.dart';
 import '../../../../l10n/app_localizations.dart';
-import 'package:locato/core/l10n/l10n_extension.dart';
 
 class ChatListPage extends ConsumerStatefulWidget {
   const ChatListPage({super.key});

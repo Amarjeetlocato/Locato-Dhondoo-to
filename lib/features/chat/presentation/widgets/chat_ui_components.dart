@@ -6,10 +6,8 @@ import 'package:locato/features/chat/domain/entities/message_enums.dart';
 import 'package:locato/features/chat/presentation/controllers/chat_provider.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/widgets/modular_components.dart';
-import 'package:locato/l10n/app_localizations.dart';
 
 import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
-import 'package:locato/features/shop/domain/models/shop_preview_model.dart';
 import 'package:locato/core/router/route_helpers.dart';
 
 class ChatStatusIndicator extends StatelessWidget {
@@ -46,8 +44,6 @@ class ChatStatusIndicator extends StatelessWidget {
         return Icon(Icons.done_all, size: size, color: Colors.blue);
       case MessageStatus.FAILED:
         return Icon(Icons.error_outline, size: size, color: Theme.of(context).colorScheme.error);
-      default:
-        return const SizedBox.shrink();
     }
   }
 }

@@ -9,7 +9,6 @@ import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.
 import 'package:locato/features/social/domain/entities/report.dart';
 import 'package:locato/features/social/presentation/widgets/report_bottom_sheet.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:locato/core/utils/navigation_launcher.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:locato/l10n/app_localizations.dart';

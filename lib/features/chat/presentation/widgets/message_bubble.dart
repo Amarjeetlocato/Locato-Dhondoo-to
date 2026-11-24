@@ -7,7 +7,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:locato/features/chat/domain/entities/chat_message.dart';
 import 'package:locato/features/chat/domain/entities/message_enums.dart';
 import 'package:locato/features/chat/presentation/widgets/chat_ui_components.dart';
-import 'package:locato/core/router/route_names.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/l10n/app_localizations.dart';
 
