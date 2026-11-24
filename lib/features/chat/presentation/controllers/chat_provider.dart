@@ -1167,7 +1167,7 @@ class ChatController extends AsyncNotifier<List<ChatMessage>> {
       'messageType': type.name,
       if (referenceId != null) 'referenceId': referenceId,
       if (referenceType != null) 'referenceType': referenceType,
-      'timestamp': optimistic.createdAt.toIso8601String(),
+      'timestamp': optimistic.createdAt.toUtc().toIso8601String(),
       if (replyToId != null) 'replyToMessageId': replyToId,
       if (replyToContent != null) ...{
         'replyToContent': replyToContent,

@@ -71,10 +71,8 @@ class ChatMessage {
       content: (json['text'] ?? json['content'] ?? json['message'])?.toString() ?? '',
       type: _parseType(json['messageType'] ?? json['type']),
       status: _parseStatus(json['status'] ?? (json['isRead'] == true || json['read'] == true ? 'READ' : 'SENT')),
-      createdAt: json['timestamp'] != null 
-          ? DateTime.tryParse(json['timestamp'].toString()) ?? DateTime.now() 
-          : (json['createdAt'] != null ? DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now() : DateTime.now()),
-      updatedAt: json['updatedAt'] != null ? DateTime.tryParse(json['updatedAt'].toString()) : null,
+      createdAt: _parseDateTime(json['timestamp'] ?? json['createdAt'] ?? json['created_at']),
+      updatedAt: _parseNullableDateTime(json['updatedAt'] ?? json['updated_at']),
       mediaUrl: (json['mediaUrl'] ?? json['media_url'])?.toString(),
       thumbnailUrl: (json['thumbnailUrl'] ?? json['thumbnail_url'])?.toString(),
       fileName: (json['fileName'] ?? json['file_name'])?.toString(),
@@ -111,6 +109,45 @@ class ChatMessage {
       (e) => e.name == val,
       orElse: () => MessageStatus.SENT,
     );
+  }
+
+  static DateTime _parseDateTime(dynamic value) {
+    if (value == null) return DateTime.now();
+    if (value is DateTime) return value.toLocal();
+    if (value is int) {
+      // Unix timestamp (seconds or milliseconds)
+      if (value < 10000000000) {
+        return DateTime.fromMillisecondsSinceEpoch(value * 1000).toLocal();
+      }
+      return DateTime.fromMillisecondsSinceEpoch(value).toLocal();
+    }
+    final str = value.toString().trim();
+    if (str.isEmpty) return DateTime.now();
+    try {
+      final parsed = DateTime.tryParse(str);
+      if (parsed != null) {
+        // If the string doesn't specify 'Z' or offset, it was sent as UTC from backend LocalDateTime
+        if (!str.endsWith('Z') && !RegExp(r'[+-]\d\d:?\d\d$').hasMatch(str)) {
+          return DateTime.utc(
+            parsed.year,
+            parsed.month,
+            parsed.day,
+            parsed.hour,
+            parsed.minute,
+            parsed.second,
+            parsed.millisecond,
+            parsed.microsecond,
+          ).toLocal();
+        }
+        return parsed.toLocal();
+      }
+    } catch (_) {}
+    return DateTime.now();
+  }
+
+  static DateTime? _parseNullableDateTime(dynamic value) {
+    if (value == null) return null;
+    return _parseDateTime(value);
   }
 
   Map<String, dynamic> toJson() {

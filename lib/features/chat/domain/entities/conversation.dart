@@ -150,11 +150,43 @@ class Conversation {
     
     String displayLastMessage = json['lastMessage'] ?? '';
     DateTime displayTimestamp = DateTime.now();
+
+    DateTime parseDate(dynamic value) {
+      if (value == null) return DateTime.now();
+      if (value is DateTime) return value.toLocal();
+      if (value is int) {
+        if (value < 10000000000) {
+          return DateTime.fromMillisecondsSinceEpoch(value * 1000).toLocal();
+        }
+        return DateTime.fromMillisecondsSinceEpoch(value).toLocal();
+      }
+      final str = value.toString().trim();
+      if (str.isEmpty) return DateTime.now();
+      try {
+        final parsed = DateTime.tryParse(str);
+        if (parsed != null) {
+          if (!str.endsWith('Z') && !RegExp(r'[+-]\d\d:?\d\d$').hasMatch(str)) {
+            return DateTime.utc(
+              parsed.year,
+              parsed.month,
+              parsed.day,
+              parsed.hour,
+              parsed.minute,
+              parsed.second,
+              parsed.millisecond,
+              parsed.microsecond,
+            ).toLocal();
+          }
+          return parsed.toLocal();
+        }
+      } catch (_) {}
+      return DateTime.now();
+    }
     
     if (json['lastMessageTimestamp'] != null) {
-      displayTimestamp = DateTime.parse(json['lastMessageTimestamp']);
+      displayTimestamp = parseDate(json['lastMessageTimestamp']);
     } else if (json['timestamp'] != null) {
-      displayTimestamp = DateTime.parse(json['timestamp']);
+      displayTimestamp = parseDate(json['timestamp']);
     }
 
     if (messagesList.isNotEmpty) {
