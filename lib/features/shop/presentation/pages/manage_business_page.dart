@@ -580,6 +580,14 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                       'logoUrl': logoUrl,
                     },
                   ),
+                  onLogoTap: () => context.pushNamed(
+                    AppRoutes.createShop,
+                    extra: data,
+                  ),
+                  onBannerTap: () => context.pushNamed(
+                    AppRoutes.createShop,
+                    extra: data,
+                  ),
                 ),
 
                 const SizedBox(height: 16),

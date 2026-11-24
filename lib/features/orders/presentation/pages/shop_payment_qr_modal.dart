@@ -85,6 +85,7 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
   List<String> _qrCodes = [];
   String? _paymentNotes;
   String? _resolvedLogo;
+  String? _copiedUpi;
 
   late AnimationController _flipController;
   late Animation<double> _flipAnimation;
@@ -219,10 +220,26 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
 
   void _copyToClipboard(String text, String label) {
     Clipboard.setData(ClipboardData(text: text));
+    HapticFeedback.lightImpact();
+    setState(() => _copiedUpi = text);
+    Future.delayed(const Duration(seconds: 2), () {
+      if (mounted && _copiedUpi == text) {
+        setState(() => _copiedUpi = null);
+      }
+    });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('$label copied to clipboard! 📋'),
-        backgroundColor: AppTheme.successColor,
+        content: Row(
+          children: [
+            const Icon(Icons.check_circle_rounded, color: Colors.white, size: 18),
+            const SizedBox(width: 8),
+            Expanded(child: Text('$label copied! You can paste in your UPI app.')),
+          ],
+        ),
+        backgroundColor: const Color(0xFF15803D),
+        duration: const Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
     );
   }
@@ -407,36 +424,71 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 8),
 
-                            // Total Amount Highlight Banner
+                            // Gentle Total Amount Highlight Banner
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                               decoration: BoxDecoration(
-                                color: Colors.green.shade50,
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: Colors.green.shade200),
+                                color: const Color(0xFFF0FDF4), // gentle mint background
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: const Color(0xFFBBF7D0)),
                               ),
                               child: Row(
-                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  const Text(
-                                    'Amount to Pay: ',
-                                    style: TextStyle(fontSize: 13, color: Color(0xFF1B5E20), fontWeight: FontWeight.w600),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        'TOTAL PAYABLE',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 0.8,
+                                          color: Color(0xFF166534),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        'Order #$shortOrderId',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.grey.shade600,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  Text(
-                                    '₹$amountFormatted',
-                                    style: const TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.w900,
-                                      color: Color(0xFF1B5E20),
-                                    ),
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Text(
+                                        '₹',
+                                        style: TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.bold,
+                                          color: Color(0xFF15803D),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 2),
+                                      Text(
+                                        amountFormatted,
+                                        style: const TextStyle(
+                                          fontSize: 24,
+                                          fontWeight: FontWeight.w900,
+                                          color: Color(0xFF15803D),
+                                          letterSpacing: -0.5,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
                             ),
 
-                            const SizedBox(height: 20),
+                            const SizedBox(height: 18),
 
                             // ========================================================
                             // LARGE SCANNER DISPLAY (Physical QR or Dynamic UPI QR)
@@ -538,34 +590,34 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
                         width: double.infinity,
                         child: ElevatedButton.icon(
                           onPressed: () => _launchUpiPay(_upiId!),
-                          icon: const Icon(Icons.flash_on_rounded, size: 22),
+                          icon: const Icon(Icons.flash_on_rounded, size: 20),
                           label: const Text(
-                            'PAY VIA UPI APP (GPay / PhonePe / Paytm) ⚡',
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 0.3),
+                            'Pay via UPI App (GPay / PhonePe / Paytm)',
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 0.2),
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF1B5E20),
+                            backgroundColor: const Color(0xFF15803D), // gentle emerald green
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 16),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                            elevation: 3,
+                            elevation: 1,
                           ),
                         ),
                       ),
                       if (_upiId2 != null && _upiId2!.isNotEmpty) ...[
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 10),
                         SizedBox(
                           width: double.infinity,
                           child: OutlinedButton.icon(
                             onPressed: () => _launchUpiPay(_upiId2!),
                             icon: const Icon(Icons.account_balance_wallet_rounded, size: 18, color: Colors.indigo),
                             label: Text(
-                              'PAY VIA SECONDARY UPI (${_upiId2!})',
+                              'Pay via Secondary UPI (${_upiId2!})',
                               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.indigo),
                             ),
                             style: OutlinedButton.styleFrom(
                               padding: const EdgeInsets.symmetric(vertical: 14),
-                              side: const BorderSide(color: Colors.indigo, width: 1.5),
+                              side: BorderSide(color: Colors.indigo.shade300, width: 1.5),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                             ),
                           ),
@@ -576,16 +628,17 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
                         width: double.infinity,
                         child: ElevatedButton.icon(
                           onPressed: () => _launchUpiPay(_upiId2!),
-                          icon: const Icon(Icons.flash_on_rounded, size: 22),
+                          icon: const Icon(Icons.flash_on_rounded, size: 20),
                           label: const Text(
-                            'PAY VIA SECONDARY UPI ⚡',
+                            'Pay via Secondary UPI',
                             style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF1B5E20),
+                            backgroundColor: const Color(0xFF15803D),
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 16),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            elevation: 1,
                           ),
                         ),
                       ),
@@ -594,13 +647,13 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
                     const SizedBox(height: 16),
 
                     // ============================================================
-                    // 3. COPY UPI ID DETAILS
+                    // 3. COPY UPI ID DETAILS (Gentle & refined card design)
                     // ============================================================
                     if (_upiId != null && _upiId!.isNotEmpty)
                       _buildUpiCard(context, label: 'Primary UPI ID', value: _upiId!, isDark: isDark),
 
                     if (_upiId2 != null && _upiId2!.isNotEmpty) ...[
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
                       _buildUpiCard(context, label: 'Secondary UPI ID', value: _upiId2!, isDark: isDark),
                     ],
 
@@ -611,22 +664,22 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
                         width: double.infinity,
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: Colors.blue.shade50,
+                          color: const Color(0xFFEFF6FF), // soft blue background
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: Colors.blue.shade200),
+                          border: Border.all(color: const Color(0xFFBFDBFE)),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Row(
                               children: [
-                                Icon(Icons.notes_rounded, color: Colors.blue, size: 18),
+                                Icon(Icons.notes_rounded, color: Color(0xFF2563EB), size: 18),
                                 SizedBox(width: 6),
-                                Text('Shop Payment Note:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.blue)),
+                                Text('Shop Payment Note', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF2563EB))),
                               ],
                             ),
                             const SizedBox(height: 4),
-                            Text(_paymentNotes!, style: const TextStyle(fontSize: 12, color: Colors.black87)),
+                            Text(_paymentNotes!, style: const TextStyle(fontSize: 12, color: Colors.black87, height: 1.3)),
                           ],
                         ),
                       ),
@@ -641,34 +694,97 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
   }
 
   Widget _buildUpiCard(BuildContext context, {required String label, required String value, required bool isDark}) {
+    final bool isCopied = _copiedUpi == value;
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: isDark ? Colors.grey.shade900 : Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: isDark ? Colors.grey.shade800 : Colors.grey.shade300),
+        color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isCopied
+              ? const Color(0xFF22C55E)
+              : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+          width: isCopied ? 1.5 : 1,
+        ),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: isDark ? Colors.blue.shade900.withValues(alpha: 0.3) : Colors.blue.shade50,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Icon(Icons.account_balance_wallet_outlined, size: 20, color: Color(0xFF2563EB)),
+          ),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: const TextStyle(fontSize: 10, color: Colors.grey, fontWeight: FontWeight.bold)),
+                Text(
+                  label.toUpperCase(),
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.6,
+                    color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold), maxLines: 1, overflow: TextOverflow.ellipsis),
+                SelectableText(
+                  value,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.3,
+                    color: isDark ? Colors.white : const Color(0xFF0F172A),
+                  ),
+                ),
               ],
             ),
           ),
-          OutlinedButton.icon(
-            onPressed: () => _copyToClipboard(value, label),
-            icon: const Icon(Icons.copy_rounded, size: 14),
-            label: const Text('COPY', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          const SizedBox(width: 8),
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => _copyToClipboard(value, label),
+              borderRadius: BorderRadius.circular(10),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: isCopied
+                      ? const Color(0xFFDCFCE7)
+                      : (isDark ? Colors.grey.shade800 : Colors.white),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: isCopied
+                        ? const Color(0xFF86EFAC)
+                        : (isDark ? Colors.grey.shade700 : const Color(0xFFCBD5E1)),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      isCopied ? Icons.check_rounded : Icons.copy_rounded,
+                      size: 14,
+                      color: isCopied ? const Color(0xFF15803D) : const Color(0xFF2563EB),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      isCopied ? 'Copied' : 'Copy',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: isCopied ? const Color(0xFF15803D) : const Color(0xFF2563EB),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ],
@@ -772,13 +888,19 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
             width: 240,
             height: 240,
             decoration: BoxDecoration(
+              color: Colors.white,
               borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.grey.shade200),
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(16),
-              child: CommonNetworkImage(
-                imageUrl: url,
-                fit: BoxFit.contain,
+              child: Container(
+                color: Colors.white,
+                padding: const EdgeInsets.all(6),
+                child: CommonNetworkImage(
+                  imageUrl: url,
+                  fit: BoxFit.contain,
+                ),
               ),
             ),
           ),

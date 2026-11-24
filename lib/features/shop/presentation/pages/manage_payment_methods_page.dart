@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -36,6 +37,7 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
   late List<String> _qrCodes;
   bool _isSaving = false;
   final Map<int, bool> _uploadingSlots = {};
+  final Map<int, File> _localPreviewFiles = {};
 
   @override
   void initState() {
@@ -62,7 +64,12 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
 
     if (media == null) return;
 
-    setState(() => _uploadingSlots[index] = true);
+    final pickedFile = File(media.path);
+    setState(() {
+      _uploadingSlots[index] = true;
+      _localPreviewFiles[index] = pickedFile;
+    });
+
     try {
       final mediaService = ref.read(mediaServiceProvider);
       final response = await mediaService.uploadXFile(
@@ -78,6 +85,7 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
           } else {
             _qrCodes.add(uploadedUrl);
           }
+          _localPreviewFiles.remove(index);
         });
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -108,6 +116,7 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
 
   void _removeQr(int index) {
     setState(() {
+      _localPreviewFiles.remove(index);
       if (index < _qrCodes.length) {
         _qrCodes.removeAt(index);
       }
@@ -244,18 +253,15 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
             ),
             const SizedBox(height: 4),
             const Text(
-              'Upload clear images of your PhonePe, Google Pay, or Paytm QR code.',
+              'Upload clear, scannable square images of your PhonePe, Google Pay, or Paytm QR code.',
               style: TextStyle(fontSize: 12, color: Colors.grey),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
 
-            Row(
-              children: [
-                Expanded(child: _buildQrSlot(0, 'Primary QR Code')),
-                const SizedBox(width: 14),
-                Expanded(child: _buildQrSlot(1, 'Secondary QR Code')),
-              ],
-            ),
+            // Full-size 1:1 square display matching the actual shop payment QR scanner size
+            _buildQrSlot(0, 'Primary Payment QR Code (Main Scanner)'),
+            const SizedBox(height: 18),
+            _buildQrSlot(1, 'Secondary Payment QR Code (Backup)'),
             const SizedBox(height: 28),
 
             // 4. Payment Notes & Instructions
@@ -317,108 +323,210 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
 
   Widget _buildQrSlot(int index, String label) {
     final bool isUploading = _uploadingSlots[index] == true;
-    final bool hasImage = index < _qrCodes.length && _qrCodes[index].isNotEmpty;
-    final String? imageUrl = hasImage ? _qrCodes[index] : null;
+    final bool hasNetworkImage = index < _qrCodes.length && _qrCodes[index].isNotEmpty;
+    final String? imageUrl = hasNetworkImage ? _qrCodes[index] : null;
+    final File? localFile = _localPreviewFiles[index];
+    final bool hasImage = hasNetworkImage || localFile != null;
 
-    return Container(
-      height: 180,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: hasImage ? Colors.blue.shade300 : Colors.grey.shade300,
-          width: hasImage ? 2 : 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+    return Center(
+      child: Container(
+        width: 270,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: hasImage ? Colors.blue.shade400 : Colors.grey.shade300,
+            width: hasImage ? 2 : 1.2,
           ),
-        ],
-      ),
-      child: isUploading
-          ? const Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 8),
-                  Text('Uploading QR...', style: TextStyle(fontSize: 11, color: Colors.grey)),
-                ],
+          boxShadow: [
+            BoxShadow(
+              color: hasImage ? Colors.blue.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.04),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Header Tag with Slot Name and Action
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: hasImage ? Colors.blue.shade50 : Colors.grey.shade100,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
               ),
-            )
-          : hasImage
-              ? Stack(
-                  children: [
-                    Positioned.fill(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
-                        child: CommonNetworkImage(
-                          imageUrl: imageUrl,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      top: 6,
-                      right: 6,
-                      child: CircleAvatar(
-                        radius: 14,
-                        backgroundColor: Colors.black54,
-                        child: IconButton(
-                          padding: EdgeInsets.zero,
-                          icon: const Icon(Icons.close, size: 16, color: Colors.white),
-                          onPressed: () => _removeQr(index),
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      bottom: 0,
-                      left: 0,
-                      right: 0,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        decoration: const BoxDecoration(
-                          color: Colors.black87,
-                          borderRadius: BorderRadius.vertical(bottom: Radius.circular(14)),
-                        ),
-                        child: Text(
-                          label,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                    ),
-                  ],
-                )
-              : InkWell(
-                  onTap: () => _pickAndUploadQr(index),
-                  borderRadius: BorderRadius.circular(16),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.blue.shade50,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.add_a_photo_outlined, color: Colors.blue, size: 24),
+                      Icon(
+                        hasImage ? Icons.qr_code_rounded : Icons.qr_code_scanner_rounded,
+                        size: 16,
+                        color: hasImage ? Colors.blue.shade700 : Colors.grey.shade700,
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(width: 6),
                       Text(
                         label,
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87),
-                      ),
-                      const SizedBox(height: 2),
-                      const Text(
-                        'Tap to upload',
-                        style: TextStyle(fontSize: 10, color: Colors.grey),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: hasImage ? Colors.blue.shade800 : Colors.grey.shade800,
+                        ),
                       ),
                     ],
                   ),
+                  if (hasImage && !isUploading)
+                    InkWell(
+                      onTap: () => _removeQr(index),
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: Colors.red.shade50,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: Colors.red.shade200),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.delete_outline, size: 14, color: Colors.red),
+                            SizedBox(width: 2),
+                            Text('Remove', style: TextStyle(fontSize: 11, color: Colors.red, fontWeight: FontWeight.bold)),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+
+            // Main 1:1 Square Area (240x240 - matches exact shop payment QR scanner display)
+            Container(
+              width: 240,
+              height: 240,
+              margin: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: Colors.grey.shade200),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.03),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  // 1. Content: Image (Local file or Network) OR Empty Placeholder
+                  if (hasImage)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Container(
+                        color: Colors.white,
+                        padding: const EdgeInsets.all(6),
+                        child: localFile != null
+                            ? Image.file(
+                                localFile,
+                                fit: BoxFit.contain, // preserve QR integrity without cropping
+                              )
+                            : CommonNetworkImage(
+                                imageUrl: imageUrl,
+                                fit: BoxFit.contain, // preserve QR integrity without cropping
+                              ),
+                      ),
+                    )
+                  else
+                    InkWell(
+                      onTap: () => _pickAndUploadQr(index),
+                      borderRadius: BorderRadius.circular(16),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: Colors.blue.shade50,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(Icons.add_a_photo_outlined, color: Colors.blue, size: 36),
+                          ),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'Tap to Upload QR Code',
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.black87),
+                          ),
+                          const SizedBox(height: 4),
+                          const Text(
+                            'Full size (240x240 scannable)',
+                            style: TextStyle(fontSize: 11, color: Colors.grey),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                  // 2. Uploading Indicator Overlay (If currently uploading, QR remains full size behind overlay!)
+                  if (isUploading)
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.8),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: const Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CircularProgressIndicator(strokeWidth: 3),
+                            SizedBox(height: 12),
+                            Text(
+                              'Uploading QR Code...',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.blue,
+                              ),
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              'Displaying full scannable size',
+                              style: TextStyle(fontSize: 11, color: Colors.grey),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+
+            if (hasImage && !isUploading)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: () => _pickAndUploadQr(index),
+                      icon: const Icon(Icons.edit_outlined, size: 14),
+                      label: const Text('Change Image', style: TextStyle(fontSize: 12)),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        side: BorderSide(color: Colors.blue.shade300),
+                        foregroundColor: Colors.blue.shade800,
+                      ),
+                    ),
+                  ],
                 ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
