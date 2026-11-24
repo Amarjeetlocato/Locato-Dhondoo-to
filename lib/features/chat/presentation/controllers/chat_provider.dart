@@ -16,6 +16,7 @@ import 'package:locato/features/notifications/services/awesome_notification_serv
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/orders/presentation/controllers/order_controller.dart';
 import 'package:locato/core/storage/storage_service.dart';
+import 'package:locato/features/chat/presentation/pages/chat_profile_page.dart';
 
 enum ChatFilter { all, unread, favorites, groups, dynamic }
 
@@ -291,6 +292,28 @@ class ConversationController extends AsyncNotifier<List<Conversation>> {
     }
   }
 
+  Future<void> deleteConversation(String idOrOtherId) async {
+    if (!state.hasValue) return;
+    final list = state.value!;
+    final targetConvo = list.firstWhere(
+      (c) => c.id == idOrOtherId || c.otherUserId == idOrOtherId,
+      orElse: () => Conversation(id: idOrOtherId, otherUserId: idOrOtherId, otherUserName: '', otherUserImageUrl: '', lastMessage: '', lastMessageTimestamp: DateTime.now()),
+    );
+
+    // Optimistically remove from state
+    final newList = list.where((c) => c.id != idOrOtherId && c.otherUserId != idOrOtherId).toList();
+    state = AsyncValue.data(newList);
+
+    // Call backend API
+    try {
+      final dio = ref.read(dioProvider);
+      final convoId = targetConvo.id.isNotEmpty ? targetConvo.id : idOrOtherId;
+      await dio.delete('/api/chat/conversations/$convoId');
+    } catch (e) {
+      debugPrint('⚠️ Could not delete conversation on backend: $e');
+    }
+  }
+
   Future<void> _createNewConversationEntry(ChatMessage message) async {
     final user = ref.read(authControllerProvider).value;
     if (user == null || user.userId == null) return;
@@ -349,6 +372,20 @@ class ConversationController extends AsyncNotifier<List<Conversation>> {
     final user = ref.read(authControllerProvider).value;
     if (_idsMatch(message.senderId, user?.userId) || _idsMatch(message.senderId, user?.email)) {
        return; // Don't notify for my own messages
+    }
+
+    // Blocked check
+    final blocked = ref.read(blockedUsersProvider);
+    if (blocked.contains(message.senderId) || (message.chatId != null && blocked.contains(message.chatId))) {
+      debugPrint("SUPPRESS_NOTIFICATION: Sender is blocked");
+      return;
+    }
+
+    // Muted check
+    final muted = ref.read(mutedChatsProvider);
+    if (muted.contains(message.senderId) || (message.chatId != null && muted.contains(message.chatId))) {
+      debugPrint("SUPPRESS_NOTIFICATION: Chat is muted");
+      return;
     }
 
     debugPrint("SHOW_NOTIFICATION");
@@ -912,6 +949,13 @@ class ChatController extends AsyncNotifier<List<ChatMessage>> {
 
     // Target party for this chat screen
     final String targetOtherParty = _receiverUserId ?? arg;
+
+    // Check if user is blocked
+    final blocked = ref.read(blockedUsersProvider);
+    if (blocked.contains(incomingOtherParty) || blocked.contains(targetOtherParty) || blocked.contains(arg)) {
+      debugPrint("ROUTING_REJECTED: User is blocked");
+      return;
+    }
 
     // STRICT ROUTING: Only insert if:
     // 1. Explicit conversation ID matches this screen's arg or backend conversation ID

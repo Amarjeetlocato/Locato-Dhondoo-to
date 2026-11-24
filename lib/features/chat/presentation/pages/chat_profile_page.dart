@@ -27,6 +27,8 @@ class MutedChatsNotifier extends Notifier<Set<String>> {
       state = {...state, id};
     }
   }
+
+  bool isMuted(String id) => state.contains(id);
 }
 
 // State provider for blocked users
@@ -43,6 +45,8 @@ class BlockedUsersNotifier extends Notifier<Set<String>> {
       state = {...state, id};
     }
   }
+
+  bool isBlocked(String id) => state.contains(id);
 }
 
 class ChatProfilePage extends ConsumerWidget {
@@ -526,13 +530,15 @@ class ChatProfilePage extends ConsumerWidget {
         actions: [
           TextButton(onPressed: () => Navigator.pop(c), child: Text(l10n.cancel)),
           TextButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(c);
-              ref.read(conversationControllerProvider.notifier).markAsReadLocally(targetUserId);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('${l10n.deleteChat} ${l10n.successful}')),
-              );
-              context.go('/chat');
+              await ref.read(conversationControllerProvider.notifier).deleteConversation(targetUserId);
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('${l10n.deleteChat} ${l10n.successful}')),
+                );
+                context.go('/chat');
+              }
             },
             child: Text(l10n.deleteChat, style: const TextStyle(color: Colors.red)),
           ),
