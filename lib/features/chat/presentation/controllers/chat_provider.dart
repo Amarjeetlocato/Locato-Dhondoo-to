@@ -220,11 +220,14 @@ class ConversationController extends AsyncNotifier<List<Conversation>> {
 
     final currentList = state.value!;
     
-    // Search current conversation list by otherUserId OR conversationId
+    // Determine who the other party is relative to current user
+    final bool isMe = _idsMatch(message.senderId, user.userId) || _idsMatch(message.senderId, user.email);
+    final String messageOtherPartyId = isMe ? message.receiverId : message.senderId;
+
+    // Search current conversation list by exact conversation ID OR other participant's ID
     final index = currentList.indexWhere((c) => 
-      (incomingChatId != null && c.id == incomingChatId) || 
-      (_idsMatch(c.otherUserId, message.senderId)) ||
-      (_idsMatch(c.otherUserId, message.receiverId))
+      (incomingChatId != null && incomingChatId.isNotEmpty && c.id == incomingChatId) || 
+      (_idsMatch(c.otherUserId, messageOtherPartyId))
     );
 
     if (index != -1) {
@@ -872,16 +875,31 @@ class ChatController extends AsyncNotifier<List<ChatMessage>> {
     debugPrint("activeChat=$arg");
     debugPrint("presenceActive=$activeConversationId / $backendConversationId");
 
-    // STRICT ROUTING: Only insert if it belongs to THIS controller's argument
-    final bool match = (message.chatId != null && message.chatId == arg) ||
-                       (_idsMatch(message.senderId, arg)) || 
-                       (_idsMatch(message.receiverId, arg)) ||
-                       (_idsMatch(message.senderId, _receiverUserId)) ||
-                       (_idsMatch(message.receiverId, _receiverUserId)) ||
-                       (message.chatId != null && message.chatId == backendConversationId && arg == activeConversationId);
+    final user = ref.read(authControllerProvider).value;
+    final currentUserId = user?.userId;
+
+    // Identify the "other" party in the incoming message
+    final bool isFromMe = _idsMatch(message.senderId, currentUserId) || _idsMatch(message.senderId, user?.email);
+    final String incomingOtherParty = isFromMe ? message.receiverId : message.senderId;
+
+    // Target party for this chat screen
+    final String targetOtherParty = _receiverUserId ?? arg;
+
+    // STRICT ROUTING: Only insert if:
+    // 1. Explicit conversation ID matches this screen's arg or backend conversation ID
+    // 2. OR the other party of the message matches the expected other party of this screen
+    final bool isChatIdMatch = (message.chatId != null && message.chatId!.isNotEmpty) &&
+        (message.chatId == arg || 
+         message.chatId == backendConversationId || 
+         (message.chatId == backendConversationId && arg == activeConversationId));
+
+    final bool isParticipantMatch = _idsMatch(incomingOtherParty, targetOtherParty) ||
+                                    _idsMatch(incomingOtherParty, arg);
+
+    final bool match = isChatIdMatch || isParticipantMatch;
                        
     if (!match) {
-      debugPrint("ROUTING_REJECTED: Message does not belong to this active chat ($arg / $_receiverUserId)");
+      debugPrint("ROUTING_REJECTED: Message other party ($incomingOtherParty) does not match active chat ($targetOtherParty / $arg)");
       return;
     }
 
@@ -953,12 +971,10 @@ class ChatController extends AsyncNotifier<List<ChatMessage>> {
       }
     }
 
-    final user = ref.read(authControllerProvider).value;
-    final currentUserId = user?.userId;
-    if (_idsMatch(message.receiverId, currentUserId) && message.status != MessageStatus.READ) {
+    if (currentUserId != null && _idsMatch(message.receiverId, currentUserId) && message.status != MessageStatus.READ) {
       final sender = resolveCleanParticipantId(
         rawId: message.senderId,
-        currentUserId: currentUserId!,
+        currentUserId: currentUserId,
         senderId: message.senderId,
         receiverId: message.receiverId,
       );
