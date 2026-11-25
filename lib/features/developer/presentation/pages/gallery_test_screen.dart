@@ -8,7 +8,6 @@ import 'package:locato/core/media/camera/camera_service.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
 
 import 'package:locato/core/l10n/l10n_extension.dart';
-import 'package:locato/l10n/app_localizations.dart';
 
 class GalleryTestScreen extends ConsumerStatefulWidget {
   final bool isVideo;

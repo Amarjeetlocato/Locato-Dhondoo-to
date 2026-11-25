@@ -13,11 +13,13 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 
 class CameraScreen extends ConsumerStatefulWidget {
   final CameraMode initialMode;
+  final CameraAspectRatios? aspectRatio;
   final Function(CameraResult) onMediaCaptured;
 
   const CameraScreen({
     super.key,
     this.initialMode = CameraMode.photo,
+    this.aspectRatio,
     required this.onMediaCaptured,
   });
 
@@ -27,6 +29,7 @@ class CameraScreen extends ConsumerStatefulWidget {
 
 class _CameraScreenState extends ConsumerState<CameraScreen> {
   late final CameraService _cameraService;
+  bool _handled = false;
 
   @override
   void initState() {
@@ -75,10 +78,12 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                 },
               ),
         onMediaTap: (mediaCapture) {
+          if (_handled) return;
           mediaCapture.captureRequest.when(
             single: (request) async {
               final file = request.file;
-              if (file != null) {
+              if (file != null && !_handled) {
+                _handled = true;
                 final result = await service.processCapturedMedia(
                   file.path,
                   widget.initialMode == CameraMode.photo ? MediaType.image : MediaType.video,
@@ -89,10 +94,30 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
             multiple: (_) {},
           );
         },
+        onMediaCaptureEvent: (mediaCapture) {
+          if (_handled) return;
+          if (mediaCapture.status == MediaCaptureStatus.capturing) return;
+          if (mediaCapture.status == MediaCaptureStatus.success) {
+            mediaCapture.captureRequest.when(
+              single: (request) async {
+                final file = request.file;
+                if (file != null && !_handled) {
+                  _handled = true;
+                  final result = await service.processCapturedMedia(
+                    file.path,
+                    widget.initialMode == CameraMode.photo ? MediaType.image : MediaType.video,
+                  );
+                  widget.onMediaCaptured(result);
+                }
+              },
+              multiple: (_) {},
+            );
+          }
+        },
         sensorConfig: SensorConfig.single(
           sensor: Sensor.position(SensorPosition.back),
           flashMode: FlashMode.none,
-          aspectRatio: CameraAspectRatios.ratio_16_9,
+          aspectRatio: widget.aspectRatio ?? (widget.initialMode == CameraMode.video ? CameraAspectRatios.ratio_16_9 : CameraAspectRatios.ratio_4_3),
         ),
         previewFit: CameraPreviewFit.fitWidth,
       ),

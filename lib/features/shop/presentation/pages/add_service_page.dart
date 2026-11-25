@@ -1,15 +1,16 @@
+import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:image_cropper/image_cropper.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/media/services/media_picker_service.dart';
 import 'package:locato/core/media/widgets/media_source_bottom_sheet.dart';
-import 'package:locato/core/media/widgets/image_preview_screen.dart';
 import 'package:locato/core/media/widgets/video_preview_screen.dart';
 import 'package:locato/core/media/models/media_file.dart';
 import 'package:locato/core/media/enums/media_type.dart' as core_media;
 import 'package:locato/core/services/media_service.dart';
+import 'package:locato/core/widgets/interactive_square_cropper_dialog.dart';
 import 'package:locato/core/widgets/form_components.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 
@@ -29,40 +30,29 @@ class AddServicePage extends ConsumerStatefulWidget {
 }
 
 class _AddServicePageState extends ConsumerState<AddServicePage> {
-  String? _thumbnailUrl, _promoVideoUrl;
-  bool _isUploadingThumbnail = false, _isUploadingVideo = false;
-  final _nameController = TextEditingController(), _priceController = TextEditingController(), _descriptionController = TextEditingController(), _durationController = TextEditingController(text: '60 mins'), _suggestionController = TextEditingController();
-  double? _lat, _lng;
-  String _visibility = 'PUBLIC', _badges = 'RECOMMENDED', _orderType = 'OFFLINE';
-  String? _backendError, _nameError, _priceError;
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _priceController = TextEditingController();
+  final _descController = TextEditingController();
+  final _categoryController = TextEditingController();
+  String? _thumbnailUrl;
+  String? _videoUrl;
+  bool _isUploadingThumbnail = false;
+  bool _isUploadingVideo = false;
+  String _visibilityStatus = 'AVAILABLE';
 
   @override
   void initState() {
     super.initState();
-    _initForm();
-  }
-
-  void _initForm() {
     if (widget.initialData != null) {
       final d = widget.initialData!;
-      _nameController.text = d['serviceName']?.toString() ?? d['name']?.toString() ?? '';
-      _priceController.text = d['price']?.toString() ?? '';
-      _descriptionController.text = d['serviceDescription']?.toString() ?? d['description']?.toString() ?? '';
-      _durationController.text = d['duration']?.toString() ?? '60 mins';
-      _suggestionController.text = d['suggestion']?.toString() ?? '';
-      _thumbnailUrl = d['thumbnailUrl']?.toString() ?? d['imageUrl']?.toString();
-      _promoVideoUrl = d['promoVideoUrl']?.toString();
-      _lat = d['latitude'] as double?;
-      _lng = d['longitude'] as double?;
-      _visibility = d['visibility']?.toString() ?? 'PUBLIC';
-      _badges = d['badges']?.toString() ?? 'RECOMMENDED';
-      _orderType = d['orderType']?.toString() ?? 'OFFLINE';
-    } else {
-      final d = ref.read(shopkeeperDashboardControllerProvider).value;
-      if (d != null) {
-        _lat = d['latitude'] as double?;
-        _lng = d['longitude'] as double?;
-      }
+      _nameController.text = d['serviceName'] ?? d['name'] ?? '';
+      _priceController.text = (d['price'] ?? '').toString();
+      _descController.text = d['description'] ?? '';
+      _categoryController.text = d['category'] ?? '';
+      _thumbnailUrl = d['thumbnailUrl'] ?? d['imageUrl'];
+      _videoUrl = d['videoUrl'];
+      _visibilityStatus = d['visibility']?.toString() ?? 'AVAILABLE';
     }
   }
 
@@ -78,55 +68,61 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
     }
 
     if (media.type == core_media.MediaType.image) {
-      String? finalPath = media.path;
-      if (!kIsWeb) {
-        finalPath = await ref.read(mediaServiceProvider).cropImage(
-          media.path,
-          cropStyle: CropStyle.rectangle,
-          aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
-          title: 'Crop Service Photo (1:1 Square)',
-        );
-        if (finalPath == null) return;
+      final rawBytes = await XFile(media.path).readAsBytes();
+      if (!mounted) return;
+
+      // Interactive 1:1 Square Cropper for Service Thumbnail
+      final croppedBytes = await InteractiveSquareCropperDialog.show(
+        context,
+        rawBytes,
+        shape: CropShape.square,
+        title: 'Adjust Service Photo (1:1)',
+        subtitle: 'Position service photo inside the square. What you see is exactly what gets cut and uploaded.',
+      );
+      if (croppedBytes == null) return;
+
+      final fileName = 'service_${DateTime.now().millisecondsSinceEpoch}.png';
+      XFile xfileToUpload;
+      if (kIsWeb) {
+        xfileToUpload = XFile.fromData(croppedBytes, name: fileName, mimeType: 'image/png');
+      } else {
+        final tempDir = await getTemporaryDirectory();
+        final file = File('${tempDir.path}/$fileName');
+        await file.writeAsBytes(croppedBytes);
+        xfileToUpload = XFile(file.path, name: fileName, mimeType: 'image/png');
       }
 
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (context) => ImagePreviewScreen(
-            imagePath: finalPath!,
-            onConfirm: () => _uploadMedia(MediaFile(
-              path: finalPath!,
-              fileName: media.fileName,
-              extension: media.extension,
-              type: media.type,
-              fileSize: media.fileSize,
-            ), false),
-          ),
-        ),
-      );
+      await _uploadXFileMedia(xfileToUpload, false);
     } else {
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => VideoPreviewScreen(
             videoPath: media.path,
-            onConfirm: () => _uploadMedia(media, true),
+            onConfirm: () => _uploadMediaFile(media, true),
           ),
         ),
       );
     }
   }
 
-  Future<void> _uploadMedia(MediaFile media, bool isVideo) async {
-    debugPrint('🛠️ [ADD SERVICE] Uploading: ${media.fileName} (Video: $isVideo)');
+  Future<void> _uploadXFileMedia(XFile xFile, bool isVideo) async {
+    debugPrint('🛠️ [ADD SERVICE] Uploading cropped media: ${xFile.name} (Video: $isVideo)');
     setState(() => isVideo ? _isUploadingVideo = true : _isUploadingThumbnail = true);
     try {
       final res = await ref.read(mediaServiceProvider).uploadXFile(
-        XFile(media.path, name: media.fileName), 
+        xFile, 
         folder: 'services', 
-        isVideo: isVideo
+        isVideo: isVideo,
       );
       if (res != null) {
         debugPrint('🛠️ [ADD SERVICE] Upload success: ${res.url}');
-        setState(() => isVideo ? _promoVideoUrl = res.url : _thumbnailUrl = res.url);
+        setState(() {
+          if (isVideo) {
+            _videoUrl = res.url;
+          } else {
+            _thumbnailUrl = res.url;
+          }
+        });
       } else {
         debugPrint('🛠️ [ADD SERVICE] Upload returned null');
       }
@@ -135,125 +131,209 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
       debugPrint('❌ [ADD SERVICE] Stack: $stack');
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ErrorTranslator.translate(context, e.toString()))));
     } finally {
-      setState(() => isVideo ? _isUploadingVideo = false : _isUploadingThumbnail = false);
+      if (mounted) setState(() => isVideo ? _isUploadingVideo = false : _isUploadingThumbnail = false);
     }
   }
 
-  Future<void> _save() async {
-    final l10n = context.l10n;
-    final shopData = ref.read(shopkeeperDashboardControllerProvider).value;
-    final shopId = (shopData?['shopId'] ?? shopData?['businessId'])?.toString();
-
-    if (shopId == null) {
-      setState(() => _backendError = l10n.createShopFirst);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.createShopFirst)));
-      return;
-    }
-
-    if (_thumbnailUrl == null || _nameController.text.isEmpty || _priceController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.fillRequiredFields)));
-      return;
-    }
-    setState(() { _backendError = _nameError = _priceError = null; });
-    final notifier = ref.read(shopManagementControllerProvider.notifier);
-    final params = {
-      'name': _nameController.text,
-      'price': double.tryParse(_priceController.text) ?? 0.0,
-      'duration': _durationController.text,
-      'description': _descriptionController.text,
-      'thumbnailUrl': _thumbnailUrl,
-      'promoVideoUrl': _promoVideoUrl,
-      'suggestion': _suggestionController.text,
-      'badges': _badges,
-      'visibility': _visibility,
-      'shopId': shopId,
-      'orderType': _orderType,
-      'latitude': _lat,
-      'longitude': _lng,
-    };
-    if (widget.initialData != null) {
-      final oldThumb = (widget.initialData!['thumbnailUrl'] ?? widget.initialData!['imageUrl'])?.toString();
-      final oldVideo = widget.initialData!['promoVideoUrl']?.toString();
-      await notifier.updateService(id: (widget.initialData!['serviceId'] ?? widget.initialData!['id']).toString(), name: params['name'] as String, price: params['price'] as double, duration: params['duration'] as String, description: params['description'] as String, thumbnailUrl: params['thumbnailUrl'] as String, promoVideoUrl: params['promoVideoUrl'] as String?, suggestion: params['suggestion'] as String, badges: params['badges'], visibility: params['visibility'] as String, shopId: params['shopId'] as String, orderType: params['orderType'] as String, latitude: params['latitude'] as double?, longitude: params['longitude'] as double?);
-      // Clean previous media from Cloudflare R2 if replaced
-      final mediaService = ref.read(mediaServiceProvider);
-      if (oldThumb != null && oldThumb.isNotEmpty && oldThumb != _thumbnailUrl) {
-        mediaService.deleteMedia(oldThumb);
+  Future<void> _uploadMediaFile(MediaFile media, bool isVideo) async {
+    debugPrint('🛠️ [ADD SERVICE] Uploading: ${media.fileName} (Video: $isVideo)');
+    setState(() => isVideo ? _isUploadingVideo = true : _isUploadingThumbnail = true);
+    try {
+      final res = await ref.read(mediaServiceProvider).uploadXFile(
+        XFile(media.path, name: media.fileName), 
+        folder: 'services', 
+        isVideo: isVideo,
+      );
+      if (res != null) {
+        debugPrint('🛠️ [ADD SERVICE] Upload success: ${res.url}');
+        setState(() {
+          if (isVideo) {
+            _videoUrl = res.url;
+          } else {
+            _thumbnailUrl = res.url;
+          }
+        });
       }
-      if (oldVideo != null && oldVideo.isNotEmpty && oldVideo != _promoVideoUrl) {
-        mediaService.deleteMedia(oldVideo);
-      }
-    } else {
-      await notifier.addService(name: params['name'] as String, price: params['price'] as double, duration: params['duration'] as String, description: params['description'] as String, thumbnailUrl: params['thumbnailUrl'] as String, promoVideoUrl: params['promoVideoUrl'] as String?, suggestion: params['suggestion'] as String, badges: params['badges'], visibility: params['visibility'] as String, shopId: params['shopId'] as String, orderType: params['orderType'] as String, latitude: params['latitude'] as double?, longitude: params['longitude'] as double?);
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ErrorTranslator.translate(context, e.toString()))));
+    } finally {
+      if (mounted) setState(() => isVideo ? _isUploadingVideo = false : _isUploadingThumbnail = false);
     }
-    if (mounted && !ref.read(shopManagementControllerProvider).hasError) {
-      Navigator.pop(context);
-    } else {
-      final error = ref.read(shopManagementControllerProvider).error;
-      final errStr = error != null ? ErrorTranslator.translate(context, getDioError(error)) : l10n.failedToSaveService;
-      setState(() => _backendError = errStr);
+  }
 
-      if (errStr.toLowerCase().contains('limit') || errStr.toLowerCase().contains('subscription') || errStr.toLowerCase().contains('upgrade')) {
-        ModularLogic.showCustomSnackBar(
-          context: context,
-          message: errStr,
-          icon: Icons.workspace_premium,
-          iconColor: Colors.amber,
-          actionLabel: 'UPGRADE',
-          onActionPressed: () {
-            final currentShopData = shopData ?? {};
-            SubscriptionPlansModal.show(context, dashboard: currentShopData);
-          },
-          duration: const Duration(seconds: 8),
-        );
+  void _submit() async {
+    if (_formKey.currentState!.validate()) {
+      final data = {
+        'serviceName': _nameController.text.trim(),
+        'price': double.tryParse(_priceController.text.trim()) ?? 0.0,
+        'description': _descController.text.trim(),
+        'category': _categoryController.text.trim(),
+        'thumbnailUrl': _thumbnailUrl,
+        'videoUrl': _videoUrl,
+        'visibility': _visibilityStatus,
+      };
+
+      try {
+        if (widget.initialData != null && widget.initialData!['id'] != null) {
+          final sid = widget.initialData!['id'].toString();
+          await ref.read(shopRepositoryProvider).updateService(sid, data);
+        } else {
+          await ref.read(shopRepositoryProvider).addService(data);
+        }
+        ref.invalidate(shopkeeperDashboardControllerProvider);
+        if (mounted) Navigator.pop(context);
+      } catch (e) {
+        if (mounted) {
+          if (e.toString().contains('403') || e.toString().contains('FORBIDDEN') || e.toString().contains('LIMIT_EXCEEDED')) {
+            SubscriptionPlansModal.show(context, dashboard: const {});
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to save service: $e')));
+          }
+        }
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final state = ref.watch(shopManagementControllerProvider);
     final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: theme.scaffoldBackgroundColor, 
-        elevation: 0, 
-        leading: BackButton(color: theme.colorScheme.onSurface), 
-        title: Text(widget.initialData != null ? l10n.editService : l10n.addService, style: TextStyle(color: theme.colorScheme.onSurface)), 
-        actions: [IconButton(onPressed: (state.isLoading || _isUploadingThumbnail || _isUploadingVideo) ? null : _save, icon: Icon(Icons.check_circle, color: (state.isLoading || _isUploadingThumbnail || _isUploadingVideo) ? Colors.grey : Colors.blue, size: 28))]
+        title: Text(widget.initialData != null ? 'Edit Service' : 'Add Service', style: const TextStyle(fontWeight: FontWeight.bold)),
       ),
-      body: Stack(children: [
-        SingleChildScrollView(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          FormErrorBanner(message: _backendError),
-          Text(l10n.mediaAssets, style: TextStyle(fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
-          const SizedBox(height: 15),
-          Row(children: [
-            Expanded(child: FormMediaPicker(label: l10n.thumbnail, url: _thumbnailUrl, isUploading: _isUploadingThumbnail, onTap: () => _pickMedia(false), icon: Icons.image_outlined)),
-            const SizedBox(width: 15),
-            Expanded(child: FormMediaPicker(label: l10n.promoVideo, url: _promoVideoUrl, isUploading: _isUploadingVideo, onTap: () => _pickMedia(true), isVideo: true, icon: Icons.video_collection_outlined)),
-          ]),
-          const SizedBox(height: 25),
-          FormInputField(hint: l10n.serviceName, icon: Icons.room_service_outlined, controller: _nameController, errorText: _nameError),
-          const SizedBox(height: 15),
-          FormInputField(hint: l10n.priceWithCurrency, icon: Icons.payments_outlined, keyboardType: TextInputType.number, controller: _priceController, errorText: _priceError),
-          const SizedBox(height: 15),
-          FormInputField(hint: l10n.duration, icon: Icons.timer_outlined, controller: _durationController),
-          const SizedBox(height: 15),
-          FormInputField(hint: l10n.description, icon: Icons.info_outline, controller: _descriptionController, maxLines: 3),
-          const SizedBox(height: 15),
-          FormInputField(hint: l10n.suggestions, icon: Icons.lightbulb_outline, controller: _suggestionController),
-          const SizedBox(height: 25),
-          FormToggle(label: l10n.visibility, options: const ['PUBLIC', 'HIDDEN'], selected: _visibility, onChanged: (v) => setState(() => _visibility = v)),
-          const SizedBox(height: 15),
-          FormToggle(label: l10n.orderType, options: const ['OFFLINE', 'ONLINE'], selected: _orderType, onChanged: (v) => setState(() => _orderType = v)),
-          const SizedBox(height: 15),
-          FormToggle(label: l10n.badges, options: const ['RECOMMENDED', 'NEW'], selected: _badges, onChanged: (v) => setState(() => _badges = v)),
-        ])),
-        if (_isUploadingThumbnail || _isUploadingVideo || state.isLoading) Container(color: Colors.black26, child: const Center(child: CircularProgressIndicator()))
-      ]),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Service Thumbnail (Photo)', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 12),
+              InkWell(
+                onTap: () => _pickMedia(false),
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  height: 140,
+                  decoration: BoxDecoration(
+                    color: isDark ? Colors.grey[900] : Colors.grey[100],
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
+                  ),
+                  child: _isUploadingThumbnail
+                      ? const Center(child: CircularProgressIndicator())
+                      : _thumbnailUrl != null
+                          ? Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: Image.network(_thumbnailUrl!, fit: BoxFit.cover),
+                                ),
+                                Positioned(
+                                  top: 8,
+                                  right: 8,
+                                  child: InkWell(
+                                    onTap: () {
+                                      setState(() => _thumbnailUrl = null);
+                                    },
+                                    child: const CircleAvatar(
+                                      radius: 12,
+                                      backgroundColor: Colors.black54,
+                                      child: Icon(Icons.close, size: 14, color: Colors.white),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            )
+                          : Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.add_photo_alternate, size: 36, color: theme.colorScheme.primary),
+                                const SizedBox(height: 8),
+                                Text('Upload Service Photo', style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.bold)),
+                              ],
+                            ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              Text('Service Video (Optional)', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 12),
+              InkWell(
+                onTap: () => _pickMedia(true),
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  height: 100,
+                  decoration: BoxDecoration(
+                    color: isDark ? Colors.grey[900] : Colors.grey[100],
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
+                  ),
+                  child: _isUploadingVideo
+                      ? const Center(child: CircularProgressIndicator())
+                      : _videoUrl != null
+                          ? Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.video_file, color: Colors.green, size: 32),
+                                const SizedBox(width: 8),
+                                const Text('Video Uploaded', style: TextStyle(fontWeight: FontWeight.bold)),
+                                IconButton(
+                                  icon: const Icon(Icons.delete, color: Colors.red),
+                                  onPressed: () => setState(() => _videoUrl = null),
+                                ),
+                              ],
+                            )
+                          : Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.video_call, size: 32, color: theme.colorScheme.primary),
+                                const SizedBox(height: 6),
+                                Text('Add Short Video', style: TextStyle(color: theme.colorScheme.primary)),
+                              ],
+                            ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              TextFormField(
+                controller: _nameController,
+                decoration: InputDecoration(labelText: 'Service Name *', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+                validator: (v) => v!.isEmpty ? 'Service name is required' : null,
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _priceController,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: 'Starting Price (₹) *', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+                validator: (v) => v!.isEmpty ? 'Starting price is required' : null,
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _categoryController,
+                decoration: InputDecoration(labelText: 'Category', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _descController,
+                maxLines: 3,
+                decoration: InputDecoration(labelText: 'Service Description', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+              ),
+              const SizedBox(height: 24),
+              ElevatedButton(
+                onPressed: _submit,
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                child: Text(widget.initialData != null ? 'Update Service' : 'Add Service', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

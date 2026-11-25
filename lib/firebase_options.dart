@@ -41,7 +41,7 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyBHse_m-Lp6duDId9zl8Ldo3lcsei-GUZU',
+    apiKey: 'AIzaSyDXextmp9vEbDWBEeoXzeLzDw_sGkbBuFs',
     appId: '1:1004247711648:web:e3e482aad4c094abc0aec5',
     messagingSenderId: '1004247711648',
     projectId: 'locato-c7a7a',
@@ -64,6 +64,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '1004247711648',
     projectId: 'locato-c7a7a',
     storageBucket: 'locato-c7a7a.firebasestorage.app',
+    iosClientId: '1004247711648-e56gh7gp0q70qob4qt1iq5p6b6h127ub.apps.googleusercontent.com',
     iosBundleId: 'com.whoami.locato',
   );
 
@@ -73,11 +74,12 @@ class DefaultFirebaseOptions {
     messagingSenderId: '1004247711648',
     projectId: 'locato-c7a7a',
     storageBucket: 'locato-c7a7a.firebasestorage.app',
+    iosClientId: '1004247711648-e56gh7gp0q70qob4qt1iq5p6b6h127ub.apps.googleusercontent.com',
     iosBundleId: 'com.whoami.locato',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyBHse_m-Lp6duDId9zl8Ldo3lcsei-GUZU',
+    apiKey: 'AIzaSyDXextmp9vEbDWBEeoXzeLzDw_sGkbBuFs',
     appId: '1:1004247711648:web:e3e482aad4c094abc0aec5',
     messagingSenderId: '1004247711648',
     projectId: 'locato-c7a7a',

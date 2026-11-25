@@ -13,13 +13,12 @@ import 'package:locato/features/shop/presentation/widgets/profile_widgets.dart';
 import 'package:locato/features/shop/presentation/widgets/shop_social_footer.dart';
 
 import 'package:locato/core/services/media_service.dart';
+import 'package:locato/core/widgets/interactive_square_cropper_dialog.dart';
 import 'package:locato/features/shop/domain/entities/customer_profile.dart';
 import 'package:locato/core/media/widgets/media_source_bottom_sheet.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:locato/l10n/app_localizations.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
-
-import 'package:image_cropper/image_cropper.dart';
 
 class AccountPage extends ConsumerStatefulWidget {
   const AccountPage({super.key});
@@ -34,8 +33,6 @@ class _AccountPageState extends ConsumerState<AccountPage> {
   @override
   void initState() {
     super.initState();
-    // ⚡ Eager network invalidation removed to avoid repeated API requests on tab switch.
-    // Fresh data is fetched on explicit user Pull-to-Refresh or state changes.
   }
 
   Future<void> _updateLogo() async {
@@ -47,40 +44,42 @@ class _AccountPageState extends ConsumerState<AccountPage> {
       return;
     }
 
+    final rawBytes = await XFile(media.path).readAsBytes();
+    if (!mounted) return;
+
+    // Interactive Circular Cropper for Shop Logo
+    final croppedBytes = await InteractiveSquareCropperDialog.show(
+      context,
+      rawBytes,
+      shape: CropShape.circle,
+    );
+    if (croppedBytes == null) {
+      debugPrint('🖼️ [ACCOUNT] Logo cropping cancelled');
+      return;
+    }
+
     setState(() => _isUpdating = true);
     try {
       final mediaService = ref.read(mediaServiceProvider);
-      String? logoPath = media.path;
-      debugPrint('🖼️ [ACCOUNT] Selected logo path: $logoPath');
+      debugPrint('🖼️ [ACCOUNT] Uploading circular logo to Cloudflare R2...');
+      final xFile = XFile.fromData(
+        croppedBytes,
+        name: 'logo_${DateTime.now().millisecondsSinceEpoch}.png',
+        mimeType: 'image/png',
+      );
+      final response = await mediaService.uploadXFile(xFile, folder: 'logos');
 
-      if (!kIsWeb) {
-        debugPrint('🖼️ [ACCOUNT] Cropping circle logo (Mobile)...');
-        logoPath = await mediaService.cropImage(
-          media.path, 
-          cropStyle: CropStyle.circle,
-          aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
-          title: 'Crop Shop Logo',
-        );
-        debugPrint('🖼️ [ACCOUNT] Cropped path: $logoPath');
-      }
-      
-      if (logoPath != null) {
-        debugPrint('🖼️ [ACCOUNT] Uploading logo to Cloudinary...');
-        final xFile = XFile(logoPath, name: media.fileName);
-        final response = await mediaService.uploadXFile(xFile, folder: 'logos');
-        
-        if (response != null) {
-          debugPrint('🖼️ [ACCOUNT] Upload success, updating backend: ${response.url}');
-          final currentProfile = ref.read(customerProfileControllerProvider).value;
-          final oldLogo = currentProfile?.logoUrl;
-          await ref.read(customerProfileControllerProvider.notifier).updateProfile(logoUrl: response.url);
-          if (oldLogo != null && oldLogo.isNotEmpty && oldLogo != response.url) {
-            ref.read(mediaServiceProvider).deleteMedia(oldLogo);
-          }
-          if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.logoUpdated)));
-        } else {
-          debugPrint('🖼️ [ACCOUNT] Cloudinary upload returned null');
+      if (response != null) {
+        debugPrint('🖼️ [ACCOUNT] Upload success, updating backend: ${response.url}');
+        final currentProfile = ref.read(customerProfileControllerProvider).value;
+        final oldLogo = currentProfile?.logoUrl;
+        await ref.read(customerProfileControllerProvider.notifier).updateProfile(logoUrl: response.url);
+        if (oldLogo != null && oldLogo.isNotEmpty && oldLogo != response.url) {
+          ref.read(mediaServiceProvider).deleteMedia(oldLogo);
         }
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.logoUpdated)));
+      } else {
+        debugPrint('🖼️ [ACCOUNT] Logo upload returned null');
       }
     } catch (e, stack) {
       debugPrint('❌ [ACCOUNT] Logo update failed: $e');
@@ -100,40 +99,42 @@ class _AccountPageState extends ConsumerState<AccountPage> {
       return;
     }
 
+    final rawBytes = await XFile(media.path).readAsBytes();
+    if (!mounted) return;
+
+    // Interactive 16:9 Landscape Banner Cropper
+    final croppedBytes = await InteractiveSquareCropperDialog.show(
+      context,
+      rawBytes,
+      shape: CropShape.banner,
+    );
+    if (croppedBytes == null) {
+      debugPrint('🖼️ [ACCOUNT] Banner cropping cancelled');
+      return;
+    }
+
     setState(() => _isUpdating = true);
     try {
       final mediaService = ref.read(mediaServiceProvider);
-      String? bannerPath = media.path;
-      debugPrint('🖼️ [ACCOUNT] Selected banner path: $bannerPath');
+      debugPrint('🖼️ [ACCOUNT] Uploading 16:9 banner to Cloudflare R2...');
+      final xFile = XFile.fromData(
+        croppedBytes,
+        name: 'banner_${DateTime.now().millisecondsSinceEpoch}.png',
+        mimeType: 'image/png',
+      );
+      final response = await mediaService.uploadXFile(xFile, folder: 'banners');
 
-      if (!kIsWeb) {
-        debugPrint('🖼️ [ACCOUNT] Cropping 16:9 banner (Mobile)...');
-        bannerPath = await mediaService.cropImage(
-          media.path, 
-          cropStyle: CropStyle.rectangle,
-          aspectRatio: const CropAspectRatio(ratioX: 16, ratioY: 9),
-          title: 'Crop Shop Banner (16:9)',
-        );
-        debugPrint('🖼️ [ACCOUNT] Cropped path: $bannerPath');
-      }
-
-      if (bannerPath != null) {
-        debugPrint('🖼️ [ACCOUNT] Uploading banner to Cloudinary...');
-        final xFile = XFile(bannerPath, name: media.fileName);
-        final response = await mediaService.uploadXFile(xFile, folder: 'banners');
-        
-        if (response != null) {
-          debugPrint('🖼️ [ACCOUNT] Upload success, updating backend: ${response.url}');
-          final currentProfile = ref.read(customerProfileControllerProvider).value;
-          final oldBanner = currentProfile?.bannerUrl;
-          await ref.read(customerProfileControllerProvider.notifier).updateProfile(bannerUrl: response.url);
-          if (oldBanner != null && oldBanner.isNotEmpty && oldBanner != response.url) {
-            ref.read(mediaServiceProvider).deleteMedia(oldBanner);
-          }
-          if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.bannerUpdated)));
-        } else {
-          debugPrint('🖼️ [ACCOUNT] Cloudinary upload returned null');
+      if (response != null) {
+        debugPrint('🖼️ [ACCOUNT] Upload success, updating backend: ${response.url}');
+        final currentProfile = ref.read(customerProfileControllerProvider).value;
+        final oldBanner = currentProfile?.bannerUrl;
+        await ref.read(customerProfileControllerProvider.notifier).updateProfile(bannerUrl: response.url);
+        if (oldBanner != null && oldBanner.isNotEmpty && oldBanner != response.url) {
+          ref.read(mediaServiceProvider).deleteMedia(oldBanner);
         }
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.bannerUpdated)));
+      } else {
+        debugPrint('🖼️ [ACCOUNT] Banner upload returned null');
       }
     } catch (e, stack) {
       debugPrint('❌ [ACCOUNT] Banner update failed: $e');
@@ -161,7 +162,7 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(color: Colors.white, width: 4),
-                    boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 10)],
+                    boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10)],
                   ),
                   child: ClipOval(
                     child: url != null && url.isNotEmpty
@@ -230,14 +231,13 @@ class _AccountPageState extends ConsumerState<AccountPage> {
       ),
       body: userAsync.when(
         data: (user) {
-          // Use .value to keep UI visible while refreshing
           final dashboard = dashboardAsync.value ?? {};
           final isInitialLoading = dashboardAsync.isLoading && dashboard.isEmpty;
-          
+
           if (isInitialLoading) {
             return const Center(child: CircularProgressIndicator());
           }
-          
+
           return _buildContent(context, dashboard, user, customerProfile);
         },
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -249,8 +249,8 @@ class _AccountPageState extends ConsumerState<AccountPage> {
   Widget _buildContent(BuildContext context, Map<String, dynamic> dashboard, User? user, CustomerProfile? customerProfile) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    
-    String? _clean(dynamic value) {
+
+    String? clean(dynamic value) {
       if (value == null) return null;
       final s = value.toString();
       if (s.isEmpty || s == 'null') return null;
@@ -264,7 +264,7 @@ class _AccountPageState extends ConsumerState<AccountPage> {
         !dashboard['shopName'].toString().contains('@');
 
     final hasShop = dashboard['shopId'] != null;
-    final shopName = _clean(dashboard['shopName']) ?? (hasShop ? l10n.shops : '');
+    final shopName = clean(dashboard['shopName']) ?? (hasShop ? l10n.shops : '');
 
     final userFullNameCandidate = (customerProfile?.fullName != null && customerProfile!.fullName!.trim().isNotEmpty && !customerProfile.fullName!.contains('@'))
         ? customerProfile.fullName!.trim()
@@ -277,10 +277,9 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                     : l10n.profile;
 
     final topName = hasRealShop ? shopName : userFullNameCandidate;
-    
-    final phone = _clean(dashboard['mobileNumber']) ?? _clean(dashboard['phone']) ?? '';
-    final address = _clean(dashboard['address']) ?? '';
-    final userName = user?.fullName ?? '';
+
+    final phone = clean(dashboard['mobileNumber']) ?? clean(dashboard['phone']) ?? '';
+    final address = clean(dashboard['address']) ?? '';
 
     String? firstNonEmpty(List<dynamic> candidates) {
       for (final item in candidates) {
@@ -332,13 +331,7 @@ class _AccountPageState extends ConsumerState<AccountPage> {
     final rawSocials = dashboard['socialLinks'] ?? dashboard['social_links'];
     final parsedSocials = parseSocials(rawSocials);
 
-    void _validateAndPush(String route, {Object? extra}) {
-      if (ModularLogic.validateShopOwnership(context, ref)) {
-        context.push(route, extra: extra);
-      }
-    }
-
-    void _openOwnerShopTab(int tabIndex) {
+    void openOwnerShopTab(int tabIndex) {
       if (!ModularLogic.validateShopOwnership(context, ref)) return;
       final shopId = (dashboard['shopId'] ?? dashboard['businessId'])?.toString();
       if (shopId != null && shopId.isNotEmpty) {
@@ -373,9 +366,9 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                   address: address,
                   isVerified: dashboard['isVerified'] == true ||
                       dashboard['verified'] == true ||
-                      _clean(dashboard['verificationStatus'])?.toUpperCase() == 'VERIFICATION_APPROVED' ||
-                      _clean(dashboard['verificationStatus'])?.toUpperCase() == 'APPROVED',
-                  verificationVideoUrl: _clean(dashboard['verificationVideoUrl']),
+                      clean(dashboard['verificationStatus'])?.toUpperCase() == 'VERIFICATION_APPROVED' ||
+                      clean(dashboard['verificationStatus'])?.toUpperCase() == 'APPROVED',
+                  verificationVideoUrl: clean(dashboard['verificationVideoUrl']),
                   shopId: dashboard['shopId']?.toString(),
                   onBannerTap: _updateBanner,
                   onLogoTap: () => _showLogoPreview(context, logoUrl),
@@ -391,37 +384,11 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                           )
                       : null,
                 ),
-                
+
                 const SizedBox(height: 16),
                 if (hasShop)
                   Row(
                     children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () {
-                            final shopId = (dashboard['shopId'] ?? dashboard['businessId'])?.toString();
-                            if (shopId != null && shopId.isNotEmpty) {
-                              context.push('/shop/$shopId');
-                            }
-                          },
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-                            side: BorderSide(color: theme.colorScheme.onSurface.withValues(alpha: 0.1)),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                          ),
-                          child: Text(
-                            'Dashboard',
-                            style: TextStyle(
-                              color: theme.colorScheme.onSurface,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 11,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
                       Expanded(
                         child: OutlinedButton(
                           onPressed: () {
@@ -487,10 +454,10 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                   ),
 
                 const Divider(thickness: 1, color: Color(0xFFEEEEEE)),
-                ProfileMenuItem(icon: Icons.video_library_outlined, title: l10n.yourReels, onTap: () => _openOwnerShopTab(0)),
+                ProfileMenuItem(icon: Icons.video_library_outlined, title: l10n.yourReels, onTap: () => openOwnerShopTab(0)),
                 ProfileMenuItem(icon: Icons.shopping_bag_outlined, title: l10n.yourOrders, onTap: () => context.push(AppRoutes.orders)),
-                ProfileMenuItem(icon: Icons.inventory_2_outlined, title: l10n.yourProducts, onTap: () => _openOwnerShopTab(1)),
-                ProfileMenuItem(icon: Icons.build_circle_outlined, title: l10n.yourServices, onTap: () => _openOwnerShopTab(2)),
+                ProfileMenuItem(icon: Icons.inventory_2_outlined, title: l10n.yourProducts, onTap: () => openOwnerShopTab(1)),
+                ProfileMenuItem(icon: Icons.build_circle_outlined, title: l10n.yourServices, onTap: () => openOwnerShopTab(2)),
                 ProfileMenuItem(
                   icon: Icons.bug_report_outlined,
                   title: 'Developer Tools (Camera & Media Test)',

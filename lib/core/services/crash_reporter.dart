@@ -97,7 +97,7 @@ class CrashReporter {
 
 class BrowserFallback {
   static Future<void> openWebVersion() async {
-    final uri = Uri.parse("https://locato-c7a7a.firebaseapp.com"); // TODO: Update with real domain
+    final uri = Uri.parse("https://dhondoto.com");
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     }

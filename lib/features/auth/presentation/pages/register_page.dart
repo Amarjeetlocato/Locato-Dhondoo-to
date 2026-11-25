@@ -20,10 +20,29 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
         _emailCtrl = TextEditingController(), 
         _passCtrl = TextEditingController(), 
         _otpCtrl = TextEditingController();
-  bool _otpSent = false, _loading = false;
+  bool _otpSent = false, _loading = false, _googleLoading = false;
+
+  void _handleGoogleSignIn() async {
+    setState(() => _googleLoading = true);
+    try {
+      final error = await ref.read(isLoggedInProvider.notifier).continueWithGoogle();
+      if (!mounted) return;
+      if (error == null) {
+        context.go('/explore');
+      } else {
+        setState(() => _googleLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(ErrorTranslator.translate(context, error))),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _googleLoading = false);
+      }
+    }
+  }
 
   void _register() async {
-    final l10n = AppLocalizations.of(context)!;
     if (_formKey.currentState!.validate()) {
       setState(() => _loading = true);
       final err = await ref.read(isLoggedInProvider.notifier).register(
@@ -124,7 +143,32 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             const SizedBox(height: 20),
             AuthTextField(controller: _passCtrl, label: l10n.password.toUpperCase(), icon: Icons.lock, obscureText: true, validator: (v) => (v == null || v.length < 8) ? l10n.min8Chars.toUpperCase() : null),
             const SizedBox(height: 40),
-            AuthButton(text: l10n.createAccount.toUpperCase(), onPressed: _register, color: Colors.black, isLoading: _loading),
+            AuthButton(text: l10n.createAccount.toUpperCase(), onPressed: (_loading || _googleLoading) ? null : _register, color: Colors.black, isLoading: _loading),
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                const Expanded(child: Divider(color: Colors.black26, thickness: 1)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(
+                    'OR',
+                    style: TextStyle(
+                      color: Colors.black.withValues(alpha: 0.6),
+                      fontSize: 10,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 2,
+                    ),
+                  ),
+                ),
+                const Expanded(child: Divider(color: Colors.black26, thickness: 1)),
+              ],
+            ),
+            const SizedBox(height: 18),
+            GoogleSignInButton(
+              isDark: false,
+              isLoading: _googleLoading,
+              onPressed: (_loading || _googleLoading) ? null : _handleGoogleSignIn,
+            ),
           ] else ...[
             Text(l10n.otpSent.toUpperCase(), textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
             const SizedBox(height: 24),

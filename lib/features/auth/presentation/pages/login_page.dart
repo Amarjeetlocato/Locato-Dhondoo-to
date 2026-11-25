@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:locato/features/auth/presentation/widgets/auth_widgets.dart';
 import 'package:locato/l10n/app_localizations.dart';
 import 'package:locato/core/error/error_translator.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
@@ -19,10 +20,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final _identifierController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isLoading = false;
+  bool _isGoogleLoading = false;
   bool _obscurePassword = true;
 
   void _handleLogin() async {
-    final l10n = AppLocalizations.of(context)!;
     if (_formKey.currentState!.validate()) {
       setState(() => _isLoading = true);
       
@@ -46,6 +47,26 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         if (mounted) {
           setState(() => _isLoading = false);
         }
+      }
+    }
+  }
+
+  void _handleGoogleSignIn() async {
+    setState(() => _isGoogleLoading = true);
+    try {
+      final error = await ref.read(isLoggedInProvider.notifier).continueWithGoogle();
+      if (!mounted) return;
+      if (error == null) {
+        context.go('/explore');
+      } else {
+        setState(() => _isGoogleLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(ErrorTranslator.translate(context, error))),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isGoogleLoading = false);
       }
     }
   }
@@ -171,9 +192,36 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             const SizedBox(height: 40),
                             _buildButton(
                               text: l10n.login.toUpperCase(),
-                              onPressed: _isLoading ? null : _handleLogin,
+                              onPressed: (_isLoading || _isGoogleLoading) ? null : _handleLogin,
                               color: Colors.white,
                               isLoading: _isLoading,
+                            ),
+                            
+                            const SizedBox(height: 18),
+                            Row(
+                              children: [
+                                const Expanded(child: Divider(color: Colors.white24, thickness: 1)),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                                  child: Text(
+                                    'OR',
+                                    style: TextStyle(
+                                      color: Colors.white.withValues(alpha: 0.6),
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: 2,
+                                    ),
+                                  ),
+                                ),
+                                const Expanded(child: Divider(color: Colors.white24, thickness: 1)),
+                              ],
+                            ),
+                            const SizedBox(height: 18),
+
+                            GoogleSignInButton(
+                              isDark: true,
+                              isLoading: _isGoogleLoading,
+                              onPressed: (_isLoading || _isGoogleLoading) ? null : _handleGoogleSignIn,
                             ),
                             
                             const SizedBox(height: 24),

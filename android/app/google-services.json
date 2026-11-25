@@ -12,7 +12,20 @@
           "package_name": "com.whoami.locato"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "1004247711648-lbdg3da8u8i4gsoa0a5pcovqnsofipg1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.whoami.locato",
+            "certificate_hash": "c020aebda5e368e7b053dbe3f20e19a1a59e0080"
+          }
+        },
+        {
+          "client_id": "1004247711648-dkobmd5ql79fb6vjhalmvsoba8f4eajq.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCRqvuz4I5_eb6VLXWbmZXB_XazXWY08GU"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1004247711648-dkobmd5ql79fb6vjhalmvsoba8f4eajq.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1004247711648-e56gh7gp0q70qob4qt1iq5p6b6h127ub.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.whoami.locato"
+              }
+            }
+          ]
         }
       }
     }

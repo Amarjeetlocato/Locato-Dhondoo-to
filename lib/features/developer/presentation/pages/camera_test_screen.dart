@@ -2,11 +2,11 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:io' show File;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:locato/core/media/camera/camera_screen.dart';
+import 'package:locato/core/media/camera/camera_controller.dart';
 import 'package:locato/core/media/enums/media_type.dart';
 import 'package:locato/core/media/camera/camera_result.dart';
-
 import 'package:locato/core/l10n/l10n_extension.dart';
-import 'package:locato/l10n/app_localizations.dart';
 
 class CameraTestScreen extends StatefulWidget {
   const CameraTestScreen({super.key});
@@ -50,38 +50,50 @@ class _CameraTestScreenState extends State<CameraTestScreen> {
   }
 
   Future<void> _openCamera() async {
-    setState(() => _isLoading = true);
-    try {
-      final XFile? file = await _picker.pickImage(
-        source: ImageSource.camera, 
-        maxWidth: 1280, 
-        maxHeight: 1280, 
-        imageQuality: 75,
-      );
-      if (file != null) {
-        int size = 0;
-        if (!kIsWeb) {
-          final stats = await File(file.path).stat();
-          size = stats.size;
-        } else {
+    if (kIsWeb) {
+      // On Web, CamerAwesome is not supported, use ImagePicker fallback
+      setState(() => _isLoading = true);
+      try {
+        final XFile? file = await _picker.pickImage(
+          source: ImageSource.camera,
+          maxWidth: 1280,
+          maxHeight: 1280,
+          imageQuality: 75,
+        );
+        if (file != null) {
           final bytes = await file.readAsBytes();
-          size = bytes.length;
+          setState(() {
+            _result = CameraResult(
+              path: file.path,
+              name: file.name.isNotEmpty ? file.name : 'photo_${DateTime.now().millisecondsSinceEpoch}.jpg',
+              type: MediaType.image,
+              size: bytes.length,
+              captureTime: DateTime.now(),
+            );
+          });
         }
-        setState(() {
-          _result = CameraResult(
-            path: file.path,
-            name: file.name.isNotEmpty ? file.name : 'photo_${DateTime.now().millisecondsSinceEpoch}.jpg',
-            type: MediaType.image,
-            size: size,
-            captureTime: DateTime.now(),
-          );
-        });
+      } catch (e) {
+        debugPrint('Web camera error: $e');
+      } finally {
+        if (mounted) setState(() => _isLoading = false);
       }
-    } catch (e) {
-      debugPrint('Camera error: $e');
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
+      return;
     }
+
+    // On Android/iOS: Open CamerAwesome embedded in-app camera (Never launches system OS camera)
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => CameraScreen(
+          initialMode: CameraMode.photo,
+          onMediaCaptured: (CameraResult result) {
+            Navigator.of(context).pop();
+            setState(() {
+              _result = result;
+            });
+          },
+        ),
+      ),
+    );
   }
 
   @override

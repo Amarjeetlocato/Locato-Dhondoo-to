@@ -2,12 +2,13 @@ importScripts("https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"
 importScripts("https://www.gstatic.com/firebasejs/10.7.0/firebase-messaging-compat.js");
 
 firebase.initializeApp({
-  apiKey: "AIzaSyA3gLMekP4DoL7GVMz-Ng6KN3TN9OANL1U",
-  authDomain: "locato-48303.firebaseapp.com",
-  projectId: "locato-48303",
-  storageBucket: "locato-48303.firebasestorage.app",
-  messagingSenderId: "435382971615",
-  appId: "1:435382971615:web:703a7f1e2d6ab8c4adcd6a"
+  apiKey: "AIzaSyDXextmp9vEbDWBEeoXzeLzDw_sGkbBuFs",
+  authDomain: "locato-c7a7a.firebaseapp.com",
+  projectId: "locato-c7a7a",
+  storageBucket: "locato-c7a7a.firebasestorage.app",
+  messagingSenderId: "1004247711648",
+  appId: "1:1004247711648:web:e3e482aad4c094abc0aec5",
+  measurementId: "G-PL80GRGK4V"
 });
 
 const messaging = firebase.messaging();

@@ -54,6 +54,50 @@
       background-color: #311B92;
     }
   </style>
+  <script>
+    // Capture PWA install prompt event
+    window.deferredPwaPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      // Prevent the mini-infobar from appearing on mobile
+      e.preventDefault();
+      // Stash the event so it can be triggered when the user clicks Install
+      window.deferredPwaPrompt = e;
+      // Notify Flutter app if listener is attached
+      if (window.onPwaInstallAvailable) {
+        window.onPwaInstallAvailable();
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      window.deferredPwaPrompt = null;
+      if (window.onPwaInstalled) {
+        window.onPwaInstalled();
+      }
+    });
+
+    window.promptPwaInstall = async function() {
+      if (!window.deferredPwaPrompt) {
+        return false;
+      }
+      try {
+        window.deferredPwaPrompt.prompt();
+        const { outcome } = await window.deferredPwaPrompt.userChoice;
+        window.deferredPwaPrompt = null;
+        return outcome === 'accepted';
+      } catch (err) {
+        console.warn('PWA install prompt error:', err);
+        return false;
+      }
+    };
+
+    window.isPwaInstallable = function() {
+      return !!window.deferredPwaPrompt;
+    };
+
+    window.isPwaStandalone = function() {
+      return (window.matchMedia('(display-mode: standalone)').matches) || (window.navigator.standalone === true);
+    };
+  </script>
 </head>
 <body>
   <script src="flutter_bootstrap.js" async></script>

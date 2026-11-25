@@ -4,7 +4,6 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 
 import 'package:locato/core/l10n/l10n_extension.dart';
-import 'package:locato/l10n/app_localizations.dart';
 
 class DiagnosticsScreen extends StatefulWidget {
   const DiagnosticsScreen({super.key});

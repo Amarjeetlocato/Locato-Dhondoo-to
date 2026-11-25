@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart' as fb;
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/storage/storage_service.dart';
@@ -238,6 +241,124 @@ return null;
 
 return rootData['message'] ?? 'Login failed';
 } catch (e) {
+return _getErrorMessage(e);
+}
+}
+
+Future<String?> continueWithGoogle() async {
+try {
+debugPrint('🔐 [AUTH] Starting Continue with Google...');
+fb.UserCredential userCredential;
+
+if (kIsWeb) {
+  final fb.GoogleAuthProvider googleProvider = fb.GoogleAuthProvider();
+  googleProvider.addScope('email');
+  googleProvider.addScope('profile');
+  try {
+    userCredential = await fb.FirebaseAuth.instance.signInWithPopup(googleProvider);
+  } catch (e) {
+    debugPrint('⚠️ [AUTH] signInWithPopup error: $e');
+    if (e is fb.FirebaseAuthException && (e.code == 'popup-closed-by-user' || e.code == 'canceled')) {
+      return null;
+    }
+    try {
+      await fb.FirebaseAuth.instance.signInWithRedirect(googleProvider);
+      return null;
+    } catch (_) {
+      rethrow;
+    }
+  }
+} else {
+  final GoogleSignIn googleSignIn = GoogleSignIn(
+    scopes: ['email', 'profile'],
+  );
+  final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
+  if (googleUser == null) {
+    debugPrint('ℹ️ [AUTH] Google sign-in was cancelled by user');
+    return null;
+  }
+  final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+  final fb.AuthCredential credential = fb.GoogleAuthProvider.credential(
+    accessToken: googleAuth.accessToken,
+    idToken: googleAuth.idToken,
+  );
+  userCredential = await fb.FirebaseAuth.instance.signInWithCredential(credential);
+}
+
+final fb.User? firebaseUser = userCredential.user;
+if (firebaseUser == null) {
+  return 'Failed to obtain user details from Google';
+}
+
+final String? idToken = await firebaseUser.getIdToken();
+if (idToken == null || idToken.isEmpty) {
+  return 'Failed to retrieve Firebase ID token';
+}
+
+debugPrint('🔐 [AUTH] Firebase Auth success: ${firebaseUser.email}. Calling backend /api/auth/google...');
+
+final dio = ref.read(authDioProvider);
+final storage = ref.read(storageServiceProvider);
+
+await storage.deleteToken();
+
+final response = await dio.post(
+  '/api/auth/google',
+  options: Options(
+    headers: {
+      'Authorization': 'Bearer $idToken',
+    },
+  ),
+  data: {
+    'email': firebaseUser.email,
+    'fullName': firebaseUser.displayName ?? (firebaseUser.email?.contains('@') == true ? firebaseUser.email!.split('@').first : 'User'),
+    'photoUrl': firebaseUser.photoURL,
+    'uid': firebaseUser.uid,
+    'idToken': idToken,
+  },
+);
+
+final dynamic rootData = response.data;
+debugPrint('🔐 [AUTH] /api/auth/google response: $rootData');
+
+if (rootData is Map) {
+  if (rootData['success'] == true || rootData['status'] == 200 || response.statusCode == 200 || response.statusCode == 201) {
+    final dynamic data = rootData['data'] ?? rootData;
+    if (data is Map) {
+      final token = data['jwtToken']?.toString() ?? data['token']?.toString();
+      final refreshToken = data['refreshToken']?.toString();
+      final userId = data['userId']?.toString() ?? data['id']?.toString() ?? firebaseUser.uid;
+      final responseEmail = data['email']?.toString() ?? firebaseUser.email;
+      final responseName = data['fullName']?.toString() ?? data['name']?.toString() ?? firebaseUser.displayName;
+
+      if (token != null && token.isNotEmpty) {
+        await _saveSession(token, refreshToken);
+
+        if (userId.isNotEmpty) {
+          await storage.setUserId(userId);
+        }
+        if (responseEmail != null && responseEmail.isNotEmpty) {
+          await storage.setUserEmail(responseEmail);
+        }
+        if (responseName != null && responseName.isNotEmpty) {
+          await storage.setUserName(responseName);
+        }
+        return null;
+      }
+    }
+  }
+  return rootData['message']?.toString() ?? 'Google authentication failed';
+}
+
+return 'Google authentication failed';
+} catch (e) {
+debugPrint('❌ [AUTH] Continue with Google error: $e');
+if (e is fb.FirebaseAuthException) {
+  if (e.code == 'popup-closed-by-user' || e.code == 'canceled') {
+    return null;
+  }
+  return e.message ?? e.code;
+}
 return _getErrorMessage(e);
 }
 }

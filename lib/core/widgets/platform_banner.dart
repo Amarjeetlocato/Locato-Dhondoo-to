@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'pwa_install_helper.dart';
 
 class PlatformBanner extends StatefulWidget {
   final Widget child;
@@ -12,77 +12,143 @@ class PlatformBanner extends StatefulWidget {
 }
 
 class _PlatformBannerState extends State<PlatformBanner> {
-  bool _isVisible = false;
-  static const String _hideKey = 'hide_platform_banner';
+  bool _showPwaPrompt = false;
+  static const String _hidePwaKey = 'hide_pwa_install_prompt_banner';
 
   @override
   void initState() {
     super.initState();
-    _checkVisibility();
+    _checkPwaSupport();
   }
 
-  Future<void> _checkVisibility() async {
+  Future<void> _checkPwaSupport() async {
     if (!kIsWeb) return;
-    
-    final prefs = await SharedPreferences.getInstance();
-    final isHidden = prefs.getBool(_hideKey) ?? false;
-    
-    if (!isHidden) {
-      final platform = defaultTargetPlatform;
-      if (platform == TargetPlatform.android || platform == TargetPlatform.iOS) {
-        setState(() => _isVisible = true);
-      }
+
+    // If running already in standalone mode (installed as PWA), do not show banner
+    if (PwaInstallPlatformHelper.isPwaStandalone()) {
+      return;
     }
+
+    final prefs = await SharedPreferences.getInstance();
+    final isDismissed = prefs.getBool(_hidePwaKey) ?? false;
+    if (isDismissed) return;
+
+    // Check if browser already captured the beforeinstallprompt event
+    if (PwaInstallPlatformHelper.isPwaInstallable()) {
+      if (mounted) setState(() => _showPwaPrompt = true);
+    }
+
+    // Attach listeners in case event fires shortly after initialization
+    PwaInstallPlatformHelper.setupListeners(
+      onInstallAvailable: () {
+        if (mounted && !isDismissed && !PwaInstallPlatformHelper.isPwaStandalone()) {
+          setState(() => _showPwaPrompt = true);
+        }
+      },
+      onInstalled: () {
+        if (mounted) {
+          setState(() => _showPwaPrompt = false);
+        }
+      },
+    );
   }
 
-  Future<void> _hideBanner() async {
+  Future<void> _dismissBanner() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_hideKey, true);
-    setState(() => _isVisible = false);
+    await prefs.setBool(_hidePwaKey, true);
+    if (mounted) setState(() => _showPwaPrompt = false);
+  }
+
+  Future<void> _installPwa() async {
+    final accepted = await PwaInstallPlatformHelper.promptPwaInstall();
+    if (accepted && mounted) {
+      setState(() => _showPwaPrompt = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!_isVisible) return widget.child;
+    if (!_showPwaPrompt) return widget.child;
 
     return Column(
       children: [
-        _buildBanner(),
+        _buildPwaBanner(),
         Expanded(child: widget.child),
       ],
     );
   }
 
-  Widget _buildBanner() {
-    final platform = defaultTargetPlatform;
-    final String appName = platform == TargetPlatform.android ? 'Android' : 'iOS';
-    final String downloadUrl = platform == TargetPlatform.android 
-        ? 'https://dhondoto.com/downloads/app.apk' // TODO: Update with real URL
-        : 'https://apps.apple.com/app/dhondoto';
-
+  Widget _buildPwaBanner() {
     return Material(
-      color: Colors.blue[700],
+      color: const Color(0xFF311B92), // Dhondoo To Primary Brand Color
+      elevation: 3,
       child: SafeArea(
         bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: const BoxDecoration(
+            border: Border(bottom: BorderSide(color: Colors.white24, width: 1)),
+          ),
           child: Row(
             children: [
-              const Icon(Icons.mobile_friendly, color: Colors.white, size: 20),
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.15),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.install_mobile_rounded, color: Colors.white, size: 20),
+              ),
               const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'Better experience in our $appName app.',
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Install Dhondoo To Web App',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Add to Home Screen for fast, fullscreen access',
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              TextButton(
-                onPressed: () => launchUrl(Uri.parse(downloadUrl)),
-                child: const Text('DOWNLOAD', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              const SizedBox(width: 8),
+              ElevatedButton(
+                onPressed: _installPwa,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: const Color(0xFF311B92),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                ),
+                child: const Text(
+                  'INSTALL',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1,
+                  ),
+                ),
               ),
+              const SizedBox(width: 6),
               IconButton(
-                icon: const Icon(Icons.close, color: Colors.white, size: 18),
-                onPressed: _hideBanner,
+                icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 20),
+                onPressed: _dismissBanner,
+                tooltip: 'Dismiss',
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
               ),

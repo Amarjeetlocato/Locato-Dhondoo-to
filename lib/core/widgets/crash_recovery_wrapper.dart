@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../services/crash_reporter.dart';
 import '../router/app_router.dart';
@@ -20,6 +21,10 @@ class _CrashRecoveryWrapperState extends State<CrashRecoveryWrapper> {
   }
 
   Future<void> _checkCrash() async {
+    // Only display crash recovery fallback on native mobile (Android/iOS) apps,
+    // never on the web / PWA where the user is already on the web version.
+    if (kIsWeb) return;
+
     final crashed = await CrashReporter.checkPreviousCrash();
     if (mounted && crashed) {
       _showCrashDialog();

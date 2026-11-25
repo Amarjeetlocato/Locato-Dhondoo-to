@@ -1,13 +1,12 @@
+import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:image_cropper/image_cropper.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:locato/core/media/services/media_picker_service.dart';
 import 'package:locato/core/media/widgets/media_source_bottom_sheet.dart';
-import 'package:locato/core/media/widgets/image_preview_screen.dart';
-import 'package:locato/core/media/models/media_file.dart';
 import 'package:locato/core/services/media_service.dart';
+import 'package:locato/core/widgets/interactive_square_cropper_dialog.dart';
 import 'package:locato/core/widgets/form_components.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
@@ -28,35 +27,30 @@ class AddProductPage extends ConsumerStatefulWidget {
 }
 
 class _AddProductPageState extends ConsumerState<AddProductPage> {
-  final List<String> _imageUrls = [];
-  bool _isUploading = false;
-  
+  final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _priceController = TextEditingController();
-  final _descriptionController = TextEditingController();
-
-  String _quality = 'STANDARD', _orderType = 'ONLINE', _visibility = 'PUBLIC', _badges = 'NEW', _stockStatus = 'AVAILABLE';
-  String? _backendError, _nameError, _priceError;
+  final _descController = TextEditingController();
+  final _categoryController = TextEditingController();
+  final List<String> _imageUrls = [];
+  bool _isUploading = false;
+  String _stockStatus = 'AVAILABLE';
 
   @override
   void initState() {
     super.initState();
-    _initForm();
-  }
-
-  void _initForm() {
     if (widget.initialData != null) {
       final d = widget.initialData!;
-      _nameController.text = d['productName']?.toString() ?? d['name']?.toString() ?? '';
-      _priceController.text = d['productPrice']?.toString() ?? d['price']?.toString() ?? '';
-      _descriptionController.text = d['productDescription']?.toString() ?? d['description']?.toString() ?? '';
-      final images = d['productImages'] ?? d['images'];
-      if (images is List) _imageUrls.addAll(images.map((e) => e.toString()));
-      else if (d['imageUrl'] != null) _imageUrls.add(d['imageUrl'].toString());
-      _quality = d['quality']?.toString() ?? 'STANDARD';
-      _orderType = d['orderType']?.toString() ?? 'ONLINE';
-      _visibility = d['visibility']?.toString() ?? 'PUBLIC';
-      _badges = d['badges']?.toString() ?? 'NEW';
+      _nameController.text = d['productName'] ?? d['name'] ?? '';
+      _priceController.text = (d['price'] ?? '').toString();
+      _descController.text = d['description'] ?? '';
+      _categoryController.text = d['category'] ?? '';
+      if (d['imageUrl'] != null && d['imageUrl'].toString().isNotEmpty) {
+        _imageUrls.add(d['imageUrl'].toString());
+      }
+      if (d['images'] is List) {
+        _imageUrls.addAll((d['images'] as List).map((e) => e.toString()));
+      }
       _stockStatus = d['stockStatus']?.toString() ?? 'AVAILABLE';
     }
   }
@@ -69,42 +63,40 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
       return;
     }
 
-    debugPrint('📸 [ADD PRODUCT] Selected: ${media.path}');
-    
-    String? finalPath = media.path;
-    if (!kIsWeb) {
-      finalPath = await ref.read(mediaServiceProvider).cropImage(
-        media.path,
-        cropStyle: CropStyle.rectangle,
-        aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
-        title: 'Crop Product Photo (1:1 Square)',
-      );
-      if (finalPath == null) return;
+    final rawBytes = await XFile(media.path).readAsBytes();
+    if (!mounted) return;
+
+    // Interactive 1:1 Square Cropper for Products
+    final croppedBytes = await InteractiveSquareCropperDialog.show(
+      context,
+      rawBytes,
+      shape: CropShape.square,
+      title: 'Adjust Product Photo (1:1)',
+      subtitle: 'Position product photo inside the square. What you see is exactly what gets cut and uploaded.',
+    );
+    if (croppedBytes == null) return;
+
+    final fileName = 'product_${DateTime.now().millisecondsSinceEpoch}.png';
+    XFile xfileToUpload;
+    if (kIsWeb) {
+      xfileToUpload = XFile.fromData(croppedBytes, name: fileName, mimeType: 'image/png');
+    } else {
+      final tempDir = await getTemporaryDirectory();
+      final file = File('${tempDir.path}/$fileName');
+      await file.writeAsBytes(croppedBytes);
+      xfileToUpload = XFile(file.path, name: fileName, mimeType: 'image/png');
     }
 
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => ImagePreviewScreen(
-          imagePath: finalPath!,
-          onConfirm: () => _uploadImage(MediaFile(
-            path: finalPath!,
-            fileName: media.fileName,
-            extension: media.extension,
-            type: media.type,
-            fileSize: media.fileSize,
-          )),
-        ),
-      ),
-    );
+    await _uploadXFileImage(xfileToUpload);
   }
 
-  Future<void> _uploadImage(MediaFile media) async {
-    debugPrint('📸 [ADD PRODUCT] Uploading image: ${media.fileName}');
+  Future<void> _uploadXFileImage(XFile xFile) async {
+    debugPrint('📸 [ADD PRODUCT] Uploading cropped image: ${xFile.name}');
     setState(() => _isUploading = true);
     try {
       final res = await ref.read(mediaServiceProvider).uploadXFile(
-        XFile(media.path, name: media.fileName), 
-        folder: 'products'
+        xFile, 
+        folder: 'products',
       );
       if (res != null) {
         debugPrint('📸 [ADD PRODUCT] Upload success: ${res.url}');
@@ -117,133 +109,178 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
       debugPrint('❌ [ADD PRODUCT] Stack: $stack');
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ErrorTranslator.translate(context, e.toString()))));
     } finally {
-      setState(() => _isUploading = false);
+      if (mounted) setState(() => _isUploading = false);
     }
   }
 
-  Future<void> _save() async {
-    final l10n = context.l10n;
-    final shopData = ref.read(shopkeeperDashboardControllerProvider).value;
-    final shopId = (shopData?['shopId'] ?? shopData?['businessId'])?.toString();
+  void _submit() async {
+    if (_formKey.currentState!.validate()) {
+      if (_imageUrls.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please upload at least one image')));
+        return;
+      }
 
-    if (shopId == null) {
-      setState(() => _backendError = l10n.createShopFirst);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.createShopFirst)));
-      return;
-    }
+      final data = {
+        'productName': _nameController.text.trim(),
+        'price': double.tryParse(_priceController.text.trim()) ?? 0.0,
+        'description': _descController.text.trim(),
+        'category': _categoryController.text.trim(),
+        'imageUrl': _imageUrls.first,
+        'images': _imageUrls,
+        'stockStatus': _stockStatus,
+      };
 
-    if (_imageUrls.isEmpty || _nameController.text.isEmpty || _priceController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.fillRequiredFields)));
-      return;
-    }
-    setState(() { _backendError = _nameError = _priceError = null; });
-    final notifier = ref.read(shopManagementControllerProvider.notifier);
-    
-    final name = _nameController.text;
-    final price = double.tryParse(_priceController.text) ?? 0.0;
-    final imageUrls = _imageUrls;
-    final description = _descriptionController.text;
-
-    if (widget.initialData != null) {
-      await notifier.updateProduct(
-        id: (widget.initialData!['productId'] ?? widget.initialData!['id']).toString(), 
-        name: name, 
-        price: price, 
-        imageUrls: imageUrls, 
-        description: description, 
-        stockStatus: _stockStatus,
-        quality: _quality, 
-        orderType: _orderType, 
-        shopId: shopId, 
-        visibility: _visibility, 
-        badges: _badges
-      );
-    } else {
-      await notifier.addProduct(
-        name: name, 
-        price: price, 
-        imageUrls: imageUrls, 
-        description: description, 
-        stockStatus: _stockStatus, 
-        quality: _quality, 
-        orderType: _orderType, 
-        shopId: shopId, 
-        visibility: _visibility, 
-        badges: _badges
-      );
-    }
-    if (mounted && !ref.read(shopManagementControllerProvider).hasError) {
-      Navigator.pop(context);
-    } else {
-      final error = ref.read(shopManagementControllerProvider).error;
-      final errStr = error != null ? ErrorTranslator.translate(context, getDioError(error)) : l10n.failedToSaveProduct;
-      setState(() => _backendError = errStr);
-
-      if (errStr.toLowerCase().contains('limit') || errStr.toLowerCase().contains('subscription') || errStr.toLowerCase().contains('upgrade')) {
-        ModularLogic.showCustomSnackBar(
-          context: context,
-          message: errStr,
-          icon: Icons.workspace_premium,
-          iconColor: Colors.amber,
-          actionLabel: 'UPGRADE',
-          onActionPressed: () {
-            final currentShopData = shopData ?? {};
-            SubscriptionPlansModal.show(context, dashboard: currentShopData);
-          },
-          duration: const Duration(seconds: 8),
-        );
+      try {
+        if (widget.initialData != null && widget.initialData!['id'] != null) {
+          final pid = widget.initialData!['id'].toString();
+          await ref.read(shopRepositoryProvider).updateProduct(pid, data);
+        } else {
+          await ref.read(shopRepositoryProvider).addProduct(data);
+        }
+        ref.invalidate(shopkeeperDashboardControllerProvider);
+        if (mounted) Navigator.pop(context);
+      } catch (e) {
+        if (mounted) {
+          if (e.toString().contains('403') || e.toString().contains('FORBIDDEN') || e.toString().contains('LIMIT_EXCEEDED')) {
+            SubscriptionPlansModal.show(context, dashboard: {});
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to save product: $e')));
+          }
+        }
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final state = ref.watch(shopManagementControllerProvider);
-    final l10n = context.l10n;
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: theme.scaffoldBackgroundColor, 
-        elevation: 0, 
-        leading: BackButton(color: theme.colorScheme.onSurface), 
-        title: Text(widget.initialData != null ? l10n.editProduct : l10n.addProduct, style: TextStyle(color: theme.colorScheme.onSurface)), 
-        actions: [
-          IconButton(
-            onPressed: (state.isLoading || _isUploading) ? null : _save, 
-            icon: Icon(Icons.check_circle, color: (state.isLoading || _isUploading) ? Colors.grey : Colors.blue, size: 28)
-          )
-        ]
+        title: Text(widget.initialData != null ? 'Edit Product' : 'Add Product', style: const TextStyle(fontWeight: FontWeight.bold)),
       ),
-      body: Stack(children: [
-        SingleChildScrollView(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          FormErrorBanner(message: _backendError),
-          Text(l10n.productImages, style: TextStyle(fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
-          const SizedBox(height: 10),
-          SizedBox(height: 110, child: ListView.builder(scrollDirection: Axis.horizontal, itemCount: _imageUrls.length + 1, itemBuilder: (c, i) => i == _imageUrls.length ? GestureDetector(onTap: _pickImage, child: Container(width: 110, margin: const EdgeInsets.only(right: 10), decoration: BoxDecoration(color: isDark ? Colors.grey[900] : Colors.grey[50], borderRadius: BorderRadius.circular(15), border: Border.all(color: isDark ? Colors.grey[800]! : Colors.grey[300]!)), child: const Icon(Icons.add_a_photo_outlined, color: Colors.grey))) : Stack(children: [Container(width: 110, margin: const EdgeInsets.only(right: 10), child: ClipRRect(borderRadius: BorderRadius.circular(15), child: CommonNetworkImage(imageUrl: _imageUrls[i], fit: BoxFit.cover))), Positioned(top: 5, right: 15, child: GestureDetector(onTap: () {
-            final removedUrl = _imageUrls[i];
-            setState(() => _imageUrls.removeAt(i));
-            ref.read(mediaServiceProvider).deleteMedia(removedUrl);
-          }, child: const CircleAvatar(radius: 10, backgroundColor: Colors.red, child: Icon(Icons.close, color: Colors.white, size: 12))))]))),
-          const SizedBox(height: 25),
-          FormInputField(hint: l10n.productName, icon: Icons.shopping_bag_outlined, controller: _nameController, errorText: _nameError),
-          const SizedBox(height: 15),
-          FormInputField(hint: l10n.priceWithCurrency, icon: Icons.currency_rupee, keyboardType: TextInputType.number, controller: _priceController, errorText: _priceError),
-          const SizedBox(height: 15),
-          FormInputField(hint: l10n.description, icon: Icons.description_outlined, controller: _descriptionController, maxLines: 3),
-          const SizedBox(height: 25),
-          FormToggle(label: l10n.stockStatus, options: const ['AVAILABLE', 'LOW_STOCK', 'OUT_OF_STOCK'], selected: _stockStatus, onChanged: (v) => setState(() => _stockStatus = v)),
-          const SizedBox(height: 15),
-          FormToggle(label: l10n.visibility, options: const ['PUBLIC', 'PRIVATE', 'HIDDEN'], selected: _visibility, onChanged: (v) => setState(() => _visibility = v)),
-          const SizedBox(height: 15),
-          FormToggle(label: l10n.orderType, options: const ['ONLINE', 'PRE-ORDER'], selected: _orderType, onChanged: (v) => setState(() => _orderType = v)),
-          const SizedBox(height: 15),
-          FormToggle(label: l10n.quality, options: const ['STANDARD', 'PREMIUM', 'LUXURY'], selected: _quality, onChanged: (v) => setState(() => _quality = v)),
-        ])),
-        if (_isUploading || state.isLoading) Container(color: Colors.black26, child: const Center(child: CircularProgressIndicator()))
-      ]),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Photos', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 110,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    ..._imageUrls.map((url) => Stack(
+                      children: [
+                        Container(
+                          width: 100,
+                          height: 100,
+                          margin: const EdgeInsets.only(right: 12),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: CommonNetworkImage(imageUrl: url, fit: BoxFit.cover),
+                          ),
+                        ),
+                        Positioned(
+                          top: 4,
+                          right: 16,
+                          child: InkWell(
+                            onTap: () {
+                              setState(() {
+                                _imageUrls.remove(url);
+                              });
+                              ref.read(mediaServiceProvider).deleteMedia(url);
+                            },
+                            child: const CircleAvatar(
+                              radius: 12,
+                              backgroundColor: Colors.black54,
+                              child: Icon(Icons.close, size: 14, color: Colors.white),
+                            ),
+                          ),
+                        ),
+                      ],
+                    )),
+                    if (_isUploading)
+                      Container(
+                        width: 100,
+                        height: 100,
+                        decoration: BoxDecoration(
+                          color: isDark ? Colors.grey[900] : Colors.grey[100],
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Center(child: CircularProgressIndicator()),
+                      )
+                    else if (_imageUrls.length < 5)
+                      InkWell(
+                        onTap: _pickImage,
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          width: 100,
+                          height: 100,
+                          decoration: BoxDecoration(
+                            color: isDark ? Colors.grey[900] : Colors.grey[100],
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.add_a_photo, color: theme.colorScheme.primary),
+                              const SizedBox(height: 4),
+                              Text('Add Photo', style: TextStyle(fontSize: 12, color: theme.colorScheme.primary)),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              TextFormField(
+                controller: _nameController,
+                decoration: InputDecoration(labelText: 'Product Name *', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+                validator: (v) => v!.isEmpty ? 'Product name is required' : null,
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _priceController,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: 'Price (₹) *', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+                validator: (v) => v!.isEmpty ? 'Price is required' : null,
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _categoryController,
+                decoration: InputDecoration(labelText: 'Category', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _descController,
+                maxLines: 3,
+                decoration: InputDecoration(labelText: 'Description', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+              ),
+              const SizedBox(height: 24),
+              ElevatedButton(
+                onPressed: _submit,
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                child: Text(widget.initialData != null ? 'Update Product' : 'Add Product', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

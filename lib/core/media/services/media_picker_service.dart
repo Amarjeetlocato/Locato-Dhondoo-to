@@ -4,6 +4,9 @@ import 'package:locato/core/media/models/media_file.dart';
 import 'package:locato/core/media/services/media_permission_service.dart';
 import 'package:locato/core/media/services/media_validation_service.dart';
 import 'package:locato/core/media/services/media_compression_service.dart';
+import 'package:locato/core/media/camera/camera_screen.dart';
+import 'package:locato/core/media/camera/camera_controller.dart';
+import 'package:locato/core/media/camera/camera_result.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -11,14 +14,78 @@ import 'package:flutter/material.dart';
 class MediaPickerService {
   static final ImagePicker _picker = ImagePicker();
 
-  /// Picks an image using native device camera with downsampling and memory safeguards.
+  /// Picks an image using CamerAwesome in-app camera (falls back on web).
   static Future<MediaFile?> pickImageFromCamera(BuildContext context) async {
-    return _pickMedia(ImageSource.camera, MediaType.image);
+    if (kIsWeb) {
+      return _pickMedia(ImageSource.camera, MediaType.image);
+    }
+
+    final hasPermission = await MediaPermissionService.requestCameraPermission();
+    if (!hasPermission) {
+      debugPrint('MediaPickerService: Camera permission denied');
+      return null;
+    }
+
+    if (!context.mounted) return null;
+
+    MediaFile? capturedMedia;
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (ctx) => CameraScreen(
+          initialMode: CameraMode.photo,
+          onMediaCaptured: (CameraResult result) async {
+            Navigator.of(ctx).pop();
+            capturedMedia = MediaFile(
+              path: result.path,
+              fileName: result.name,
+              extension: p.extension(result.path),
+              fileSize: result.size,
+              type: MediaType.image,
+              duration: result.duration,
+            );
+          },
+        ),
+      ),
+    );
+
+    return capturedMedia;
   }
 
-  /// Picks a video using native camera recorder.
+  /// Picks a video using CamerAwesome in-app video recorder (falls back on web).
   static Future<MediaFile?> pickVideoFromCamera(BuildContext context) async {
-    return _pickMedia(ImageSource.camera, MediaType.video);
+    if (kIsWeb) {
+      return _pickMedia(ImageSource.camera, MediaType.video);
+    }
+
+    final hasPermission = await MediaPermissionService.requestCameraPermission();
+    if (!hasPermission) {
+      debugPrint('MediaPickerService: Camera permission denied');
+      return null;
+    }
+
+    if (!context.mounted) return null;
+
+    MediaFile? capturedMedia;
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (ctx) => CameraScreen(
+          initialMode: CameraMode.video,
+          onMediaCaptured: (CameraResult result) async {
+            Navigator.of(ctx).pop();
+            capturedMedia = MediaFile(
+              path: result.path,
+              fileName: result.name,
+              extension: p.extension(result.path),
+              fileSize: result.size,
+              type: MediaType.video,
+              duration: result.duration,
+            );
+          },
+        ),
+      ),
+    );
+
+    return capturedMedia;
   }
 
   static Future<MediaFile?> pickImageFromGallery() async {

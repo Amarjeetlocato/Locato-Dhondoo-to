@@ -3,11 +3,11 @@ import 'dart:io' show File;
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:locato/core/media/camera/camera_screen.dart';
+import 'package:locato/core/media/camera/camera_controller.dart';
 import 'package:locato/core/media/enums/media_type.dart';
 import 'package:locato/core/media/camera/camera_result.dart';
-
 import 'package:locato/core/l10n/l10n_extension.dart';
-import 'package:locato/l10n/app_localizations.dart';
 
 class VideoTestScreen extends StatefulWidget {
   const VideoTestScreen({super.key});
@@ -68,36 +68,47 @@ class _VideoTestScreenState extends State<VideoTestScreen> {
   }
 
   Future<void> _recordVideo() async {
-    setState(() => _isLoading = true);
-    try {
-      final XFile? file = await _picker.pickVideo(
-        source: ImageSource.camera, 
-        maxDuration: const Duration(minutes: 1),
-      );
-      if (file != null) {
-        int size = 0;
-        if (!kIsWeb) {
-          final stats = await File(file.path).stat();
-          size = stats.size;
-        } else {
-          final bytes = await file.readAsBytes();
-          size = bytes.length;
-        }
-        final result = CameraResult(
-          path: file.path,
-          name: file.name.isNotEmpty ? file.name : 'video_${DateTime.now().millisecondsSinceEpoch}.mp4',
-          type: MediaType.video,
-          size: size,
-          captureTime: DateTime.now(),
+    if (kIsWeb) {
+      // Fallback for Web
+      setState(() => _isLoading = true);
+      try {
+        final XFile? file = await _picker.pickVideo(
+          source: ImageSource.camera,
+          maxDuration: const Duration(minutes: 1),
         );
-        setState(() => _result = result);
-        await _initVideo(result.path);
+        if (file != null) {
+          final bytes = await file.readAsBytes();
+          final result = CameraResult(
+            path: file.path,
+            name: file.name.isNotEmpty ? file.name : 'video_${DateTime.now().millisecondsSinceEpoch}.mp4',
+            type: MediaType.video,
+            size: bytes.length,
+            captureTime: DateTime.now(),
+          );
+          setState(() => _result = result);
+          await _initVideo(result.path);
+        }
+      } catch (e) {
+        debugPrint('Web video error: $e');
+      } finally {
+        if (mounted) setState(() => _isLoading = false);
       }
-    } catch (e) {
-      debugPrint('Video recording error: $e');
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
+      return;
     }
+
+    // On Android/iOS: Open CamerAwesome embedded in-app video recorder
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => CameraScreen(
+          initialMode: CameraMode.video,
+          onMediaCaptured: (CameraResult result) async {
+            Navigator.of(context).pop();
+            setState(() => _result = result);
+            await _initVideo(result.path);
+          },
+        ),
+      ),
+    );
   }
 
   @override
@@ -164,8 +175,7 @@ class _VideoTestScreenState extends State<VideoTestScreen> {
                   _buildMetaItem(l10n.fileName, _result!.name),
                   _buildMetaItem(l10n.filePath, _result!.path),
                   _buildMetaItem(l10n.fileSize, '${(_result!.size / (1024 * 1024)).toStringAsFixed(2)} MB'),
-                  _buildMetaItem(l10n.duration, _videoController?.value.duration.toString() ?? l10n.unknown),
-                  _buildMetaItem(l10n.resolution, '${_videoController?.value.size.width.toInt()}x${_videoController?.value.size.height.toInt()}'),
+                  _buildMetaItem(l10n.captureTime, _result!.captureTime.toString()),
                   const SizedBox(height: 24),
                   SizedBox(
                     width: double.infinity,

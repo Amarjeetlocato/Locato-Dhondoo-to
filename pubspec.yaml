@@ -23,8 +23,10 @@ dependencies:
   dio: ^5.4.3+1
   flutter_secure_storage: ^10.3.1
   firebase_core: any
+  firebase_auth: any
   firebase_messaging: any
   firebase_storage: any
+  google_sign_in: ^6.2.2
   image_picker: ^1.0.7
   path: ^1.8.3
   device_info_plus: ^13.2.0
