@@ -3,52 +3,46 @@ import 'package:flutter/foundation.dart';
 class EnvironmentConfig {
   // --- Compile-time constants injected via --dart-define or --dart-define-from-file ---
   
+  static const String environment = String.fromEnvironment(
+    'ENV',
+    defaultValue: kReleaseMode ? 'production' : 'development',
+  );
+
+  static bool get isProduction => environment == 'production';
+  static bool get isStaging => environment == 'staging';
+  static bool get isDevelopment => environment == 'development';
+
   static String get apiUrl {
     const rawUrl = String.fromEnvironment(
       'API_URL',
-      defaultValue: 'https://api.dhondooto.com',
+      defaultValue: '',
     );
-    if (rawUrl.isEmpty || rawUrl.contains('gateway.local') || rawUrl.contains('localhost') || rawUrl.contains('127.0.0.1')) {
-      if (kReleaseMode || isProduction) {
-        return 'https://api.dhondooto.com';
-      }
+    if (rawUrl.isNotEmpty) {
+      return rawUrl;
     }
-    if (kIsWeb) {
-      final host = Uri.base.host;
-      if (host.isNotEmpty && host != 'localhost' && host != '127.0.0.1') {
-        final parsed = Uri.tryParse(rawUrl);
-        if (parsed != null && (parsed.host == 'localhost' || parsed.host == '127.0.0.1' || parsed.host == 'gateway.local')) {
-          return 'https://api.dhondooto.com';
-        }
-      }
+    // Agar environment development hai to dev-api par jayega, warna production api par
+    if (isDevelopment) {
+      return 'https://dev-api.dhondooto.com';
     }
-    return rawUrl;
+    return 'https://api.dhondooto.com';
   }
 
   static String get wsUrl {
     const rawWs = String.fromEnvironment(
       'WS_URL',
-      defaultValue: 'wss://api.dhondooto.com/ws',
+      defaultValue: '',
     );
-    var url = rawWs;
-    if (url.isEmpty || url.contains('localhost') || url.contains('127.0.0.1')) {
-      if (kReleaseMode || isProduction) {
-        url = 'wss://api.dhondooto.com/ws';
+    if (rawWs.isNotEmpty) {
+      var url = rawWs;
+      if (!url.endsWith('/ws') && !url.endsWith('/ws/')) {
+        url = '$url/ws';
       }
+      return url;
     }
-    if (kIsWeb) {
-      final host = Uri.base.host;
-      if (host.isNotEmpty && host != 'localhost' && host != '127.0.0.1') {
-        final parsed = Uri.tryParse(url);
-        if (parsed != null && (parsed.host == 'localhost' || parsed.host == '127.0.0.1' || parsed.host == 'gateway.local')) {
-          url = 'wss://api.dhondooto.com/ws';
-        }
-      }
+    if (isDevelopment) {
+      return 'wss://dev-api.dhondooto.com/ws';
     }
-    if (!url.endsWith('/ws') && !url.endsWith('/ws/')) {
-      url = '$url/ws';
-    }
-    return url;
+    return 'wss://api.dhondooto.com/ws';
   }
 
   static String get webUrl {
@@ -64,11 +58,6 @@ class EnvironmentConfig {
     }
     return rawWebUrl;
   }
-
-  static const String environment = String.fromEnvironment(
-    'ENV',
-    defaultValue: kReleaseMode ? 'production' : 'development',
-  );
 
   static const String razorpayKeyId = String.fromEnvironment(
     'RAZORPAY_KEY_ID',
@@ -215,8 +204,4 @@ class EnvironmentConfig {
     'YOUTUBE_SETTINGS_GUIDE',
     defaultValue: 'https://youtube.com/@whoami-amarjeet',
   );
-
-  static bool get isProduction => environment == 'production';
-  static bool get isStaging => environment == 'staging';
-  static bool get isDevelopment => environment == 'development';
 }

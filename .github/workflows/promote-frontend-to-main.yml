@@ -1,0 +1,84 @@
+name: Promote Frontend from Development to Main (Production Approval Gate)
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_notes:
+        description: 'Release Notes / Description of Changes'
+        required: true
+        default: 'Verified on development branch, ready for production'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  # =========================================================================
+  # STAGE 1: VERIFY DEVELOPMENT COMMITS & PREPARE
+  # =========================================================================
+  verify-development:
+    name: Verify Development Branch
+    runs-on: ubuntu-latest
+    outputs:
+      dev_commit: ${{ steps.check.outputs.dev_commit }}
+      main_commit: ${{ steps.check.outputs.main_commit }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check Commits
+        id: check
+        shell: bash
+        run: |
+          DEV_SHA=$(git rev-parse origin/development 2>/dev/null || echo "none")
+          MAIN_SHA=$(git rev-parse origin/main 2>/dev/null || echo "none")
+
+          echo "dev_commit=$DEV_SHA" >> "$GITHUB_OUTPUT"
+          echo "main_commit=$MAIN_SHA" >> "$GITHUB_OUTPUT"
+
+          echo "========================================================="
+          echo "Promotion Candidate:"
+          echo "Development SHA: $DEV_SHA"
+          echo "Main (Prod) SHA: $MAIN_SHA"
+          echo "Release Notes:   ${{ github.event.inputs.release_notes }}"
+          echo "========================================================="
+
+  # =========================================================================
+  # STAGE 2: MANUAL APPROVAL GATE & MERGE TO MAIN
+  # =========================================================================
+  promote-to-main:
+    name: Manual Approval Gate & Merge to Main
+    needs: verify-development
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://www.dhondooto.com
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Merge Development into Main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "Dhondoo Frontend Release Bot"
+          git config user.email "actions@github.com"
+
+          echo "Fetching latest branches..."
+          git fetch origin development
+          git fetch origin main
+
+          echo "Checking out main..."
+          git checkout main
+
+          echo "Merging development into main..."
+          git merge origin/development -m "release(frontend): promote development to main [${{ github.event.inputs.release_notes }}]"
+
+          echo "Pushing to main branch..."
+          git push origin main
+          echo "✅ Successfully merged into main! Production Cloudflare deployment will now automatically trigger."

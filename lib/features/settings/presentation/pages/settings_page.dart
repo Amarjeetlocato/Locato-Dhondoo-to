@@ -63,9 +63,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   );
                 },
               ),
-              const Divider(),
-              _buildSectionHeader('Deployment & System Version'),
-              _buildDeploymentCard(context, ref, deploymentState),
+              if (!EnvironmentConfig.isProduction) ...[
+                const Divider(),
+                _buildSectionHeader('Deployment & System Version'),
+                _buildDeploymentCard(context, ref, deploymentState),
+              ],
               const Divider(),
               _buildSectionHeader(l10n.support),
               ListTile(
@@ -268,29 +270,32 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             'Version ${EnvironmentConfig.appVersion} (${EnvironmentConfig.buildNumber})',
             style: const TextStyle(color: Colors.grey, fontSize: 12),
           ),
-          if (EnvironmentConfig.gitCommit != 'unknown') ...[
+          if (!EnvironmentConfig.isProduction) ...[
+            if (EnvironmentConfig.gitCommit != 'unknown') ...[
+              const SizedBox(height: 4),
+              Text(
+                'Commit: ${EnvironmentConfig.gitCommit}',
+                style: const TextStyle(color: Colors.grey, fontSize: 10),
+              ),
+            ],
+            if (state.serverCommit != null && state.serverCommit != 'unknown') ...[
+              const SizedBox(height: 2),
+              Text(
+                'Latest Server Commit: ${state.serverCommit}',
+                style: const TextStyle(color: Colors.grey, fontSize: 10),
+              ),
+            ],
             const SizedBox(height: 4),
             Text(
-              'Commit: ${EnvironmentConfig.gitCommit}',
+              'Build Date: ${EnvironmentConfig.buildDate}',
               style: const TextStyle(color: Colors.grey, fontSize: 10),
             ),
-          ],
-          if (state.serverCommit != null && state.serverCommit != 'unknown') ...[
-            const SizedBox(height: 2),
+            const SizedBox(height: 4),
             Text(
-              'Latest Server Commit: ${state.serverCommit}',
-              style: const TextStyle(color: Colors.grey, fontSize: 10),
+              'Environment: ${EnvironmentConfig.environment.toUpperCase()}',
+              style: const TextStyle(color: Colors.orange, fontSize: 10, fontWeight: FontWeight.bold),
             ),
           ],
-          const SizedBox(height: 4),
-          Text(
-            'Build Date: ${EnvironmentConfig.buildDate}',
-            style: const TextStyle(color: Colors.grey, fontSize: 10),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Environment: ${EnvironmentConfig.environment.toUpperCase()}',
-            style: const TextStyle(color: Colors.grey, fontSize: 10, fontWeight: FontWeight.bold),
           ),
         ],
       ),

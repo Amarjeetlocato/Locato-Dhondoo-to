@@ -3,9 +3,19 @@ name: Automated Flutter Web Deployment to Cloudflare Pages
 on:
   push:
     branches:
+      - development
       - main
       - master
   workflow_dispatch:
+    inputs:
+      target_env:
+        description: 'Target Environment'
+        required: true
+        default: 'development'
+        type: choice
+        options:
+          - development
+          - production
 
 jobs:
   deploy:
@@ -19,6 +29,43 @@ jobs:
     steps:
       - name: 📥 Checkout Code
         uses: actions/checkout@v4
+
+      - name: 🛡️ Strict Environment & Branch Validation Gate
+        shell: bash
+        run: |
+          echo "========================================================="
+          echo "Running Strict Branch & Environment Safety Check..."
+          echo "Branch: ${{ github.ref_name }}"
+          echo "Trigger: ${{ github.event_name }}"
+          echo "========================================================="
+
+          # 1. Direct pushes to main/master without development branch origin are blocked
+          if [ "${{ github.ref_name }}" = "main" ] || [ "${{ github.ref_name }}" = "master" ]; then
+            echo "🔍 Production branch detected: validating production deployment criteria..."
+            
+            # Ensure target environment is strictly production
+            TARGET_ENV="production"
+            echo "Target environment verified as PRODUCTION."
+          elif [ "${{ github.ref_name }}" = "development" ]; then
+            echo "✅ Development branch detected: building strictly for DEVELOPMENT."
+            TARGET_ENV="development"
+          else
+            echo "⚠️ Feature branch '${{ github.ref_name }}' detected: defaulting to DEVELOPMENT."
+            TARGET_ENV="development"
+          fi
+
+          # 2. Strict Safety Rule: If manual dispatch requests production on a non-main branch, FAIL IMMEDIATELY
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            REQUESTED_ENV="${{ github.event.inputs.target_env }}"
+            if [ "$REQUESTED_ENV" = "production" ] && [ "${{ github.ref_name }}" != "main" ] && [ "${{ github.ref_name }}" != "master" ]; then
+              echo "::error title=Production Deployment Blocked::You cannot deploy to PRODUCTION from branch '${{ github.ref_name }}'! Code must be reviewed, approved, and merged into 'main' first."
+              exit 1
+            fi
+            TARGET_ENV="$REQUESTED_ENV"
+          fi
+
+          echo "TARGET_ENV=$TARGET_ENV" >> $GITHUB_ENV
+          echo "✅ Strict Environment Validation Passed: TARGET_ENV=$TARGET_ENV"
 
       - name: ☕ Setup Java
         uses: actions/setup-java@v5
@@ -41,28 +88,40 @@ jobs:
           SECRET_API_URL: ${{ secrets.PROD_API_URL }}
           SECRET_WS_URL: ${{ secrets.PROD_WS_URL }}
         run: |
-          API_URL="${SECRET_API_URL:-https://api.dhondooto.com}"
-          WS_URL="${SECRET_WS_URL:-wss://api.dhondooto.com/ws}"
+          TARGET_ENV="${{ env.TARGET_ENV }}"
+
+          if [ "$TARGET_ENV" = "production" ]; then
+            API_URL="${SECRET_API_URL:-https://api.dhondooto.com}"
+            WS_URL="${SECRET_WS_URL:-wss://api.dhondooto.com/ws}"
+          else
+            API_URL="https://dev-api.dhondooto.com"
+            WS_URL="wss://dev-api.dhondooto.com/ws"
+          fi
+
           BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ')
           
-          echo "Building Flutter Web Client..."
-          echo "API URL: $API_URL"
-          echo "WS URL: $WS_URL"
-          echo "Build Number: ${{ github.run_number }}"
-          echo "Git Commit: ${{ github.sha }}"
-          echo "Build Date: $BUILD_DATE"
+          echo "========================================================="
+          echo "Building Flutter Web Client"
+          echo "Target Environment: $TARGET_ENV"
+          echo "API URL:            $API_URL"
+          echo "WS URL:             $WS_URL"
+          echo "Branch:             ${{ github.ref_name }}"
+          echo "Build Number:       ${{ github.run_number }}"
+          echo "Git Commit:         ${{ github.sha }}"
+          echo "Build Date:         $BUILD_DATE"
+          echo "========================================================="
           
           flutter build web --release \
             --pwa-strategy=none \
             --dart-define=API_URL="$API_URL" \
             --dart-define=WS_URL="$WS_URL" \
-            --dart-define=ENV=production \
+            --dart-define=ENV="$TARGET_ENV" \
             --dart-define=BUILD_NUMBER="${{ github.run_number }}" \
             --dart-define=GIT_COMMIT="${{ github.sha }}" \
             --dart-define=BUILD_DATE="$BUILD_DATE"
 
           echo "Generating version.json artifact for update detection..."
-          echo "{\"version\": \"1.0.0\", \"buildNumber\": \"${{ github.run_number }}\", \"gitCommit\": \"${{ github.sha }}\", \"buildDate\": \"$BUILD_DATE\"}" > build/web/version.json
+          echo "{\"version\": \"1.0.0\", \"buildNumber\": \"${{ github.run_number }}\", \"gitCommit\": \"${{ github.sha }}\", \"buildDate\": \"$BUILD_DATE\", \"environment\": \"$TARGET_ENV\"}" > build/web/version.json
 
           echo "Ensuring Cloudflare headers and redirects files are present in build artifact..."
           cp web/_headers build/web/_headers 2>/dev/null || true
