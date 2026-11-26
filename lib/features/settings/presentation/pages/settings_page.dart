@@ -296,7 +296,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               style: const TextStyle(color: Colors.orange, fontSize: 10, fontWeight: FontWeight.bold),
             ),
           ],
-          ),
         ],
       ),
     );
