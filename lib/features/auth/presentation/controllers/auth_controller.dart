@@ -304,11 +304,6 @@ await storage.deleteToken();
 
 final response = await dio.post(
   '/api/auth/google',
-  options: Options(
-    headers: {
-      'Authorization': 'Bearer $idToken',
-    },
-  ),
   data: {
     'email': firebaseUser.email,
     'fullName': firebaseUser.displayName ?? (firebaseUser.email?.contains('@') == true ? firebaseUser.email!.split('@').first : 'User'),
