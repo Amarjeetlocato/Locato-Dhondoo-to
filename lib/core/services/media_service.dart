@@ -11,6 +11,8 @@ import 'package:path/path.dart' as p;
 import 'package:flutter/material.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:locato/core/config/environment_config.dart';
+import 'package:locato/core/router/app_router.dart';
+import 'package:locato/core/media/services/media_picker_service.dart';
 
 class CloudinaryResponse {
   final String url;
@@ -117,6 +119,24 @@ class MediaService {
         } else {
           if (platformFile.path == null) return null;
           pickedXFile = XFile(platformFile.path!, name: platformFile.name);
+        }
+      } else if (source == ImageSource.camera && !kIsWeb) {
+        final effectiveContext = context ?? rootNavigatorKey.currentContext;
+        if (effectiveContext != null) {
+          final media = isVideo 
+              ? await MediaPickerService.pickVideoFromCamera(effectiveContext)
+              : await MediaPickerService.pickImageFromCamera(effectiveContext);
+          if (media == null) return null;
+          pickedXFile = XFile(media.path, name: media.fileName);
+        } else {
+          pickedXFile = isVideo 
+              ? await _picker.pickVideo(source: source, maxDuration: const Duration(minutes: 1))
+              : await _picker.pickImage(
+                  source: source,
+                  maxWidth: 1280,
+                  maxHeight: 1280,
+                  imageQuality: 75,
+                );
         }
       } else {
         pickedXFile = isVideo 

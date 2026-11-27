@@ -48,6 +48,7 @@ abstract class ShopRepository {
   Future<List<dynamic>> getReviews(String shopId);
 
   // Content Management (Edit/Delete)
+  Future<void> deleteShop(String id);
   Future<void> updateProduct(String id, Map<String, dynamic> productData);
   Future<void> deleteProduct(String id);
   Future<void> updateService(String id, Map<String, dynamic> serviceData);

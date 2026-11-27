@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
@@ -188,6 +189,7 @@ class VerificationDashboardController
   Future<void> uploadAndSubmitVideo({
     required String businessId,
     required String applicationId,
+    BuildContext? context,
   }) async {
     if (state.isUploadingVideo || state.isSubmittingVideo) return;
 
@@ -231,7 +233,8 @@ class VerificationDashboardController
         final uploadedVideo = await mediaService.uploadMedia(
           folder: 'verification_video',
           isVideo: true,
-          source: ImageSource.camera, // Forces Live Camera Recording!
+          source: ImageSource.camera, // Forces Live Camera Recording via CamerAwesome!
+          context: (context != null && context.mounted) ? context : null,
         );
 
         if (uploadedVideo == null || uploadedVideo.url.isEmpty) {

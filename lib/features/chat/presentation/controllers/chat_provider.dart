@@ -469,6 +469,58 @@ Future<Map<String, dynamic>> _fetchIdentity(Ref ref, String id) async {
     }
   } catch (_) {}
 
+  // 1st Priority: Always check User/Customer Profile to get the SENDER'S REAL HUMAN NAME!
+  try {
+    final res = await dio.get('/api/customer-profiles/user/$id');
+    final data = res.data;
+    final p = data is List ? (data.isNotEmpty ? data[0] : null) : (data['data'] ?? data);
+    if (p != null && p is Map) {
+      final username = p['username']?.toString();
+      final fullName = p['fullName']?.toString();
+      final logo = p['logoUrl']?.toString() ?? p['avatarUrl']?.toString() ?? p['imageUrl']?.toString();
+      final banner = p['bannerUrl']?.toString();
+
+      String? displayName = (fullName != null && fullName.isNotEmpty && !fullName.startsWith('USER_'))
+          ? fullName
+          : (username != null && username.isNotEmpty ? username : null);
+
+      if (displayName != null && displayName.trim().isNotEmpty) {
+        return {
+          'id': id,
+          'name': displayName.trim(),
+          'image': logo ?? '',
+          'bannerUrl': banner,
+          'isShop': false,
+        };
+      }
+    }
+  } catch (_) {}
+
+  try {
+    final res = await authDio.get('/api/auth/profile/$id'); 
+    final data = res.data['data'] ?? res.data;
+    if (data != null && data is Map) {
+      final fullName = data['fullName'] ?? data['username'];
+      final username = data['username'] ?? data['email']?.toString().split('@')[0];
+      final phone = data['phoneNumber'] ?? data['mobileNumber'] ?? data['phone'];
+      final address = data['address'];
+      final banner = data['bannerUrl'];
+
+      if (fullName != null && fullName.toString().trim().isNotEmpty) {
+        return {
+          'id': id,
+          'name': fullName.toString().trim(),
+          'image': data['imageUrl'] ?? '',
+          'bannerUrl': banner,
+          'phone': phone,
+          'address': address,
+          'isShop': false,
+        };
+      }
+    }
+  } catch (_) {}
+
+  // 2nd Priority: Check if it's a Shop
   try {
     final res = await dio.get('/api/shops/user/$id');
     final list = res.data is List ? res.data : (res.data['data'] ?? []);
@@ -501,59 +553,6 @@ Future<Map<String, dynamic>> _fetchIdentity(Ref ref, String id) async {
         'latitude': lat,
         'longitude': lon,
         'description': desc,
-      };
-    }
-  } catch (_) {}
-
-  try {
-    final res = await dio.get('/api/customer-profiles/user/$id');
-    final data = res.data;
-    final p = data is List ? (data.isNotEmpty ? data[0] : null) : (data['data'] ?? data);
-    if (p != null && p is Map) {
-      final username = p['username']?.toString();
-      final fullName = p['fullName']?.toString();
-      final logo = p['logoUrl']?.toString() ?? p['avatarUrl']?.toString() ?? p['imageUrl']?.toString();
-      final banner = p['bannerUrl']?.toString();
-
-      String? displayName = (fullName != null && fullName.isNotEmpty && !fullName.startsWith('USER_'))
-          ? fullName
-          : (username != null && username.isNotEmpty ? username : null);
-
-      if (displayName != null) {
-        return {
-          'id': id,
-          'name': displayName,
-          'image': logo ?? '',
-          'bannerUrl': banner,
-          'isShop': false,
-        };
-      }
-    }
-  } catch (_) {}
-
-  try {
-    final res = await authDio.get('/api/auth/profile/$id'); 
-    final data = res.data['data'] ?? res.data;
-    if (data != null && data is Map) {
-      final fullName = data['fullName'] ?? data['username'];
-      final username = data['username'] ?? data['email']?.toString().split('@')[0];
-      final phone = data['phoneNumber'] ?? data['mobileNumber'] ?? data['phone'];
-      final address = data['address'];
-      final banner = data['bannerUrl'];
-      
-      String displayName = fullName ?? username ?? id;
-      if (fullName != null && username != null && fullName.toString().toLowerCase() != username.toString().toLowerCase()) {
-        displayName = "$fullName (@$username)";
-      }
-
-      return {
-        'id': id,
-        'name': displayName,
-        'image': data['imageUrl'] ?? '',
-        'bannerUrl': banner,
-        'phone': phone,
-        'address': address,
-        'isShop': false,
       };
     }
   } catch (_) {}

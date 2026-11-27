@@ -4,7 +4,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:locato/core/media/services/media_picker_service.dart';
 import 'package:locato/core/media/widgets/media_source_bottom_sheet.dart';
 import 'package:locato/core/media/widgets/video_preview_screen.dart';
 import 'package:locato/core/media/models/media_file.dart';
@@ -59,8 +58,8 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
   Future<void> _pickMedia(bool isVideo) async {
     debugPrint('🛠️ [ADD SERVICE] Picking ${isVideo ? 'Video' : 'Thumbnail'}...');
     final media = await (isVideo
-      ? MediaPickerService.pickVideoFromGallery()
-      : MediaSourceBottomSheet.show(context, allowVideo: false));
+      ? MediaSourceBottomSheet.show(context, allowVideo: true, allowImage: false)
+      : MediaSourceBottomSheet.show(context, allowVideo: false, allowImage: true));
 
     if (media == null || !mounted) {
       debugPrint('🛠️ [ADD SERVICE] Picker cancelled');
@@ -163,7 +162,14 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
 
   void _submit() async {
     if (_formKey.currentState!.validate()) {
+      final dashboard = ref.read(shopkeeperDashboardControllerProvider).value;
+      final currentBusinessId = widget.initialData?['businessId'] ??
+          widget.initialData?['shopId'] ??
+          dashboard?['businessId'] ??
+          dashboard?['shopId'];
+
       final data = {
+        if (currentBusinessId != null) 'businessId': currentBusinessId,
         'serviceName': _nameController.text.trim(),
         'price': double.tryParse(_priceController.text.trim()) ?? 0.0,
         'description': _descController.text.trim(),

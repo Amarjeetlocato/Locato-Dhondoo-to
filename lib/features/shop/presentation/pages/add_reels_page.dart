@@ -159,11 +159,20 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
         return;
       }
 
+      final dashboard = ref.read(shopkeeperDashboardControllerProvider).value;
+      final currentBusinessId = widget.initialData?['businessId'] ??
+          widget.initialData?['shopId'] ??
+          dashboard?['businessId'] ??
+          dashboard?['shopId'];
+
       final data = {
+        if (currentBusinessId != null) 'businessId': currentBusinessId,
         'title': _titleController.text.trim(),
         'description': _descController.text.trim(),
         'videoUrl': _videoUrl,
+        'reelVideo': _videoUrl,
         'thumbnailUrl': _thumbnailUrl,
+        'reelThumbnail': _thumbnailUrl,
         'visibility': _visibilityStatus,
       };
 

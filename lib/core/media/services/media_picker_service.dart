@@ -48,6 +48,36 @@ class MediaPickerService {
       ),
     );
 
+    if (capturedMedia != null) {
+      try {
+        final xFile = XFile(capturedMedia!.path);
+        final int size = await xFile.length();
+        MediaValidationService.validate(xFile.path, MediaType.image, size, fileName: xFile.name);
+
+        String finalPath = xFile.path;
+        int finalSize = size;
+
+        if (!kIsWeb) {
+          final compressed = await MediaCompressionService.compressImage(xFile);
+          if (compressed != null) {
+            finalPath = compressed.path;
+            finalSize = await compressed.length();
+          }
+        }
+
+        capturedMedia = MediaFile(
+          path: finalPath,
+          fileName: p.basename(finalPath),
+          extension: p.extension(finalPath),
+          fileSize: finalSize,
+          type: MediaType.image,
+          duration: capturedMedia!.duration,
+        );
+      } catch (e) {
+        debugPrint('MediaPickerService camera image processing error: $e');
+      }
+    }
+
     return capturedMedia;
   }
 
@@ -84,6 +114,16 @@ class MediaPickerService {
         ),
       ),
     );
+
+    if (capturedMedia != null) {
+      try {
+        final xFile = XFile(capturedMedia!.path);
+        final int size = await xFile.length();
+        MediaValidationService.validate(xFile.path, MediaType.video, size, fileName: xFile.name);
+      } catch (e) {
+        debugPrint('MediaPickerService camera video validation error: $e');
+      }
+    }
 
     return capturedMedia;
   }
@@ -177,4 +217,5 @@ class MediaPickerService {
       type: type,
     );
   }
+
 }

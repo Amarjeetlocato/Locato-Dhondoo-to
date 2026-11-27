@@ -120,7 +120,14 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
         return;
       }
 
+      final dashboard = ref.read(shopkeeperDashboardControllerProvider).value;
+      final currentBusinessId = widget.initialData?['businessId'] ??
+          widget.initialData?['shopId'] ??
+          dashboard?['businessId'] ??
+          dashboard?['shopId'];
+
       final data = {
+        if (currentBusinessId != null) 'businessId': currentBusinessId,
         'productName': _nameController.text.trim(),
         'price': double.tryParse(_priceController.text.trim()) ?? 0.0,
         'description': _descController.text.trim(),

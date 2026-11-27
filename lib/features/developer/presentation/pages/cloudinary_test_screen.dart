@@ -86,6 +86,11 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
   }
 
   Future<void> _pickNative(bool isVideo) async {
+    if (!kIsWeb) {
+      await _capture(isVideo ? CameraMode.video : CameraMode.photo);
+      return;
+    }
+
     final XFile? file = isVideo 
         ? await _picker.pickVideo(source: ImageSource.camera, maxDuration: const Duration(minutes: 1))
         : await _picker.pickImage(source: ImageSource.camera, maxWidth: 1280, maxHeight: 1280, imageQuality: 75);

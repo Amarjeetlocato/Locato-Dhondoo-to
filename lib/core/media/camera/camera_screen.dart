@@ -57,69 +57,91 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     final service = ref.read(cameraServiceProvider);
     
     return Scaffold(
-      body: CameraAwesomeBuilder.awesome(
-        saveConfig: widget.initialMode == CameraMode.photo 
-            ? SaveConfig.photo(
-                pathBuilder: (sensors) async {
-                  final extDir = await getTemporaryDirectory();
-                  final testPath = p.join(extDir.path, 'test');
-                  await Directory(testPath).create(recursive: true);
-                  final String filePath = p.join(testPath, '${DateTime.now().millisecondsSinceEpoch}.jpg');
-                  return SingleCaptureRequest(filePath, sensors.first);
+      body: Stack(
+        children: [
+          CameraAwesomeBuilder.awesome(
+            saveConfig: widget.initialMode == CameraMode.photo 
+                ? SaveConfig.photo(
+                    pathBuilder: (sensors) async {
+                      final extDir = await getTemporaryDirectory();
+                      final testPath = p.join(extDir.path, 'test');
+                      await Directory(testPath).create(recursive: true);
+                      final String filePath = p.join(testPath, '${DateTime.now().millisecondsSinceEpoch}.jpg');
+                      return SingleCaptureRequest(filePath, sensors.first);
+                    },
+                  ) 
+                : SaveConfig.video(
+                    pathBuilder: (sensors) async {
+                      final extDir = await getTemporaryDirectory();
+                      final testPath = p.join(extDir.path, 'test');
+                      await Directory(testPath).create(recursive: true);
+                      final String filePath = p.join(testPath, '${DateTime.now().millisecondsSinceEpoch}.mp4');
+                      return SingleCaptureRequest(filePath, sensors.first);
+                    },
+                  ),
+            onMediaTap: (mediaCapture) {
+              if (_handled) return;
+              mediaCapture.captureRequest.when(
+                single: (request) async {
+                  final file = request.file;
+                  if (file != null && !_handled) {
+                    _handled = true;
+                    final result = await service.processCapturedMedia(
+                      file.path,
+                      widget.initialMode == CameraMode.photo ? MediaType.image : MediaType.video,
+                    );
+                    widget.onMediaCaptured(result);
+                  }
                 },
-              ) 
-            : SaveConfig.video(
-                pathBuilder: (sensors) async {
-                  final extDir = await getTemporaryDirectory();
-                  final testPath = p.join(extDir.path, 'test');
-                  await Directory(testPath).create(recursive: true);
-                  final String filePath = p.join(testPath, '${DateTime.now().millisecondsSinceEpoch}.mp4');
-                  return SingleCaptureRequest(filePath, sensors.first);
-                },
-              ),
-        onMediaTap: (mediaCapture) {
-          if (_handled) return;
-          mediaCapture.captureRequest.when(
-            single: (request) async {
-              final file = request.file;
-              if (file != null && !_handled) {
-                _handled = true;
-                final result = await service.processCapturedMedia(
-                  file.path,
-                  widget.initialMode == CameraMode.photo ? MediaType.image : MediaType.video,
+                multiple: (_) {},
+              );
+            },
+            onMediaCaptureEvent: (mediaCapture) {
+              if (_handled) return;
+              if (mediaCapture.status == MediaCaptureStatus.capturing) return;
+              if (mediaCapture.status == MediaCaptureStatus.success) {
+                mediaCapture.captureRequest.when(
+                  single: (request) async {
+                    final file = request.file;
+                    if (file != null && !_handled) {
+                      _handled = true;
+                      final result = await service.processCapturedMedia(
+                        file.path,
+                        widget.initialMode == CameraMode.photo ? MediaType.image : MediaType.video,
+                      );
+                      widget.onMediaCaptured(result);
+                    }
+                  },
+                  multiple: (_) {},
                 );
-                widget.onMediaCaptured(result);
               }
             },
-            multiple: (_) {},
-          );
-        },
-        onMediaCaptureEvent: (mediaCapture) {
-          if (_handled) return;
-          if (mediaCapture.status == MediaCaptureStatus.capturing) return;
-          if (mediaCapture.status == MediaCaptureStatus.success) {
-            mediaCapture.captureRequest.when(
-              single: (request) async {
-                final file = request.file;
-                if (file != null && !_handled) {
-                  _handled = true;
-                  final result = await service.processCapturedMedia(
-                    file.path,
-                    widget.initialMode == CameraMode.photo ? MediaType.image : MediaType.video,
-                  );
-                  widget.onMediaCaptured(result);
-                }
-              },
-              multiple: (_) {},
-            );
-          }
-        },
-        sensorConfig: SensorConfig.single(
-          sensor: Sensor.position(SensorPosition.back),
-          flashMode: FlashMode.none,
-          aspectRatio: widget.aspectRatio ?? (widget.initialMode == CameraMode.video ? CameraAspectRatios.ratio_16_9 : CameraAspectRatios.ratio_4_3),
-        ),
-        previewFit: CameraPreviewFit.fitWidth,
+            sensorConfig: SensorConfig.single(
+              sensor: Sensor.position(SensorPosition.back),
+              flashMode: FlashMode.none,
+              aspectRatio: widget.aspectRatio ?? (widget.initialMode == CameraMode.video ? CameraAspectRatios.ratio_16_9 : CameraAspectRatios.ratio_4_3),
+            ),
+            previewFit: CameraPreviewFit.fitWidth,
+          ),
+          Positioned(
+            top: MediaQuery.of(context).padding.top + 8,
+            left: 12,
+            child: SafeArea(
+              child: IconButton(
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.black54,
+                  foregroundColor: Colors.white,
+                ),
+                icon: const Icon(Icons.close_rounded, size: 28),
+                onPressed: () {
+                  if (Navigator.of(context).canPop()) {
+                    Navigator.of(context).pop();
+                  }
+                },
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

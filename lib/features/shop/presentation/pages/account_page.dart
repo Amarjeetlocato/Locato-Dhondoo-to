@@ -3,10 +3,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/router/route_names.dart';
-import '../../../auth/presentation/controllers/auth_controller.dart';
-import '../../../auth/domain/entities/user.dart';
-import '../controllers/shop_provider.dart';
+import 'package:locato/core/router/route_names.dart';
+import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:locato/features/auth/domain/entities/user.dart';
+import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/shop/presentation/widgets/business_header.dart';
 import 'package:locato/features/shop/presentation/widgets/profile_widgets.dart';
@@ -257,14 +257,7 @@ class _AccountPageState extends ConsumerState<AccountPage> {
       return s;
     }
 
-    final hasRealShop = dashboard['shopId'] != null &&
-        dashboard['shopName'] != null &&
-        dashboard['shopName'].toString().trim().isNotEmpty &&
-        dashboard['shopName'].toString().trim().toLowerCase() != 'my business' &&
-        !dashboard['shopName'].toString().contains('@');
-
     final hasShop = dashboard['shopId'] != null;
-    final shopName = clean(dashboard['shopName']) ?? (hasShop ? l10n.shops : '');
 
     final userFullNameCandidate = (customerProfile?.fullName != null && customerProfile!.fullName!.trim().isNotEmpty && !customerProfile.fullName!.contains('@'))
         ? customerProfile.fullName!.trim()
@@ -276,7 +269,8 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                     ? user.email.split('@').first
                     : l10n.profile;
 
-    final topName = hasRealShop ? shopName : userFullNameCandidate;
+    // Hamesha user ka personal full name dikhana hai logo ke right side mein
+    final topName = userFullNameCandidate;
 
     final phone = clean(dashboard['mobileNumber']) ?? clean(dashboard['phone']) ?? '';
     final address = clean(dashboard['address']) ?? '';

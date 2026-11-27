@@ -641,6 +641,7 @@ class _VerificationDashboardPageState
                                         controller.uploadAndSubmitVideo(
                                           businessId: widget.businessId,
                                           applicationId: appId,
+                                          context: context,
                                         );
                                       },
                                 icon: const Icon(Icons.videocam),

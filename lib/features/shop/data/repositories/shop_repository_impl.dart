@@ -827,6 +827,16 @@ class ShopRepositoryImpl implements ShopRepository {
     return list.map((e) => _cast(e as Map)).toList();
   }
 
+  @override
+  Future<void> deleteShop(String id) async {
+    try {
+      await _dio.delete('/api/businesses/$id');
+    } catch (_) {
+      await _dio.delete('/api/shops/$id');
+    }
+    clearCache();
+  }
+
   @override Future<void> updateProduct(String id, Map<String, dynamic> d) async => await _dio.put('/api/products/$id', data: d);
   @override Future<void> deleteProduct(String id) async => await _dio.delete('/api/products/$id');
   @override Future<void> updateService(String id, Map<String, dynamic> d) async => await _dio.put('/api/services/$id', data: d);
