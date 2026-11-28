@@ -59,10 +59,25 @@ class EnvironmentConfig {
     return rawWebUrl;
   }
 
-  static const String razorpayKeyId = String.fromEnvironment(
+  // --- Dynamic Razorpay Key Configuration (Dev Test vs Prod Live Auto-Switch) ---
+  static const String _rawRazorpayKeyId = String.fromEnvironment(
     'RAZORPAY_KEY_ID',
     defaultValue: '',
   );
+
+  // Default Test key for Development & Staging
+  static const String _devRazorpayKeyId = 'rzp_test_TlnLTA0p0h2nqq';
+
+  static String get razorpayKeyId {
+    if (_rawRazorpayKeyId.isNotEmpty) {
+      return _rawRazorpayKeyId;
+    }
+    // Agar development ya staging environment ho to automatically test key use kare
+    if (isDevelopment || isStaging) {
+      return _devRazorpayKeyId;
+    }
+    return '';
+  }
 
   // --- Media & Cloudflare R2 Storage Config ---
   static String get mediaApiUrl {
