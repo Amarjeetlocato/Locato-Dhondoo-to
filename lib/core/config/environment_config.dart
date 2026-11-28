@@ -66,7 +66,7 @@ class EnvironmentConfig {
   );
 
   // Default Test key for Development & Staging
-  static const String _devRazorpayKeyId = 'rzp_test_TlnLTA0p0h2nqq';
+  static const String _devRazorpayKeyId = 'rzp_test_U4RYKm3Ca8RLrZ';
 
   static String get razorpayKeyId {
     if (_rawRazorpayKeyId.isNotEmpty) {
