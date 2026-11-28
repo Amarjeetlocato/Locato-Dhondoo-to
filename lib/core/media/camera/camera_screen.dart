@@ -5,11 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/media/enums/media_type.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
-import 'package:locato/core/l10n/l10n_extension.dart';
-import 'camera_controller.dart';
-import 'camera_service.dart';
-import 'camera_result.dart';
+import 'package:locato/core/media/camera/camera_controller.dart';
+import 'package:locato/core/media/camera/camera_service.dart';
+import 'package:locato/core/media/camera/camera_result.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:locato/core/media/camera/web_camera_screen.dart';
 
 class CameraScreen extends ConsumerStatefulWidget {
   final CameraMode initialMode;
@@ -47,10 +47,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
   @override
   Widget build(BuildContext context) {
     if (kIsWeb) {
-      return Scaffold(
-        body: Center(
-          child: Text(context.l10n.cameraNotSupportedOnWeb),
-        ),
+      return WebCameraScreen(
+        initialMode: widget.initialMode,
+        onMediaCaptured: widget.onMediaCaptured,
       );
     }
 

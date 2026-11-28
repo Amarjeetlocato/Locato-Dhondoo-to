@@ -130,13 +130,6 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
   }
 
   Future<void> _capture(CameraMode mode) async {
-    if (kIsWeb) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.cameraNotSupportedOnWeb))
-      );
-      return;
-    }
-
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => CameraScreen(
@@ -148,7 +141,11 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
             });
             if (result.type == MediaType.video) {
               _videoController?.dispose();
-              _videoController = VideoPlayerController.file(File(result.path));
+              if (kIsWeb) {
+                _videoController = VideoPlayerController.networkUrl(Uri.parse(result.path));
+              } else {
+                _videoController = VideoPlayerController.file(File(result.path));
+              }
               await _videoController!.initialize();
               setState(() {});
             }
