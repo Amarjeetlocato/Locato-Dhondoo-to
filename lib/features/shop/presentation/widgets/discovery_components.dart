@@ -42,6 +42,7 @@ abstract class BaseDiscoveryCard extends ConsumerWidget {
     VoidCallback? onEdit,
     VoidCallback? onDelete,
     VoidCallback? onToggleVisibility,
+    VoidCallback? onUpdateStock,
     Widget? cartQuantityWidget,
   }) {
     final theme = Theme.of(context);
@@ -82,6 +83,7 @@ abstract class BaseDiscoveryCard extends ConsumerWidget {
                     onEdit: onEdit,
                     onDelete: onDelete,
                     onToggleVisibility: onToggleVisibility,
+                    onUpdateStock: onUpdateStock,
                     onAddToCart: onAddToCart,
                     onShare: () => ModularLogic.share(
                       context: context,
@@ -336,7 +338,7 @@ class DiscoveryShopCard extends ConsumerWidget {
 class DiscoveryProductCard extends BaseDiscoveryCard {
   final dynamic product;
   final bool isOwner;
-  final VoidCallback? onEdit, onDelete, onToggleVisibility;
+  final VoidCallback? onEdit, onDelete, onToggleVisibility, onUpdateStock;
   
   const DiscoveryProductCard({
     super.key, 
@@ -345,6 +347,7 @@ class DiscoveryProductCard extends BaseDiscoveryCard {
     this.onEdit,
     this.onDelete,
     this.onToggleVisibility,
+    this.onUpdateStock,
   });
 
   @override
@@ -460,6 +463,7 @@ class DiscoveryProductCard extends BaseDiscoveryCard {
       onEdit: onEdit,
       onDelete: onDelete,
       onToggleVisibility: onToggleVisibility,
+      onUpdateStock: onUpdateStock,
       cartQuantityWidget: cartPill,
       onAddToCart: () => ModularLogic.addToCart(
         context: context,
@@ -890,7 +894,7 @@ class DiscoverySidebarCard extends StatelessWidget {
 class DiscoveryActionMenu extends ConsumerWidget {
   final Color? color;
   final double size;
-  final VoidCallback? onAddToCart, onDirections, onShare, onChat, onReport, onEdit, onDelete, onToggleVisibility;
+  final VoidCallback? onAddToCart, onDirections, onShare, onChat, onReport, onEdit, onDelete, onToggleVisibility, onUpdateStock;
   final bool isOwner;
   final String? visibility;
   final String? shopId;
@@ -911,6 +915,7 @@ class DiscoveryActionMenu extends ConsumerWidget {
     this.onEdit,
     this.onDelete,
     this.onToggleVisibility,
+    this.onUpdateStock,
     this.isOwner = false,
     this.visibility,
     this.shopId,
@@ -941,7 +946,12 @@ class DiscoveryActionMenu extends ConsumerWidget {
     
     final List<String> options = [];
     if (isOwner) {
-      options.addAll(['EDIT', visibility == 'PRIVATE' ? 'MAKE_PUBLIC' : 'MAKE_PRIVATE', 'DELETE']);
+      options.addAll([
+        'EDIT',
+        if (onUpdateStock != null) 'UPDATE_STOCK',
+        visibility == 'PRIVATE' ? 'MAKE_PUBLIC' : 'MAKE_PRIVATE',
+        'DELETE',
+      ]);
     } else {
       options.addAll(['DIRECTION', 'SHOPS', 'SHARE', 'CHAT', 'RATINGS', 'REPORT']);
     }
@@ -961,6 +971,9 @@ class DiscoveryActionMenu extends ConsumerWidget {
         switch (value.toUpperCase()) {
           case 'EDIT':
             onEdit?.call();
+            break;
+          case 'UPDATE_STOCK':
+            onUpdateStock?.call();
             break;
           case 'DELETE':
             onDelete?.call();
@@ -1055,6 +1068,7 @@ class DiscoveryActionMenu extends ConsumerWidget {
     final l10n = context.l10n;
     switch (value.toUpperCase()) {
       case 'EDIT': return l10n.update;
+      case 'UPDATE_STOCK': return l10n.stockStatus;
       case 'DELETE': return l10n.delete;
       case 'MAKE_PRIVATE': return l10n.private;
       case 'MAKE_PUBLIC': return l10n.public;
@@ -1073,6 +1087,8 @@ class DiscoveryActionMenu extends ConsumerWidget {
     switch (c.toUpperCase()) {
       case 'EDIT':
         return Icons.edit_outlined;
+      case 'UPDATE_STOCK':
+        return Icons.inventory_2_outlined;
       case 'DELETE':
         return Icons.delete_outline;
       case 'MAKE_PRIVATE':

@@ -253,7 +253,7 @@ Future<bool> _tryRefreshToken(dynamic ref) async {
 
 Future<void> _handleRefreshFailure(dynamic ref) async {
   try {
-    final storage = ref.read(storageServiceProvider);
+    final StorageService storage = ref.read(storageServiceProvider);
     await storage.deleteToken();
     await storage.deleteRefreshToken();
     await storage.setUserId('');

@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/router/route_names.dart';
 import 'package:locato/core/theme/app_theme.dart';
-import 'package:locato/features/billing/presentation/pages/subscription_plans_page.dart';
 import 'package:locato/features/business_verification/presentation/controllers/verification_controller.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/shop/presentation/pages/manage_payment_methods_page.dart';
@@ -538,7 +537,6 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
             data['customerBanner'],
             data['banner_url'],
             data['shopBanner'],
-            customerProfile?.bannerUrl,
             cachedShop?['bannerUrl'],
           ]);
           final slug = (data['slug'] ?? data['shopId'] ?? data['businessId'] ?? '').toString();
@@ -598,38 +596,43 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                     padding: const EdgeInsets.all(12),
                     child: Row(
                       children: [
-                        // Verification Status Badge (Clickable)
+                        // Verification Status Badge (Locked in Beta)
                         Expanded(
                           child: InkWell(
-                            onTap: () => _navigateToVerification(context, businessId, businessName, data),
+                            onTap: () {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Business Verification is currently in Beta version 🔒🚀'),
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                            },
                             borderRadius: BorderRadius.circular(10),
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                               decoration: BoxDecoration(
-                                color: isVerified
-                                    ? AppTheme.successColor.withValues(alpha: 0.1)
-                                    : AppTheme.warningColor.withValues(alpha: 0.1),
+                                color: Colors.grey.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: isVerified ? AppTheme.successColor : AppTheme.warningColor,
+                                  color: Colors.grey.shade400,
                                 ),
                               ),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(
-                                    isVerified ? Icons.verified : Icons.warning_amber_rounded,
+                                    Icons.lock_outline,
                                     size: 16,
-                                    color: isVerified ? AppTheme.successColor : AppTheme.warningColor,
+                                    color: Colors.grey.shade700,
                                   ),
                                   const SizedBox(width: 6),
                                   Flexible(
                                     child: Text(
-                                      isVerified ? 'VERIFIED' : 'UNVERIFIED',
+                                      isVerified ? 'VERIFIED (BETA)' : 'UNVERIFIED (BETA)',
                                       style: TextStyle(
-                                        fontSize: 12,
+                                        fontSize: 11,
                                         fontWeight: FontWeight.bold,
-                                        color: isVerified ? AppTheme.successColor : AppTheme.warningColor,
+                                        color: Colors.grey.shade700,
                                       ),
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -640,67 +643,43 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                           ),
                         ),
                         const SizedBox(width: 12),
-                        // Subscription Status Badge (Clickable)
+                        // Subscription Status Badge (Locked in Beta)
                         Expanded(
                           child: InkWell(
                             onTap: () {
-                              if (!isVerified) {
-                                final verifStatus = (data['verificationStatus'] ?? '').toString().toUpperCase();
-                                final isPaymentCompleted = verifStatus.isNotEmpty &&
-                                    verifStatus != 'NOT_STARTED' &&
-                                    verifStatus != 'VERIFICATION_STARTED' &&
-                                    verifStatus != 'PAYMENT_INITIATED';
-
-                                if (!isPaymentCompleted) {
-                                  context.pushNamed(
-                                    AppRoutes.verifyBusiness,
-                                    extra: {
-                                      'businessId': businessId,
-                                      'businessName': businessName,
-                                      'dashboard': data,
-                                    },
-                                  );
-                                } else {
-                                  context.pushNamed(
-                                    AppRoutes.verificationDashboard,
-                                    extra: {
-                                      'businessId': businessId,
-                                      'businessName': businessName,
-                                    },
-                                  );
-                                }
-                              } else {
-                                SubscriptionPlansModal.show(context, dashboard: data);
-                              }
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Subscription plans are currently in Beta version 🔒🚀'),
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
                             },
                             borderRadius: BorderRadius.circular(10),
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                               decoration: BoxDecoration(
-                                color: subscriptionActive
-                                    ? AppTheme.primaryColor.withValues(alpha: 0.1)
-                                    : AppTheme.errorColor.withValues(alpha: 0.1),
+                                color: Colors.grey.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: subscriptionActive ? AppTheme.primaryColor : AppTheme.errorColor,
+                                  color: Colors.grey.shade400,
                                 ),
                               ),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(
-                                    subscriptionActive ? Icons.stars : Icons.money_off,
+                                    Icons.lock_outline,
                                     size: 16,
-                                    color: subscriptionActive ? AppTheme.primaryColor : AppTheme.errorColor,
+                                    color: Colors.grey.shade700,
                                   ),
                                   const SizedBox(width: 6),
                                   Flexible(
                                     child: Text(
-                                      subscriptionActive ? 'SUBSCRIPTION ACTIVE' : 'NO SUBSCRIPTION',
+                                      subscriptionActive ? 'SUBSCRIPTION (BETA)' : 'SUBSCRIPTION (BETA)',
                                       style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.bold,
-                                        color: subscriptionActive ? AppTheme.primaryColor : AppTheme.errorColor,
+                                        color: Colors.grey.shade700,
                                       ),
                                       overflow: TextOverflow.ellipsis,
                                     ),

@@ -5,6 +5,10 @@ class BusinessVerification {
   final String verificationStatus;
   final String? verificationVideoUrl;
   final String? verificationVideoPublicId;
+  final double? recordingLatitude;
+  final double? recordingLongitude;
+  final bool? locationVerified;
+  final double? distanceMeters;
   final String? reviewerComment;
   final String? reviewedBy;
   final String? startedAt;
@@ -23,6 +27,10 @@ class BusinessVerification {
     required this.verificationStatus,
     this.verificationVideoUrl,
     this.verificationVideoPublicId,
+    this.recordingLatitude,
+    this.recordingLongitude,
+    this.locationVerified,
+    this.distanceMeters,
     this.reviewerComment,
     this.reviewedBy,
     this.startedAt,
@@ -65,6 +73,10 @@ class BusinessVerification {
       verificationStatus: (json['verificationStatus'] ?? json['status'] ?? 'VERIFICATION_STARTED').toString(),
       verificationVideoUrl: json['verificationVideoUrl']?.toString(),
       verificationVideoPublicId: json['verificationVideoPublicId']?.toString(),
+      recordingLatitude: (json['recordingLatitude'] as num?)?.toDouble(),
+      recordingLongitude: (json['recordingLongitude'] as num?)?.toDouble(),
+      locationVerified: json['locationVerified'] as bool?,
+      distanceMeters: (json['distanceMeters'] as num?)?.toDouble(),
       reviewerComment: json['reviewerComment']?.toString() ?? json['rejectionReason']?.toString(),
       reviewedBy: json['reviewedBy']?.toString(),
       startedAt: json['startedAt']?.toString(),
@@ -86,6 +98,10 @@ class BusinessVerification {
       'verificationStatus': verificationStatus,
       if (verificationVideoUrl != null) 'verificationVideoUrl': verificationVideoUrl,
       if (verificationVideoPublicId != null) 'verificationVideoPublicId': verificationVideoPublicId,
+      if (recordingLatitude != null) 'recordingLatitude': recordingLatitude,
+      if (recordingLongitude != null) 'recordingLongitude': recordingLongitude,
+      if (locationVerified != null) 'locationVerified': locationVerified,
+      if (distanceMeters != null) 'distanceMeters': distanceMeters,
       if (reviewerComment != null) 'reviewerComment': reviewerComment,
       if (reviewedBy != null) 'reviewedBy': reviewedBy,
       if (startedAt != null) 'startedAt': startedAt,

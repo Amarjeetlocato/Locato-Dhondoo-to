@@ -348,14 +348,22 @@ class CustomerProfileController extends AsyncNotifier<CustomerProfile?> {
     final updatedProfile = profile.copyWith(
       email: email,
       logoUrl: logoUrl,
-      bannerUrl: bannerUrl,
     );
 
     try {
-      final result = await ref.read(shopRepositoryProvider).updateCustomerProfile(
-        profile.customerId!,
-        updatedProfile,
-      );
+      CustomerProfile? result = profile;
+      if (email != null || logoUrl != null) {
+        result = await ref.read(shopRepositoryProvider).updateCustomerProfile(
+          profile.customerId!,
+          updatedProfile,
+        );
+      }
+
+      final dashboard = ref.read(shopkeeperDashboardControllerProvider).value;
+      final bId = (dashboard?['businessId'] ?? dashboard?['shopId'])?.toString();
+      if (bannerUrl != null && bId != null && bId.isNotEmpty) {
+        await ref.read(shopRepositoryProvider).patchShop(bId, {'bannerUrl': bannerUrl});
+      }
 
       if (result != null) {
         debugPrint('👤 [PROFILE CTRL] Update successful: ${result.logoUrl}');
@@ -365,15 +373,13 @@ class CustomerProfileController extends AsyncNotifier<CustomerProfile?> {
         if (user?.userId != null) {
           ref.invalidate(resolvedShopProfileProvider(user!.userId!));
         }
-        final dashboard = ref.read(shopkeeperDashboardControllerProvider).value;
-        final bId = (dashboard?['businessId'] ?? dashboard?['shopId'])?.toString();
         if (bId != null && bId.isNotEmpty) {
           ShopRepositoryImpl.invalidateShopCache(bId);
           ref.invalidate(resolvedShopProfileProvider(bId));
           ref.invalidate(shopDetailControllerProvider(bId));
         }
         if (email != null) {
-           ref.invalidate(authControllerProvider);
+          ref.invalidate(authControllerProvider);
         }
       } else {
         debugPrint('👤 [PROFILE CTRL] Repository returned null result');
@@ -611,7 +617,7 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
     });
   }
 
-  Future<void> deleteItem(String id, String type) async {
+  Future<void> deleteItem(String id, String type, {String? shopId}) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       if (type == 'PRODUCT') {
@@ -625,10 +631,13 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
         ref.invalidate(nearbyReelsControllerProvider);
       }
       ref.invalidate(shopkeeperDashboardControllerProvider);
+      if (shopId != null && shopId.isNotEmpty) {
+        ref.invalidate(shopDetailControllerProvider(shopId));
+      }
     });
   }
 
-  Future<void> updateItemStatus(String id, String type, String status) async {
+  Future<void> updateItemStatus(String id, String type, String status, {String? shopId}) async {
     state = await AsyncValue.guard(() async {
       if (type == 'PRODUCT') {
         await ref.read(shopRepositoryProvider).updateProduct(id, {'visibility': status});
@@ -641,6 +650,24 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
         ref.invalidate(nearbyReelsControllerProvider);
       }
       ref.invalidate(shopkeeperDashboardControllerProvider);
+      if (shopId != null && shopId.isNotEmpty) {
+        ref.invalidate(shopDetailControllerProvider(shopId));
+      }
+    });
+  }
+
+  Future<void> updateProductStock(String id, String stockStatus, {int? quantity, String? shopId}) async {
+    state = await AsyncValue.guard(() async {
+      await ref.read(shopRepositoryProvider).updateProduct(id, {
+        'stock': stockStatus,
+        'stockStatus': stockStatus,
+        if (quantity != null) 'quantity': quantity,
+      });
+      ref.invalidate(nearbyProductsControllerProvider);
+      ref.invalidate(shopkeeperDashboardControllerProvider);
+      if (shopId != null && shopId.isNotEmpty) {
+        ref.invalidate(shopDetailControllerProvider(shopId));
+      }
     });
   }
 

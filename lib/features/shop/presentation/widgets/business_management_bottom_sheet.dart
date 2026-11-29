@@ -456,22 +456,37 @@ class _BusinessManagementBottomSheetState
             ),
             const SizedBox(height: 12),
 
-            // 2. VERIFY YOUR BUSINESS
+            // 2. VERIFY YOUR BUSINESS (Locked in Beta)
             _buildOptionCard(
               context: context,
               icon: Icons.verified_outlined,
-              label: 'verify your business',
-              isLoading: _isSubmittingVerification,
-              onTap: _openVerificationDashboard,
+              label: 'verify your business (beta)',
+              isLocked: true,
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Business Verification is currently in Beta version 🔒🚀'),
+                    duration: Duration(seconds: 2),
+                  ),
+                );
+              },
             ),
             const SizedBox(height: 12),
 
-            // 3. VIEW SUBSCRIPTION
+            // 3. VIEW SUBSCRIPTION (Locked in Beta)
             _buildOptionCard(
               context: context,
               icon: Icons.card_membership_outlined,
-              label: 'view subscription',
-              onTap: _showSubscriptionDialog,
+              label: 'view subscription (beta)',
+              isLocked: true,
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Subscription plans are currently in Beta version 🔒🚀'),
+                    duration: Duration(seconds: 2),
+                  ),
+                );
+              },
             ),
             const SizedBox(height: 12),
 
@@ -542,6 +557,7 @@ class _BusinessManagementBottomSheetState
     required String label,
     required VoidCallback onTap,
     bool isLoading = false,
+    bool isLocked = false,
   }) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
@@ -549,8 +565,10 @@ class _BusinessManagementBottomSheetState
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.black, width: 2),
-        color: isDark ? Colors.grey[900] : Colors.grey[50],
+        border: Border.all(color: isLocked ? Colors.grey : Colors.black, width: 2),
+        color: isLocked
+            ? (isDark ? Colors.grey[850] : Colors.grey[200])
+            : (isDark ? Colors.grey[900] : Colors.grey[50]),
       ),
       child: InkWell(
         onTap: isLoading ? null : onTap,
@@ -559,7 +577,7 @@ class _BusinessManagementBottomSheetState
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
-              Icon(icon, size: 22),
+              Icon(icon, size: 22, color: isLocked ? Colors.grey : null),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -567,7 +585,7 @@ class _BusinessManagementBottomSheetState
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
-                    color: theme.colorScheme.onSurface,
+                    color: isLocked ? Colors.grey[600] : theme.colorScheme.onSurface,
                   ),
                 ),
               ),
@@ -577,6 +595,8 @@ class _BusinessManagementBottomSheetState
                   height: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
+              else if (isLocked)
+                const Icon(Icons.lock_outline, size: 18, color: Colors.grey)
               else
                 const Icon(Icons.arrow_forward_ios, size: 14),
             ],

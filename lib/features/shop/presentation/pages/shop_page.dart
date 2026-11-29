@@ -55,7 +55,7 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
     }
   }
 
-  void _onDelete(String type, String id, [Map<String, dynamic>? item]) {
+  void _onDelete(String type, String id, [Map<String, dynamic>? item, String? shopId]) {
     final l10n = AppLocalizations.of(context)!;
     final translatedType = ModelTypeTranslator.translate(context, type);
     showDialog(
@@ -68,7 +68,7 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
           TextButton(
             onPressed: () {
               // Delete item from backend database
-              ref.read(shopManagementControllerProvider.notifier).deleteItem(id, type);
+              ref.read(shopManagementControllerProvider.notifier).deleteItem(id, type, shopId: shopId);
               
               // Clean media from Cloudflare R2 immediately
               if (item != null) {
@@ -108,16 +108,96 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
     );
   }
 
-  void _onToggleVisibility(String type, String id, String currentVisibility) {
+  void _onToggleVisibility(String type, String id, String currentVisibility, {String? shopId}) {
     final newVisibility = currentVisibility == 'PRIVATE' ? 'PUBLIC' : 'PRIVATE';
-    ref.read(shopManagementControllerProvider.notifier).updateItemStatus(id, type, newVisibility);
+    ref.read(shopManagementControllerProvider.notifier).updateItemStatus(id, type, newVisibility, shopId: shopId);
+  }
+
+  void _onUpdateStock(String id, Map<String, dynamic> item, {String? shopId}) {
+    final l10n = AppLocalizations.of(context)!;
+    String selectedStock = (item['stockStatus'] ?? item['stock'] ?? 'AVAILABLE').toString().toUpperCase();
+    if (!['AVAILABLE', 'LOW_STOCK', 'OUT_OF_STOCK'].contains(selectedStock)) {
+      selectedStock = 'AVAILABLE';
+    }
+    final qtyController = TextEditingController(
+      text: item['quantity'] != null ? item['quantity'].toString() : '',
+    );
+
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setStateDialog) => AlertDialog(
+          title: Text(l10n.stockStatus),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              RadioGroup<String>(
+                groupValue: selectedStock,
+                onChanged: (val) {
+                  if (val != null) setStateDialog(() => selectedStock = val);
+                },
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    RadioListTile<String>(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(l10n.available),
+                      value: 'AVAILABLE',
+                    ),
+                    RadioListTile<String>(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(l10n.lowStock),
+                      value: 'LOW_STOCK',
+                    ),
+                    RadioListTile<String>(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(l10n.outOfStock),
+                      value: 'OUT_OF_STOCK',
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: qtyController,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: l10n.quantity,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  isDense: true,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
+            ElevatedButton(
+              onPressed: () {
+                final qty = int.tryParse(qtyController.text.trim());
+                ref.read(shopManagementControllerProvider.notifier).updateProductStock(
+                  id,
+                  selectedStock,
+                  quantity: qty,
+                  shopId: shopId,
+                );
+                Navigator.pop(ctx);
+              },
+              child: Text(l10n.update),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final isOwner = widget.shopId == null;
+    final myDashboard = ref.watch(shopkeeperDashboardControllerProvider).value;
+    final myShopId = (myDashboard?['shopId'] ?? myDashboard?['businessId'])?.toString();
+    final isOwner = widget.shopId == null || (myShopId != null && myShopId.isNotEmpty && myShopId == widget.shopId);
     final shopAsync = isOwner ? ref.watch(shopkeeperDashboardControllerProvider) : ref.watch(shopDetailControllerProvider(widget.shopId!));
     final userAsync = isOwner ? ref.watch(authControllerProvider) : const AsyncValue.data(null);
 
@@ -195,7 +275,6 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
             data['customerBanner'],
             data['banner_url'],
             data['shopBanner'],
-            customerProfile?.bannerUrl,
             cachedShop?['bannerUrl'],
           ]);
 
@@ -268,7 +347,12 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
                 ],
                 body: TabBarView(
                   controller: _tabController,
-                  children: [_buildShortsTab(data), _buildProductsTab(data), _buildServicesTab(data), _buildReviewsTab(data)],
+                  children: [
+                    _buildShortsTab(data, isOwner),
+                    _buildProductsTab(data, isOwner),
+                    _buildServicesTab(data, isOwner),
+                    _buildReviewsTab(data),
+                  ],
                 ),
               ),
             ),
@@ -553,22 +637,13 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
     );
   }
 
-  Widget _buildShortsTab(Map<String, dynamic> data) {
+  Widget _buildShortsTab(Map<String, dynamic> data, bool isOwner) {
     final l10n = AppLocalizations.of(context)!;
-    final isOwner = widget.shopId == null;
     final shorts = data['shorts'] as List? ?? [];
+    final currentShopId = (widget.shopId ?? data['shopId'] ?? data['businessId'])?.toString();
 
     if (shorts.isEmpty && !isOwner) {
       return Center(child: Text(l10n.noDataFound));
-    }
-
-    if (shorts.isEmpty && isOwner) {
-      return Center(child: GrowthHookWidget(
-        text: l10n.promoteWithReels, 
-        buttonLabel: l10n.addReel, 
-        youtubeUrl: 'https://youtube.com/@whoami-amarjeet?si=pPjKqsA_V9j0n2sD',
-        onButtonPressed: () => context.push('${AppRoutes.account}/${AppRoutes.addReel}'),
-      ));
     }
 
     return GridView.builder(
@@ -581,36 +656,32 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
       ),
       itemCount: isOwner ? shorts.length + 1 : shorts.length,
       itemBuilder: (context, index) {
-        if (isOwner && index == 0) return DiscoveryAddCard(label: l10n.addReel, onTap: () => context.push('${AppRoutes.account}/${AppRoutes.addReel}'));
+        if (isOwner && index == 0) {
+          return DiscoveryAddCard(
+            label: l10n.addReel,
+            onTap: () => context.push('${AppRoutes.account}/${AppRoutes.addReel}'),
+          );
+        }
         final item = Map<String, dynamic>.from(shorts[isOwner ? index - 1 : index] as Map);
         final id = (item['id'] ?? item['reelId']).toString();
         return DiscoveryReelCard(
           reel: item,
           isOwner: isOwner,
           onEdit: () => _onEdit('REEL', item),
-          onDelete: () => _onDelete('REEL', id, item),
-          onToggleVisibility: () => _onToggleVisibility('REEL', id, item['visibility']?.toString() ?? 'PUBLIC'),
+          onDelete: () => _onDelete('REEL', id, item, currentShopId),
+          onToggleVisibility: () => _onToggleVisibility('REEL', id, item['visibility']?.toString() ?? 'PUBLIC', shopId: currentShopId),
         );
       },
     );
   }
 
-  Widget _buildProductsTab(Map<String, dynamic> data) {
+  Widget _buildProductsTab(Map<String, dynamic> data, bool isOwner) {
     final l10n = AppLocalizations.of(context)!;
-    final isOwner = widget.shopId == null;
     final products = data['products'] as List? ?? [];
+    final currentShopId = (widget.shopId ?? data['shopId'] ?? data['businessId'])?.toString();
 
     if (products.isEmpty && !isOwner) {
       return Center(child: Text(l10n.noDataFound));
-    }
-
-    if (products.isEmpty && isOwner) {
-      return Center(child: GrowthHookWidget(
-        text: l10n.addFirstProductHook, 
-        buttonLabel: l10n.addProduct, 
-        youtubeUrl: 'https://youtube.com/@whoami-amarjeet?si=pPjKqsA_V9j0n2sD',
-        onButtonPressed: () => context.push('${AppRoutes.account}/${AppRoutes.addProduct}'),
-      ));
     }
 
     return GridView.builder(
@@ -623,36 +694,33 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
       ),
       itemCount: isOwner ? products.length + 1 : products.length,
       itemBuilder: (context, index) {
-        if (isOwner && index == 0) return DiscoveryAddCard(label: l10n.addProduct, onTap: () => context.push('${AppRoutes.account}/${AppRoutes.addProduct}'));
+        if (isOwner && index == 0) {
+          return DiscoveryAddCard(
+            label: l10n.addProduct,
+            onTap: () => context.push('${AppRoutes.account}/${AppRoutes.addProduct}'),
+          );
+        }
         final item = Map<String, dynamic>.from(products[isOwner ? index - 1 : index] as Map);
         final id = (item['id'] ?? item['productId']).toString();
         return DiscoveryProductCard(
           product: item,
           isOwner: isOwner,
           onEdit: () => _onEdit('PRODUCT', item),
-          onDelete: () => _onDelete('PRODUCT', id, item),
-          onToggleVisibility: () => _onToggleVisibility('PRODUCT', id, item['visibility']?.toString() ?? 'PUBLIC'),
+          onUpdateStock: () => _onUpdateStock(id, item, shopId: currentShopId),
+          onDelete: () => _onDelete('PRODUCT', id, item, currentShopId),
+          onToggleVisibility: () => _onToggleVisibility('PRODUCT', id, item['visibility']?.toString() ?? 'PUBLIC', shopId: currentShopId),
         );
       },
     );
   }
 
-  Widget _buildServicesTab(Map<String, dynamic> data) {
+  Widget _buildServicesTab(Map<String, dynamic> data, bool isOwner) {
     final l10n = AppLocalizations.of(context)!;
-    final isOwner = widget.shopId == null;
     final services = data['services'] as List? ?? [];
+    final currentShopId = (widget.shopId ?? data['shopId'] ?? data['businessId'])?.toString();
 
     if (services.isEmpty && !isOwner) {
       return Center(child: Text(l10n.noDataFound));
-    }
-
-    if (services.isEmpty && isOwner) {
-      return Center(child: GrowthHookWidget(
-        text: l10n.addFirstServiceHook, 
-        buttonLabel: l10n.addService, 
-        youtubeUrl: 'https://youtube.com/@whoami-amarjeet?si=pPjKqsA_V9j0n2sD',
-        onButtonPressed: () => context.push('${AppRoutes.account}/${AppRoutes.addService}'),
-      ));
     }
 
     return GridView.builder(
@@ -665,15 +733,20 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
       ),
       itemCount: isOwner ? services.length + 1 : services.length,
       itemBuilder: (context, index) {
-        if (isOwner && index == 0) return DiscoveryAddCard(label: l10n.addService, onTap: () => context.push('${AppRoutes.account}/${AppRoutes.addService}'));
+        if (isOwner && index == 0) {
+          return DiscoveryAddCard(
+            label: l10n.addService,
+            onTap: () => context.push('${AppRoutes.account}/${AppRoutes.addService}'),
+          );
+        }
         final item = Map<String, dynamic>.from(services[isOwner ? index - 1 : index] as Map);
         final id = (item['id'] ?? item['serviceId']).toString();
         return DiscoveryServiceCard(
           service: item,
           isOwner: isOwner,
           onEdit: () => _onEdit('SERVICE', item),
-          onDelete: () => _onDelete('SERVICE', id, item),
-          onToggleVisibility: () => _onToggleVisibility('SERVICE', id, item['visibility']?.toString() ?? 'PUBLIC'),
+          onDelete: () => _onDelete('SERVICE', id, item, currentShopId),
+          onToggleVisibility: () => _onToggleVisibility('SERVICE', id, item['visibility']?.toString() ?? 'PUBLIC', shopId: currentShopId),
         );
       },
     );

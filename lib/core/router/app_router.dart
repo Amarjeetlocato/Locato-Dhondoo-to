@@ -19,11 +19,11 @@ import 'package:locato/features/cart/presentation/pages/cart_page.dart';
 import 'package:locato/features/orders/presentation/pages/orders_page.dart';
 import 'package:locato/features/shop/presentation/pages/account_page.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
-import 'package:locato/features/shop/presentation/pages/add_product_page.dart';
-import 'package:locato/features/shop/presentation/pages/add_service_page.dart';
+import 'package:locato/features/products/presentation/pages/add_product_page.dart';
+import 'package:locato/features/services/presentation/pages/add_service_page.dart';
 import 'package:locato/features/shop/presentation/pages/add_reels_page.dart';
-import 'package:locato/features/shop/presentation/pages/product_detail_page.dart';
-import 'package:locato/features/shop/presentation/pages/service_detail_page.dart';
+import 'package:locato/features/products/presentation/pages/product_detail_page.dart';
+import 'package:locato/features/services/presentation/pages/service_detail_page.dart';
 import 'package:locato/features/shop/presentation/pages/explore_feed_page.dart';
 import 'package:locato/features/shop/presentation/pages/shop_page.dart';
 import 'package:locato/features/shop/presentation/pages/create_shop_page.dart';
@@ -48,7 +48,6 @@ import 'package:locato/features/shopping_list/presentation/pages/list_review_pag
 import 'package:locato/features/shopping_list/presentation/pages/list_search_results_page.dart';
 import 'package:locato/features/shop/presentation/pages/public_shop_screen.dart';
 import 'package:locato/features/splash/presentation/screens/splash_screen.dart';
-import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/l10n/app_localizations.dart';
 import 'route_names.dart';
 

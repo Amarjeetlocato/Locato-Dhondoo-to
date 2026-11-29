@@ -126,8 +126,8 @@ class _AccountPageState extends ConsumerState<AccountPage> {
 
       if (response != null) {
         debugPrint('🖼️ [ACCOUNT] Upload success, updating backend: ${response.url}');
-        final currentProfile = ref.read(customerProfileControllerProvider).value;
-        final oldBanner = currentProfile?.bannerUrl;
+        final currentDashboard = ref.read(shopkeeperDashboardControllerProvider).value;
+        final oldBanner = currentDashboard?['bannerUrl']?.toString();
         await ref.read(customerProfileControllerProvider.notifier).updateProfile(bannerUrl: response.url);
         if (oldBanner != null && oldBanner.isNotEmpty && oldBanner != response.url) {
           ref.read(mediaServiceProvider).deleteMedia(oldBanner);
@@ -293,7 +293,6 @@ class _AccountPageState extends ConsumerState<AccountPage> {
     ]);
 
     final bannerUrl = firstNonEmpty([
-      customerProfile?.bannerUrl,
       dashboard['customerBanner'],
       dashboard['bannerUrl'],
     ]);

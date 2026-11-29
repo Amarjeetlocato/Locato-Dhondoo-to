@@ -457,7 +457,11 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                 controller: _nameController,
                 style: TextStyle(color: theme.colorScheme.onSurface),
                 decoration: inputDecoration(l10n.shop, Icons.store),
-                validator: (v) => v!.isEmpty ? l10n.required : null,
+                validator: (v) {
+                  if (v == null || v.trim().isEmpty) return l10n.required;
+                  if (v.trim().length < 3) return 'Shop name must be at least 3 characters';
+                  return null;
+                },
               ),
               const SizedBox(height: 16),
               TextFormField(
@@ -465,7 +469,13 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                 style: TextStyle(color: theme.colorScheme.onSurface),
                 decoration: inputDecoration(l10n.mobileNumber, Icons.phone),
                 keyboardType: TextInputType.phone,
-                validator: (v) => v!.isEmpty ? l10n.required : null,
+                validator: (v) {
+                  if (v == null || v.trim().isEmpty) return l10n.required;
+                  final clean = v.trim().replaceAll(RegExp(r'\D'), '');
+                  final phone = clean.length > 10 ? clean.substring(clean.length - 10) : clean;
+                  if (phone.length != 10) return 'Enter a valid 10-digit mobile number';
+                  return null;
+                },
               ),
               
               const SizedBox(height: 32),
