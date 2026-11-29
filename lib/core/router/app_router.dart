@@ -206,6 +206,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 pageBuilder: (context, state) {
                   final reelId = state.uri.queryParameters['reelId'];
                   return CustomTransitionPage(
+                    key: state.pageKey,
                     child: ReelsPage(initialReelId: reelId),
                     transitionsBuilder: (context, animation, secondaryAnimation, child) {
                       return SlideTransition(
@@ -220,18 +221,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     },
                   );
                 },
-                routes: [
-                  GoRoute(
-                    path: '${AppRoutes.comments}/:reelId',
-                    name: 'reel-comments',
-                    builder: (context, state) => CommentsPage(reelId: state.pathParameters['reelId'] ?? ''),
-                  ),
-                  GoRoute(
-                    path: '${AppRoutes.share}/:reelId',
-                    name: 'reel-share',
-                    builder: (context, state) => SharePage(reelId: state.pathParameters['reelId'] ?? ''),
-                  ),
-                ],
               ),
             ],
           ),
@@ -241,64 +230,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.chat,
                 name: 'chat',
                 builder: (context, state) => const ChatListPage(),
-                routes: [
-                  GoRoute(
-                    path: 'detail/:id',
-                    name: 'chat-detail',
-                    pageBuilder: (context, state) {
-                      final id = state.pathParameters['id'] ?? '';
-                      final extra = state.extra as Map<String, dynamic>?;
-                      return CustomTransitionPage(
-                        key: ValueKey('chat_$id'),
-                        child: ChatDetailPage(
-                          conversationId: id,
-                          receiverId: extra?['receiverId'],
-                          name: extra?['name'] ?? id.split('@')[0],
-                          imageUrl: extra?['image'] ?? '',
-                          prefilledItem: extra?['product'] ?? extra?['service'] ?? extra?['order'] ?? extra?['reel'] ?? extra?['shop'],
-                        ),
-                        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                          return SlideTransition(
-                            position: animation.drive(Tween(begin: const Offset(1, 0), end: Offset.zero).chain(CurveTween(curve: Curves.easeOut))),
-                            child: child,
-                          );
-                        },
-                      );
-                    },
-                  ),
-                  GoRoute(
-                    path: 'profile/:userId',
-                    name: 'chat-profile',
-                    builder: (context, state) {
-                      final userId = state.pathParameters['userId'] ?? '';
-                      final extra = state.extra as Map<String, dynamic>?;
-                      return ChatProfilePage(
-                        userId: userId,
-                        name: extra?['name'],
-                        imageUrl: extra?['image'],
-                      );
-                    },
-                  ),
-                  GoRoute(
-                    path: 'media/image',
-                    name: 'chat-image-viewer',
-                    builder: (context, state) {
-                      final extra = state.extra as Map<String, dynamic>;
-                      return FullScreenImageViewer(
-                        url: extra['url'],
-                        messageId: extra['messageId'],
-                      );
-                    },
-                  ),
-                  GoRoute(
-                    path: 'media/video',
-                    name: 'chat-video-player',
-                    builder: (context, state) {
-                      final extra = state.extra as Map<String, dynamic>;
-                      return VideoPlayerPage(url: extra['url']);
-                    },
-                  ),
-                ],
               ),
             ],
           ),
@@ -308,110 +239,193 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.account,
                 name: 'account',
                 builder: (context, state) => const AccountPage(),
-                routes: [
-                  GoRoute(
-                    path: AppRoutes.dashboard,
-                    name: 'dashboard',
-                    builder: (context, state) => const ShopPage(),
-                  ),
-                  GoRoute(
-                    path: AppRoutes.analytics,
-                    name: 'analytics',
-                    builder: (context, state) => const AnalyticsPage(),
-                    redirect: (context, state) {
-                      final dashboard = ref.read(shopkeeperDashboardControllerProvider).value;
-                      if (dashboard == null || dashboard['shopId'] == null) {
-                        return AppRoutes.account;
-                      }
-                      return null;
-                    },
-                  ),
-                  GoRoute(
-                    path: AppRoutes.createShop,
-                    name: 'create-shop',
-                    builder: (context, state) => CreateShopPage(initialData: state.extra as Map<String, dynamic>?),
-                  ),
-                  GoRoute(
-                    path: AppRoutes.addProduct,
-                    name: 'add-product',
-                    builder: (context, state) => const AddProductPage(),
-                  ),
-                  GoRoute(
-                    path: AppRoutes.addService,
-                    name: 'add-service',
-                    builder: (context, state) => const AddServicePage(),
-                  ),
-                  GoRoute(
-                    path: AppRoutes.addReel,
-                    name: 'add-reel',
-                    builder: (context, state) => const AddReelsPage(),
-                  ),
-                  GoRoute(
-                    path: AppRoutes.editReel,
-                    name: 'edit-reel',
-                    builder: (context, state) => AddReelsPage(initialData: state.extra as Map<String, dynamic>?),
-                  ),
-                  GoRoute(
-                    path: AppRoutes.editProduct,
-                    name: 'edit-product',
-                    builder: (context, state) => AddProductPage(initialData: state.extra as Map<String, dynamic>?),
-                  ),
-                  GoRoute(
-                    path: AppRoutes.editService,
-                    name: 'edit-service',
-                    builder: (context, state) => AddServicePage(initialData: state.extra as Map<String, dynamic>?),
-                  ),
-                  GoRoute(
-                    path: AppRoutes.profileQr,
-                    name: 'profile-qr',
-                    builder: (context, state) {
-                      final data = state.extra as Map<String, dynamic>;
-                      return ProfileQrPage(
-                        name: data['name'],
-                        shopId: data['shopId'],
-                        slug: data['slug'],
-                        logoUrl: data['logoUrl'],
-                      );
-                    },
-                  ),
-                  GoRoute(
-                    path: AppRoutes.verifyBusiness,
-                    name: 'verify-business',
-                    builder: (context, state) {
-                      final extra = state.extra as Map<String, dynamic>? ?? {};
-                      final businessId = extra['businessId']?.toString() ?? extra['shopId']?.toString() ?? state.uri.queryParameters['businessId'] ?? '';
-                      final businessName = extra['businessName']?.toString() ?? extra['shopName']?.toString() ?? 'Business';
-                      return BusinessVerificationInfoPage(
-                        businessId: businessId,
-                        businessName: businessName,
-                        dashboard: extra,
-                      );
-                    },
-                  ),
-                  GoRoute(
-                    path: AppRoutes.verificationDashboard,
-                    name: 'verification-dashboard',
-                    builder: (context, state) {
-                      final extra = state.extra as Map<String, dynamic>? ?? {};
-                      final businessId = extra['businessId']?.toString() ?? extra['shopId']?.toString() ?? state.uri.queryParameters['businessId'] ?? '';
-                      final businessName = extra['businessName']?.toString() ?? extra['shopName']?.toString() ?? 'Business';
-                      return VerificationDashboardPage(
-                        businessId: businessId,
-                        businessName: businessName,
-                        applicationId: extra['applicationId']?.toString(),
-                      );
-                    },
-                  ),
-                  GoRoute(
-                    path: AppRoutes.manageBusiness,
-                    name: 'manage-business',
-                    builder: (context, state) => const ManageBusinessPage(),
-                  ),
-                ],
               ),
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: '${AppRoutes.reels}/${AppRoutes.comments}/:reelId',
+        name: 'reel-comments',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => CommentsPage(reelId: state.pathParameters['reelId'] ?? ''),
+      ),
+      GoRoute(
+        path: '${AppRoutes.reels}/${AppRoutes.share}/:reelId',
+        name: 'reel-share',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => SharePage(reelId: state.pathParameters['reelId'] ?? ''),
+      ),
+      GoRoute(
+        path: '${AppRoutes.chat}/detail/:id',
+        name: 'chat-detail',
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final id = state.pathParameters['id'] ?? '';
+          final extra = state.extra as Map<String, dynamic>?;
+          return CustomTransitionPage(
+            key: state.pageKey,
+            child: ChatDetailPage(
+              conversationId: id,
+              receiverId: extra?['receiverId'],
+              name: extra?['name'] ?? id.split('@')[0],
+              imageUrl: extra?['image'] ?? '',
+              prefilledItem: extra?['product'] ?? extra?['service'] ?? extra?['order'] ?? extra?['reel'] ?? extra?['shop'],
+            ),
+            transitionsBuilder: (context, animation, secondaryAnimation, child) {
+              return SlideTransition(
+                position: animation.drive(Tween(begin: const Offset(1, 0), end: Offset.zero).chain(CurveTween(curve: Curves.easeOut))),
+                child: child,
+              );
+            },
+          );
+        },
+      ),
+      GoRoute(
+        path: '${AppRoutes.chat}/profile/:userId',
+        name: 'chat-profile',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final userId = state.pathParameters['userId'] ?? '';
+          final extra = state.extra as Map<String, dynamic>?;
+          return ChatProfilePage(
+            userId: userId,
+            name: extra?['name'],
+            imageUrl: extra?['image'],
+          );
+        },
+      ),
+      GoRoute(
+        path: '${AppRoutes.chat}/media/image',
+        name: 'chat-image-viewer',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>;
+          return FullScreenImageViewer(
+            url: extra['url'],
+            messageId: extra['messageId'],
+          );
+        },
+      ),
+      GoRoute(
+        path: '${AppRoutes.chat}/media/video',
+        name: 'chat-video-player',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>;
+          return VideoPlayerPage(url: extra['url']);
+        },
+      ),
+      GoRoute(
+        path: '${AppRoutes.account}/${AppRoutes.dashboard}',
+        name: 'dashboard',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const ShopPage(),
+      ),
+      GoRoute(
+        path: '${AppRoutes.account}/${AppRoutes.analytics}',
+        name: 'analytics',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const AnalyticsPage(),
+        redirect: (context, state) {
+          final dashboard = ref.read(shopkeeperDashboardControllerProvider).value;
+          if (dashboard == null || dashboard['shopId'] == null) {
+            return AppRoutes.account;
+          }
+          return null;
+        },
+      ),
+      GoRoute(
+        path: '${AppRoutes.account}/${AppRoutes.createShop}',
+        name: 'create-shop',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => CreateShopPage(initialData: state.extra as Map<String, dynamic>?),
+      ),
+      GoRoute(
+        path: '${AppRoutes.account}/${AppRoutes.addProduct}',
+        name: 'add-product',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const AddProductPage(),
+      ),
+      GoRoute(
+        path: '${AppRoutes.account}/${AppRoutes.addService}',
+        name: 'add-service',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const AddServicePage(),
+      ),
+      GoRoute(
+        path: '${AppRoutes.account}/${AppRoutes.addReel}',
+        name: 'add-reel',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const AddReelsPage(),
+      ),
+      GoRoute(
+        path: '${AppRoutes.account}/${AppRoutes.editReel}',
+        name: 'edit-reel',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => AddReelsPage(initialData: state.extra as Map<String, dynamic>?),
+      ),
+      GoRoute(
+        path: '${AppRoutes.account}/${AppRoutes.editProduct}',
+        name: 'edit-product',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => AddProductPage(initialData: state.extra as Map<String, dynamic>?),
+      ),
+      GoRoute(
+        path: '${AppRoutes.account}/${AppRoutes.editService}',
+        name: 'edit-service',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => AddServicePage(initialData: state.extra as Map<String, dynamic>?),
+      ),
+      GoRoute(
+        path: '${AppRoutes.account}/${AppRoutes.profileQr}',
+        name: 'profile-qr',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final data = state.extra as Map<String, dynamic>;
+          return ProfileQrPage(
+            name: data['name'],
+            shopId: data['shopId'],
+            slug: data['slug'],
+            logoUrl: data['logoUrl'],
+          );
+        },
+      ),
+      GoRoute(
+        path: '${AppRoutes.account}/${AppRoutes.verifyBusiness}',
+        name: 'verify-business',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? {};
+          final businessId = extra['businessId']?.toString() ?? extra['shopId']?.toString() ?? state.uri.queryParameters['businessId'] ?? '';
+          final businessName = extra['businessName']?.toString() ?? extra['shopName']?.toString() ?? 'Business';
+          return BusinessVerificationInfoPage(
+            businessId: businessId,
+            businessName: businessName,
+            dashboard: extra,
+          );
+        },
+      ),
+      GoRoute(
+        path: '${AppRoutes.account}/${AppRoutes.verificationDashboard}',
+        name: 'verification-dashboard',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? {};
+          final businessId = extra['businessId']?.toString() ?? extra['shopId']?.toString() ?? state.uri.queryParameters['businessId'] ?? '';
+          final businessName = extra['businessName']?.toString() ?? extra['shopName']?.toString() ?? 'Business';
+          return VerificationDashboardPage(
+            businessId: businessId,
+            businessName: businessName,
+            applicationId: extra['applicationId']?.toString(),
+          );
+        },
+      ),
+      GoRoute(
+        path: '${AppRoutes.account}/${AppRoutes.manageBusiness}',
+        name: 'manage-business',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const ManageBusinessPage(),
       ),
       GoRoute(
         path: '/business/:businessId',

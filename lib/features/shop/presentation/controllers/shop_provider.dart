@@ -628,7 +628,13 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
 
   Future<void> submitReview(String shopId, double rating, String comment) async {
     final user = ref.read(authControllerProvider).value;
-    await ref.read(shopRepositoryProvider).submitReview(shopId, rating, comment, userEmail: user?.email);
+    await ref.read(shopRepositoryProvider).submitReview(
+      shopId,
+      rating,
+      comment,
+      userEmail: user?.email,
+      userId: user?.userId,
+    );
     ref.invalidate(shopReviewsProvider(shopId));
   }
 

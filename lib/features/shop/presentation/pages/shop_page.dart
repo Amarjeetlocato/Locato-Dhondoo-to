@@ -787,12 +787,18 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
             TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
             ElevatedButton(
               onPressed: () async {
-                final userEmail = ref.read(authControllerProvider).value?.email;
-                await ref.read(shopRepositoryProvider).submitReview(shopId, rating, commentController.text.trim(), userEmail: userEmail);
+                final user = ref.read(authControllerProvider).value;
+                await ref.read(shopRepositoryProvider).submitReview(
+                  shopId,
+                  rating,
+                  commentController.text.trim(),
+                  userEmail: user?.email,
+                  userId: user?.userId,
+                );
                 if (context.mounted) {
                   Navigator.pop(context);
                   ref.invalidate(shopReviewsProvider(shopId));
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.reportSubmittedSuccessfully)));
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.reviewSubmitted)));
                 }
               },
               child: Text(l10n.save),
@@ -850,9 +856,9 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const SizedBox(height: 4),
-                          Text(review['comment'] ?? ''),
+                          Text((review['reviewText'] ?? review['comment'] ?? '').toString()),
                           const SizedBox(height: 4),
-                          Text(review['userEmail'] ?? l10n.anonymous, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                          Text((review['userName'] ?? review['userEmail'] ?? review['userId'] ?? l10n.anonymous).toString(), style: const TextStyle(fontSize: 12, color: Colors.grey)),
                         ],
                       ),
                     ),

@@ -84,11 +84,13 @@ class ShopRepositoryImpl implements ShopRepository {
     final d = _cast(m);
     final id = (d['${type}Id'] ?? d['id'] ?? '').toString();
     final sid = (d['businessId'] ?? d['shopId'] ?? d['shop']?['businessId'] ?? d['shop']?['shopId'] ?? '').toString();
-    final imgs = (d['productImages'] ?? d['images'] ?? d['serviceVideos'] ?? []) as List;
+    final imgs = (d['productImages'] ?? d['images'] ?? []) as List;
+    final vids = (d['serviceVideos'] ?? []) as List;
     final resolvedTitle = d['reelTitle'] ?? d['${type}Name'] ?? d['name'] ?? d['title'] ?? d['caption'] ?? type;
     final resolvedDesc = d['${type}Description'] ?? d['description'] ?? d['caption'] ?? '';
-    final resolvedThumb = _norm(d['reelThumbnail'] ?? d['thumbnailUrl'] ?? d['imageUrl'] ?? d['image']);
-    final resolvedVideo = _norm(d['reelVideo'] ?? d['videoUrl'] ?? d['promoVideoUrl']);
+    final resolvedThumb = _norm(d['reelThumbnail'] ?? d['thumbnailUrl'] ?? d['thumbnail'] ?? d['imageUrl'] ?? d['image']);
+    final resolvedVideo = _norm(d['reelVideo'] ?? d['videoUrl'] ?? d['promoVideoUrl'] ?? (vids.isNotEmpty ? vids.first.toString() : null));
+    final resolvedImage = imgs.isNotEmpty ? _norm(imgs.first.toString()) : resolvedThumb;
     return {
       ...d,
       'id': id,
@@ -101,10 +103,12 @@ class ShopRepositoryImpl implements ShopRepository {
       'price': _n(d['${type}Price'] ?? d['price']),
       'description': resolvedDesc,
       if (type == 'reel') 'reelDescription': resolvedDesc,
-      'imageUrl': imgs.isNotEmpty ? _norm(imgs.first.toString()) : resolvedThumb,
+      'imageUrl': resolvedImage,
       if (resolvedThumb.isNotEmpty) 'thumbnailUrl': resolvedThumb,
       if (type == 'reel' && resolvedThumb.isNotEmpty) 'reelThumbnail': resolvedThumb,
-      'media': imgs.isNotEmpty ? imgs.map((e) => _norm(e.toString())).toList() : [resolvedThumb.isNotEmpty ? resolvedThumb : resolvedVideo],
+      'media': imgs.isNotEmpty
+          ? imgs.map((e) => _norm(e.toString())).toList()
+          : [if (resolvedThumb.isNotEmpty) resolvedThumb else if (resolvedVideo.isNotEmpty) resolvedVideo],
       'videoUrl': resolvedVideo,
       if (type == 'reel' && resolvedVideo.isNotEmpty) 'reelVideo': resolvedVideo,
     };
@@ -863,41 +867,42 @@ class ShopRepositoryImpl implements ShopRepository {
   @override
   Future<FollowShopResponse> getFollowStatus(String shopId, String userId) => _followService.getFollowStatus(shopId, userId);
 
-  @override Future<void> submitReview(String id, double r, String c, {String? userEmail}) async {
-    try {
-      await _dio.post('/api/businesses/$id/reviews', queryParameters: userEmail != null ? {'userEmail': userEmail} : null, data: { 'rating': r, 'comment': c });
-    } catch (_) {
-      await _dio.post('/api/shops/$id/reviews', queryParameters: userEmail != null ? {'userEmail': userEmail} : null, data: { 'rating': r, 'comment': c });
+  @override Future<void> submitReview(String id, double r, String c, {String? userEmail, String? userId}) async {
+    final uid = userId?.trim();
+    if (uid == null || uid.isEmpty) {
+      throw Exception('User ID is required to submit a review');
     }
+    await _dio.post(
+      '/api/users/$uid/reviews',
+      data: {
+        'targetType': 'SHOP',
+        'targetId': id,
+        'rating': r.round().clamp(1, 5),
+        'reviewText': c,
+      },
+    );
   }
 
   @override Future<List<dynamic>> getReviews(String id) async {
-    Response? res;
     try {
-      res = await _dio.get('/api/reviews', queryParameters: {'targetType': 'SHOP', 'targetId': id});
+      final res = await _dio.get('/api/reviews', queryParameters: {'targetType': 'SHOP', 'targetId': id});
+      if (res.data == null) return [];
+      final raw = res.data;
+      List list = [];
+      if (raw is List) {
+        list = raw;
+      } else if (raw is Map) {
+        final d = raw['data'] ?? raw['content'] ?? raw['reviews'];
+        if (d is List) {
+          list = d;
+        } else if (d is Map && d['content'] is List) {
+          list = d['content'];
+        }
+      }
+      return list.map((e) => _cast(e as Map)).toList();
     } catch (_) {
-      try {
-        res = await _dio.get('/api/businesses/$id/reviews');
-      } catch (_) {
-        try {
-          res = await _dio.get('/api/shops/$id/reviews');
-        } catch (_) {}
-      }
+      return [];
     }
-    if (res == null || res.data == null) return [];
-    final raw = res.data;
-    List list = [];
-    if (raw is List) {
-      list = raw;
-    } else if (raw is Map) {
-      final d = raw['data'] ?? raw['content'] ?? raw['reviews'];
-      if (d is List) {
-        list = d;
-      } else if (d is Map && d['content'] is List) {
-        list = d['content'];
-      }
-    }
-    return list.map((e) => _cast(e as Map)).toList();
   }
 
   @override
@@ -990,8 +995,10 @@ class ShopRepositoryImpl implements ShopRepository {
   Future<CustomerProfile?> updateCustomerProfile(String customerId, CustomerProfile profile) async {
     try {
       final res = await _dio.put('/api/customer-profiles/$customerId', data: profile.toJson());
-      if (res.data != null) {
-        return CustomerProfile.fromJson(res.data);
+      final raw = res.data;
+      if (raw is Map) {
+        final data = raw['data'] is Map ? Map<String, dynamic>.from(raw['data'] as Map) : Map<String, dynamic>.from(raw);
+        return CustomerProfile.fromJson(data);
       }
     } catch (e) {
       debugPrint('❌ [BUSINESS REPO] updateCustomerProfile Error: $e');

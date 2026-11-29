@@ -9,7 +9,8 @@ import 'package:locato/core/media/camera/camera_controller.dart';
 import 'package:locato/core/media/camera/camera_service.dart';
 import 'package:locato/core/media/camera/camera_result.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:locato/core/media/camera/web_camera_screen.dart';
+import 'package:locato/core/media/camera/web_camera_screen_stub.dart'
+    if (dart.library.html) 'package:locato/core/media/camera/web_camera_screen.dart';
 
 class CameraScreen extends ConsumerStatefulWidget {
   final CameraMode initialMode;

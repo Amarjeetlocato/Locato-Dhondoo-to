@@ -10,6 +10,7 @@ import 'package:locato/features/shop/presentation/controllers/shop_provider.dart
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/cart/presentation/controllers/cart_provider.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
+import 'package:locato/features/shop/presentation/widgets/hover_video_preview.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/features/social/domain/entities/report.dart';
 import 'package:locato/features/social/presentation/widgets/report_bottom_sheet.dart';
@@ -508,10 +509,55 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
     this.onToggleVisibility,
   });
 
+  static bool _isVideoMediaUrl(String url) {
+    final lower = url.toLowerCase().split('?').first;
+    return lower.endsWith('.mp4') ||
+        lower.endsWith('.mov') ||
+        lower.endsWith('.avi') ||
+        lower.endsWith('.wmv') ||
+        lower.endsWith('.flv') ||
+        lower.endsWith('.mkv') ||
+        lower.endsWith('.webm');
+  }
+
+  static String? _extractThumbnailUrl(dynamic item) {
+    final candidates = [
+      item['thumbnailUrl'],
+      item['reelThumbnail'],
+      item['thumbnail'],
+      item['imageUrl'],
+      item['image'],
+      if (item['images'] is List && (item['images'] as List).isNotEmpty) (item['images'] as List).first,
+      if (item['productImages'] is List && (item['productImages'] as List).isNotEmpty) (item['productImages'] as List).first,
+    ];
+    for (final c in candidates) {
+      final cleaned = CommonNetworkImage.cleanUrl(c);
+      if (cleaned != null && !_isVideoMediaUrl(cleaned)) {
+        return cleaned;
+      }
+    }
+    return null;
+  }
+
+  static String? _extractVideoUrl(dynamic item) {
+    final candidates = [
+      item['reelVideo'],
+      item['promoVideoUrl'],
+      item['videoUrl'],
+      item['video'],
+      if (item['serviceVideos'] is List && (item['serviceVideos'] as List).isNotEmpty) (item['serviceVideos'] as List).first,
+    ];
+    for (final c in candidates) {
+      final cleaned = CommonNetworkImage.cleanUrl(c);
+      if (cleaned != null) return cleaned;
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final videoUrl = service['promoVideoUrl']?.toString() ?? service['videoUrl']?.toString();
-    final imageUrl = service['imageUrl']?.toString() ?? service['thumbnailUrl']?.toString();
+    final videoUrl = _extractVideoUrl(service);
+    final imageUrl = _extractThumbnailUrl(service);
     final shopId = (service['businessId'] ??
             service['shopId'] ??
             service['shop']?['businessId'] ??
@@ -604,19 +650,11 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
     return buildCardFrame(
       context: context,
       ref: ref,
-      mediaWidget: Stack(
-        fit: StackFit.expand,
-        children: [
-          CommonNetworkImage(imageUrl: imageUrl, fit: BoxFit.cover, placeholderAsset: 'assets/images/service.png'),
-          if (videoUrl != null && videoUrl.isNotEmpty)
-            Center(
-              child: Container(
-                padding: const EdgeInsets.all(6),
-                decoration: const BoxDecoration(color: Colors.black45, shape: BoxShape.circle),
-                child: const Icon(Icons.play_arrow, color: Colors.white, size: 20),
-              ),
-            ),
-        ],
+      mediaWidget: HoverVideoPreview(
+        thumbnailUrl: imageUrl,
+        videoUrl: videoUrl,
+        placeholderAsset: 'assets/images/service.png',
+        showPlayIcon: videoUrl != null && videoUrl.isNotEmpty,
       ),
       price: context.l10n.priceDisplay(service['price']?.toString() ?? '0'),
       badge: 'service',
@@ -679,8 +717,8 @@ class DiscoveryReelCard extends BaseDiscoveryCard {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final videoUrl = reel['reelVideo']?.toString() ?? reel['videoUrl']?.toString();
-    final imageUrl = reel['reelThumbnail']?.toString() ?? reel['thumbnailUrl']?.toString() ?? reel['imageUrl']?.toString();
+    final videoUrl = DiscoveryServiceCard._extractVideoUrl(reel);
+    final imageUrl = DiscoveryServiceCard._extractThumbnailUrl(reel);
     final shopId = (reel['businessId'] ??
             reel['shopId'] ??
             reel['shop']?['businessId'] ??
@@ -697,18 +735,11 @@ class DiscoveryReelCard extends BaseDiscoveryCard {
     return buildCardFrame(
       context: context,
       ref: ref,
-      mediaWidget: Stack(
-        fit: StackFit.expand,
-        children: [
-          CommonNetworkImage(imageUrl: imageUrl, fit: BoxFit.cover, placeholderAsset: 'assets/images/reel.png'),
-          Center(
-            child: Container(
-              padding: const EdgeInsets.all(6),
-              decoration: const BoxDecoration(color: Colors.black45, shape: BoxShape.circle),
-              child: const Icon(Icons.play_arrow, color: Colors.white, size: 20),
-            ),
-          ),
-        ],
+      mediaWidget: HoverVideoPreview(
+        thumbnailUrl: imageUrl,
+        videoUrl: videoUrl,
+        placeholderAsset: 'assets/images/reel.png',
+        showPlayIcon: true,
       ),
       price: null,
       badge: 'reel',

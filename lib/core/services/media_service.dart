@@ -194,7 +194,35 @@ class MediaService {
       // VALIDATION & COMPRESSION FLOW
       if (!kIsWeb) {
         debugPrint('🚀 [MEDIA_SERVICE] Processing file for Mobile/Desktop...');
-        File file = File(xFile.path);
+        File? file;
+        if (xFile.path.isNotEmpty) {
+          final candidate = File(xFile.path);
+          if (await candidate.exists()) {
+            file = candidate;
+          }
+        }
+
+        // Materialize in-memory XFile.fromData(...) or non-file URIs to a temp file
+        if (file == null) {
+          debugPrint('🚀 [MEDIA_SERVICE] Materializing in-memory XFile to temp file...');
+          final bytes = await xFile.readAsBytes();
+          final tempDir = await getTemporaryDirectory();
+          if (!await tempDir.exists()) {
+            await tempDir.create(recursive: true);
+          }
+          final ext = isVideo ? 'mp4' : (isAudio ? 'mp3' : 'png');
+          final rawName = fileName.isNotEmpty
+              ? p.basename(fileName).replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_')
+              : 'upload_${DateTime.now().millisecondsSinceEpoch}.$ext';
+          final safeFileName = p.extension(rawName).isEmpty ? '$rawName.$ext' : rawName;
+          final tempFile = File(p.join(
+            tempDir.path,
+            '${DateTime.now().millisecondsSinceEpoch}_$safeFileName',
+          ));
+          await tempFile.writeAsBytes(bytes, flush: true);
+          file = tempFile;
+        }
+
         if (isVideo) {
           debugPrint('🚀 [MEDIA_SERVICE] Compressing video...');
           file = await _processVideo(file);
@@ -219,7 +247,14 @@ class MediaService {
         }
       }
 
-      final mediaMimeType = isVideo ? 'video/mp4' : (isAudio ? 'audio/mpeg' : 'image/jpeg');
+      final lowerExt = p.extension(fileName).toLowerCase();
+      final mediaMimeType = isVideo
+          ? 'video/mp4'
+          : (isAudio
+              ? 'audio/mpeg'
+              : (lowerExt == '.png'
+                  ? 'image/png'
+                  : (lowerExt == '.webp' ? 'image/webp' : 'image/jpeg')));
 
       // Helper to generate a fresh MultipartFile
       Future<MultipartFile> createMultipartFile() async {

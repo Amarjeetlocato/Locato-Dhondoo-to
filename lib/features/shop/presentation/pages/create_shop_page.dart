@@ -727,11 +727,17 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 initialValue: _businessType,
+                isExpanded: true,
                 style: TextStyle(color: theme.colorScheme.onSurface),
                 dropdownColor: isDark ? Colors.grey[900] : Colors.white,
                 decoration: inputDecoration('Business Type *', Icons.category_outlined),
                 items: _businessTypes
-                    .map((t) => DropdownMenuItem(value: t['value'], child: Text(t['label']!)))
+                    .map(
+                      (t) => DropdownMenuItem(
+                        value: t['value'],
+                        child: Text(t['label']!, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      ),
+                    )
                     .toList(),
                 onChanged: (v) {
                   if (v != null) setState(() => _businessType = v);
@@ -867,6 +873,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 initialValue: statusItems.contains(_status) ? _status : statusItems.first,
+                isExpanded: true,
                 style: TextStyle(color: theme.colorScheme.onSurface),
                 dropdownColor: isDark ? Colors.grey[900] : Colors.white,
                 decoration: inputDecoration(l10n.manualOverrideStatus, Icons.settings_remote),
@@ -888,7 +895,10 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                     default:
                       label = s;
                   }
-                  return DropdownMenuItem(value: s, child: Text(label));
+                  return DropdownMenuItem(
+                    value: s,
+                    child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  );
                 }).toList(),
                 onChanged: (v) {
                   if (v != null) setState(() => _status = v);

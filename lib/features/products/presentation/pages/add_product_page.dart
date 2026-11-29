@@ -226,7 +226,18 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
 
   List<DropdownMenuItem<String>> _buildDynamicItems(List<String> base, String current) {
     final items = {...base, if (current.isNotEmpty) current}.toList();
-    return items.map((v) => DropdownMenuItem(value: v, child: Text(v.replaceAll('_', ' ')))).toList();
+    return items
+        .map(
+          (v) => DropdownMenuItem(
+            value: v,
+            child: Text(
+              v.replaceAll('_', ' '),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        )
+        .toList();
   }
 
   @override
@@ -381,8 +392,10 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
                   Expanded(
                     child: DropdownButtonFormField<String>(
                       initialValue: _stockStatus,
+                      isExpanded: true,
                       decoration: InputDecoration(
                         labelText: '${l10n.stockStatus} *',
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       items: _buildDynamicItems(_stockOptions, _stockStatus),
@@ -395,8 +408,10 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
                   Expanded(
                     child: DropdownButtonFormField<String>(
                       initialValue: _visibility,
+                      isExpanded: true,
                       decoration: InputDecoration(
                         labelText: 'Visibility *',
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       items: _buildDynamicItems(_visibilityOptions, _visibility),
@@ -413,8 +428,10 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
                   Expanded(
                     child: DropdownButtonFormField<String>(
                       initialValue: _quality,
+                      isExpanded: true,
                       decoration: InputDecoration(
                         labelText: 'Quality *',
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       items: _buildDynamicItems(_qualityOptions, _quality),
@@ -427,8 +444,10 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
                   Expanded(
                     child: DropdownButtonFormField<String>(
                       initialValue: _orderType,
+                      isExpanded: true,
                       decoration: InputDecoration(
                         labelText: 'Order Type *',
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       items: _buildDynamicItems(_orderTypeOptions, _orderType),
@@ -442,8 +461,10 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 initialValue: _badges,
+                isExpanded: true,
                 decoration: InputDecoration(
                   labelText: 'Badge *',
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 items: _buildDynamicItems(_badgeOptions, _badges),

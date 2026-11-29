@@ -45,7 +45,7 @@ abstract class ShopRepository {
   Future<FollowShopResponse> unfollowShop(String shopId, String userId);
   Future<FollowShopResponse> getFollowStatus(String shopId, String userId);
 
-  Future<void> submitReview(String shopId, double rating, String comment, {String? userEmail});
+  Future<void> submitReview(String shopId, double rating, String comment, {String? userEmail, String? userId});
   Future<List<dynamic>> getReviews(String shopId);
 
   // Content Management (Edit/Delete)

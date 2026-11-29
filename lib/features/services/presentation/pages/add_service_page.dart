@@ -286,7 +286,18 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
 
   List<DropdownMenuItem<String>> _buildDynamicItems(List<String> base, String current) {
     final items = {...base, if (current.isNotEmpty) current}.toList();
-    return items.map((v) => DropdownMenuItem(value: v, child: Text(v.replaceAll('_', ' ')))).toList();
+    return items
+        .map(
+          (v) => DropdownMenuItem(
+            value: v,
+            child: Text(
+              v.replaceAll('_', ' '),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        )
+        .toList();
   }
 
   @override
@@ -449,8 +460,10 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
                   Expanded(
                     child: DropdownButtonFormField<String>(
                       initialValue: _orderType,
+                      isExpanded: true,
                       decoration: InputDecoration(
                         labelText: 'Order Type *',
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       items: _buildDynamicItems(_orderTypeOptions, _orderType),
@@ -463,8 +476,10 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
                   Expanded(
                     child: DropdownButtonFormField<String>(
                       initialValue: _visibility,
+                      isExpanded: true,
                       decoration: InputDecoration(
                         labelText: 'Visibility *',
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       items: _buildDynamicItems(_visibilityOptions, _visibility),
@@ -481,8 +496,10 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
                   Expanded(
                     child: DropdownButtonFormField<String>(
                       initialValue: _suggestion,
+                      isExpanded: true,
                       decoration: InputDecoration(
                         labelText: 'Suggestion *',
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       items: _buildDynamicItems(_suggestionOptions, _suggestion),
@@ -495,8 +512,10 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
                   Expanded(
                     child: DropdownButtonFormField<String>(
                       initialValue: _badges,
+                      isExpanded: true,
                       decoration: InputDecoration(
                         labelText: 'Badge *',
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       items: _buildDynamicItems(_badgeOptions, _badges),
