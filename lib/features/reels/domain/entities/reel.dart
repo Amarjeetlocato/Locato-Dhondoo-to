@@ -1,6 +1,8 @@
 class Reel {
   final String? id;
+  final String? businessId;
   final String? userId;
+  final String? title;
   final String? videoUrl;
   final String? thumbnailUrl;
   final CreatorInfo? creator;
@@ -9,6 +11,9 @@ class Reel {
   final String? description;
   final String? caption;
   final ReelMetrics? metrics;
+  final double ratings;
+  final int reelLikes;
+  final String? reelReviews;
   final bool isLiked;
   final bool isFollowing;
   final String? originalLanguage;
@@ -17,7 +22,9 @@ class Reel {
 
   Reel({
     this.id,
+    this.businessId,
     this.userId,
+    this.title,
     this.videoUrl,
     this.thumbnailUrl,
     this.creator,
@@ -26,6 +33,9 @@ class Reel {
     this.description,
     this.caption,
     this.metrics,
+    this.ratings = 0.0,
+    this.reelLikes = 0,
+    this.reelReviews,
     this.isLiked = false,
     this.isFollowing = false,
     this.originalLanguage,
@@ -38,8 +48,10 @@ class Reel {
     if (json['channel'] is Map) shopData = Map<String, dynamic>.from(json['channel']);
     if (shopData == null && json['shop'] is Map) shopData = Map<String, dynamic>.from(json['shop']);
     
-    // Extract shop ID from various places
-    String? extractedShopId = json['shopId']?.toString() ?? 
+    // Extract shop/business ID from various places
+    String? extractedShopId = json['businessId']?.toString() ??
+                            json['shopId']?.toString() ?? 
+                            shopData?['businessId']?.toString() ??
                             shopData?['id']?.toString() ?? 
                             shopData?['shopId']?.toString() ??
                             shopData?['email']?.toString();
@@ -51,17 +63,32 @@ class Reel {
       shopData['id'] = extractedShopId;
     }
 
+    final resolvedId = json['reelId']?.toString() ?? json['id']?.toString();
+    final resolvedTitle = json['reelTitle']?.toString() ?? json['title']?.toString() ?? json['name']?.toString();
+    final resolvedDesc = json['reelDescription']?.toString() ?? json['description']?.toString();
+    final resolvedVideo = json['reelVideo']?.toString() ?? json['videoUrl']?.toString();
+    final resolvedThumb = json['reelThumbnail']?.toString() ?? json['thumbnailUrl']?.toString() ?? json['imageUrl']?.toString();
+    final rawRatings = json['ratings'];
+    final parsedRatings = rawRatings is num ? rawRatings.toDouble() : (double.tryParse(rawRatings?.toString() ?? '') ?? 0.0);
+    final rawLikes = json['reelLikes'] ?? json['metrics']?['likes'];
+    final parsedLikes = rawLikes is num ? rawLikes.toInt() : (int.tryParse(rawLikes?.toString() ?? '') ?? 0);
+
     return Reel(
-      id: json['id']?.toString() ?? json['reelId']?.toString(),
+      id: resolvedId,
+      businessId: (extractedShopId != null && extractedShopId != 'null') ? extractedShopId : null,
       userId: json['userId']?.toString() ?? json['creatorId']?.toString() ?? extractedShopId,
-      videoUrl: json['videoUrl']?.toString(),
-      thumbnailUrl: json['thumbnailUrl']?.toString() ?? json['imageUrl']?.toString(),
+      title: resolvedTitle,
+      videoUrl: resolvedVideo,
+      thumbnailUrl: resolvedThumb,
       creator: json['creator'] != null ? CreatorInfo.fromJson(json['creator']) : null,
       shop: (shopData != null && shopData['id'] != null && shopData['id'] != 'null') ? ShopInfo.fromJson(shopData) : null,
       featuredProduct: json['featuredProduct'] != null ? ProductInfo.fromJson(json['featuredProduct']) : null,
-      description: json['description']?.toString(),
-      caption: json['caption']?.toString(),
+      description: resolvedDesc,
+      caption: json['caption']?.toString() ?? resolvedTitle ?? resolvedDesc,
       metrics: json['metrics'] != null ? ReelMetrics.fromJson(json['metrics']) : null,
+      ratings: parsedRatings,
+      reelLikes: parsedLikes,
+      reelReviews: json['reelReviews']?.toString(),
       isLiked: json['isLiked'] ?? false,
       isFollowing: json['isFollowing'] ?? false,
       originalLanguage: json['originalLanguage']?.toString(),
@@ -70,17 +97,40 @@ class Reel {
     );
   }
 
+  /// Canonical payload matching backend `com.whoami.launch.entity.Reel`
+  Map<String, dynamic> toBackendPayload() => {
+    if (id != null && id!.isNotEmpty) 'reelId': id,
+    if (businessId != null && businessId!.isNotEmpty) 'businessId': businessId,
+    'reelTitle': title ?? caption ?? '',
+    'reelDescription': description ?? caption ?? '',
+    'reelVideo': videoUrl ?? '',
+    'reelThumbnail': thumbnailUrl ?? '',
+    'ratings': ratings,
+    'reelLikes': reelLikes,
+    if (reelReviews != null) 'reelReviews': reelReviews,
+  };
+
   Map<String, dynamic> toJson() => {
     'id': id,
+    'reelId': id,
+    'businessId': businessId,
     'userId': userId,
+    'title': title,
+    'reelTitle': title,
     'videoUrl': videoUrl,
+    'reelVideo': videoUrl,
     'thumbnailUrl': thumbnailUrl,
+    'reelThumbnail': thumbnailUrl,
     'creator': creator?.toJson(),
     'channel': shop?.toJson(),
     'description': description,
-    'caption': caption,
+    'reelDescription': description,
+    'caption': caption ?? title ?? description,
     'featuredProduct': featuredProduct?.toJson(),
     'metrics': metrics?.toJson(),
+    'ratings': ratings,
+    'reelLikes': reelLikes,
+    if (reelReviews != null) 'reelReviews': reelReviews,
     'isLiked': isLiked,
     'isFollowing': isFollowing,
     'originalLanguage': originalLanguage,
@@ -90,6 +140,8 @@ class Reel {
 
   Reel copyWith({
     String? id,
+    String? businessId,
+    String? title,
     String? videoUrl,
     String? thumbnailUrl,
     CreatorInfo? creator,
@@ -98,11 +150,17 @@ class Reel {
     String? description,
     String? caption,
     ReelMetrics? metrics,
+    double? ratings,
+    int? reelLikes,
+    String? reelReviews,
     bool? isLiked,
     bool? isFollowing,
   }) {
     return Reel(
       id: id ?? this.id,
+      businessId: businessId ?? this.businessId,
+      userId: userId,
+      title: title ?? this.title,
       videoUrl: videoUrl ?? this.videoUrl,
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
       creator: creator ?? this.creator,
@@ -111,6 +169,9 @@ class Reel {
       description: description ?? this.description,
       caption: caption ?? this.caption,
       metrics: metrics ?? this.metrics,
+      ratings: ratings ?? this.ratings,
+      reelLikes: reelLikes ?? this.reelLikes,
+      reelReviews: reelReviews ?? this.reelReviews,
       isLiked: isLiked ?? this.isLiked,
       isFollowing: isFollowing ?? this.isFollowing,
     );

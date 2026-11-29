@@ -21,7 +21,7 @@ import 'package:locato/features/shop/presentation/pages/account_page.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/products/presentation/pages/add_product_page.dart';
 import 'package:locato/features/services/presentation/pages/add_service_page.dart';
-import 'package:locato/features/shop/presentation/pages/add_reels_page.dart';
+import 'package:locato/features/reels/presentation/pages/add_reels_page.dart';
 import 'package:locato/features/products/presentation/pages/product_detail_page.dart';
 import 'package:locato/features/services/presentation/pages/service_detail_page.dart';
 import 'package:locato/features/shop/presentation/pages/explore_feed_page.dart';

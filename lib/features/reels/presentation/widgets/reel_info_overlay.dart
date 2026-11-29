@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:locato/features/reels/domain/entities/reel.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/chat/presentation/controllers/chat_provider.dart';
+import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
 import 'package:locato/features/shop/presentation/widgets/follow_button.dart';
 import 'package:locato/features/social/domain/entities/report.dart';
@@ -39,28 +40,31 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) {
+      builder: (sheetContext) {
         return Container(
           padding: const EdgeInsets.symmetric(vertical: 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildMenuOption(context, Icons.flag_outlined, l10n.reportReel, () {
+              _buildMenuOption(sheetContext, Icons.flag_outlined, l10n.reportReel, () {
                 final reelId = widget.reel.id ?? '';
                 ReportBottomSheet.show(context, ref, ReportTargetType.REEL, reelId);
               }),
-              _buildMenuOption(context, Icons.bookmark_border, l10n.saveReel, () {}),
+              _buildMenuOption(sheetContext, Icons.bookmark_border, l10n.saveReel, () {}),
               if (isOwner) ...[
-                _buildMenuOption(context, Icons.edit_outlined, l10n.editReelPost, () {}),
-                _buildMenuOption(context, Icons.comment_bank_outlined, l10n.whoCanComment, () {}),
-                _buildMenuOption(context, Icons.privacy_tip_outlined, l10n.editPrivacy, () {}),
-                _buildMenuOption(context, Icons.archive_outlined, l10n.moveToArchive, () {}),
-                _buildMenuOption(context, Icons.delete_outline, l10n.moveToTrash, () {}, 
+                _buildMenuOption(sheetContext, Icons.edit_outlined, l10n.editReelPost, () {
+                  if (!mounted) return;
+                  context.pushNamed('edit-reel', extra: widget.reel.toJson());
+                }),
+                _buildMenuOption(sheetContext, Icons.comment_bank_outlined, l10n.whoCanComment, () {}),
+                _buildMenuOption(sheetContext, Icons.privacy_tip_outlined, l10n.editPrivacy, () {}),
+                _buildMenuOption(sheetContext, Icons.archive_outlined, l10n.moveToArchive, () {}),
+                _buildMenuOption(sheetContext, Icons.delete_outline, l10n.moveToTrash, () {},
                   subtitle: l10n.trashDeletionNotice),
-                _buildMenuOption(context, Icons.star_outline, l10n.turnOffStars, () {}),
-                _buildMenuOption(context, Icons.notifications_off_outlined, l10n.turnOffNotifications, () {}),
+                _buildMenuOption(sheetContext, Icons.star_outline, l10n.turnOffStars, () {}),
+                _buildMenuOption(sheetContext, Icons.notifications_off_outlined, l10n.turnOffNotifications, () {}),
               ],
-              _buildMenuOption(context, Icons.link, l10n.copyLink, () {
+              _buildMenuOption(sheetContext, Icons.link, l10n.copyLink, () {
                 final url = '$qrBaseUrl/reels?reelId=${widget.reel.id}';
                 Clipboard.setData(ClipboardData(text: url));
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -68,7 +72,7 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
                 );
               }),
               if (isOwner) ...[
-                _buildMenuOption(context, Icons.handshake_outlined, l10n.sharePartnershipCode, () {}),
+                _buildMenuOption(sheetContext, Icons.handshake_outlined, l10n.sharePartnershipCode, () {}),
               ],
             ],
           ),
@@ -92,9 +96,19 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(authControllerProvider).value;
+    final myDashboard = ref.watch(shopkeeperDashboardControllerProvider).value;
+    final myShopId = (myDashboard?['shopId'] ?? myDashboard?['businessId'])?.toString();
     final shopId = widget.reel.shop?.id;
     final creatorId = widget.reel.creator?.id;
-    final isOwner = user != null && (user.userId == shopId || user.email == shopId || user.userId == creatorId || user.email == creatorId);
+    final isOwner = user != null &&
+        ((myShopId != null &&
+                myShopId.isNotEmpty &&
+                (myShopId == shopId || myShopId == widget.reel.businessId)) ||
+            user.userId == shopId ||
+            user.email == shopId ||
+            user.userId == creatorId ||
+            user.email == creatorId ||
+            user.userId == widget.reel.userId);
 
     final likeStatusAsync = ref.watch(reelLikeStatusProvider(widget.reel.id ?? ''));
     final likeCountAsync = ref.watch(reelLikeCountProvider(widget.reel.id ?? ''));
@@ -186,9 +200,9 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Reel Detail (Caption/Description)
+                // Reel Detail (Title/Caption/Description)
                 Text(
-                  widget.reel.caption ?? widget.reel.description ?? '',
+                  widget.reel.title ?? widget.reel.caption ?? widget.reel.description ?? '',
                   style: const TextStyle(
                     color: Colors.white, 
                     fontSize: 14, 

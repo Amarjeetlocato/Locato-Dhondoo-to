@@ -30,6 +30,7 @@ abstract class ShopRepository {
   Future<void> patchShop(String shopId, Map<String, dynamic> shopDetails);
   Future<void> updateShopStatus(String shopId, String status);
   Future<void> updateShopDetails(Map<String, dynamic> shopData);
+  Future<void> submitBusinessChangeRequest(String businessId, Map<String, dynamic> changeDetails);
   Future<void> addProduct(Map<String, dynamic> productData);
   Future<void> addService(Map<String, dynamic> serviceData);
   Future<void> addReel(Map<String, dynamic> reelData);

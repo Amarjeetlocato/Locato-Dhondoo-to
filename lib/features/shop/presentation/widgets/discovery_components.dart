@@ -680,7 +680,7 @@ class DiscoveryReelCard extends BaseDiscoveryCard {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final videoUrl = reel['reelVideo']?.toString() ?? reel['videoUrl']?.toString();
-    final imageUrl = reel['thumbnailUrl']?.toString() ?? reel['imageUrl']?.toString();
+    final imageUrl = reel['reelThumbnail']?.toString() ?? reel['thumbnailUrl']?.toString() ?? reel['imageUrl']?.toString();
     final shopId = (reel['businessId'] ??
             reel['shopId'] ??
             reel['shop']?['businessId'] ??
@@ -712,7 +712,11 @@ class DiscoveryReelCard extends BaseDiscoveryCard {
       ),
       price: null,
       badge: 'reel',
-      title: reel['caption']?.toString() ?? reel['description']?.toString(),
+      title: reel['reelTitle']?.toString() ??
+          reel['title']?.toString() ??
+          reel['caption']?.toString() ??
+          reel['reelDescription']?.toString() ??
+          reel['description']?.toString(),
       shopId: shopId,
       distance: distance,
       latitude: (lat is num) ? lat.toDouble() : double.tryParse(lat?.toString() ?? ''),
@@ -949,7 +953,8 @@ class DiscoveryActionMenu extends ConsumerWidget {
       options.addAll([
         'EDIT',
         if (onUpdateStock != null) 'UPDATE_STOCK',
-        visibility == 'PRIVATE' ? 'MAKE_PUBLIC' : 'MAKE_PRIVATE',
+        if (onToggleVisibility != null)
+          visibility == 'PRIVATE' ? 'MAKE_PUBLIC' : 'MAKE_PRIVATE',
         'DELETE',
       ]);
     } else {

@@ -216,7 +216,7 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
                   text: l10n.beFirstInArea,
                   buttonLabel: l10n.createShop,
                   youtubeUrl: 'https://youtube.com/@whoami-amarjeet?si=pPjKqsA_V9j0n2sD',
-                  onButtonPressed: () => context.push(AppRoutes.createShop),
+                  onButtonPressed: () => context.push('${AppRoutes.account}/${AppRoutes.createShop}'),
                 ),
               ),
             );
@@ -669,7 +669,6 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
           isOwner: isOwner,
           onEdit: () => _onEdit('REEL', item),
           onDelete: () => _onDelete('REEL', id, item, currentShopId),
-          onToggleVisibility: () => _onToggleVisibility('REEL', id, item['visibility']?.toString() ?? 'PUBLIC', shopId: currentShopId),
         );
       },
     );

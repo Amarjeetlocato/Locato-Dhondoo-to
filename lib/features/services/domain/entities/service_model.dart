@@ -42,6 +42,11 @@ class ServiceModel {
     final thumb = (json['thumbnailUrl'] ?? json['imageUrl'] ?? json['thumbnail'] ?? '').toString();
     final vid = (json['videoUrl'] ?? json['promoVideoUrl'] ?? json['video'] ?? '').toString();
 
+    final rawPrice = json['price'];
+    final parsedPrice = rawPrice is num
+        ? rawPrice.toDouble()
+        : (double.tryParse(rawPrice?.toString() ?? '') ?? 0.0);
+
     return ServiceModel(
       id: sid,
       serviceId: sid,
@@ -50,14 +55,33 @@ class ServiceModel {
       thumbnailUrl: thumb,
       videoUrl: vid,
       description: (json['description'] ?? json['serviceDescription'] ?? '').toString(),
-      price: (json['price'] ?? 0.0).toDouble(),
-      duration: (json['duration'] ?? '').toString(),
-      orderType: (json['orderType'] ?? '').toString(),
-      suggestion: (json['suggestion'] ?? '').toString(),
+      price: parsedPrice,
+      duration: (json['duration'] ?? '1 Hour').toString(),
+      orderType: (json['orderType'] ?? 'STANDARD').toString(),
+      suggestion: (json['suggestion'] ?? 'DEFAULT').toString(),
       visibility: (json['visibility'] ?? 'PUBLIC').toString().toUpperCase(),
-      badges: (json['badges'] ?? '').toString(),
+      badges: (json['badges'] ?? 'REGULAR').toString(),
       category: (json['category'] ?? '').toString(),
     );
+  }
+
+  /// Canonical payload matching backend `com.whoami.launch.entity.Service`
+  Map<String, dynamic> toBackendPayload() {
+    return {
+      if (serviceId.isNotEmpty) 'serviceId': serviceId,
+      'businessId': businessId,
+      'name': name,
+      'thumbnailUrl': thumbnailUrl,
+      'videoUrl': videoUrl,
+      'description': description,
+      'price': price,
+      'duration': duration,
+      'orderType': orderType,
+      'suggestion': suggestion,
+      'visibility': visibility,
+      'badges': badges,
+      'category': category,
+    };
   }
 
   Map<String, dynamic> toJson() {

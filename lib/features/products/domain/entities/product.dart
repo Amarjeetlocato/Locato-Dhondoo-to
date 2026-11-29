@@ -59,22 +59,51 @@ class Product {
       parsedImages.add(json['imageUrl'].toString().trim());
     }
 
+    final rawPrice = json['price'] ?? json['productPrice'];
+    final parsedPrice = rawPrice is num
+        ? rawPrice.toDouble()
+        : (double.tryParse(rawPrice?.toString() ?? '') ?? 0.0);
+
+    final rawQty = json['quantity'];
+    final parsedQty = rawQty is num
+        ? rawQty.toInt()
+        : (int.tryParse(rawQty?.toString() ?? '') ?? 1);
+
     return Product(
       id: pid,
       productId: pid,
       businessId: bid,
       name: pName,
-      images: parsedImages,
+      images: parsedImages.toSet().toList(),
       description: (json['description'] ?? json['productDescription'] ?? '').toString(),
-      price: (json['price'] ?? json['productPrice'] ?? 0.0).toDouble(),
-      quantity: (json['quantity'] ?? 0).toInt(),
+      price: parsedPrice,
+      quantity: parsedQty,
       stock: (json['stock'] ?? json['stockStatus'] ?? 'AVAILABLE').toString().toUpperCase(),
-      quality: (json['quality'] ?? '').toString(),
-      orderType: (json['orderType'] ?? '').toString(),
+      quality: (json['quality'] ?? 'NEW').toString(),
+      orderType: (json['orderType'] ?? 'STANDARD').toString(),
       visibility: (json['visibility'] ?? 'PUBLIC').toString().toUpperCase(),
-      badges: (json['badges'] ?? '').toString(),
+      badges: (json['badges'] ?? 'REGULAR').toString(),
       category: (json['category'] ?? '').toString(),
     );
+  }
+
+  /// Canonical payload matching backend `com.whoami.launch.entity.Product`
+  Map<String, dynamic> toBackendPayload() {
+    return {
+      if (productId.isNotEmpty) 'productId': productId,
+      'businessId': businessId,
+      'name': name,
+      'images': images,
+      'description': description,
+      'price': price,
+      'quantity': quantity,
+      'stock': stock,
+      'quality': quality,
+      'orderType': orderType,
+      'visibility': visibility,
+      'badges': badges,
+      'category': category,
+    };
   }
 
   Map<String, dynamic> toJson() {

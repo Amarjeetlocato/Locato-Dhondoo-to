@@ -1,18 +1,19 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:locato/core/error/error_translator.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/media/widgets/media_source_bottom_sheet.dart';
 import 'package:locato/core/services/media_service.dart';
-import 'package:locato/core/widgets/interactive_square_cropper_dialog.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
-import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
+import 'package:locato/core/widgets/interactive_square_cropper_dialog.dart';
 import 'package:locato/features/products/data/repositories/product_repository_impl.dart';
-import 'package:locato/core/error/error_translator.dart';
-import 'package:locato/features/billing/presentation/pages/subscription_plans_page.dart';
-import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:locato/features/products/domain/entities/product.dart';
+import 'package:locato/features/shop/data/repositories/shop_repository_impl.dart';
+import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 
 class AddProductPage extends ConsumerStatefulWidget {
   final Map<String, dynamic>? initialData;
@@ -26,43 +27,77 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _priceController = TextEditingController();
+  final _quantityController = TextEditingController(text: '1');
   final _descController = TextEditingController();
   final _categoryController = TextEditingController();
+
   final List<String> _imageUrls = [];
+  List<String> _originalImages = [];
   bool _isUploading = false;
+  bool _isSaving = false;
+
+  String? _editingProductId;
+  String? _initialBusinessId;
   String _stockStatus = 'AVAILABLE';
+  String _quality = 'NEW';
+  String _orderType = 'STANDARD';
+  String _visibility = 'PUBLIC';
+  String _badges = 'REGULAR';
+
+  static const List<String> _stockOptions = ['AVAILABLE', 'LOW_STOCK', 'OUT_OF_STOCK'];
+  static const List<String> _qualityOptions = ['NEW', 'PREMIUM', 'STANDARD', 'REFURBISHED', 'USED', 'ECONOMY'];
+  static const List<String> _orderTypeOptions = ['STANDARD', 'PRE_ORDER', 'CUSTOM', 'BULK'];
+  static const List<String> _visibilityOptions = ['PUBLIC', 'PRIVATE', 'HIDDEN'];
+  static const List<String> _badgeOptions = ['REGULAR', 'FEATURED', 'BESTSELLER', 'NEW_ARRIVAL', 'DISCOUNT'];
+
+  bool get _isEditMode => _editingProductId != null && _editingProductId!.isNotEmpty;
 
   @override
   void initState() {
     super.initState();
     if (widget.initialData != null) {
-      final d = widget.initialData!;
-      _nameController.text = d['productName'] ?? d['name'] ?? '';
-      _priceController.text = (d['price'] ?? '').toString();
-      _descController.text = d['description'] ?? '';
-      _categoryController.text = d['category'] ?? '';
-      if (d['imageUrl'] != null && d['imageUrl'].toString().isNotEmpty) {
-        _imageUrls.add(d['imageUrl'].toString());
+      final parsed = Product.fromJson(widget.initialData!);
+      _editingProductId = parsed.productId.isNotEmpty
+          ? parsed.productId
+          : (widget.initialData!['productId'] ?? widget.initialData!['id'])?.toString();
+      _initialBusinessId = parsed.businessId.isNotEmpty ? parsed.businessId : null;
+
+      _nameController.text = parsed.name;
+      if (widget.initialData!['price'] != null || widget.initialData!['productPrice'] != null) {
+        _priceController.text = parsed.price.toString();
       }
-      if (d['images'] is List) {
-        _imageUrls.addAll((d['images'] as List).map((e) => e.toString()));
-      }
-      _stockStatus = d['stockStatus']?.toString() ?? 'AVAILABLE';
+      _quantityController.text = parsed.quantity.toString();
+      _descController.text = parsed.description;
+      _categoryController.text = parsed.category;
+
+      _imageUrls.addAll(parsed.images.where((e) => e.trim().isNotEmpty).take(4));
+      _originalImages = List<String>.from(_imageUrls);
+
+      _stockStatus = _stockOptions.contains(parsed.stock) ? parsed.stock : 'AVAILABLE';
+      _quality = parsed.quality.isNotEmpty ? parsed.quality.toUpperCase() : 'NEW';
+      _orderType = parsed.orderType.isNotEmpty ? parsed.orderType.toUpperCase() : 'STANDARD';
+      _visibility = _visibilityOptions.contains(parsed.visibility) ? parsed.visibility : 'PUBLIC';
+      _badges = parsed.badges.isNotEmpty ? parsed.badges.toUpperCase() : 'REGULAR';
     }
   }
 
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _priceController.dispose();
+    _quantityController.dispose();
+    _descController.dispose();
+    _categoryController.dispose();
+    super.dispose();
+  }
+
   Future<void> _pickImage() async {
-    debugPrint('📸 [ADD PRODUCT] Opening picker...');
     final media = await MediaSourceBottomSheet.show(context, allowVideo: false);
-    if (media == null || !mounted) {
-      debugPrint('📸 [ADD PRODUCT] Picker cancelled');
-      return;
-    }
+    if (media == null || !mounted) return;
 
     final rawBytes = await XFile(media.path).readAsBytes();
     if (!mounted) return;
 
-    // Interactive 1:1 Square Cropper for Products
     final croppedBytes = await InteractiveSquareCropperDialog.show(
       context,
       rawBytes,
@@ -70,7 +105,7 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
       title: 'Adjust Product Photo (1:1)',
       subtitle: 'Position product photo inside the square. What you see is exactly what gets cut and uploaded.',
     );
-    if (croppedBytes == null) return;
+    if (croppedBytes == null || !mounted) return;
 
     final fileName = 'product_${DateTime.now().millisecondsSinceEpoch}.png';
     XFile xfileToUpload;
@@ -87,92 +122,125 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
   }
 
   Future<void> _uploadXFileImage(XFile xFile) async {
-    debugPrint('📸 [ADD PRODUCT] Uploading cropped image: ${xFile.name}');
     setState(() => _isUploading = true);
     try {
       final res = await ref.read(mediaServiceProvider).uploadXFile(
         xFile,
         folder: 'products',
       );
-      if (res != null) {
-        debugPrint('📸 [ADD PRODUCT] Upload success: ${res.url}');
+      if (res != null && mounted) {
         setState(() => _imageUrls.add(res.url));
-      } else {
-        debugPrint('📸 [ADD PRODUCT] Upload returned null');
       }
-    } catch (e, stack) {
-      debugPrint('❌ [ADD PRODUCT] Upload error: $e');
-      debugPrint('❌ [ADD PRODUCT] Stack: $stack');
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ErrorTranslator.translate(context, e.toString()))));
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(ErrorTranslator.translate(context, e.toString()))),
+        );
+      }
     } finally {
       if (mounted) setState(() => _isUploading = false);
     }
   }
 
-  void _submit() async {
-    if (_formKey.currentState!.validate()) {
-      if (_imageUrls.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please upload at least one image')));
-        return;
-      }
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
 
-      final dashboard = ref.read(shopkeeperDashboardControllerProvider).value;
-      final currentBusinessId = widget.initialData?['businessId'] ??
-          widget.initialData?['shopId'] ??
-          dashboard?['businessId'] ??
-          dashboard?['shopId'];
-
-      if (currentBusinessId == null || currentBusinessId.toString().isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Business ID is missing. Please create or select shop first.')));
-        return;
-      }
-
-      final data = {
-        'businessId': currentBusinessId.toString(),
-        'name': _nameController.text.trim(),
-        'productName': _nameController.text.trim(),
-        'price': double.tryParse(_priceController.text.trim()) ?? 0.0,
-        'description': _descController.text.trim(),
-        'category': _categoryController.text.trim(),
-        'images': _imageUrls.take(4).toList(),
-        'stock': _stockStatus,
-        'stockStatus': _stockStatus,
-        'quantity': 1,
-        'quality': 'NEW',
-        'orderType': 'STANDARD',
-        'visibility': 'PUBLIC',
-        'badges': 'REGULAR',
-      };
-
-      try {
-        if (widget.initialData != null && widget.initialData!['id'] != null) {
-          final pid = widget.initialData!['id'].toString();
-          await ref.read(productRepositoryProvider).updateProduct(pid, data);
-        } else {
-          await ref.read(productRepositoryProvider).addProduct(data);
-        }
-        ref.invalidate(shopkeeperDashboardControllerProvider);
-        if (mounted) Navigator.pop(context);
-      } catch (e) {
-        if (mounted) {
-          if (e.toString().contains('403') || e.toString().contains('FORBIDDEN') || e.toString().contains('LIMIT_EXCEEDED')) {
-            SubscriptionPlansModal.show(context, dashboard: {});
-          } else {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to save product: $e')));
-          }
-        }
-      }
+    if (_imageUrls.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please upload at least one product image')),
+      );
+      return;
     }
+
+    final dashboard = ref.read(shopkeeperDashboardControllerProvider).value;
+    final currentBusinessId = _initialBusinessId ??
+        widget.initialData?['businessId']?.toString() ??
+        widget.initialData?['shopId']?.toString() ??
+        dashboard?['businessId']?.toString() ??
+        dashboard?['shopId']?.toString();
+
+    if (currentBusinessId == null || currentBusinessId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Business ID is missing. Please create or select a shop first.')),
+      );
+      return;
+    }
+
+    final product = Product(
+      id: _editingProductId ?? '',
+      productId: _editingProductId ?? '',
+      businessId: currentBusinessId,
+      name: _nameController.text.trim(),
+      images: _imageUrls.take(4).toList(),
+      description: _descController.text.trim(),
+      price: double.tryParse(_priceController.text.trim()) ?? 0.0,
+      quantity: int.tryParse(_quantityController.text.trim()) ?? 0,
+      stock: _stockStatus,
+      quality: _quality,
+      orderType: _orderType,
+      visibility: _visibility,
+      badges: _badges,
+      category: _categoryController.text.trim(),
+    );
+
+    final payload = product.toBackendPayload();
+
+    setState(() => _isSaving = true);
+    try {
+      if (_isEditMode) {
+        await ref.read(productRepositoryProvider).updateProduct(_editingProductId!, payload);
+      } else {
+        await ref.read(productRepositoryProvider).addProduct(payload);
+      }
+
+      // Clean up removed R2 images only after successful save
+      final mediaService = ref.read(mediaServiceProvider);
+      for (final oldUrl in _originalImages) {
+        if (!_imageUrls.contains(oldUrl)) {
+          mediaService.deleteMedia(oldUrl);
+        }
+      }
+
+      ShopRepositoryImpl.invalidateShopCache(currentBusinessId);
+      ref.invalidate(shopkeeperDashboardControllerProvider);
+      ref.invalidate(nearbyProductsControllerProvider);
+      ref.invalidate(shopControllerProvider);
+      ref.invalidate(shopDetailControllerProvider(currentBusinessId));
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(_isEditMode ? 'Product updated successfully' : 'Product added successfully')),
+        );
+        Navigator.pop(context);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to save product: ${ErrorTranslator.translate(context, e.toString())}')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  List<DropdownMenuItem<String>> _buildDynamicItems(List<String> base, String current) {
+    final items = {...base, if (current.isNotEmpty) current}.toList();
+    return items.map((v) => DropdownMenuItem(value: v, child: Text(v.replaceAll('_', ' ')))).toList();
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.initialData != null ? 'Edit Product' : 'Add Product', style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(
+          _isEditMode ? 'Edit Product' : l10n.addProduct,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -181,7 +249,7 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('Photos (Max 4)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              const Text('Photos (1–4) *', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
               SizedBox(
                 height: 110,
@@ -207,12 +275,7 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
                           top: 4,
                           right: 16,
                           child: InkWell(
-                            onTap: () {
-                              setState(() {
-                                _imageUrls.remove(url);
-                              });
-                              ref.read(mediaServiceProvider).deleteMedia(url);
-                            },
+                            onTap: () => setState(() => _imageUrls.remove(url)),
                             child: const CircleAvatar(
                               radius: 12,
                               backgroundColor: Colors.black54,
@@ -260,37 +323,161 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
               const SizedBox(height: 24),
               TextFormField(
                 controller: _nameController,
-                decoration: InputDecoration(labelText: 'Product Name *', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+                maxLength: 150,
+                decoration: InputDecoration(
+                  labelText: 'Product Name *',
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                ),
                 validator: (v) => (v == null || v.trim().length < 2) ? 'Product name must be at least 2 characters' : null,
               ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _priceController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(labelText: 'Price (₹) *', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
-                validator: (v) => (v == null || double.tryParse(v.trim()) == null || double.parse(v.trim()) < 0) ? 'Valid price is required' : null,
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: _priceController,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      decoration: InputDecoration(
+                        labelText: 'Price (₹) *',
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      validator: (v) {
+                        final val = double.tryParse(v?.trim() ?? '');
+                        if (val == null || val < 0) return 'Valid price required';
+                        return null;
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _quantityController,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: '${l10n.quantity} *',
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      validator: (v) {
+                        final val = int.tryParse(v?.trim() ?? '');
+                        if (val == null || val < 0) return 'Valid quantity required';
+                        return null;
+                      },
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _categoryController,
-                decoration: InputDecoration(labelText: 'Category *', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+                decoration: InputDecoration(
+                  labelText: 'Category *',
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                ),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Category is required' : null,
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: DropdownButtonFormField<String>(
+                      initialValue: _stockStatus,
+                      decoration: InputDecoration(
+                        labelText: '${l10n.stockStatus} *',
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      items: _buildDynamicItems(_stockOptions, _stockStatus),
+                      onChanged: (v) {
+                        if (v != null) setState(() => _stockStatus = v);
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: DropdownButtonFormField<String>(
+                      initialValue: _visibility,
+                      decoration: InputDecoration(
+                        labelText: 'Visibility *',
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      items: _buildDynamicItems(_visibilityOptions, _visibility),
+                      onChanged: (v) {
+                        if (v != null) setState(() => _visibility = v);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: DropdownButtonFormField<String>(
+                      initialValue: _quality,
+                      decoration: InputDecoration(
+                        labelText: 'Quality *',
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      items: _buildDynamicItems(_qualityOptions, _quality),
+                      onChanged: (v) {
+                        if (v != null) setState(() => _quality = v);
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: DropdownButtonFormField<String>(
+                      initialValue: _orderType,
+                      decoration: InputDecoration(
+                        labelText: 'Order Type *',
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      items: _buildDynamicItems(_orderTypeOptions, _orderType),
+                      onChanged: (v) {
+                        if (v != null) setState(() => _orderType = v);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<String>(
+                initialValue: _badges,
+                decoration: InputDecoration(
+                  labelText: 'Badge *',
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                items: _buildDynamicItems(_badgeOptions, _badges),
+                onChanged: (v) {
+                  if (v != null) setState(() => _badges = v);
+                },
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _descController,
                 maxLines: 3,
-                decoration: InputDecoration(labelText: 'Description *', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+                decoration: InputDecoration(
+                  labelText: 'Description *',
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                ),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Description is required' : null,
               ),
               const SizedBox(height: 24),
               ElevatedButton(
-                onPressed: _submit,
+                onPressed: (_isSaving || _isUploading) ? null : _submit,
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: Text(widget.initialData != null ? 'Update Product' : 'Add Product', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                child: _isSaving
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(
+                        _isEditMode ? 'Update Product' : l10n.addProduct,
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                      ),
               ),
             ],
           ),

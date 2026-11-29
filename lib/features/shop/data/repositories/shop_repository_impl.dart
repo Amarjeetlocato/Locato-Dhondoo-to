@@ -85,15 +85,28 @@ class ShopRepositoryImpl implements ShopRepository {
     final id = (d['${type}Id'] ?? d['id'] ?? '').toString();
     final sid = (d['businessId'] ?? d['shopId'] ?? d['shop']?['businessId'] ?? d['shop']?['shopId'] ?? '').toString();
     final imgs = (d['productImages'] ?? d['images'] ?? d['serviceVideos'] ?? []) as List;
+    final resolvedTitle = d['reelTitle'] ?? d['${type}Name'] ?? d['name'] ?? d['title'] ?? d['caption'] ?? type;
+    final resolvedDesc = d['${type}Description'] ?? d['description'] ?? d['caption'] ?? '';
+    final resolvedThumb = _norm(d['reelThumbnail'] ?? d['thumbnailUrl'] ?? d['imageUrl'] ?? d['image']);
+    final resolvedVideo = _norm(d['reelVideo'] ?? d['videoUrl'] ?? d['promoVideoUrl']);
     return {
-      ...d, 'id': id, '${type}Id': id, 
-      'shopId': sid, 'businessId': sid,
-      'name': d['${type}Name'] ?? d['name'] ?? d['caption'] ?? type,
+      ...d,
+      'id': id,
+      '${type}Id': id,
+      'shopId': sid,
+      'businessId': sid,
+      'name': resolvedTitle,
+      if (type == 'reel') 'reelTitle': resolvedTitle,
+      if (type == 'reel') 'title': resolvedTitle,
       'price': _n(d['${type}Price'] ?? d['price']),
-      'description': d['${type}Description'] ?? d['description'] ?? d['caption'] ?? '',
-      'imageUrl': imgs.isNotEmpty ? _norm(imgs.first.toString()) : _norm(d['thumbnailUrl'] ?? d['imageUrl'] ?? d['image'] ?? d['reelThumbnail']),
-      'media': imgs.isNotEmpty ? imgs.map((e) => _norm(e.toString())).toList() : [_norm(d['imageUrl'] ?? d['image'] ?? d['reelVideo'] ?? d['promoVideoUrl'])],
-      'videoUrl': _norm(d['reelVideo'] ?? d['videoUrl'] ?? d['promoVideoUrl']),
+      'description': resolvedDesc,
+      if (type == 'reel') 'reelDescription': resolvedDesc,
+      'imageUrl': imgs.isNotEmpty ? _norm(imgs.first.toString()) : resolvedThumb,
+      if (resolvedThumb.isNotEmpty) 'thumbnailUrl': resolvedThumb,
+      if (type == 'reel' && resolvedThumb.isNotEmpty) 'reelThumbnail': resolvedThumb,
+      'media': imgs.isNotEmpty ? imgs.map((e) => _norm(e.toString())).toList() : [resolvedThumb.isNotEmpty ? resolvedThumb : resolvedVideo],
+      'videoUrl': resolvedVideo,
+      if (type == 'reel' && resolvedVideo.isNotEmpty) 'reelVideo': resolvedVideo,
     };
   }
 
@@ -590,11 +603,19 @@ class ShopRepositoryImpl implements ShopRepository {
         'userId': userId, 
         'shopName': businessName, 
         'businessName': businessName,
+        'businessType': (d['businessType'] ?? d['type'] ?? 'RETAIL').toString().toUpperCase(),
         'bannerUrl': bannerUrl, 
         'logoUrl': logoUrl, 
         'email': d['email'] ?? shopId, 
+        'mobileNumber': d['mobileNumber'] ?? d['phone'],
         'phone': d['mobileNumber'] ?? d['phone'], 
         'address': d['address'] ?? '', 
+        'village': d['village'] ?? '',
+        'block': d['block'] ?? '',
+        'district': d['district'] ?? '',
+        'state': d['state'] ?? '',
+        'country': d['country'] ?? 'India',
+        'pincode': d['pincode'] ?? '',
         'latitude': d['latitude'] ?? 0.0, 
         'longitude': d['longitude'] ?? 0.0, 
         'distance': d['distance'] ?? d['distanceKm'], 
@@ -602,7 +623,13 @@ class ShopRepositoryImpl implements ShopRepository {
         'isFollowing': d['isFollowing'] ?? false, 
         'rating': (d['rating'] ?? 0.0).toDouble(), 
         'status': d['businessStatus'] ?? d['status'] ?? d['shopStatus'] ?? 'OPEN',
+        'businessStatus': d['businessStatus'] ?? d['status'] ?? d['shopStatus'] ?? 'OPEN',
         'activity': d['activity'] ?? 'ACTIVE',
+        'acceptingOrders': d['acceptingOrders'] != false,
+        'hideProductsWhenClosed': d['hideProductsWhenClosed'] == true,
+        'autoMode': d['autoMode'] == true,
+        'openingTime': d['openingTime']?.toString(),
+        'closingTime': d['closingTime']?.toString(),
         'upiId': d['upiId'] ?? d['upi_id'],
         'upiId2': d['upiId2'] ?? d['upi_id_2'],
         'paymentQrCode1Url': d['paymentQrCode1Url'] ?? d['payment_qr_code1_url'],
@@ -663,16 +690,28 @@ class ShopRepositoryImpl implements ShopRepository {
           'userId': userId,
           'shopName': bName, 
           'businessName': bName,
+          'businessType': (d['businessType'] ?? d['type'] ?? 'RETAIL').toString().toUpperCase(),
           'logoUrl': _norm(d['logoUrl'] ?? d['imageUrl']), 
           'bannerUrl': _norm(d['bannerUrl']), 
           'email': userEmail ?? d['email'] ?? '', 
+          'mobileNumber': d['mobileNumber'] ?? d['phone'],
           'phone': d['mobileNumber'] ?? d['phone'], 
           'address': d['address'], 
+          'village': d['village'] ?? '',
+          'block': d['block'] ?? '',
+          'district': d['district'] ?? '',
+          'state': d['state'] ?? '',
+          'country': d['country'] ?? 'India',
+          'pincode': d['pincode'] ?? '',
           'latitude': d['latitude'] ?? 0.0,
           'longitude': d['longitude'] ?? 0.0,
           'status': d['businessStatus'] ?? d['status'] ?? 'OPEN',
-          'acceptingOrders': d['acceptingOrders'], 
-          'autoMode': d['autoMode'], 
+          'businessStatus': d['businessStatus'] ?? d['status'] ?? 'OPEN',
+          'acceptingOrders': d['acceptingOrders'] != false, 
+          'hideProductsWhenClosed': d['hideProductsWhenClosed'] == true,
+          'autoMode': d['autoMode'] == true, 
+          'openingTime': d['openingTime']?.toString(),
+          'closingTime': d['closingTime']?.toString(),
           'upiId': d['upiId'] ?? d['upi_id'],
           'upiId2': d['upiId2'] ?? d['upi_id_2'],
           'paymentQrCode1Url': d['paymentQrCode1Url'] ?? d['payment_qr_code1_url'],
@@ -751,23 +790,52 @@ class ShopRepositoryImpl implements ShopRepository {
   @override Future<void> updateShopDetails(Map<String, dynamic> d) async {
     final bid = (d['businessId'] ?? d['shopId'])?.toString();
     if (bid != null && bid.isNotEmpty) {
+      // UpdateBusinessRequestDTO strictly validates non-blank businessName & mobileNumber
+      // and rejects direct changes to core fields (use submitBusinessChangeRequest for those).
+      final updatePayload = <String, dynamic>{
+        if (d['businessName'] != null) 'businessName': d['businessName'],
+        if (d['mobileNumber'] != null) 'mobileNumber': d['mobileNumber'],
+        if (d['businessType'] != null) 'businessType': d['businessType'],
+        if (d['businessStatus'] != null) 'businessStatus': d['businessStatus'],
+        if (d['acceptingOrders'] != null) 'acceptingOrders': d['acceptingOrders'],
+        if (d['hideProductsWhenClosed'] != null) 'hideProductsWhenClosed': d['hideProductsWhenClosed'],
+        if (d['autoMode'] != null) 'autoMode': d['autoMode'],
+        if (d['openingTime'] != null) 'openingTime': d['openingTime'],
+        if (d['closingTime'] != null) 'closingTime': d['closingTime'],
+        if (d['bannerUrl'] != null) 'bannerUrl': d['bannerUrl'],
+        if (d['upiId'] != null) 'upiId': d['upiId'],
+        if (d['upiId2'] != null) 'upiId2': d['upiId2'],
+        if (d['paymentQrCode1Url'] != null) 'paymentQrCode1Url': d['paymentQrCode1Url'],
+        if (d['paymentQrCode2Url'] != null) 'paymentQrCode2Url': d['paymentQrCode2Url'],
+        if (d['paymentNotes'] != null) 'paymentNotes': d['paymentNotes'],
+        if (d['socialLinks'] != null) 'socialLinks': d['socialLinks'],
+      };
       try {
-        await _dio.patch('/api/businesses/$bid', data: d);
-      } catch (_) {
-        await _dio.put('/api/shops/$bid', data: d);
+        await _dio.patch('/api/businesses/$bid', data: updatePayload);
+      } catch (e) {
+        if (e is DioException && e.response?.statusCode == 404) {
+          await _dio.put('/api/shops/$bid', data: updatePayload);
+        } else {
+          rethrow;
+        }
       }
-      _updateCachedShop(bid, d);
+      _updateCachedShop(bid, updatePayload);
     } else {
-      Response? res;
-      try {
-        res = await _dio.post('/api/businesses', data: d);
-      } catch (_) {
-        try {
-          res = await _dio.post('/api/shops', data: d);
-        } catch (_) {}
-      }
+      final createPayload = Map<String, dynamic>.from(d)
+        ..remove('businessId')
+        ..remove('shopId')
+        ..remove('logoUrl')
+        ..remove('logoUrlPublicId')
+        ..remove('bannerUrlPublicId')
+        ..remove('email')
+        ..remove('shopName')
+        ..remove('type')
+        ..remove('status')
+        ..remove('activity')
+        ..remove('hideProductsWhenClosed');
+      final res = await _dio.post('/api/businesses', data: createPayload);
       clearCache();
-      final dynamic rawData = res?.data;
+      final dynamic rawData = res.data;
       final dynamic newBid = rawData is Map
           ? (rawData['businessId'] ?? rawData['shopId'] ?? rawData['data']?['businessId'])
           : null;
@@ -779,6 +847,11 @@ class ShopRepositoryImpl implements ShopRepository {
         });
       }
     }
+  }
+
+  @override
+  Future<void> submitBusinessChangeRequest(String businessId, Map<String, dynamic> changeDetails) async {
+    await _dio.post('/api/businesses/$businessId/change-request', data: changeDetails);
   }
 
   @override
