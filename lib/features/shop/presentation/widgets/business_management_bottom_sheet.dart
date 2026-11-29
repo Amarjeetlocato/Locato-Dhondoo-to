@@ -240,45 +240,13 @@ class _BusinessManagementBottomSheetState
   }
 
   void _showPrivacyPolicy() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Privacy Policy'),
-        content: const SingleChildScrollView(
-          child: Text(
-            'Dhondoo To is committed to protecting your merchant and customer data privacy. '
-            'All store locations, catalog images, and order details are secured in encrypted storage.',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
+    Navigator.pop(context);
+    context.push(AppRoutes.privacy);
   }
 
   void _showTermsAndConditions() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Terms & Conditions'),
-        content: const SingleChildScrollView(
-          child: Text(
-            'By operating a business account on Dhondoo To, you agree to fulfill customer orders '
-            'honestly, provide accurate pricing, and adhere to local commerce guidelines.',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
+    Navigator.pop(context);
+    context.push(AppRoutes.terms);
   }
 
   @override

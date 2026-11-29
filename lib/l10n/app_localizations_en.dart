@@ -1889,4 +1889,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payShopViaQrUpi => 'Pay Shop via QR / UPI App ⚡';
+
+  @override
+  String get urdu => 'Urdu';
+
+  @override
+  String get autoDetectLanguage => 'Auto-Detect Language from Location 🌐';
+
+  @override
+  String get autoDetectLanguageSub =>
+      'Detect regional language automatically using your GPS location';
+
+  @override
+  String get manageBusiness => 'Manage Business';
+
+  @override
+  String get createBusiness => 'Create Business';
+
+  @override
+  String get authRequired => 'Authentication Required';
+
+  @override
+  String get loginToViewOrders =>
+      'Please log in to view your orders and track purchase history.';
+
+  @override
+  String get loginToViewCart =>
+      'Please log in to view your shopping cart, add items, and place orders.';
+
+  @override
+  String get loginRegisterBtn => 'LOG IN / REGISTER';
 }

@@ -121,17 +121,22 @@ final dio = ref.read(authDioProvider);
 final response = await dio.post(
 '/api/auth/forgot-password',
 data: {
-'email': email,
+'email': email.trim(),
 },
+options: Options(extra: {'noAuth': true}),
 );
 
 final dynamic data = response.data;
 
-if (data['success'] == true) {
+if (data is Map && (data['success'] == true || data['success'] == 'true')) {
 return null;
 }
 
-return data['message'] ?? 'Failed to send OTP';
+if (data is Map && data['message'] != null) {
+return data['message'].toString();
+}
+
+return 'Failed to send OTP';
 } catch (e) {
 return _getErrorMessage(e);
 }
@@ -147,18 +152,23 @@ final dio = ref.read(authDioProvider);
 final response = await dio.post(
 '/api/auth/verify-reset-otp',
 data: {
-'email': email,
-'otp': otp,
+'email': email.trim(),
+'otp': otp.trim(),
 },
+options: Options(extra: {'noAuth': true}),
 );
 
 final dynamic data = response.data;
 
-if (data['success'] == true) {
+if (data is Map && (data['success'] == true || data['success'] == 'true')) {
 return null;
 }
 
-return data['message'] ?? 'OTP verification failed';
+if (data is Map && data['message'] != null) {
+return data['message'].toString();
+}
+
+return 'OTP verification failed';
 } catch (e) {
 return _getErrorMessage(e);
 }
@@ -174,18 +184,23 @@ final dio = ref.read(authDioProvider);
 final response = await dio.post(
 '/api/auth/update-password',
 data: {
-'email': email,
+'email': email.trim(),
 'newPassword': newPassword,
 },
+options: Options(extra: {'noAuth': true}),
 );
 
 final dynamic data = response.data;
 
-if (data['success'] == true) {
+if (data is Map && (data['success'] == true || data['success'] == 'true')) {
 return null;
 }
 
-return data['message'] ?? 'Password reset failed';
+if (data is Map && data['message'] != null) {
+return data['message'].toString();
+}
+
+return 'Password reset failed';
 } catch (e) {
 return _getErrorMessage(e);
 }
@@ -368,10 +383,10 @@ if (data['data'] is Map &&
 data['message'] == 'Validation failed') {
 final Map fieldErrors = data['data'];
 
-return fieldErrors.values.join('\n');
+return fieldErrors.values.map((v) => v.toString()).join('\n');
 }
 
-return data['message'];
+return data['message'].toString();
 }
 }
 

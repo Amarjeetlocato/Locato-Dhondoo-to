@@ -1419,7 +1419,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get orderType => 'ఆర్డర్ రకం';
 
   @override
-  String get quality => 'Quality';
+  String get quality => 'నాణ్యత';
 
   @override
   String get available => 'అందుబాటులో ఉంది';
@@ -1768,25 +1768,25 @@ class AppLocalizationsTe extends AppLocalizations {
   String get seconds => 'సెకన్లు';
 
   @override
-  String get account => 'Account';
+  String get account => 'ఖాతా';
 
   @override
-  String get preferences => 'Preferences';
+  String get preferences => 'ప్రాధాన్యతలు';
 
   @override
-  String get support => 'Support';
+  String get support => 'మద్దతు';
 
   @override
-  String get helpSupport => 'Help & Support';
+  String get helpSupport => 'సహాయం & మద్దతు';
 
   @override
-  String get dangerZone => 'Danger Zone';
+  String get dangerZone => 'ప్రమాద ప్రాంతం';
 
   @override
-  String get admin => 'Admin';
+  String get admin => 'అడ్మిన్';
 
   @override
-  String get general => 'General';
+  String get general => 'సాధారణం';
 
   @override
   String get beFirstInArea =>
@@ -1811,92 +1811,123 @@ class AppLocalizationsTe extends AppLocalizations {
   String get createShopNow => 'ఇప్పుడే షాపు సృష్టించండి';
 
   @override
-  String get analytics => 'Analytics';
+  String get analytics => 'విశ్లేషణలు';
 
   @override
-  String get totalRevenue => 'Total Revenue';
+  String get totalRevenue => 'మొత్తం ఆదాయం';
 
   @override
-  String get totalOrders => 'Total Orders';
+  String get totalOrders => 'మొత్తం ఆర్డర్లు';
 
   @override
-  String get productsSold => 'Products Sold';
+  String get productsSold => 'అమ్మిన ఉత్పత్తులు';
 
   @override
-  String get servicesBooked => 'Services Booked';
+  String get servicesBooked => 'బుక్ చేసిన సేవలు';
 
   @override
-  String get last7Days => 'Last 7 Days';
+  String get last7Days => 'గత 7 రోజులు';
 
   @override
-  String get last30Days => 'Last 30 Days';
+  String get last30Days => 'గత 30 రోజులు';
 
   @override
-  String get thisMonth => 'This Month';
+  String get thisMonth => 'ఈ నెల';
 
   @override
-  String get lastMonth => 'Last Month';
+  String get lastMonth => 'గత నెల';
 
   @override
-  String get noSalesFound => 'No sales found';
+  String get noSalesFound => 'అమ్మకాలు కనుగొనబడలేదు';
 
   @override
   String get noSalesFoundDescription =>
-      'Sales will appear here once customers place orders.';
+      'కస్టమర్లు ఆర్డర్లు పెట్టిన తర్వాత అమ్మకాలు ఇక్కడ కనిపిస్తాయి.';
 
   @override
   String get createShopToAccessAnalytics =>
-      'Create a shop to access analytics.';
+      'విశ్లేషణలను చూడటానికి షాపును సృష్టించండి.';
 
   @override
-  String get filter => 'Filter';
+  String get filter => 'ఫిల్టర్';
 
   @override
-  String get calculator => 'Calculator';
+  String get calculator => 'కాలిక్యులేటర్';
 
   @override
-  String get fullName => 'Full Name';
+  String get fullName => 'పూర్తి పేరు';
 
   @override
-  String get managePaymentMethods => 'Manage Payment Methods & QR';
+  String get managePaymentMethods => 'చెల్లింపు పద్ధతులు & QR ను నిర్వహించండి';
 
   @override
-  String get shopUpiId => 'Shop UPI ID / VPA';
+  String get shopUpiId => 'షాపు UPI ఐడి / VPA';
 
   @override
-  String get payViaUpiApp => 'PAY VIA GPay / PhonePe / Paytm ⚡';
+  String get payViaUpiApp => 'GPay / PhonePe / Paytm ద్వారా చెల్లించండి ⚡';
 
   @override
-  String get copyUpiId => 'COPY';
+  String get copyUpiId => 'కాపీ చేయండి';
 
   @override
   String upiIdCopied(String upi) {
-    return 'UPI ID copied: $upi! 📋';
+    return 'UPI ఐడి కాపీ చేయబడింది: $upi! 📋';
   }
 
   @override
-  String get scanShopQrCode => 'Or Scan Shop QR Code 📷';
+  String get scanShopQrCode => 'లేదా షాపు QR కోడ్ స్కాన్ చేయండి 📷';
 
   @override
   String get paymentNotesInstructions =>
-      'Payment Notes & Instructions for Customers';
+      'కస్టమర్ల కోసం చెల్లింపు గమనికలు & సూచనలు';
 
   @override
-  String get savePaymentDetails => 'SAVE PAYMENT DETAILS';
+  String get savePaymentDetails => 'చెల్లింపు వివరాలను సేవ్ చేయండి';
 
   @override
-  String get bookCourierDispatch => 'Book Parcel / Dispatch Order 🛵';
+  String get bookCourierDispatch => 'పార్సెల్ బుక్ చేయండి / ఆర్డర్ పంపండి 🛵';
 
   @override
-  String get openInGoogleMaps => 'Open in Google Maps / Uber 🗺️';
+  String get openInGoogleMaps => 'Google Maps / Uber లో తెరవండి 🗺️';
 
   @override
-  String get customerDeliveryLocation => 'Customer Delivery Location';
+  String get customerDeliveryLocation => 'కస్టమర్ డెలివరీ స్థానం';
 
   @override
   String get confirmDispatchNotifyCustomer =>
-      'CONFIRM DISPATCH & NOTIFY CUSTOMER 🛵';
+      'డిస్పాచ్‌ను నిర్ధారించి కస్టమర్‌కు తెలియజేయండి 🛵';
 
   @override
-  String get payShopViaQrUpi => 'Pay Shop via QR / UPI App ⚡';
+  String get payShopViaQrUpi => 'QR / UPI యాప్ ద్వారా షాపుకు చెల్లించండి ⚡';
+
+  @override
+  String get urdu => 'ఉర్దూ';
+
+  @override
+  String get autoDetectLanguage =>
+      'స్థానం నుండి భాషను స్వయంచాలకంగా గుర్తించండి 🌐';
+
+  @override
+  String get autoDetectLanguageSub =>
+      'మీ GPS స్థానాన్ని ఉపయోగించి ప్రాంతీయ భాషను స్వయంచాలకంగా ఎంచుకోండి';
+
+  @override
+  String get manageBusiness => 'వ్యాపారాన్ని నిర్వహించండి';
+
+  @override
+  String get createBusiness => 'వ్యాపారాన్ని సృష్టించండి';
+
+  @override
+  String get authRequired => 'లాగిన్ అవసరం';
+
+  @override
+  String get loginToViewOrders =>
+      'మీ ఆర్డర్‌లను చూడటానికి మరియు కొనుగోలు చరిత్రను ట్రాక్ చేయడానికి దయచేసి లాగిన్ చేయండి.';
+
+  @override
+  String get loginToViewCart =>
+      'మీ షాపింగ్ కార్ట్‌ను చూడటానికి, వస్తువులను జోడించడానికి మరియు ఆర్డర్ చేయడానికి దయచేసి లాగిన్ చేయండి.';
+
+  @override
+  String get loginRegisterBtn => 'లాగిన్ / రిజిస్టర్';
 }

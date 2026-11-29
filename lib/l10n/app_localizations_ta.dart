@@ -1765,134 +1765,167 @@ class AppLocalizationsTa extends AppLocalizations {
   String get seconds => 'வினாடிகள்';
 
   @override
-  String get account => 'Account';
+  String get account => 'கணக்கு';
 
   @override
-  String get preferences => 'Preferences';
+  String get preferences => 'விருப்பங்கள்';
 
   @override
-  String get support => 'Support';
+  String get support => 'ஆதரவு';
 
   @override
-  String get helpSupport => 'Help & Support';
+  String get helpSupport => 'உதவி & ஆதரவு';
 
   @override
-  String get dangerZone => 'Danger Zone';
+  String get dangerZone => 'ஆபத்து மண்டலம்';
 
   @override
-  String get admin => 'Admin';
+  String get admin => 'நிர்வாகி';
 
   @override
-  String get general => 'General';
+  String get general => 'பொது';
 
   @override
   String get beFirstInArea =>
-      'Be the first in your area to take your shop online!';
+      'உங்கள் பகுதியில் உங்கள் கடையை ஆன்லைனில் கொண்டுவரும் முதல் நபராக இருங்கள்!';
 
   @override
   String get promoteWithReels =>
-      'Create a reel and promote your shop to attract customers!';
+      'வாடிக்கையாளர்களை ஈர்க்க ரீல்களை உருவாக்கி உங்கள் கடையை விளம்பரப்படுத்துங்கள்!';
 
   @override
-  String get addFirstProductHook => 'Add your first product to start selling!';
+  String get addFirstProductHook =>
+      'விற்பனையைத் தொடங்க உங்கள் முதல் பொருளைச் சேர்க்கவும்!';
 
   @override
   String get addFirstServiceHook =>
-      'Add your first service to offer your expertise!';
+      'உங்கள் சேவைகளை வழங்க உங்கள் முதல் சேவையைச் சேர்க்கவும்!';
 
   @override
-  String get watchGuide => 'Watch Guide';
+  String get watchGuide => 'வழிகாட்டியைப் பார்க்கவும்';
 
   @override
-  String get createShopNow => 'Create Shop Now';
+  String get createShopNow => 'இப்போதே கடையை உருவாக்குங்கள்';
 
   @override
-  String get analytics => 'Analytics';
+  String get analytics => 'பகுப்பாய்வு';
 
   @override
-  String get totalRevenue => 'Total Revenue';
+  String get totalRevenue => 'மொத்த வருவாய்';
 
   @override
-  String get totalOrders => 'Total Orders';
+  String get totalOrders => 'மொத்த ஆர்டர்கள்';
 
   @override
-  String get productsSold => 'Products Sold';
+  String get productsSold => 'விற்கப்பட்ட பொருட்கள்';
 
   @override
-  String get servicesBooked => 'Services Booked';
+  String get servicesBooked => 'முன்பதிவு செய்யப்பட்ட சேவைகள்';
 
   @override
-  String get last7Days => 'Last 7 Days';
+  String get last7Days => 'கடந்த 7 நாட்கள்';
 
   @override
-  String get last30Days => 'Last 30 Days';
+  String get last30Days => 'கடந்த 30 நாட்கள்';
 
   @override
-  String get thisMonth => 'This Month';
+  String get thisMonth => 'இந்த மாதம்';
 
   @override
-  String get lastMonth => 'Last Month';
+  String get lastMonth => 'கடந்த மாதம்';
 
   @override
-  String get noSalesFound => 'No sales found';
+  String get noSalesFound => 'விற்பனை எதுவும் இல்லை';
 
   @override
   String get noSalesFoundDescription =>
-      'Sales will appear here once customers place orders.';
+      'வாடிக்கையாளர்கள் ஆர்டர் செய்த பிறகு விற்பனை இங்கே தோன்றும்.';
 
   @override
   String get createShopToAccessAnalytics =>
-      'Create a shop to access analytics.';
+      'பகுப்பாய்வைப் பார்க்க ஒரு கடையை உருவாக்கவும்.';
 
   @override
-  String get filter => 'Filter';
+  String get filter => 'வடிகட்டி';
 
   @override
-  String get calculator => 'Calculator';
+  String get calculator => 'கால்குலேட்டர்';
 
   @override
-  String get fullName => 'Full Name';
+  String get fullName => 'முழுப் பெயர்';
 
   @override
-  String get managePaymentMethods => 'Manage Payment Methods & QR';
+  String get managePaymentMethods => 'கட்டண முறைகள் & QR ஐ நிர்வகிக்கவும்';
 
   @override
-  String get shopUpiId => 'Shop UPI ID / VPA';
+  String get shopUpiId => 'கடை UPI ஐடி / VPA';
 
   @override
-  String get payViaUpiApp => 'PAY VIA GPay / PhonePe / Paytm ⚡';
+  String get payViaUpiApp => 'GPay / PhonePe / Paytm வழியாக செலுத்துங்கள் ⚡';
 
   @override
-  String get copyUpiId => 'COPY';
+  String get copyUpiId => 'நகலெடு';
 
   @override
   String upiIdCopied(String upi) {
-    return 'UPI ID copied: $upi! 📋';
+    return 'UPI ஐடி நகலெடுக்கப்பட்டது: $upi! 📋';
   }
 
   @override
-  String get scanShopQrCode => 'Or Scan Shop QR Code 📷';
+  String get scanShopQrCode =>
+      'அல்லது கடையின் QR குறியீட்டை ஸ்கேன் செய்யவும் 📷';
 
   @override
   String get paymentNotesInstructions =>
-      'Payment Notes & Instructions for Customers';
+      'வாடிக்கையாளர்களுக்கான கட்டணக் குறிப்புகள் & வழிமுறைகள்';
 
   @override
-  String get savePaymentDetails => 'SAVE PAYMENT DETAILS';
+  String get savePaymentDetails => 'கட்டண விவரங்களைச் சேமி';
 
   @override
-  String get bookCourierDispatch => 'Book Parcel / Dispatch Order 🛵';
+  String get bookCourierDispatch => 'பார்சல் பதிவு / ஆர்டர் அனுப்பு 🛵';
 
   @override
-  String get openInGoogleMaps => 'Open in Google Maps / Uber 🗺️';
+  String get openInGoogleMaps => 'Google Maps / Uber இல் திற 🗺️';
 
   @override
-  String get customerDeliveryLocation => 'Customer Delivery Location';
+  String get customerDeliveryLocation => 'வாடிக்கையாளர் டெலிவரி இடம்';
 
   @override
   String get confirmDispatchNotifyCustomer =>
-      'CONFIRM DISPATCH & NOTIFY CUSTOMER 🛵';
+      'அனுப்புதலை உறுதிசெய்து வாடிக்கையாளருக்குத் தெரிவிக்கவும் 🛵';
 
   @override
-  String get payShopViaQrUpi => 'Pay Shop via QR / UPI App ⚡';
+  String get payShopViaQrUpi => 'QR / UPI செயலி மூலம் கடைக்கு செலுத்துங்கள் ⚡';
+
+  @override
+  String get urdu => 'உருது';
+
+  @override
+  String get autoDetectLanguage =>
+      'இருப்பிடத்திலிருந்து மொழியைத் தானாகக் கண்டறியவும் 🌐';
+
+  @override
+  String get autoDetectLanguageSub =>
+      'உங்கள் GPS இருப்பிடத்தைப் பயன்படுத்தி பிராந்திய மொழியைத் தானாகத் தேர்ந்தெடுக்கவும்';
+
+  @override
+  String get manageBusiness => 'வணிகத்தை நிர்வகி';
+
+  @override
+  String get createBusiness => 'வணிகத்தை உருவாக்கு';
+
+  @override
+  String get authRequired => 'உள்நுழைவு தேவை';
+
+  @override
+  String get loginToViewOrders =>
+      'உங்கள் ஆர்டர்களைப் பார்க்கவும் கொள்முதல் வரலாற்றைக் கண்காணிக்கவும் உள்நுழையவும்.';
+
+  @override
+  String get loginToViewCart =>
+      'உங்கள் ஷாப்பிங் கார்ட்டைப் பார்க்கவும், பொருட்களைச் சேர்க்கவும், ஆர்டர் செய்யவும் உள்நுழையவும்.';
+
+  @override
+  String get loginRegisterBtn => 'உள்நுழைக / பதிவு செய்க';
 }

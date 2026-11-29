@@ -42,7 +42,8 @@ class OrderRepositoryImpl implements OrderRepository {
     final List list = raw is List ? raw : (raw is Map && raw['data'] is List ? raw['data'] : []);
 
     return list
-        .map((e) => Order.fromJson(Map<String, dynamic>.from(e as Map)))
+        .whereType<Map>()
+        .map((e) => Order.fromJson(Map<String, dynamic>.from(e)))
         .toList();
   }
 
@@ -57,7 +58,8 @@ class OrderRepositoryImpl implements OrderRepository {
     final List list = raw is List ? raw : (raw is Map && raw['data'] is List ? raw['data'] : []);
 
     return list
-        .map((e) => Order.fromJson(Map<String, dynamic>.from(e as Map)))
+        .whereType<Map>()
+        .map((e) => Order.fromJson(Map<String, dynamic>.from(e)))
         .toList();
   }
 
@@ -92,7 +94,8 @@ class OrderRepositoryImpl implements OrderRepository {
     final List list = raw is List ? raw : (raw is Map && raw['data'] is List ? raw['data'] : []);
 
     return list
-        .map((e) => Order.fromJson(Map<String, dynamic>.from(e as Map)))
+        .whereType<Map>()
+        .map((e) => Order.fromJson(Map<String, dynamic>.from(e)))
         .toList();
   }
 

@@ -7,7 +7,7 @@ import 'package:locato/features/shop/data/services/shop_follow_service.dart';
 import 'package:locato/features/shop/domain/entities/shop.dart';
 import 'package:locato/features/shop/domain/entities/customer_profile.dart';
 import 'package:locato/features/shop/domain/repositories/shop_repository.dart';
-import 'package:locato/core/config/environment_config.dart';
+import 'package:locato/core/widgets/common_network_image.dart';
 
 class _CacheEntry<T> {
   final T data;
@@ -39,14 +39,22 @@ class ShopRepositoryImpl implements ShopRepository {
         v.data['shopId'] == id || v.data['businessId'] == id);
   }
 
+  static double? lastMatchedShopRadius;
+
   static void cacheShopData(String id, Map<String, dynamic> data) {
     _shopDetailCache[id] = _CacheEntry(Map<String, dynamic>.from(data));
   }
 
   static Map<String, dynamic>? getCachedShop(String id) {
+    if (id.isEmpty || id == 'null') return null;
     final entry = _shopDetailCache[id];
     if (entry != null && !entry.isExpired) {
       return entry.data;
+    }
+    for (final e in _shopDetailCache.values) {
+      if (!e.isExpired && (e.data['userId'] == id || e.data['businessId'] == id || e.data['shopId'] == id)) {
+        return e.data;
+      }
     }
     return null;
   }
@@ -69,11 +77,8 @@ class ShopRepositoryImpl implements ShopRepository {
   String _norm(String? u) {
     if (u == null || u.trim().isEmpty || u == 'null') return '';
     if (u.contains('assets/')) return u;
-    final base = EnvironmentConfig.apiUrl;
-    if (u.contains(':808')) {
-       return u.replaceAll(RegExp(r'http://[^:/]+:808\d'), base);
-    }
-    return u;
+    final cleaned = CommonNetworkImage.cleanUrl(u);
+    return cleaned ?? '';
   }
 
   num _n(dynamic v) => v is num ? v : (num.tryParse(v?.toString() ?? '0') ?? 0);
@@ -85,12 +90,12 @@ class ShopRepositoryImpl implements ShopRepository {
     final id = (d['${type}Id'] ?? d['id'] ?? '').toString();
     final sid = (d['businessId'] ?? d['shopId'] ?? d['shop']?['businessId'] ?? d['shop']?['shopId'] ?? '').toString();
     final imgs = (d['productImages'] ?? d['images'] ?? []) as List;
-    final vids = (d['serviceVideos'] ?? []) as List;
+    final vids = (d['serviceVideos'] ?? d['videos'] ?? []) as List;
     final resolvedTitle = d['reelTitle'] ?? d['${type}Name'] ?? d['name'] ?? d['title'] ?? d['caption'] ?? type;
     final resolvedDesc = d['${type}Description'] ?? d['description'] ?? d['caption'] ?? '';
-    final resolvedThumb = _norm(d['reelThumbnail'] ?? d['thumbnailUrl'] ?? d['thumbnail'] ?? d['imageUrl'] ?? d['image']);
+    final resolvedThumb = _norm(d['reelThumbnail'] ?? d['thumbnailUrl'] ?? d['thumbnail'] ?? d['imageUrl'] ?? d['image'] ?? d['firstImage']);
     final resolvedVideo = _norm(d['reelVideo'] ?? d['videoUrl'] ?? d['promoVideoUrl'] ?? (vids.isNotEmpty ? vids.first.toString() : null));
-    final resolvedImage = imgs.isNotEmpty ? _norm(imgs.first.toString()) : resolvedThumb;
+    final resolvedImage = imgs.isNotEmpty ? _norm(imgs.first.toString()) : (resolvedThumb.isNotEmpty ? resolvedThumb : _norm(d['imageUrl'] ?? d['firstImage']));
     return {
       ...d,
       'id': id,
@@ -318,13 +323,14 @@ class ShopRepositoryImpl implements ShopRepository {
     debugPrint('🌐 [BUSINESS REPO] GET $url (lat: $lat, lon: $lon, radiusKm: $radiusKm, query: $query)');
     
     try {
+      final initialRadius = radiusKm ?? 1.0;
       final queryParams = isSearching 
           ? {'query': query} 
           : (hasCoords 
               ? {
                   'latitude': lat,
                   'longitude': lon,
-                  'radiusKm': radiusKm ?? 10.0,
+                  'radiusKm': initialRadius,
                   'limit': 50,
                 }
               : {'limit': 50});
@@ -333,6 +339,30 @@ class ShopRepositoryImpl implements ShopRepository {
       
       dynamic rawData = res.data;
       List dataList = _extractDataList(rawData);
+
+      // Progressive Radius Fallback: 1km -> 2km -> 3km -> 5km -> 10km -> 100km
+      if (dataList.isEmpty && !isSearching && hasCoords && (radiusKm == null || radiusKm <= 1.0)) {
+        const tiers = [2.0, 3.0, 5.0, 10.0, 100.0];
+        for (final tier in tiers) {
+          try {
+            final tierRes = await _dio.get(url, queryParameters: {
+              'latitude': lat,
+              'longitude': lon,
+              'radiusKm': tier,
+              'limit': 50,
+            });
+            final tierList = _extractDataList(tierRes.data);
+            if (tierList.isNotEmpty) {
+              dataList = tierList;
+              lastMatchedShopRadius = tier;
+              debugPrint('📍 [SHOP PROGRESSIVE RADIUS] Found ${tierList.length} shops at ${tier}km');
+              break;
+            }
+          } catch (_) {}
+        }
+      } else if (dataList.isNotEmpty) {
+        lastMatchedShopRadius = initialRadius;
+      }
       
       // Fallback only if user explicitly searches or requests nationwide/unbounded (>50km)
       if (dataList.isEmpty && !isSearching && (radiusKm != null && radiusKm >= 100.0)) {
@@ -439,6 +469,7 @@ class ShopRepositoryImpl implements ShopRepository {
         ? '/api/products/search/query' 
         : (channelEmail != null ? '/api/products/business/$channelEmail' : (hasCoords ? '/api/nearby/products' : '/api/products'));
     try {
+      final initialRadius = radiusKm ?? 1.0;
       final res = await _dio.get(
         url, 
         queryParameters: isSearching 
@@ -446,11 +477,31 @@ class ShopRepositoryImpl implements ShopRepository {
             : (channelEmail != null ? null : (hasCoords ? {
                 'latitude': lat,
                 'longitude': lon,
-                'radiusKm': radiusKm ?? 10.0,
+                'radiusKm': initialRadius,
                 'limit': 20,
               } : {'limit': 20}))
       );
       List data = _extractDataList(res.data);
+
+      // Progressive Radius Fallback: 1km -> 2km -> 3km -> 5km -> 10km -> 100km
+      if (data.isEmpty && !isSearching && channelEmail == null && hasCoords && (radiusKm == null || radiusKm <= 1.0)) {
+        const tiers = [2.0, 3.0, 5.0, 10.0, 100.0];
+        for (final tier in tiers) {
+          try {
+            final tierRes = await _dio.get(url, queryParameters: {
+              'latitude': lat,
+              'longitude': lon,
+              'radiusKm': tier,
+              'limit': 20,
+            });
+            final tierList = _extractDataList(tierRes.data);
+            if (tierList.isNotEmpty) {
+              data = tierList;
+              break;
+            }
+          } catch (_) {}
+        }
+      }
       
       if (data.isEmpty && !isSearching && channelEmail == null && (radiusKm != null && radiusKm >= 100.0)) {
         try {
@@ -481,6 +532,7 @@ class ShopRepositoryImpl implements ShopRepository {
         ? '/api/reels/search/query' 
         : (channelEmail != null ? '/api/reels/business/$channelEmail' : (hasCoords ? '/api/nearby/reels' : '/api/reels'));
     try {
+      final initialRadius = radiusKm ?? 1.0;
       final res = await _dio.get(
         url, 
         queryParameters: isSearching 
@@ -488,11 +540,31 @@ class ShopRepositoryImpl implements ShopRepository {
             : (channelEmail != null ? null : (hasCoords ? {
                 'latitude': lat,
                 'longitude': lon,
-                'radiusKm': radiusKm ?? 10.0,
+                'radiusKm': initialRadius,
                 'limit': 20,
               } : {'limit': 20}))
       );
       List data = _extractDataList(res.data);
+
+      // Progressive Radius Fallback: 1km -> 2km -> 3km -> 5km -> 10km -> 100km
+      if (data.isEmpty && !isSearching && channelEmail == null && hasCoords && (radiusKm == null || radiusKm <= 1.0)) {
+        const tiers = [2.0, 3.0, 5.0, 10.0, 100.0];
+        for (final tier in tiers) {
+          try {
+            final tierRes = await _dio.get(url, queryParameters: {
+              'latitude': lat,
+              'longitude': lon,
+              'radiusKm': tier,
+              'limit': 20,
+            });
+            final tierList = _extractDataList(tierRes.data);
+            if (tierList.isNotEmpty) {
+              data = tierList;
+              break;
+            }
+          } catch (_) {}
+        }
+      }
 
       if (data.isEmpty && !isSearching && channelEmail == null && (radiusKm != null && radiusKm >= 100.0)) {
         try {
@@ -523,6 +595,7 @@ class ShopRepositoryImpl implements ShopRepository {
         ? '/api/services/search/query' 
         : (channelEmail != null ? '/api/services/business/$channelEmail' : (hasCoords ? '/api/nearby/services' : '/api/services'));
     try {
+      final initialRadius = radiusKm ?? 1.0;
       final res = await _dio.get(
         url, 
         queryParameters: isSearching 
@@ -530,11 +603,31 @@ class ShopRepositoryImpl implements ShopRepository {
             : (channelEmail != null ? null : (hasCoords ? {
                 'latitude': lat,
                 'longitude': lon,
-                'radiusKm': radiusKm ?? 10.0,
+                'radiusKm': initialRadius,
                 'limit': 20,
               } : {'limit': 20}))
       );
       List data = _extractDataList(res.data);
+
+      // Progressive Radius Fallback: 1km -> 2km -> 3km -> 5km -> 10km -> 100km
+      if (data.isEmpty && !isSearching && channelEmail == null && hasCoords && (radiusKm == null || radiusKm <= 1.0)) {
+        const tiers = [2.0, 3.0, 5.0, 10.0, 100.0];
+        for (final tier in tiers) {
+          try {
+            final tierRes = await _dio.get(url, queryParameters: {
+              'latitude': lat,
+              'longitude': lon,
+              'radiusKm': tier,
+              'limit': 20,
+            });
+            final tierList = _extractDataList(tierRes.data);
+            if (tierList.isNotEmpty) {
+              data = tierList;
+              break;
+            }
+          } catch (_) {}
+        }
+      }
 
       if (data.isEmpty && !isSearching && channelEmail == null && (radiusKm != null && radiusKm >= 100.0)) {
         try {
@@ -607,6 +700,7 @@ class ShopRepositoryImpl implements ShopRepository {
         'userId': userId, 
         'shopName': businessName, 
         'businessName': businessName,
+        'slug': d['slug'] ?? d['shopSlug'],
         'businessType': (d['businessType'] ?? d['type'] ?? 'RETAIL').toString().toUpperCase(),
         'bannerUrl': bannerUrl, 
         'logoUrl': logoUrl, 
@@ -694,6 +788,7 @@ class ShopRepositoryImpl implements ShopRepository {
           'userId': userId,
           'shopName': bName, 
           'businessName': bName,
+          'slug': d['slug'] ?? d['shopSlug'],
           'businessType': (d['businessType'] ?? d['type'] ?? 'RETAIL').toString().toUpperCase(),
           'logoUrl': _norm(d['logoUrl'] ?? d['imageUrl']), 
           'bannerUrl': _norm(d['bannerUrl']), 
@@ -1007,17 +1102,20 @@ class ShopRepositoryImpl implements ShopRepository {
   }
 
   @override Future<void> updateCustomerLocation({required double latitude, required double longitude, String? userId}) async { 
-    if (userId == null) return;
-    final data = { 'latitude': latitude, 'longitude': longitude, 'timestamp': DateTime.now().toIso8601String() };
+    if (userId == null || userId.trim().isEmpty) return;
+    final data = {
+      'userId': userId,
+      'latitude': latitude,
+      'longitude': longitude,
+      'timestamp': DateTime.now().toIso8601String(),
+    };
     try {
-      await _dio.put('/api/locations/$userId', data: data); 
+      await _dio.put('/api/locations/user/$userId', data: data);
     } on DioException catch (e) {
-      if (e.response?.statusCode == 404) {
+      if (e.response?.statusCode == 404 || e.response?.statusCode == 405) {
         try {
-          await _dio.post('/api/locations/$userId', data: data);
-        } catch (_) {
-          await _dio.post('/api/locations', data: { 'userId': userId, ...data });
-        }
+          await _dio.post('/api/locations', data: data);
+        } catch (_) {}
       }
     } catch (_) {}
   }

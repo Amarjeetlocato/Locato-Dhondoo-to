@@ -8,14 +8,21 @@ import 'package:locato/features/orders/presentation/controllers/order_controller
 import 'package:locato/features/orders/domain/entities/order.dart';
 import 'package:locato/features/orders/presentation/pages/live_delivery_tracking_modal.dart';
 import 'package:locato/features/orders/presentation/pages/order_receipt_dialog.dart';
-import 'package:locato/features/orders/presentation/pages/shop_payment_qr_modal.dart';
 import 'package:locato/features/chat/presentation/controllers/chat_provider.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:locato/core/router/route_names.dart';
+import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/error/error_translator.dart';
 
 class OrdersPage extends ConsumerWidget {
-  const OrdersPage({super.key});
+  final int initialTabIndex;
+  final String? highlightOrderId;
+  const OrdersPage({
+    super.key,
+    this.initialTabIndex = 0,
+    this.highlightOrderId,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -43,15 +50,15 @@ class OrdersPage extends ConsumerWidget {
                   child: const Icon(Icons.receipt_long_outlined, size: 64, color: Colors.blueAccent),
                 ),
                 const SizedBox(height: 20),
-                const Text(
-                  'Authentication Required',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                Text(
+                  l10n.authRequired,
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Please log in to view your orders and track purchase history.',
+                Text(
+                  l10n.loginToViewOrders,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey, fontSize: 13, height: 1.4),
+                  style: const TextStyle(color: Colors.grey, fontSize: 13, height: 1.4),
                 ),
                 const SizedBox(height: 28),
                 SizedBox(
@@ -59,7 +66,7 @@ class OrdersPage extends ConsumerWidget {
                   child: ElevatedButton.icon(
                     onPressed: () => context.push('/login'),
                     icon: const Icon(Icons.login),
-                    label: const Text('LOG IN / REGISTER', style: TextStyle(fontWeight: FontWeight.bold)),
+                    label: Text(l10n.loginRegisterBtn, style: const TextStyle(fontWeight: FontWeight.bold)),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.black,
                       foregroundColor: Colors.white,
@@ -77,6 +84,7 @@ class OrdersPage extends ConsumerWidget {
 
     return DefaultTabController(
       length: 2,
+      initialIndex: initialTabIndex.clamp(0, 1),
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.orders),
@@ -89,8 +97,16 @@ class OrdersPage extends ConsumerWidget {
         ),
         body: TabBarView(
           children: [
-            _OrdersList(provider: customerOrdersProvider, isShopView: false),
-            _OrdersList(provider: shopOrdersProvider, isShopView: true),
+            _OrdersList(
+              provider: customerOrdersProvider,
+              isShopView: false,
+              highlightOrderId: highlightOrderId,
+            ),
+            _OrdersList(
+              provider: shopOrdersProvider,
+              isShopView: true,
+              highlightOrderId: highlightOrderId,
+            ),
           ],
         ),
       ),
@@ -101,8 +117,49 @@ class OrdersPage extends ConsumerWidget {
 class _OrdersList extends ConsumerWidget {
   final AsyncNotifierProvider<OrderController, List<Order>> provider;
   final bool isShopView;
+  final String? highlightOrderId;
 
-  const _OrdersList({required this.provider, required this.isShopView});
+  const _OrdersList({
+    required this.provider,
+    required this.isShopView,
+    this.highlightOrderId,
+  });
+
+  bool _hasOwnedShop(WidgetRef ref) {
+    final dashboard = ref.watch(shopkeeperDashboardControllerProvider).value;
+    final channel = ref.watch(userChannelControllerProvider).value;
+    final bId = (dashboard?['businessId'] ??
+            dashboard?['shopId'] ??
+            dashboard?['id'] ??
+            channel?['businessId'] ??
+            channel?['shopId'] ??
+            channel?['id'])
+        ?.toString()
+        .trim();
+    return bId != null && bId.isNotEmpty && bId != 'null';
+  }
+
+  Widget _buildCreateReceiptBanner(BuildContext context, ThemeData theme) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 12),
+      child: ElevatedButton.icon(
+        onPressed: () => context.push('${AppRoutes.orders}/create-receipt'),
+        icon: const Icon(Icons.receipt_long_rounded, size: 18),
+        label: const Text(
+          'Create New Receipt & Order',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: theme.colorScheme.primary,
+          foregroundColor: theme.colorScheme.onPrimary,
+          padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 16),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          elevation: 0,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -110,6 +167,7 @@ class _OrdersList extends ConsumerWidget {
     final l10n = context.l10n;
     final isDark = theme.brightness == Brightness.dark;
     final ordersAsync = ref.watch(provider);
+    final canCreateReceipt = isShopView && _hasOwnedShop(ref);
 
     return ordersAsync.when(
       data: (orders) {
@@ -117,9 +175,11 @@ class _OrdersList extends ConsumerWidget {
           return RefreshIndicator(
             onRefresh: () => ref.read(provider.notifier).fetchOrders(),
             child: ListView(
+              padding: const EdgeInsets.all(16),
               physics: const AlwaysScrollableScrollPhysics(),
               children: [
-                SizedBox(height: MediaQuery.of(context).size.height * 0.25),
+                if (canCreateReceipt) _buildCreateReceiptBanner(context, theme),
+                SizedBox(height: MediaQuery.of(context).size.height * 0.2),
                 Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -139,20 +199,154 @@ class _OrdersList extends ConsumerWidget {
           );
         }
 
+        final sortedOrders = List<Order>.from(orders)
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+        final now = DateTime.now();
+        final today = DateTime(now.year, now.month, now.day);
+        final yesterday = today.subtract(const Duration(days: 1));
+        final locale = Localizations.localeOf(context).toLanguageTag();
+
+        final Map<DateTime, List<Order>> groupedByDate = {};
+        for (final order in sortedOrders) {
+          final localCreated = order.createdAt.toLocal();
+          final dayKey = DateTime(localCreated.year, localCreated.month, localCreated.day);
+          groupedByDate.putIfAbsent(dayKey, () => []).add(order);
+        }
+
+        final dateKeys = groupedByDate.keys.toList()..sort((a, b) => b.compareTo(a));
+        final List<Object> entries = [];
+        for (final day in dateKeys) {
+          final dayOrders = groupedByDate[day]!;
+          final activeTotal = dayOrders
+              .where((o) {
+                final s = o.status.toUpperCase();
+                return s != 'CANCELLED' && s != 'REJECTED';
+              })
+              .fold<double>(0.0, (sum, o) => sum + (o.grandTotal > 0 ? o.grandTotal : o.subtotal));
+          entries.add(_OrderDateHeader(
+            day: day,
+            count: dayOrders.length,
+            totalAmount: activeTotal,
+          ));
+          entries.addAll(dayOrders);
+        }
+
         return RefreshIndicator(
           onRefresh: () => ref.read(provider.notifier).fetchOrders(),
           child: ListView.builder(
             padding: const EdgeInsets.all(16),
-            itemCount: orders.length,
-            itemBuilder: (context, index) {
-              final order = orders[index];
+            itemCount: entries.length + (canCreateReceipt ? 1 : 0),
+            itemBuilder: (context, rawIndex) {
+              if (canCreateReceipt && rawIndex == 0) {
+                return _buildCreateReceiptBanner(context, theme);
+              }
+              final index = canCreateReceipt ? rawIndex - 1 : rawIndex;
+              final entry = entries[index];
+              if (entry is _OrderDateHeader) {
+                final String dateLabel;
+                if (entry.day == today) {
+                  dateLabel = '${l10n.today} • ${DateFormat('MMM dd, yyyy', locale).format(entry.day)}';
+                } else if (entry.day == yesterday) {
+                  dateLabel = '${l10n.yesterday} • ${DateFormat('MMM dd, yyyy', locale).format(entry.day)}';
+                } else {
+                  dateLabel = DateFormat('EEEE, MMM dd, yyyy', locale).format(entry.day);
+                }
+
+                final countLabel =
+                    '${entry.count} ${entry.count == 1 ? l10n.notificationOrder : l10n.orders}';
+                final totalLabel = entry.totalAmount.truncateToDouble() == entry.totalAmount
+                    ? '₹${entry.totalAmount.toInt()}'
+                    : '₹${entry.totalAmount.toStringAsFixed(2)}';
+
+                return Padding(
+                  padding: EdgeInsets.only(top: index == 0 ? 0 : 8, bottom: 10),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? theme.colorScheme.primary.withValues(alpha: 0.14)
+                          : theme.colorScheme.primary.withValues(alpha: 0.07),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: theme.colorScheme.primary.withValues(alpha: 0.18),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.calendar_today_rounded,
+                          size: 14,
+                          color: theme.colorScheme.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            dateLabel,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                              color: theme.colorScheme.onSurface,
+                            ),
+                          ),
+                        ),
+                        if (isShopView && entry.totalAmount > 0) ...[
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: Colors.green.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              totalLabel,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: isDark ? Colors.green.shade300 : Colors.green.shade800,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                        ],
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primary.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            countLabel,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: theme.colorScheme.primary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
+
+              final order = entry as Order;
+              final isHighlighted = highlightOrderId != null &&
+                  highlightOrderId!.isNotEmpty &&
+                  order.orderId == highlightOrderId;
               return Card(
                 elevation: 0,
                 margin: const EdgeInsets.only(bottom: 16),
-                color: isDark ? Colors.grey[900] : Colors.grey[50],
+                color: isHighlighted
+                    ? theme.colorScheme.primary.withValues(alpha: 0.08)
+                    : (isDark ? Colors.grey[900] : Colors.grey[50]),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
-                  side: BorderSide(color: isDark ? Colors.grey[800]! : Colors.grey[200]!)
+                  side: BorderSide(
+                    color: isHighlighted
+                        ? theme.colorScheme.primary
+                        : (isDark ? Colors.grey[800]! : Colors.grey[200]!),
+                    width: isHighlighted ? 2 : 1,
+                  ),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
@@ -177,10 +371,52 @@ class _OrdersList extends ConsumerWidget {
                         children: [
                           Icon(Icons.access_time, size: 12, color: theme.colorScheme.onSurface.withValues(alpha: 0.4)),
                           const SizedBox(width: 4),
-                          Text(DateFormat('MMM dd, yyyy • hh:mm a').format(order.createdAt),
+                          Text(DateFormat('MMM dd, yyyy • hh:mm a', locale).format(order.createdAt.toLocal()),
                                style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.5), fontSize: 11)),
                         ],
                       ),
+                      if (isShopView) ...[
+                        Builder(
+                          builder: (_) {
+                            String cName = '';
+                            for (final line in (order.customerNote ?? '').split('\n')) {
+                              if (line.startsWith('Name:')) {
+                                cName = line.replaceFirst('Name:', '').trim();
+                                break;
+                              }
+                            }
+                            final cPhone = (order.customerPhone ?? '').trim();
+                            if (cName.isEmpty && cPhone.isEmpty) {
+                              return const SizedBox.shrink();
+                            }
+                            final label = [
+                              if (cName.isNotEmpty) cName,
+                              if (cPhone.isNotEmpty) cPhone,
+                            ].join(' • ');
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Row(
+                                children: [
+                                  Icon(Icons.person_outline, size: 13, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
+                                  const SizedBox(width: 4),
+                                  Expanded(
+                                    child: Text(
+                                      label,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                      ],
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 16),
                         child: Divider(height: 1),
@@ -190,17 +426,27 @@ class _OrdersList extends ConsumerWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(4),
-                                  decoration: BoxDecoration(color: theme.colorScheme.onSurface.withValues(alpha: 0.05), borderRadius: BorderRadius.circular(4)),
-                                  child: Text('${item.quantity}x', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface.withValues(alpha: 0.7))),
-                                ),
-                                const SizedBox(width: 8),
-                                Text(item.productName, style: TextStyle(color: theme.colorScheme.onSurface, fontWeight: FontWeight.w500)),
-                              ],
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(4),
+                                    decoration: BoxDecoration(color: theme.colorScheme.onSurface.withValues(alpha: 0.05), borderRadius: BorderRadius.circular(4)),
+                                    child: Text('${item.quantity}x', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface.withValues(alpha: 0.7))),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      item.productName,
+                                      style: TextStyle(color: theme.colorScheme.onSurface, fontWeight: FontWeight.w500),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
+                            const SizedBox(width: 8),
                             Text('₹${item.totalPrice}', style: TextStyle(fontWeight: FontWeight.w600, color: theme.colorScheme.onSurface)),
                           ],
                         ),
@@ -846,6 +1092,11 @@ class _OrdersList extends ConsumerWidget {
         icon = Icons.check_circle_outline;
         label = l10n.orderAccepted;
         break;
+      case 'PAYMENT_CONFIRMED':
+        color = Colors.teal;
+        icon = Icons.verified_outlined;
+        label = 'Payment Confirmed';
+        break;
       case 'PREPARING': 
         color = Colors.amber; 
         icon = Icons.restaurant;
@@ -855,6 +1106,16 @@ class _OrdersList extends ConsumerWidget {
         color = Colors.cyan; 
         icon = Icons.shopping_bag_outlined;
         label = l10n.orderReady;
+        break;
+      case 'DISPATCHED':
+        color = Colors.indigo;
+        icon = Icons.local_shipping_outlined;
+        label = 'Dispatched';
+        break;
+      case 'OUT_FOR_DELIVERY':
+        color = Colors.blue.shade700;
+        icon = Icons.delivery_dining;
+        label = 'Out for Delivery';
         break;
       case 'DELIVERED':
       case 'COMPLETED': 
@@ -1028,4 +1289,16 @@ class OrderProgressStepper extends StatelessWidget {
       ),
     );
   }
+}
+
+class _OrderDateHeader {
+  final DateTime day;
+  final int count;
+  final double totalAmount;
+
+  const _OrderDateHeader({
+    required this.day,
+    required this.count,
+    required this.totalAmount,
+  });
 }

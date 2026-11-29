@@ -1764,134 +1764,166 @@ class AppLocalizationsKn extends AppLocalizations {
   String get seconds => 'ಸೆಕೆಂಡುಗಳು';
 
   @override
-  String get account => 'Account';
+  String get account => 'ಖಾತೆ';
 
   @override
-  String get preferences => 'Preferences';
+  String get preferences => 'ಆದ್ಯತೆಗಳು';
 
   @override
-  String get support => 'Support';
+  String get support => 'ಬೆಂಬಲ';
 
   @override
-  String get helpSupport => 'Help & Support';
+  String get helpSupport => 'ಸಹಾಯ ಮತ್ತು ಬೆಂಬಲ';
 
   @override
-  String get dangerZone => 'Danger Zone';
+  String get dangerZone => 'ಅಪಾಯಕಾರಿ ವಲಯ';
 
   @override
-  String get admin => 'Admin';
+  String get admin => 'ನಿರ್ವಾಹಕ';
 
   @override
-  String get general => 'General';
+  String get general => 'ಸಾಮಾನ್ಯ';
 
   @override
   String get beFirstInArea =>
-      'Be the first in your area to take your shop online!';
+      'ನಿಮ್ಮ ಪ್ರದೇಶದಲ್ಲಿ ನಿಮ್ಮ ಅಂಗಡಿಯನ್ನು ಆನ್‌ಲೈನ್‌ಗೆ ತರುವ ಮೊದಲಿಗರಾಗಿ!';
 
   @override
   String get promoteWithReels =>
-      'Create a reel and promote your shop to attract customers!';
+      'ಗ್ರಾಹಕರನ್ನು ಆಕರ್ಷಿಸಲು ರೀಲ್ಸ್ ರಚಿಸಿ ಮತ್ತು ನಿಮ್ಮ ಅಂಗಡಿಯನ್ನು ಪ್ರಚಾರ ಮಾಡಿ!';
 
   @override
-  String get addFirstProductHook => 'Add your first product to start selling!';
+  String get addFirstProductHook =>
+      'ಮಾರಾಟ ಪ್ರಾರಂಭಿಸಲು ನಿಮ್ಮ ಮೊದಲ ಉತ್ಪನ್ನವನ್ನು ಸೇರಿಸಿ!';
 
   @override
   String get addFirstServiceHook =>
-      'Add your first service to offer your expertise!';
+      'ನಿಮ್ಮ ಸೇವೆಗಳನ್ನು ನೀಡಲು ನಿಮ್ಮ ಮೊದಲ ಸೇವೆಯನ್ನು ಸೇರಿಸಿ!';
 
   @override
-  String get watchGuide => 'Watch Guide';
+  String get watchGuide => 'ಮಾರ್ಗದರ್ಶಿ ನೋಡಿ';
 
   @override
-  String get createShopNow => 'Create Shop Now';
+  String get createShopNow => 'ಈಗಲೇ ಅಂಗಡಿ ರಚಿಸಿ';
 
   @override
-  String get analytics => 'Analytics';
+  String get analytics => 'ವಿಶ್ಲೇಷಣೆಗಳು';
 
   @override
-  String get totalRevenue => 'Total Revenue';
+  String get totalRevenue => 'ಒಟ್ಟು ಆದಾಯ';
 
   @override
-  String get totalOrders => 'Total Orders';
+  String get totalOrders => 'ಒಟ್ಟು ಆರ್ಡರ್‌ಗಳು';
 
   @override
-  String get productsSold => 'Products Sold';
+  String get productsSold => 'ಮಾರಾಟವಾದ ಉತ್ಪನ್ನಗಳು';
 
   @override
-  String get servicesBooked => 'Services Booked';
+  String get servicesBooked => 'ಬುಕ್ ಮಾಡಿದ ಸೇವೆಗಳು';
 
   @override
-  String get last7Days => 'Last 7 Days';
+  String get last7Days => 'ಕಳೆದ 7 ದಿನಗಳು';
 
   @override
-  String get last30Days => 'Last 30 Days';
+  String get last30Days => 'ಕಳೆದ 30 ದಿನಗಳು';
 
   @override
-  String get thisMonth => 'This Month';
+  String get thisMonth => 'ಈ ತಿಂಗಳು';
 
   @override
-  String get lastMonth => 'Last Month';
+  String get lastMonth => 'ಕಳೆದ ತಿಂಗಳು';
 
   @override
-  String get noSalesFound => 'No sales found';
+  String get noSalesFound => 'ಯಾವುದೇ ಮಾರಾಟ ಕಂಡುಬಂದಿಲ್ಲ';
 
   @override
   String get noSalesFoundDescription =>
-      'Sales will appear here once customers place orders.';
+      'ಗ್ರಾಹಕರು ಆರ್ಡರ್ ಮಾಡಿದ ನಂತರ ಮಾರಾಟಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.';
 
   @override
   String get createShopToAccessAnalytics =>
-      'Create a shop to access analytics.';
+      'ವಿಶ್ಲೇಷಣೆಗಳನ್ನು ನೋಡಲು ಅಂಗಡಿಯನ್ನು ರಚಿಸಿ.';
 
   @override
-  String get filter => 'Filter';
+  String get filter => 'ಫಿಲ್ಟರ್';
 
   @override
-  String get calculator => 'Calculator';
+  String get calculator => 'ಕ್ಯಾಲ್ಕುಲೇಟರ್';
 
   @override
-  String get fullName => 'Full Name';
+  String get fullName => 'ಪೂರ್ಣ ಹೆಸರು';
 
   @override
-  String get managePaymentMethods => 'Manage Payment Methods & QR';
+  String get managePaymentMethods => 'ಪಾವತಿ ವಿಧಾನಗಳು ಮತ್ತು QR ನಿರ್ವಹಿಸಿ';
 
   @override
-  String get shopUpiId => 'Shop UPI ID / VPA';
+  String get shopUpiId => 'ಅಂಗಡಿ UPI ಐಡಿ / VPA';
 
   @override
-  String get payViaUpiApp => 'PAY VIA GPay / PhonePe / Paytm ⚡';
+  String get payViaUpiApp => 'GPay / PhonePe / Paytm ಮೂಲಕ ಪಾವತಿಸಿ ⚡';
 
   @override
-  String get copyUpiId => 'COPY';
+  String get copyUpiId => 'ನಕಲಿಸಿ';
 
   @override
   String upiIdCopied(String upi) {
-    return 'UPI ID copied: $upi! 📋';
+    return 'UPI ಐಡಿ ನಕಲಿಸಲಾಗಿದೆ: $upi! 📋';
   }
 
   @override
-  String get scanShopQrCode => 'Or Scan Shop QR Code 📷';
+  String get scanShopQrCode => 'ಅಥವಾ ಅಂಗಡಿಯ QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ 📷';
 
   @override
   String get paymentNotesInstructions =>
-      'Payment Notes & Instructions for Customers';
+      'ಗ್ರಾಹಕರಿಗಾಗಿ ಪಾವತಿ ಟಿಪ್ಪಣಿಗಳು ಮತ್ತು ಸೂಚನೆಗಳು';
 
   @override
-  String get savePaymentDetails => 'SAVE PAYMENT DETAILS';
+  String get savePaymentDetails => 'ಪಾವತಿ ವಿವರಗಳನ್ನು ಉಳಿಸಿ';
 
   @override
-  String get bookCourierDispatch => 'Book Parcel / Dispatch Order 🛵';
+  String get bookCourierDispatch => 'ಪಾರ್ಸೆಲ್ ಬುಕ್ ಮಾಡಿ / ಆರ್ಡರ್ ಕಳುಹಿಸಿ 🛵';
 
   @override
-  String get openInGoogleMaps => 'Open in Google Maps / Uber 🗺️';
+  String get openInGoogleMaps => 'Google Maps / Uber ನಲ್ಲಿ ತೆರೆಯಿರಿ 🗺️';
 
   @override
-  String get customerDeliveryLocation => 'Customer Delivery Location';
+  String get customerDeliveryLocation => 'ಗ್ರಾಹಕರ ವಿತರಣಾ ಸ್ಥಳ';
 
   @override
   String get confirmDispatchNotifyCustomer =>
-      'CONFIRM DISPATCH & NOTIFY CUSTOMER 🛵';
+      'ರವಾನೆಯನ್ನು ದೃಢೀಕರಿಸಿ ಮತ್ತು ಗ್ರಾಹಕರಿಗೆ ತಿಳಿಸಿ 🛵';
 
   @override
-  String get payShopViaQrUpi => 'Pay Shop via QR / UPI App ⚡';
+  String get payShopViaQrUpi => 'QR / UPI ಆ್ಯಪ್ ಮೂಲಕ ಅಂಗಡಿಗೆ ಪಾವತಿಸಿ ⚡';
+
+  @override
+  String get urdu => 'ಉರ್ದು';
+
+  @override
+  String get autoDetectLanguage =>
+      'ಸ್ಥಳದಿಂದ ಭಾಷೆಯನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಪತ್ತೆಹಚ್ಚಿ 🌐';
+
+  @override
+  String get autoDetectLanguageSub =>
+      'ನಿಮ್ಮ GPS ಸ್ಥಳವನ್ನು ಬಳಸಿ ಪ್ರಾದೇಶಿಕ ಭಾಷೆಯನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಆಯ್ಕೆಮಾಡಿ';
+
+  @override
+  String get manageBusiness => 'ವ್ಯಾಪಾರ ನಿರ್ವಹಿಸಿ';
+
+  @override
+  String get createBusiness => 'ವ್ಯಾಪಾರ ರಚಿಸಿ';
+
+  @override
+  String get authRequired => 'ಲಾಗಿನ್ ಅಗತ್ಯವಿದೆ';
+
+  @override
+  String get loginToViewOrders =>
+      'ನಿಮ್ಮ ಆರ್ಡರ್‌ಗಳನ್ನು ನೋಡಲು ಮತ್ತು ಖರೀದಿ ಇತಿಹಾಸವನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡಲು ದಯವಿಟ್ಟು ಲಾಗಿನ್ ಮಾಡಿ.';
+
+  @override
+  String get loginToViewCart =>
+      'ನಿಮ್ಮ ಶಾಪಿಂಗ್ ಕಾರ್ಟ್ ನೋಡಲು, ವಸ್ತುಗಳನ್ನು ಸೇರಿಸಲು ಮತ್ತು ಆರ್ಡರ್ ಮಾಡಲು ದಯವಿಟ್ಟು ಲಾಗಿನ್ ಮಾಡಿ.';
+
+  @override
+  String get loginRegisterBtn => 'ಲಾಗಿನ್ / ನೋಂದಣಿ';
 }

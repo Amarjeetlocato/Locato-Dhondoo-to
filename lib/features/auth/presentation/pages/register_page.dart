@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +8,7 @@ import 'package:locato/features/auth/presentation/widgets/auth_widgets.dart';
 import 'package:locato/l10n/app_localizations.dart';
 import 'package:locato/core/localization/locale_provider.dart';
 import 'package:locato/core/error/error_translator.dart';
+import 'package:locato/core/router/route_names.dart';
 
 class RegisterPage extends ConsumerStatefulWidget {
   const RegisterPage({super.key});
@@ -20,9 +22,18 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
         _emailCtrl = TextEditingController(), 
         _passCtrl = TextEditingController(), 
         _otpCtrl = TextEditingController();
-  bool _otpSent = false, _loading = false, _googleLoading = false;
+  bool _otpSent = false, _loading = false, _googleLoading = false, _agreeToTerms = false;
 
   void _handleGoogleSignIn() async {
+    if (!_agreeToTerms) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please accept the Terms of Service and Privacy Policy to continue.'),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+      return;
+    }
     setState(() => _googleLoading = true);
     try {
       final error = await ref.read(isLoggedInProvider.notifier).continueWithGoogle();
@@ -43,6 +54,15 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   }
 
   void _register() async {
+    if (!_agreeToTerms) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please accept the Terms of Service and Privacy Policy to continue.'),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+      return;
+    }
     if (_formKey.currentState!.validate()) {
       setState(() => _loading = true);
       final err = await ref.read(isLoggedInProvider.notifier).register(
@@ -142,7 +162,62 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             AuthTextField(controller: _emailCtrl, label: l10n.email.toUpperCase(), icon: Icons.email, keyboardType: TextInputType.emailAddress, validator: (v) => (v == null || !v.contains('@')) ? l10n.invalid.toUpperCase() : null),
             const SizedBox(height: 20),
             AuthTextField(controller: _passCtrl, label: l10n.password.toUpperCase(), icon: Icons.lock, obscureText: true, validator: (v) => (v == null || v.length < 8) ? l10n.min8Chars.toUpperCase() : null),
-            const SizedBox(height: 40),
+            const SizedBox(height: 18),
+            // Terms of Service & Privacy Policy Checkbox
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  height: 24,
+                  width: 24,
+                  child: Checkbox(
+                    value: _agreeToTerms,
+                    activeColor: Colors.black,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    onChanged: (val) {
+                      setState(() => _agreeToTerms = val ?? false);
+                    },
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: RichText(
+                    text: TextSpan(
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: Colors.black87,
+                        height: 1.35,
+                      ),
+                      children: [
+                        const TextSpan(text: 'I agree to the '),
+                        TextSpan(
+                          text: 'Terms of Service',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            decoration: TextDecoration.underline,
+                            color: Color(0xFF0D47A1),
+                          ),
+                          recognizer: TapGestureRecognizer()
+                            ..onTap = () => context.push(AppRoutes.terms),
+                        ),
+                        const TextSpan(text: ' and '),
+                        TextSpan(
+                          text: 'Privacy Policy',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            decoration: TextDecoration.underline,
+                            color: Color(0xFF0D47A1),
+                          ),
+                          recognizer: TapGestureRecognizer()
+                            ..onTap = () => context.push(AppRoutes.privacy),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
             AuthButton(text: l10n.createAccount.toUpperCase(), onPressed: (_loading || _googleLoading) ? null : _register, color: Colors.black, isLoading: _loading),
             const SizedBox(height: 18),
             Row(

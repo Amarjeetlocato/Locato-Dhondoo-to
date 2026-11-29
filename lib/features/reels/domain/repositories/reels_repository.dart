@@ -4,6 +4,7 @@ abstract class ReelsRepository {
   Future<List<Reel>> getReels({
     double? lat,
     double? lon,
+    double? radiusKm,
     String? category,
     String? query,
     int page = 0,

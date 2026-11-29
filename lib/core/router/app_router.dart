@@ -17,6 +17,7 @@ import 'package:locato/features/reels/presentation/pages/reels_page.dart';
 import 'package:locato/features/shell/presentation/pages/shell_page.dart';
 import 'package:locato/features/cart/presentation/pages/cart_page.dart';
 import 'package:locato/features/orders/presentation/pages/orders_page.dart';
+import 'package:locato/features/orders/presentation/pages/create_receipt_page.dart';
 import 'package:locato/features/shop/presentation/pages/account_page.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/products/presentation/pages/add_product_page.dart';
@@ -37,6 +38,8 @@ import 'package:locato/features/notifications/presentation/screens/notification_
 import 'package:locato/features/notifications/presentation/screens/activity_feed_screen.dart';
 import 'package:locato/features/settings/presentation/pages/language_selection_screen.dart';
 import 'package:locato/features/settings/presentation/pages/settings_page.dart';
+import 'package:locato/features/legal/presentation/pages/terms_of_service_page.dart';
+import 'package:locato/features/legal/presentation/pages/privacy_policy_page.dart';
 import 'package:locato/features/developer/presentation/pages/developer_tools_page.dart';
 import 'package:locato/features/developer/presentation/pages/camera_test_screen.dart';
 import 'package:locato/features/developer/presentation/pages/video_test_screen.dart';
@@ -49,7 +52,7 @@ import 'package:locato/features/shopping_list/presentation/pages/list_search_res
 import 'package:locato/features/shop/presentation/pages/public_shop_screen.dart';
 import 'package:locato/features/splash/presentation/screens/splash_screen.dart';
 import 'package:locato/l10n/app_localizations.dart';
-import 'route_names.dart';
+import 'package:locato/core/router/route_names.dart';
 
 GlobalKey<NavigatorState> _activeRootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 GlobalKey<NavigatorState> get rootNavigatorKey => _activeRootNavigatorKey;
@@ -67,12 +70,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final isSplash = state.matchedLocation == AppRoutes.splash;
       final isAuthPage =
           state.matchedLocation == AppRoutes.login ||
-              state.matchedLocation == AppRoutes.register ||
-              state.matchedLocation == AppRoutes.forgotPassword;
+              state.matchedLocation == AppRoutes.register;
+      final isPasswordResetPage =
+          state.matchedLocation == AppRoutes.forgotPassword;
 
       final isPublicPage = state.matchedLocation == '/' ||
           state.matchedLocation == AppRoutes.explore ||
           state.matchedLocation == AppRoutes.reels ||
+          state.matchedLocation == AppRoutes.terms ||
+          state.matchedLocation == AppRoutes.privacy ||
+          state.matchedLocation == '/terms-of-service' ||
+          state.matchedLocation == '/privacy-policy' ||
           state.matchedLocation.startsWith('/s/') ||
           state.matchedLocation.startsWith('/shop/') ||
           state.matchedLocation.startsWith('/business/') ||
@@ -85,7 +93,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return null; // Show splash screen animation first
       }
 
-      if (!loggedIn && !isAuthPage && !isPublicPage) {
+      if (!loggedIn && !isAuthPage && !isPasswordResetPage && !isPublicPage) {
         return AppRoutes.login;
       }
 
@@ -131,10 +139,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/business/:slug',
-        name: 'public-business',
-        builder: (context, state) {
+        name: 'business-detail',
+        pageBuilder: (context, state) {
           final slug = state.pathParameters['slug'] ?? '';
-          return PublicShopScreen(slug: slug);
+          final tab = state.uri.queryParameters['tab'];
+          int index = 0;
+          if (tab == 'products') index = 1;
+          if (tab == 'services') index = 2;
+          if (tab == 'reviews') index = 3;
+
+          return CustomTransitionPage(
+            key: state.pageKey,
+            child: ShopPage(shopId: slug, initialTab: index),
+            transitionsBuilder: (context, animation, secondaryAnimation, child) {
+              return FadeTransition(opacity: animation, child: child);
+            },
+          );
         },
       ),
       GoRoute(
@@ -146,7 +166,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             return ProductDetailPage(product: extra);
           }
           final slug = state.pathParameters['slug'] ?? '';
-          return ProductDetailPage(product: {'id': slug, 'slug': slug, 'productName': slug});
+          return _RemoteProductDetailScreen(productId: slug);
         },
       ),
       GoRoute(
@@ -158,7 +178,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             return ServiceDetailPage(service: extra);
           }
           final slug = state.pathParameters['slug'] ?? '';
-          return ServiceDetailPage(service: {'id': slug, 'slug': slug, 'serviceName': slug});
+          return _RemoteServiceDetailScreen(serviceId: slug);
         },
       ),
       GoRoute(
@@ -428,28 +448,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const ManageBusinessPage(),
       ),
       GoRoute(
-        path: '/business/:businessId',
-        name: 'business-detail',
-        pageBuilder: (context, state) {
-          final businessId = state.pathParameters['businessId'] ?? '';
-          final tab = state.uri.queryParameters['tab'];
-          int index = 0;
-          if (tab == 'products') index = 1;
-          if (tab == 'services') index = 2;
-          if (tab == 'reviews') index = 3;
-          
-          return CustomTransitionPage(
-            key: state.pageKey,
-            child: ShopPage(shopId: businessId, initialTab: index),
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
-              return FadeTransition(opacity: animation, child: child);
-            },
-          );
-        },
-      ),
-      GoRoute(
         path: '${AppRoutes.shop}/:shopId',
         name: 'shop-detail',
+        redirect: (context, state) {
+          final shopId = state.pathParameters['shopId'];
+          if (shopId == 'account') return AppRoutes.account;
+          return null;
+        },
         pageBuilder: (context, state) {
           final shopId = state.pathParameters['shopId'] ?? '';
           final tab = state.uri.queryParameters['tab'];
@@ -507,12 +512,37 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.orders,
         name: 'orders',
-        builder: (context, state) => const OrdersPage(),
+        builder: (context, state) {
+          final tab = state.uri.queryParameters['tab']?.toLowerCase();
+          return OrdersPage(
+            key: ValueKey('orders_${tab ?? ''}'),
+            initialTabIndex: tab == 'selling' ? 1 : 0,
+          );
+        },
+      ),
+      GoRoute(
+        path: '${AppRoutes.orders}/create-receipt',
+        name: 'create-receipt',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const CreateReceiptPage(),
       ),
       GoRoute(
         path: '/orders/:id',
         name: 'order-detail',
-        builder: (context, state) => const OrdersPage(),
+        builder: (context, state) {
+          final tab = state.uri.queryParameters['tab']?.toLowerCase();
+          final orderId = state.pathParameters['id'];
+          return OrdersPage(
+            key: ValueKey('orders_${tab ?? ''}_${orderId ?? ''}'),
+            initialTabIndex: tab == 'selling' ? 1 : 0,
+            highlightOrderId: orderId,
+          );
+        },
+      ),
+      GoRoute(
+        path: '/billing',
+        name: 'billing-redirect',
+        redirect: (context, state) => AppRoutes.orders,
       ),
       GoRoute(
         path: AppRoutes.notifications,
@@ -533,6 +563,24 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.settings,
         name: 'settings',
         builder: (context, state) => const SettingsPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.terms,
+        name: 'terms-of-service',
+        builder: (context, state) => const TermsOfServicePage(),
+      ),
+      GoRoute(
+        path: '/terms-of-service',
+        redirect: (context, state) => AppRoutes.terms,
+      ),
+      GoRoute(
+        path: AppRoutes.privacy,
+        name: 'privacy-policy',
+        builder: (context, state) => const PrivacyPolicyPage(),
+      ),
+      GoRoute(
+        path: '/privacy-policy',
+        redirect: (context, state) => AppRoutes.privacy,
       ),
       GoRoute(
         path: AppRoutes.languageSelection,
@@ -603,22 +651,98 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 final routerNotifierProvider = NotifierProvider<RouterNotifier, void>(RouterNotifier.new);
 
 class RouterNotifier extends Notifier<void> implements Listenable {
-  VoidCallback? _listener;
+  final Set<VoidCallback> _listeners = {};
 
   @override
   void build() {
     ref.listen(isLoggedInProvider, (previous, next) {
       if (previous != next) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          _listener?.call();
+          for (final listener in _listeners.toList()) {
+            listener();
+          }
         });
       }
     });
   }
 
   @override
-  void addListener(VoidCallback listener) => _listener = listener;
+  void addListener(VoidCallback listener) => _listeners.add(listener);
 
   @override
-  void removeListener(VoidCallback listener) => _listener = null;
+  void removeListener(VoidCallback listener) => _listeners.remove(listener);
+}
+
+class _RemoteProductDetailScreen extends ConsumerWidget {
+  final String productId;
+  const _RemoteProductDetailScreen({required this.productId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final asyncProduct = ref.watch(productDetailProvider(productId));
+    return asyncProduct.when(
+      data: (data) => ProductDetailPage(product: data),
+      loading: () => const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      ),
+      error: (_, __) {
+        final l10n = AppLocalizations.of(context)!;
+        return Scaffold(
+          appBar: AppBar(),
+          body: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.error_outline, size: 48, color: Colors.grey),
+                const SizedBox(height: 12),
+                Text(l10n.somethingWentWrong),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () => context.go(AppRoutes.explore),
+                  child: Text(l10n.goHome),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _RemoteServiceDetailScreen extends ConsumerWidget {
+  final String serviceId;
+  const _RemoteServiceDetailScreen({required this.serviceId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final asyncService = ref.watch(serviceDetailProvider(serviceId));
+    return asyncService.when(
+      data: (data) => ServiceDetailPage(service: data),
+      loading: () => const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      ),
+      error: (_, __) {
+        final l10n = AppLocalizations.of(context)!;
+        return Scaffold(
+          appBar: AppBar(),
+          body: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.error_outline, size: 48, color: Colors.grey),
+                const SizedBox(height: 12),
+                Text(l10n.somethingWentWrong),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () => context.go(AppRoutes.explore),
+                  child: Text(l10n.goHome),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 }

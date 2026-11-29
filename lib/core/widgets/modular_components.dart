@@ -17,6 +17,8 @@ import 'package:locato/features/auth/presentation/controllers/auth_controller.da
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/shopping_list/presentation/widgets/list_scanner_bottom_sheet.dart';
 import 'package:locato/core/config/environment_config.dart';
+import 'package:locato/core/services/location_service.dart';
+import 'package:locato/core/widgets/exact_location_picker_sheet.dart';
 export 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 export 'package:locato/features/shop/presentation/widgets/shop_details_summary_bar.dart';
 
@@ -489,7 +491,11 @@ class ModularSearchHeader extends ConsumerWidget {
               _notificationIconWithBadge(context, theme, ref),
               const SizedBox(width: 4),
               GestureDetector(
-                onTap: () => context.push('/account'),
+                onTap: () {
+                  if (ModularLogic.checkAuthOrLogin(context, ref)) {
+                    context.go(AppRoutes.account);
+                  }
+                },
                 child: CommonCircleAvatar(userLogo, radius: 15),
               ),
             ],
@@ -652,6 +658,33 @@ class _NearbyIconWithLocationMenu extends ConsumerWidget {
       onSelected: (value) async {
         if (value == 'refresh') {
           _refreshAll(context, ref);
+        } else if (value == 'pick_map') {
+          final currentMeta = ref.read(activeLocationMetaProvider);
+          final currentPos = ref.read(locationServiceProvider).value;
+          final picked = await ExactLocationPickerSheet.show(
+            context,
+            initialLat: currentMeta?.latitude ?? currentPos?.latitude,
+            initialLng: currentMeta?.longitude ?? currentPos?.longitude,
+            gpsLat: currentPos?.latitude,
+            gpsLng: currentPos?.longitude,
+            gpsAccuracyMeters: currentMeta?.accuracyMeters ?? currentPos?.accuracy,
+            title: 'Select Discovery Location',
+            confirmLabel: 'Search Around This Pin',
+            showUseLiveGpsButton: true,
+          );
+          if (picked != null && context.mounted) {
+            if (picked.isManualPin) {
+              await ref.read(locationServiceProvider.notifier).setManualLocation(
+                latitude: picked.latitude,
+                longitude: picked.longitude,
+                areaLabel: picked.address?.shortLabel,
+                pincode: picked.address?.pincode,
+              );
+            }
+            if (context.mounted) {
+              _refreshAll(context, ref);
+            }
+          }
         } else if (value == 'update_location') {
           final error = await ref.read(shopManagementControllerProvider.notifier).updateCustomerLocation();
           if (context.mounted) {
@@ -672,6 +705,16 @@ class _NearbyIconWithLocationMenu extends ConsumerWidget {
               const Icon(Icons.refresh, size: 20, color: Colors.blue),
               const SizedBox(width: 10),
               Text(context.l10n.refreshFeed),
+            ],
+          ),
+        ),
+        const PopupMenuItem(
+          value: 'pick_map',
+          child: Row(
+            children: [
+              Icon(Icons.pin_drop_outlined, size: 20, color: Colors.deepOrange),
+              SizedBox(width: 10),
+              Text('Pin Area / Pincode on Map'),
             ],
           ),
         ),

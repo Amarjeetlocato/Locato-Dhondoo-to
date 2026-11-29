@@ -27,12 +27,21 @@ class _ReelsPageState extends ConsumerState<ReelsPage> {
   late PageController _pageController;
   late TextEditingController _searchController;
   int _currentIndex = 0;
+  String? _lastAutoScrolledReelId;
 
   @override
   void initState() {
     super.initState();
     _pageController = PageController();
     _searchController = TextEditingController(text: ref.read(shopSearchQueryProvider));
+  }
+
+  @override
+  void didUpdateWidget(covariant ReelsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialReelId != widget.initialReelId) {
+      _lastAutoScrolledReelId = null;
+    }
   }
 
   @override
@@ -49,19 +58,26 @@ class _ReelsPageState extends ConsumerState<ReelsPage> {
   }
 
   void _scrollToInitialReel(List<dynamic> reels) {
-    if (widget.initialReelId != null && reels.isNotEmpty) {
+    final targetId = widget.initialReelId;
+    if (targetId != null &&
+        targetId.isNotEmpty &&
+        _lastAutoScrolledReelId != targetId &&
+        reels.isNotEmpty) {
       final index = reels.indexWhere((r) {
-        if (r is Reel) return r.id == widget.initialReelId;
-        if (r is Map) return (r['id'] ?? r['reelId']).toString() == widget.initialReelId;
+        if (r is Reel) return r.id == targetId;
+        if (r is Map) return (r['id'] ?? r['reelId']).toString() == targetId;
         return false;
       });
-      if (index != -1 && index != _currentIndex) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (_pageController.hasClients) {
-            _pageController.jumpToPage(index);
-            setState(() => _currentIndex = index);
-          }
-        });
+      if (index != -1) {
+        _lastAutoScrolledReelId = targetId;
+        if (index != _currentIndex) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && _pageController.hasClients) {
+              _pageController.jumpToPage(index);
+              setState(() => _currentIndex = index);
+            }
+          });
+        }
       }
     }
   }

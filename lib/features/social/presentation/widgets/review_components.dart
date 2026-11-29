@@ -6,7 +6,6 @@ import 'package:locato/core/widgets/common_circle_avatar.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/error/error_translator.dart';
-import 'package:locato/l10n/app_localizations.dart';
 
 class ReviewListSection extends ConsumerWidget {
   final ReviewTargetType targetType;

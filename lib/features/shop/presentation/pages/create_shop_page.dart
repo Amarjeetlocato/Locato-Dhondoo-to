@@ -11,6 +11,7 @@ import 'package:locato/core/services/geocoding_service.dart';
 import 'package:locato/core/services/location_service.dart';
 import 'package:locato/core/services/media_service.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
+import 'package:locato/core/widgets/exact_location_picker_sheet.dart';
 import 'package:locato/core/widgets/interactive_square_cropper_dialog.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
@@ -77,12 +78,18 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
 
   double? _lat;
   double? _lng;
+  double? _locationAccuracyMeters;
+  bool _isManualPin = false;
+  double? _liveGpsLat;
+  double? _liveGpsLng;
+  double? _liveGpsAccuracy;
   bool _isLoadingLocation = false;
   bool _isLoadingAddress = false;
   bool _isCheckingMismatch = false;
   bool _isUploadingBanner = false;
   GeocodedAddress? _detectedAddress;
   bool _isAddressAutoFilled = false;
+  bool _userEditedAddressFields = false;
 
   bool get _isEditMode => _shopId != null && _shopId!.isNotEmpty;
 
@@ -216,20 +223,32 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
     try {
       final pos = await ref.read(locationServiceProvider.notifier).getCurrentLocation(
         fallbackToDefault: false,
-        accuracy: LocationAccuracy.high,
+        accuracy: LocationAccuracy.bestForNavigation,
+        targetAccuracyMeters: 15.0,
+        forceGps: true,
       );
-      if (pos != null) {
+      if (pos != null &&
+          LocationService.isValidCoordinate(pos.latitude, pos.longitude) &&
+          !LocationService.isDefaultLocation(pos.latitude, pos.longitude)) {
         setState(() {
           _lat = pos.latitude;
           _lng = pos.longitude;
+          _locationAccuracyMeters = pos.accuracy;
+          _isManualPin = false;
+          _liveGpsLat = pos.latitude;
+          _liveGpsLng = pos.longitude;
+          _liveGpsAccuracy = pos.accuracy;
         });
 
-        if (autoFill && !LocationService.isDefaultLocation(_lat, _lng)) {
+        if (autoFill) {
           await _reverseGeocodeAndAutoFill(_lat!, _lng!);
         }
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not detect high-accuracy GPS. Please ensure Location is enabled.')),
+          const SnackBar(
+            content: Text('Could not lock sharp GPS indoors. Tap "Pin on Map" & switch to Satellite view to pinpoint your shop.'),
+            duration: Duration(seconds: 4),
+          ),
         );
       }
     } catch (e) {
@@ -241,34 +260,84 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
     }
   }
 
-  Future<void> _reverseGeocodeAndAutoFill(double lat, double lng) async {
+  Future<void> _openMapPinPicker() async {
+    final picked = await ExactLocationPickerSheet.show(
+      context,
+      initialLat: _lat,
+      initialLng: _lng,
+      gpsLat: _liveGpsLat ?? _lat,
+      gpsLng: _liveGpsLng ?? _lng,
+      gpsAccuracyMeters: _liveGpsAccuracy ?? _locationAccuracyMeters,
+      title: 'Pinpoint Exact Shop Location',
+      confirmLabel: 'Use This Exact Shop Pin',
+      defaultSatellite: true,
+    );
+
+    if (picked == null || !mounted) return;
+
+    setState(() {
+      _lat = picked.latitude;
+      _lng = picked.longitude;
+      _isManualPin = true;
+      _locationAccuracyMeters = 5.0;
+      if (picked.gpsAccuracyMeters != null) {
+        _liveGpsAccuracy = picked.gpsAccuracyMeters;
+      }
+    });
+
+    if (picked.address != null) {
+      _applyGeocodedAddress(picked.address!, forceOverwrite: !_userEditedAddressFields);
+    } else {
+      await _reverseGeocodeAndAutoFill(picked.latitude, picked.longitude, forceOverwrite: !_userEditedAddressFields);
+    }
+  }
+
+  void _applyGeocodedAddress(GeocodedAddress geocoded, {bool forceOverwrite = false}) {
+    void setField(TextEditingController ctrl, String? val) {
+      if (val == null || val.trim().isEmpty) return;
+      if (forceOverwrite || ctrl.text.trim().isEmpty) {
+        ctrl.text = val.trim();
+      }
+    }
+
+    setState(() {
+      _detectedAddress = geocoded;
+      _isAddressAutoFilled = true;
+
+      setField(_villageController, geocoded.village);
+      setField(_blockController, geocoded.block);
+      setField(_districtController, geocoded.district);
+      setField(_stateController, geocoded.state);
+      setField(_countryController, geocoded.country);
+      setField(_pincodeController, geocoded.pincode);
+    });
+  }
+
+  Future<void> _onPincodeChanged(String value) async {
+    _userEditedAddressFields = true;
+    final clean = value.trim();
+    if (!RegExp(r'^\d{6}$').hasMatch(clean)) return;
+    final info = await ref.read(geocodingServiceProvider).lookupIndianPincode(clean);
+    if (info == null || !mounted) return;
+    setState(() {
+      if (_blockController.text.trim().isEmpty && info.block != null) {
+        _blockController.text = info.block!;
+      }
+      if (_districtController.text.trim().isEmpty && info.district != null) {
+        _districtController.text = info.district!;
+      }
+      if (_stateController.text.trim().isEmpty && info.state != null) {
+        _stateController.text = info.state!;
+      }
+    });
+  }
+
+  Future<void> _reverseGeocodeAndAutoFill(double lat, double lng, {bool forceOverwrite = true}) async {
     setState(() => _isLoadingAddress = true);
     try {
       final geocoded = await ref.read(geocodingServiceProvider).reverseGeocode(lat, lng);
       if (geocoded != null && mounted) {
-        setState(() {
-          _detectedAddress = geocoded;
-          _isAddressAutoFilled = true;
-
-          if (geocoded.village != null && geocoded.village!.isNotEmpty) {
-            _villageController.text = geocoded.village!;
-          }
-          if (geocoded.block != null && geocoded.block!.isNotEmpty) {
-            _blockController.text = geocoded.block!;
-          }
-          if (geocoded.district != null && geocoded.district!.isNotEmpty) {
-            _districtController.text = geocoded.district!;
-          }
-          if (geocoded.state != null && geocoded.state!.isNotEmpty) {
-            _stateController.text = geocoded.state!;
-          }
-          if (geocoded.country != null && geocoded.country!.isNotEmpty) {
-            _countryController.text = geocoded.country!;
-          }
-          if (geocoded.pincode != null && geocoded.pincode!.isNotEmpty) {
-            _pincodeController.text = geocoded.pincode!;
-          }
-        });
+        _applyGeocodedAddress(geocoded, forceOverwrite: forceOverwrite);
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -447,6 +516,10 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
           enteredState: _stateController.text,
           enteredPincode: _pincodeController.text,
           cachedDetectedAddress: _detectedAddress,
+          isManualPin: _isManualPin,
+          gpsLatForDriftCheck: _liveGpsLat,
+          gpsLngForDriftCheck: _liveGpsLng,
+          gpsAccuracyMeters: _liveGpsAccuracy,
         );
       } catch (e) {
         debugPrint('Validation check error: $e');
@@ -748,13 +821,20 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(l10n.addressInformation, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
+                  Expanded(
+                    child: Text(l10n.addressInformation, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
+                  ),
+                  TextButton.icon(
+                    onPressed: (_isLoadingLocation || _isLoadingAddress) ? null : _openMapPinPicker,
+                    icon: const Icon(Icons.pin_drop_outlined, size: 16),
+                    label: const Text('Pin on Map', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                  ),
                   TextButton.icon(
                     onPressed: (_isLoadingLocation || _isLoadingAddress) ? null : () => _fetchCurrentLocation(autoFill: true),
                     icon: (_isLoadingLocation || _isLoadingAddress)
                         ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
                         : const Icon(Icons.auto_awesome, size: 16),
-                    label: const Text('Auto-fill GPS', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                    label: const Text('Auto GPS', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                   ),
                 ],
               ),
@@ -801,6 +881,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                   Expanded(
                     child: TextFormField(
                       controller: _villageController,
+                      onChanged: (_) => _userEditedAddressFields = true,
                       style: TextStyle(color: theme.colorScheme.onSurface),
                       decoration: inputDecoration('${l10n.village} *', Icons.home_work),
                       validator: (v) => (v == null || v.trim().isEmpty) ? l10n.required : null,
@@ -810,6 +891,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                   Expanded(
                     child: TextFormField(
                       controller: _blockController,
+                      onChanged: (_) => _userEditedAddressFields = true,
                       style: TextStyle(color: theme.colorScheme.onSurface),
                       decoration: inputDecoration('${l10n.block} *', Icons.business),
                       validator: (v) => (v == null || v.trim().isEmpty) ? l10n.required : null,
@@ -823,6 +905,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                   Expanded(
                     child: TextFormField(
                       controller: _districtController,
+                      onChanged: (_) => _userEditedAddressFields = true,
                       style: TextStyle(color: theme.colorScheme.onSurface),
                       decoration: inputDecoration('${l10n.district} *', Icons.location_city),
                       validator: (v) => (v == null || v.trim().isEmpty) ? l10n.required : null,
@@ -832,6 +915,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                   Expanded(
                     child: TextFormField(
                       controller: _stateController,
+                      onChanged: (_) => _userEditedAddressFields = true,
                       style: TextStyle(color: theme.colorScheme.onSurface),
                       decoration: inputDecoration('${l10n.state} *', Icons.map),
                       validator: (v) => (v == null || v.trim().isEmpty) ? l10n.required : null,
@@ -845,6 +929,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                   Expanded(
                     child: TextFormField(
                       controller: _countryController,
+                      onChanged: (_) => _userEditedAddressFields = true,
                       style: TextStyle(color: theme.colorScheme.onSurface),
                       decoration: inputDecoration('${l10n.country} *', Icons.public),
                       validator: (v) => (v == null || v.trim().isEmpty) ? l10n.required : null,
@@ -854,6 +939,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                   Expanded(
                     child: TextFormField(
                       controller: _pincodeController,
+                      onChanged: _onPincodeChanged,
                       style: TextStyle(color: theme.colorScheme.onSurface),
                       decoration: inputDecoration('${l10n.pincode} *', Icons.pin_drop),
                       keyboardType: TextInputType.number,
@@ -960,7 +1046,36 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
               ),
 
               const SizedBox(height: 32),
-              Text(l10n.location, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(l10n.location, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
+                  if (_lat != null && _lng != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: (_isManualPin || (_locationAccuracyMeters ?? 999) <= 25)
+                            ? Colors.green.withValues(alpha: 0.14)
+                            : Colors.orange.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        _isManualPin
+                            ? 'Exact Map Pin'
+                            : (_locationAccuracyMeters != null
+                                ? 'GPS ±${_locationAccuracyMeters!.round()}m'
+                                : 'GPS Ready'),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: (_isManualPin || (_locationAccuracyMeters ?? 999) <= 25)
+                              ? Colors.green[700]
+                              : Colors.orange[800],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.all(16),
@@ -974,7 +1089,10 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.location_on, color: Colors.red),
+                        Icon(
+                          _isManualPin ? Icons.push_pin_rounded : Icons.location_on,
+                          color: _isManualPin ? Colors.green : Colors.red,
+                        ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: _isLoadingLocation
@@ -985,12 +1103,43 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                                 ),
                         ),
                         IconButton(
+                          tooltip: 'Refresh Live GPS',
                           icon: _isLoadingLocation
                               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                               : Icon(Icons.my_location, color: theme.colorScheme.primary),
                           onPressed: _isLoadingLocation ? null : () => _fetchCurrentLocation(autoFill: true),
                         ),
                       ],
+                    ),
+                    if (!_isManualPin && _locationAccuracyMeters != null && _locationAccuracyMeters! > 40) ...[
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: Colors.orange.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          'Indoor GPS accuracy is ±${_locationAccuracyMeters!.round()}m. Use Satellite Map Pin below to mark your exact shop door.',
+                          style: TextStyle(fontSize: 11, color: Colors.orange[900]),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: _openMapPinPicker,
+                        icon: const Icon(Icons.satellite_alt_rounded, size: 18),
+                        label: Text(
+                          _lat == null ? 'Pinpoint Shop on Map (Satellite)' : 'Adjust Exact Pin on Map (Satellite)',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                      ),
                     ),
                     if (_detectedAddress?.displayName != null && !_isLoadingLocation) ...[
                       const Divider(height: 16),

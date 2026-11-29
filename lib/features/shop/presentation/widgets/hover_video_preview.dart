@@ -36,7 +36,9 @@ class _HoverVideoPreviewState extends State<HoverVideoPreview> {
   bool _isInitializing = false;
   bool _isVideoReady = false;
 
-  bool get _isPreviewActive => _isHovering || _isTouchHolding;
+  bool _isAutoPlaying = false;
+
+  bool get _isPreviewActive => _isHovering || _isTouchHolding || _isAutoPlaying;
 
   String? get _cleanVideoUrl {
     final cleaned = CommonNetworkImage.cleanUrl(widget.videoUrl);
@@ -79,6 +81,7 @@ class _HoverVideoPreviewState extends State<HoverVideoPreview> {
     if (oldWidget.videoUrl != widget.videoUrl) {
       _isHovering = false;
       _isTouchHolding = false;
+      _isAutoPlaying = false;
       _deactivatePreview();
     }
   }
@@ -91,9 +94,13 @@ class _HoverVideoPreviewState extends State<HoverVideoPreview> {
     super.dispose();
   }
 
-  Future<void> _activatePreview() async {
+  Future<void> _activatePreview({bool auto = false}) async {
     final videoUrl = _cleanVideoUrl;
     if (videoUrl == null) return;
+
+    if (auto) {
+      _isAutoPlaying = true;
+    }
 
     if (_controller != null && _isVideoReady) {
       if (!_controller!.value.isPlaying) {
@@ -134,6 +141,7 @@ class _HoverVideoPreviewState extends State<HoverVideoPreview> {
         setState(() {
           _isInitializing = false;
           _isVideoReady = false;
+          _isAutoPlaying = false;
         });
       }
     }
@@ -143,6 +151,7 @@ class _HoverVideoPreviewState extends State<HoverVideoPreview> {
     _hoverDebounce?.cancel();
     final old = _controller;
     _controller = null;
+    _isAutoPlaying = false;
     if (mounted && (_isVideoReady || _isInitializing)) {
       setState(() {
         _isVideoReady = false;
@@ -207,6 +216,9 @@ class _HoverVideoPreviewState extends State<HoverVideoPreview> {
           _isHovering = false;
           _isTouchHolding = false;
           _deactivatePreview();
+        } else if (info.visibleFraction >= 0.4 && _effectiveThumbnailUrl == null && hasVideo && _controller == null && !_isInitializing) {
+          // If no static thumbnail is available, auto-load video frame as preview
+          _activatePreview(auto: true);
         }
       },
       child: MouseRegion(

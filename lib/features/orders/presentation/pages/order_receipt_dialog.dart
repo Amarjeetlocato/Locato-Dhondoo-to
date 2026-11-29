@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:screenshot/screenshot.dart';
 import 'package:path_provider/path_provider.dart';
@@ -10,6 +11,41 @@ import 'package:locato/features/orders/presentation/controllers/order_controller
 import 'package:locato/core/widgets/common_network_image.dart';
 import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 import 'package:locato/core/api/api_client.dart';
+
+class _EditableItemRow {
+  final String productId;
+  final String? imageSnapshot;
+  final TextEditingController nameCtrl;
+  final TextEditingController priceCtrl;
+  int quantity;
+
+  _EditableItemRow({
+    required this.productId,
+    this.imageSnapshot,
+    required String name,
+    required String price,
+    required this.quantity,
+  })  : nameCtrl = TextEditingController(text: name),
+        priceCtrl = TextEditingController(text: price);
+
+  double get price => double.tryParse(priceCtrl.text.trim()) ?? 0.0;
+  double get totalPrice => price * quantity;
+
+  Map<String, dynamic> toPayload() => {
+        'productId': productId,
+        if (imageSnapshot != null && imageSnapshot!.isNotEmpty)
+          'imageSnapshot': imageSnapshot,
+        'productNameSnapshot': nameCtrl.text.trim(),
+        'priceSnapshot': price,
+        'quantity': quantity,
+        'totalPrice': totalPrice,
+      };
+
+  void dispose() {
+    nameCtrl.dispose();
+    priceCtrl.dispose();
+  }
+}
 
 class OrderReceiptDialog extends ConsumerStatefulWidget {
   final Order order;
@@ -23,13 +59,13 @@ class OrderReceiptDialog extends ConsumerStatefulWidget {
     this.onReceiptSaved,
   });
 
-  static void show(
+  static Future<void> show(
     BuildContext context, {
     required Order order,
     bool isOwner = false,
     VoidCallback? onReceiptSaved,
   }) {
-    showDialog(
+    return showDialog<void>(
       context: context,
       builder: (context) => Dialog.fullscreen(
         child: OrderReceiptDialog(
@@ -50,38 +86,82 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
   final _customerNameCtrl = TextEditingController();
   final _customerPhoneCtrl = TextEditingController();
   final _deliveryAddressCtrl = TextEditingController();
+  final _deliveryFeeCtrl = TextEditingController();
 
-  late List<Map<String, dynamic>> _editableItems;
-  double _deliveryFee = 0.0;
+  late Order _currentOrder;
+  late List<_EditableItemRow> _editableItems;
   bool _isSaving = false;
   bool _isEditMode = false;
 
   @override
   void initState() {
     super.initState();
-    final note = widget.order.customerNote ?? '';
-    _customerNameCtrl.text = note.contains('Name:') 
-        ? _extractMeta(note, 'Name:') 
-        : 'Customer';
-    _customerPhoneCtrl.text = widget.order.customerPhone ?? '';
-    _deliveryAddressCtrl.text = widget.order.deliveryAddress ?? '';
-    _deliveryFee = widget.order.deliveryFee;
+    _currentOrder = widget.order;
+    _syncControllersFromOrder(_currentOrder);
+  }
 
-    _editableItems = widget.order.items.map((i) => {
-      'productId': i.productId,
-      'productNameSnapshot': i.productName,
-      'imageSnapshot': i.imageUrl,
-      'priceSnapshot': i.price,
-      'quantity': i.quantity,
-      'totalPrice': i.totalPrice,
-    }).toList();
+  void _syncControllersFromOrder(Order order) {
+    final note = order.customerNote ?? '';
+    _customerNameCtrl.text = _extractMeta(note, 'Name:');
+    _customerPhoneCtrl.text = _cleanString(order.customerPhone);
+    final rawAddr = _cleanString(order.deliveryAddress);
+    _deliveryAddressCtrl.text =
+        rawAddr == 'SELF_PICKUP_STORE' ? '' : rawAddr;
+    _deliveryFeeCtrl.text =
+        order.deliveryFee > 0 ? _formatNumber(order.deliveryFee) : '';
+
+    _editableItems = order.items
+        .map(
+          (i) => _EditableItemRow(
+            productId: i.productId,
+            imageSnapshot: i.imageUrl,
+            name: i.productName,
+            price: _formatNumber(i.price),
+            quantity: i.quantity > 0 ? i.quantity : 1,
+          ),
+        )
+        .toList();
+  }
+
+  String _cleanString(String? value) {
+    if (value == null) return '';
+    final trimmed = value.trim();
+    if (trimmed.isEmpty ||
+        trimmed.toLowerCase() == 'null' ||
+        trimmed.toLowerCase() == 'undefined') {
+      return '';
+    }
+    return trimmed;
+  }
+
+  String _formatNumber(double val) {
+    return val.truncateToDouble() == val
+        ? val.toInt().toString()
+        : val.toStringAsFixed(2);
   }
 
   String _extractMeta(String note, String key) {
     for (final line in note.split('\n')) {
-      if (line.startsWith(key)) return line.replaceFirst(key, '').trim();
+      if (line.startsWith(key)) {
+        return line.replaceFirst(key, '').trim();
+      }
     }
     return '';
+  }
+
+  String _extractExtraNote(String note) {
+    final lines = <String>[];
+    for (final line in note.split('\n')) {
+      final trimmed = line.trim();
+      if (trimmed.isEmpty || trimmed.startsWith('Name:')) continue;
+      if (trimmed.startsWith('Note:')) {
+        final cleaned = trimmed.replaceFirst('Note:', '').trim();
+        if (cleaned.isNotEmpty) lines.add(cleaned);
+      } else {
+        lines.add(trimmed);
+      }
+    }
+    return lines.join('\n');
   }
 
   @override
@@ -89,108 +169,253 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
     _customerNameCtrl.dispose();
     _customerPhoneCtrl.dispose();
     _deliveryAddressCtrl.dispose();
+    _deliveryFeeCtrl.dispose();
+    for (final row in _editableItems) {
+      row.dispose();
+    }
     super.dispose();
   }
 
-  double get _subtotal {
-    return _editableItems.fold(0.0, (sum, i) {
-      final pr = ((i['priceSnapshot']) as num?)?.toDouble() ?? 0.0;
-      final qty = ((i['quantity']) as num?)?.toInt() ?? 1;
-      return sum + (pr * qty);
-    });
-  }
+  double get _deliveryFee =>
+      double.tryParse(_deliveryFeeCtrl.text.trim()) ?? 0.0;
 
-  double get _grandTotal => _subtotal + _deliveryFee;
+  double get _subtotal =>
+      _editableItems.fold(0.0, (sum, row) => sum + row.totalPrice);
+
+  double get _grandTotal => _subtotal + (_deliveryFee > 0 ? _deliveryFee : 0.0);
+
+  int get _totalQuantity =>
+      _editableItems.fold(0, (sum, row) => sum + row.quantity);
 
   String _numberToWords(double amount) {
     final int value = amount.round();
     if (value <= 0) return 'Zero Rupees Only';
-    
-    final units = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
-      'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
-    final tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
 
-    String convertLessThanThousand(int n) {
+    const units = [
+      '',
+      'One',
+      'Two',
+      'Three',
+      'Four',
+      'Five',
+      'Six',
+      'Seven',
+      'Eight',
+      'Nine',
+      'Ten',
+      'Eleven',
+      'Twelve',
+      'Thirteen',
+      'Fourteen',
+      'Fifteen',
+      'Sixteen',
+      'Seventeen',
+      'Eighteen',
+      'Nineteen',
+    ];
+    const tens = [
+      '',
+      '',
+      'Twenty',
+      'Thirty',
+      'Forty',
+      'Fifty',
+      'Sixty',
+      'Seventy',
+      'Eighty',
+      'Ninety',
+    ];
+
+    String convertUnderThousand(int n) {
+      if (n == 0) return '';
       if (n < 20) return units[n];
       if (n < 100) return '${tens[n ~/ 10]} ${units[n % 10]}'.trim();
-      return '${units[n ~/ 100]} Hundred ${convertLessThanThousand(n % 100)}'.trim();
+      return '${units[n ~/ 100]} Hundred ${convertUnderThousand(n % 100)}'.trim();
     }
 
-    if (value < 1000) return '${convertLessThanThousand(value)} Rupees Only';
-    if (value < 100000) {
-      final thousands = value ~/ 1000;
-      final remainder = value % 1000;
-      return '${convertLessThanThousand(thousands)} Thousand ${convertLessThanThousand(remainder)} Rupees Only'.trim();
+    String convertIndian(int n) {
+      if (n == 0) return '';
+      final parts = <String>[];
+      final crore = n ~/ 10000000;
+      n %= 10000000;
+      final lakh = n ~/ 100000;
+      n %= 100000;
+      final thousand = n ~/ 1000;
+      n %= 1000;
+      if (crore > 0) parts.add('${convertIndian(crore)} Crore');
+      if (lakh > 0) parts.add('${convertUnderThousand(lakh)} Lakh');
+      if (thousand > 0) parts.add('${convertUnderThousand(thousand)} Thousand');
+      if (n > 0) parts.add(convertUnderThousand(n));
+      return parts.join(' ').trim();
     }
-    return '$value Rupees Only';
+
+    return '${convertIndian(value)} Rupees Only';
   }
 
   Future<void> _saveOrderDetails() async {
+    final customerName = _customerNameCtrl.text.trim();
+    final customerPhone = _customerPhoneCtrl.text.trim();
+
+    if (customerName.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter Customer Name')),
+      );
+      return;
+    }
+    if (customerPhone.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter Customer Phone Number')),
+      );
+      return;
+    }
+    if (_editableItems.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please add at least one item')),
+      );
+      return;
+    }
+    for (int i = 0; i < _editableItems.length; i++) {
+      final row = _editableItems[i];
+      if (row.nameCtrl.text.trim().isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Please enter a name for item #${i + 1}')),
+        );
+        return;
+      }
+      if (row.price <= 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Please enter a valid price (> 0) for "${row.nameCtrl.text.trim()}"',
+            ),
+          ),
+        );
+        return;
+      }
+    }
+
     setState(() => _isSaving = true);
     try {
       final dio = ref.read(dioProvider);
+      final fee = _deliveryFee > 0 ? _deliveryFee : 0.0;
       final payload = {
-        'customerName': _customerNameCtrl.text.trim(),
-        'customerPhone': _customerPhoneCtrl.text.trim(),
+        'customerName': customerName,
+        'customerPhone': customerPhone,
         'deliveryAddress': _deliveryAddressCtrl.text.trim(),
         'subtotal': _subtotal,
-        'deliveryFee': _deliveryFee,
-        'items': _editableItems,
+        'deliveryFee': fee,
+        'items': _editableItems.map((e) => e.toPayload()).toList(),
       };
 
-      final url = '/api/orders/${widget.order.orderId}/update-order-details?businessId=${widget.order.businessId}';
-      await dio.put(url, data: payload);
+      final url =
+          '/api/orders/${_currentOrder.orderId}/update-order-details?businessId=${_currentOrder.businessId}';
+      final res = await dio.put(url, data: payload);
+
+      Order? updatedOrder;
+      final raw = res.data;
+      if (raw is Map) {
+        final dataMap = raw.containsKey('data') && raw['data'] is Map
+            ? Map<String, dynamic>.from(raw['data'] as Map)
+            : Map<String, dynamic>.from(raw);
+        updatedOrder = Order.fromJson(dataMap);
+      }
 
       if (mounted) {
         setState(() {
+          if (updatedOrder != null) {
+            _currentOrder = updatedOrder;
+          }
           _isSaving = false;
           _isEditMode = false;
         });
         widget.onReceiptSaved?.call();
         ref.read(shopOrdersProvider.notifier).fetchOrders(isBackground: true);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Order & Receipt updated successfully! 📄'), backgroundColor: Colors.green),
+          const SnackBar(
+            content: Text('Order & Receipt updated successfully!'),
+            backgroundColor: Colors.green,
+          ),
         );
       }
     } catch (e) {
       if (mounted) {
         setState(() => _isSaving = false);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to update receipt: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to update receipt: $e')),
+        );
       }
     }
   }
 
   Future<void> _shareReceiptImage() async {
     try {
-      final imageBytes = await _screenshotController.capture();
+      final imageBytes = await _screenshotController.capture(pixelRatio: 2.5);
       if (imageBytes != null) {
         final tempDir = await getTemporaryDirectory();
-        final file = await File('${tempDir.path}/Receipt_${widget.order.orderId}.png').create();
+        final file =
+            await File('${tempDir.path}/Receipt_${_currentOrder.orderId}.png')
+                .create();
         await file.writeAsBytes(imageBytes);
 
-        await Share.shareXFiles(
-          [XFile(file.path)],
-          text: 'Official Order Receipt #${widget.order.orderId} from ${widget.order.businessName ?? "Dhondoo To Store"}',
+        final shopName = _cleanString(_currentOrder.businessName);
+        final shareText = shopName.isNotEmpty
+            ? 'Order Receipt #${_currentOrder.orderId} from $shopName'
+            : 'Order Receipt #${_currentOrder.orderId}';
+
+        await SharePlus.instance.share(
+          ShareParams(
+            files: [XFile(file.path)],
+            text: shareText,
+          ),
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not share receipt: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not share receipt: $e')),
+        );
       }
     }
   }
 
   void _addNewItem() {
     setState(() {
-      _editableItems.add({
-        'productId': 'CUSTOM_${DateTime.now().millisecondsSinceEpoch}',
-        'productNameSnapshot': 'Custom Item',
-        'imageSnapshot': '',
-        'priceSnapshot': 50.0,
-        'quantity': 1,
-        'totalPrice': 50.0,
-      });
+      _editableItems.add(
+        _EditableItemRow(
+          productId: 'MANUAL_${DateTime.now().millisecondsSinceEpoch}',
+          name: '',
+          price: '',
+          quantity: 1,
+        ),
+      );
     });
+  }
+
+  String _formatStatusLabel(String status) {
+    switch (status.toUpperCase()) {
+      case 'DELIVERED':
+        return 'DELIVERED / COMPLETED';
+      case 'PAYMENT_CONFIRMED':
+        return 'PAYMENT CONFIRMED';
+      case 'OUT_FOR_DELIVERY':
+        return 'OUT FOR DELIVERY';
+      default:
+        return status.replaceAll('_', ' ').toUpperCase();
+    }
+  }
+
+  String _formatFulfillmentLabel(String fulfillmentType) {
+    switch (fulfillmentType.toUpperCase()) {
+      case 'COUNTER_PICKUP':
+      case 'SELF_PICKUP':
+      case 'PICKUP':
+      case 'STORE_PICKUP':
+        return 'COUNTER / PICKUP';
+      case 'HOME_DELIVERY':
+        return 'HOME DELIVERY';
+      default:
+        return fulfillmentType.replaceAll('_', ' ').toUpperCase();
+    }
   }
 
   @override
@@ -202,21 +427,24 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
       backgroundColor: isDark ? Colors.grey[950] : Colors.grey[200],
       appBar: AppBar(
         title: Text(
-          widget.isOwner ? (_isEditMode ? 'Edit Order & Receipt ✏️' : 'Order Receipt Preview 📄') : 'Order Receipt 📄',
+          widget.isOwner
+              ? (_isEditMode ? 'Edit Order & Receipt' : 'Order Receipt Preview')
+              : 'Order Receipt',
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
           if (widget.isOwner && !_isEditMode)
             IconButton(
               icon: const Icon(Icons.edit_note, size: 28, color: Colors.blue),
-              tooltip: 'Edit Items / Particulars',
+              tooltip: 'Edit Items / Details',
               onPressed: () => setState(() => _isEditMode = true),
             ),
-          IconButton(
-            icon: const Icon(Icons.share, color: Colors.green),
-            tooltip: 'Share / Download Receipt',
-            onPressed: _shareReceiptImage,
-          ),
+          if (!_isEditMode)
+            IconButton(
+              icon: const Icon(Icons.share, color: Colors.green),
+              tooltip: 'Share / Download Receipt',
+              onPressed: _shareReceiptImage,
+            ),
           IconButton(
             icon: const Icon(Icons.close),
             onPressed: () => Navigator.pop(context),
@@ -234,22 +462,24 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
                 child: _buildReceiptTemplate(context),
               ),
               const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: _shareReceiptImage,
-                      icon: const Icon(Icons.download),
-                      label: const Text('SHARE / DOWNLOAD RECEIPT 📄', style: TextStyle(fontWeight: FontWeight.bold)),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.black,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: _shareReceiptImage,
+                  icon: const Icon(Icons.download_rounded),
+                  label: const Text(
+                    'SHARE / DOWNLOAD RECEIPT',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.black,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                ],
+                ),
               ),
             ],
           ],
@@ -268,120 +498,256 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Edit Order Details & Particulars:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          const Text(
+            'Edit Order & Receipt Details',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          ),
           const SizedBox(height: 12),
           TextField(
             controller: _customerNameCtrl,
-            decoration: const InputDecoration(labelText: 'Customer Name', border: OutlineInputBorder()),
+            textCapitalization: TextCapitalization.words,
+            decoration: const InputDecoration(
+              labelText: 'Customer Name *',
+              border: OutlineInputBorder(),
+            ),
           ),
           const SizedBox(height: 10),
           TextField(
             controller: _customerPhoneCtrl,
             keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(labelText: 'Customer Phone Number', border: OutlineInputBorder()),
+            decoration: const InputDecoration(
+              labelText: 'Customer Phone Number *',
+              border: OutlineInputBorder(),
+            ),
           ),
           const SizedBox(height: 10),
           TextField(
             controller: _deliveryAddressCtrl,
-            decoration: const InputDecoration(labelText: 'Delivery Address', border: OutlineInputBorder()),
+            decoration: const InputDecoration(
+              labelText: 'Delivery Address (Optional)',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _deliveryFeeCtrl,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(
+              labelText: 'Delivery Charge (₹) (Optional)',
+              border: OutlineInputBorder(),
+            ),
+            onChanged: (_) => setState(() {}),
           ),
           const Divider(height: 24),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text('Items / Particulars:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-              ElevatedButton.icon(
-                onPressed: _addNewItem,
-                icon: const Icon(Icons.add, size: 16),
-                label: const Text('Add Particular'),
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.blue.shade50, foregroundColor: Colors.blue.shade900),
-              ),
-            ],
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                const Text(
+                  'Items / Particulars',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                ),
+                ElevatedButton.icon(
+                  onPressed: _addNewItem,
+                  icon: const Icon(Icons.add, size: 16),
+                  label: const Text('Add Item'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blue.shade50,
+                    foregroundColor: Colors.blue.shade900,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
+                    visualDensity: VisualDensity.compact,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 10),
           ..._editableItems.asMap().entries.map((entry) {
             final idx = entry.key;
-            final item = entry.value;
-            final nameCtrl = TextEditingController(text: item['productNameSnapshot']);
-            final priceCtrl = TextEditingController(text: item['priceSnapshot']?.toString());
+            final row = entry.value;
 
             return Card(
-              margin: const EdgeInsets.only(bottom: 8),
+              margin: const EdgeInsets.only(bottom: 10),
               child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Row(
+                padding: const EdgeInsets.all(10.0),
+                child: Column(
                   children: [
-                    Expanded(
-                      flex: 4,
-                      child: TextField(
-                        controller: nameCtrl,
-                        decoration: const InputDecoration(labelText: 'Item Name', border: OutlineInputBorder()),
-                        onChanged: (val) => item['productNameSnapshot'] = val,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      flex: 2,
-                      child: TextField(
-                        controller: priceCtrl,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        decoration: const InputDecoration(labelText: 'Price (₹)', border: OutlineInputBorder()),
-                        onChanged: (val) {
-                          final pr = double.tryParse(val) ?? 0.0;
-                          item['priceSnapshot'] = pr;
-                          item['totalPrice'] = pr * (item['quantity'] as int);
-                          setState(() {});
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
                     Row(
                       children: [
-                        IconButton(
-                          icon: const Icon(Icons.remove_circle_outline),
-                          onPressed: () {
-                            if ((item['quantity'] as int) > 1) {
+                        Expanded(
+                          child: TextField(
+                            controller: row.nameCtrl,
+                            textCapitalization: TextCapitalization.words,
+                            decoration: InputDecoration(
+                              labelText: 'Item #${idx + 1} Name *',
+                              border: const OutlineInputBorder(),
+                            ),
+                            onChanged: (_) => setState(() {}),
+                          ),
+                        ),
+                        if (_editableItems.length > 1)
+                          IconButton(
+                            icon: const Icon(Icons.delete, color: Colors.red),
+                            onPressed: () {
                               setState(() {
-                                item['quantity'] = (item['quantity'] as int) - 1;
-                                item['totalPrice'] = (item['priceSnapshot'] as double) * (item['quantity'] as int);
+                                final removed = _editableItems.removeAt(idx);
+                                removed.dispose();
                               });
-                            }
-                          },
-                        ),
-                        Text('${item['quantity']}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                        IconButton(
-                          icon: const Icon(Icons.add_circle_outline),
-                          onPressed: () {
-                            setState(() {
-                              item['quantity'] = (item['quantity'] as int) + 1;
-                              item['totalPrice'] = (item['priceSnapshot'] as double) * (item['quantity'] as int);
-                            });
-                          },
-                        ),
+                            },
+                          ),
                       ],
                     ),
-                    IconButton(
-                      icon: const Icon(Icons.delete, color: Colors.red),
-                      onPressed: () {
-                        setState(() {
-                          _editableItems.removeAt(idx);
-                        });
-                      },
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: row.priceCtrl,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            decoration: const InputDecoration(
+                              labelText: 'Unit Price (₹) *',
+                              border: OutlineInputBorder(),
+                            ),
+                            onChanged: (_) => setState(() {}),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Container(
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.grey.shade400),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                constraints: const BoxConstraints(
+                                  minWidth: 34,
+                                  minHeight: 36,
+                                ),
+                                padding: EdgeInsets.zero,
+                                icon: const Icon(
+                                  Icons.remove_circle_outline,
+                                  size: 20,
+                                ),
+                                onPressed: row.quantity > 1
+                                    ? () => setState(() => row.quantity -= 1)
+                                    : null,
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                ),
+                                child: Text(
+                                  '${row.quantity}',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                  ),
+                                ),
+                              ),
+                              IconButton(
+                                constraints: const BoxConstraints(
+                                  minWidth: 34,
+                                  minHeight: 36,
+                                ),
+                                padding: EdgeInsets.zero,
+                                icon: const Icon(
+                                  Icons.add_circle_outline,
+                                  size: 20,
+                                ),
+                                onPressed: () =>
+                                    setState(() => row.quantity += 1),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
             );
           }),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.grey.shade100,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Grand Total ($_totalQuantity items)',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Text(
+                  '₹${_grandTotal.toStringAsFixed(2)}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 16,
+                    color: Colors.green,
+                  ),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 16),
           Row(
             children: [
               Expanded(
+                child: OutlinedButton(
+                  onPressed: _isSaving
+                      ? null
+                      : () => setState(() => _isEditMode = false),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                  ),
+                  child: const Text(
+                    'CANCEL',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 2,
                 child: ElevatedButton.icon(
                   onPressed: _isSaving ? null : _saveOrderDetails,
-                  icon: _isSaving ? const CircularProgressIndicator(color: Colors.white) : const Icon(Icons.save),
-                  label: Text(_isSaving ? 'Updating Order...' : 'SAVE & GENERATE RECEIPT 💾', style: const TextStyle(fontWeight: FontWeight.bold)),
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 16)),
+                  icon: _isSaving
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Icon(Icons.save),
+                  label: Text(
+                    _isSaving ? 'Updating...' : 'SAVE & UPDATE RECEIPT',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                  ),
                 ),
               ),
             ],
@@ -392,217 +758,540 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
   }
 
   Widget _buildReceiptTemplate(BuildContext context) {
-    final order = widget.order;
-    final shopName = (order.businessName ?? 'DHONDOO STORE').toUpperCase();
-    final shopAddress = order.businessAddress ?? 'Merchant Store Location';
-    final shopPhone = order.businessPhone ?? '+91-9876543210';
-    final shopLogo = order.businessLogo;
-    final shopBanner = order.businessBanner;
-    final qrData = '$qrBaseUrl/s/${order.businessId}';
+    final order = _currentOrder;
+    final shopName = _cleanString(order.businessName);
+    final shopAddress = _cleanString(order.businessAddress);
+    final shopPhone = _cleanString(order.businessPhone);
+    final shopLogo = _cleanString(order.businessLogo);
+    final shopBanner = _cleanString(order.businessBanner);
+    final shopId = _cleanString(order.businessId);
+    final qrData = shopId.isNotEmpty ? '$qrBaseUrl/s/$shopId' : '';
+
+    final customerName = _customerNameCtrl.text.trim();
+    final customerPhone = _customerPhoneCtrl.text.trim();
+    final customerAddress = _deliveryAddressCtrl.text.trim();
+    final extraNote = _extractExtraNote(order.customerNote ?? '');
+    final localDate = order.createdAt.toLocal();
+    final formattedDate = DateFormat('dd/MM/yyyy • hh:mm a').format(localDate);
+    final shortOrderId = order.orderId.length > 8
+        ? order.orderId.substring(order.orderId.length - 8).toUpperCase()
+        : order.orderId.toUpperCase();
 
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.black, width: 3),
-        boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 4))],
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.black, width: 2.5),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black26,
+            blurRadius: 10,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Top Header Row
+          // Top Header Row: 100% Shop Owner Branding
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Top Left: Platform Logo & SHOP QR Code below it
+              // Top Left: Shop Owner Logo
               Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.blue.shade800, width: 2),
-                    ),
-                    child: ClipOval(
-                      child: Image.asset(
-                        'assets/images/logo.png',
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const Icon(Icons.handshake, size: 28, color: Colors.blue),
-                      ),
-                    ),
+                  VerifiedBadgeAvatar(
+                    logoUrl: shopLogo.isNotEmpty ? shopLogo : null,
+                    radius: 28,
+                    shopId: shopId.isNotEmpty ? shopId : order.shopId,
+                    shopName: shopName,
                   ),
-                  const SizedBox(height: 6),
-                  Container(
-                    width: 58,
-                    height: 58,
-                    decoration: BoxDecoration(
-                      border: Border.all(color: Colors.black, width: 1.5),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: QrImageView(
-                      data: qrData,
-                      version: QrVersions.auto,
-                      size: 54.0,
-                    ),
-                  ),
-                  const Text('SHOP QR', style: TextStyle(fontSize: 8, fontWeight: FontWeight.bold)),
                 ],
               ),
 
-              // Center: ORDER RECEIPT Title, SHOP NAME, Address
+              // Center: OFFICIAL ORDER RECEIPT + Shop Name, Address, Phone
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 10.0),
                   child: Column(
                     children: [
                       const Text(
-                        'ORDER RECEIPT',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, letterSpacing: 1.5, decoration: TextDecoration.underline),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        shopName,
-                        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 20, letterSpacing: 0.5),
+                        'OFFICIAL ORDER RECEIPT',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                          letterSpacing: 1.2,
+                          decoration: TextDecoration.underline,
+                          color: Colors.black,
+                        ),
                         textAlign: TextAlign.center,
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        shopAddress,
-                        style: const TextStyle(fontSize: 11, color: Colors.black87),
-                        textAlign: TextAlign.center,
-                      ),
+                      if (shopName.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          shopName.toUpperCase(),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 18,
+                            letterSpacing: 0.4,
+                            color: Colors.black,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                      if (shopAddress.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          shopAddress,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Colors.black87,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                      if (shopPhone.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(
+                          'Ph: $shopPhone',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black87,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
                     ],
                   ),
                 ),
               ),
 
-              // Top Right: Cell Phone & Business Owner Logo
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Text('Cell: $shopPhone', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 6),
-                  VerifiedBadgeAvatar(
-                    logoUrl: shopLogo,
-                    radius: 26,
-                    shopId: order.shopId,
-                    shopName: order.businessName,
-                  ),
-                  const SizedBox(height: 2),
-                  const Text('OWNER LOGO', style: TextStyle(fontSize: 8, fontWeight: FontWeight.bold)),
-                ],
-              ),
+              // Top Right: Shop QR Code (linked directly to shopkeeper's store)
+              if (qrData.isNotEmpty)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.black, width: 1.2),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: QrImageView(
+                        data: qrData,
+                        version: QrVersions.auto,
+                        size: 52.0,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    const Text(
+                      'SHOP QR',
+                      style: TextStyle(
+                        fontSize: 8,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ],
+                ),
             ],
           ),
-          const SizedBox(height: 16),
+
+          const SizedBox(height: 14),
           const Divider(color: Colors.black, thickness: 2),
           const SizedBox(height: 8),
 
-          // Metadata Block
+          // Receipt / Order Metadata Block
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('ORDER ID: #${order.orderId.substring(order.orderId.length > 8 ? order.orderId.length - 8 : 0).toUpperCase()}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-              Text('DATE: ${order.createdAt.day}/${order.createdAt.month}/${order.createdAt.year}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              Text(
+                'ORDER ID: #$shortOrderId',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                  color: Colors.black,
+                ),
+              ),
+              Text(
+                formattedDate,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 11,
+                  color: Colors.black87,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 6),
-          Text('CUSTOMER NAME : ${_customerNameCtrl.text}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-          Text('CUSTOMER PHONE: ${_customerPhoneCtrl.text}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-          Text('CUSTOMER ID   : ${order.customerId}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-          Text('CUSTOMER LOCATION : ${_deliveryAddressCtrl.text}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-          const SizedBox(height: 12),
-
-          // Particulars Table with Watermark Stack
-          Stack(
-            alignment: Alignment.center,
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
             children: [
-              // Real Business Banner Image Watermark (or default banner)
-              Opacity(
-                opacity: 0.18,
-                child: Container(
-                  height: 180,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: (shopBanner != null && shopBanner.isNotEmpty)
-                        ? CommonNetworkImage(imageUrl: shopBanner, fit: BoxFit.cover)
-                        : Container(
-                            color: Colors.lightBlueAccent,
-                            child: Center(
-                              child: Text(
-                                shopName,
-                                style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: Colors.blue.shade900, letterSpacing: 2),
-                                textAlign: TextAlign.center,
-                              ),
-                            ),
-                          ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade200,
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: Colors.black54, width: 0.8),
+                ),
+                child: Text(
+                  _formatStatusLabel(order.status),
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
                   ),
                 ),
               ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade100,
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: Colors.black45, width: 0.8),
+                ),
+                child: Text(
+                  _formatFulfillmentLabel(order.fulfillmentType),
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                ),
+              ),
+            ],
+          ),
 
-              // Particulars Table
+          if (customerName.isNotEmpty ||
+              customerPhone.isNotEmpty ||
+              customerAddress.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade50,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.black26),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (customerName.isNotEmpty)
+                    Text(
+                      'CUSTOMER NAME  : $customerName',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                        color: Colors.black,
+                      ),
+                    ),
+                  if (customerPhone.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      'CUSTOMER PHONE : $customerPhone',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
+                        color: Colors.black87,
+                      ),
+                    ),
+                  ],
+                  if (customerAddress.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      'ADDRESS        : $customerAddress',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
+                        color: Colors.black87,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+
+          const SizedBox(height: 12),
+
+          // Particulars Table with Shop Banner Watermark
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              if (shopBanner.isNotEmpty || shopName.isNotEmpty)
+                Opacity(
+                  opacity: 0.12,
+                  child: Container(
+                    height: 160,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: shopBanner.isNotEmpty
+                          ? CommonNetworkImage(
+                              imageUrl: shopBanner,
+                              fit: BoxFit.cover,
+                            )
+                          : Center(
+                              child: Text(
+                                shopName.toUpperCase(),
+                                style: const TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.black87,
+                                  letterSpacing: 2,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                    ),
+                  ),
+                ),
+
               Table(
-                border: TableBorder.all(color: Colors.black, width: 2),
+                border: TableBorder.all(color: Colors.black, width: 1.5),
                 columnWidths: const {
-                  0: FlexColumnWidth(4),
-                  1: FlexColumnWidth(1),
-                  2: FlexColumnWidth(2),
-                  3: FlexColumnWidth(2),
+                  0: FlexColumnWidth(0.9),
+                  1: FlexColumnWidth(3.8),
+                  2: FlexColumnWidth(1.1),
+                  3: FlexColumnWidth(1.8),
+                  4: FlexColumnWidth(2.0),
                 },
                 children: [
                   TableRow(
                     decoration: BoxDecoration(color: Colors.grey.shade200),
                     children: const [
-                      Padding(padding: EdgeInsets.all(6), child: Text('PARTICULARS', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11))),
-                      Padding(padding: EdgeInsets.all(6), child: Text('QTY.', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11))),
-                      Padding(padding: EdgeInsets.all(6), child: Text('UNIT PRICE', textAlign: TextAlign.right, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11))),
-                      Padding(padding: EdgeInsets.all(6), child: Text('AMOUNT', textAlign: TextAlign.right, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11))),
+                      Padding(
+                        padding: EdgeInsets.all(6),
+                        child: Text(
+                          '#',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 10,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.all(6),
+                        child: Text(
+                          'PARTICULARS',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 10,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.all(6),
+                        child: Text(
+                          'QTY',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 10,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.all(6),
+                        child: Text(
+                          'RATE',
+                          textAlign: TextAlign.right,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 10,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.all(6),
+                        child: Text(
+                          'AMOUNT',
+                          textAlign: TextAlign.right,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 10,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
-                  ..._editableItems.map((item) {
-                    final pr = ((item['priceSnapshot']) as num?)?.toDouble() ?? 0.0;
-                    final qty = ((item['quantity']) as num?)?.toInt() ?? 1;
-                    final amt = pr * qty;
+                  ..._editableItems.asMap().entries.map((entry) {
+                    final index = entry.key + 1;
+                    final row = entry.value;
                     return TableRow(
                       children: [
-                        Padding(padding: const EdgeInsets.all(6), child: Text(item['productNameSnapshot'] ?? 'Item', style: const TextStyle(fontSize: 11))),
-                        Padding(padding: const EdgeInsets.all(6), child: Text('$qty', textAlign: TextAlign.center, style: const TextStyle(fontSize: 11))),
-                        Padding(padding: const EdgeInsets.all(6), child: Text('₹${pr.toStringAsFixed(2)}', textAlign: TextAlign.right, style: const TextStyle(fontSize: 11))),
-                        Padding(padding: const EdgeInsets.all(6), child: Text('₹${amt.toStringAsFixed(2)}', textAlign: TextAlign.right, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold))),
+                        Padding(
+                          padding: const EdgeInsets.all(6),
+                          child: Text(
+                            '$index',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Colors.black87,
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(6),
+                          child: Text(
+                            row.nameCtrl.text.trim(),
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(6),
+                          child: Text(
+                            '${row.quantity}',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(6),
+                          child: Text(
+                            '₹${row.price.toStringAsFixed(2)}',
+                            textAlign: TextAlign.right,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(6),
+                          child: Text(
+                            '₹${row.totalPrice.toStringAsFixed(2)}',
+                            textAlign: TextAlign.right,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ),
                       ],
                     );
                   }),
                   if (_deliveryFee > 0)
                     TableRow(
                       children: [
-                        const Padding(padding: EdgeInsets.all(6), child: Text('Uber Direct Delivery Fee', style: TextStyle(fontSize: 11, fontStyle: FontStyle.italic))),
-                        const Padding(padding: EdgeInsets.all(6), child: Text('1', textAlign: TextAlign.center, style: TextStyle(fontSize: 11))),
-                        Padding(padding: const EdgeInsets.all(6), child: Text('₹${_deliveryFee.toStringAsFixed(2)}', textAlign: TextAlign.right, style: const TextStyle(fontSize: 11))),
-                        Padding(padding: const EdgeInsets.all(6), child: Text('₹${_deliveryFee.toStringAsFixed(2)}', textAlign: TextAlign.right, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold))),
+                        const SizedBox(),
+                        const Padding(
+                          padding: EdgeInsets.all(6),
+                          child: Text(
+                            'Delivery Charge',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontStyle: FontStyle.italic,
+                              color: Colors.black87,
+                            ),
+                          ),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.all(6),
+                          child: Text(
+                            '1',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 11, color: Colors.black),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(6),
+                          child: Text(
+                            '₹${_deliveryFee.toStringAsFixed(2)}',
+                            textAlign: TextAlign.right,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(6),
+                          child: Text(
+                            '₹${_deliveryFee.toStringAsFixed(2)}',
+                            textAlign: TextAlign.right,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   TableRow(
                     decoration: BoxDecoration(color: Colors.grey.shade100),
                     children: [
-                      const Padding(padding: EdgeInsets.all(6), child: Text('TOTAL', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
                       const SizedBox(),
+                      const Padding(
+                        padding: EdgeInsets.all(6),
+                        child: Text(
+                          'TOTAL',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(6),
+                        child: Text(
+                          '$_totalQuantity',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
                       const SizedBox(),
-                      Padding(padding: const EdgeInsets.all(6), child: Text('₹${_grandTotal.toStringAsFixed(2)}', textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: Colors.red))),
+                      Padding(
+                        padding: const EdgeInsets.all(6),
+                        child: Text(
+                          '₹${_grandTotal.toStringAsFixed(2)}',
+                          textAlign: TextAlign.right,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 12.5,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ],
               ),
             ],
           ),
-          const SizedBox(height: 16),
+
+          const SizedBox(height: 14),
 
           // Footer
           Row(
@@ -612,7 +1301,24 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('RUPPES IN WORDS: ${_numberToWords(_grandTotal)}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
+                    Text(
+                      'RUPEES IN WORDS: ${_numberToWords(_grandTotal)}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 11,
+                        color: Colors.black,
+                      ),
+                    ),
+                    if (extraNote.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        'NOTE: $extraNote',
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          color: Colors.black87,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -620,9 +1326,20 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  const SizedBox(height: 20),
-                  Text('FOR $shopName', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
-                  const Text('Authorized Signature', style: TextStyle(fontSize: 9, color: Colors.grey)),
+                  const SizedBox(height: 18),
+                  if (shopName.isNotEmpty)
+                    Text(
+                      'FOR ${shopName.toUpperCase()}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 11,
+                        color: Colors.black,
+                      ),
+                    ),
+                  const Text(
+                    'Authorized Signature',
+                    style: TextStyle(fontSize: 9, color: Colors.black54),
+                  ),
                 ],
               ),
             ],

@@ -32,10 +32,21 @@ class ShopSearchQuery extends Notifier<String> {
 final nearbyRadiusProvider = NotifierProvider<NearbyRadiusNotifier, double>(NearbyRadiusNotifier.new);
 
 class NearbyRadiusNotifier extends Notifier<double> {
-  @override
-  double build() => 10.0;
+  bool _isManualSelection = false;
+  bool get isManualSelection => _isManualSelection;
 
-  void setRadius(double radius) => state = radius;
+  @override
+  double build() => 1.0;
+
+  void setRadius(double radius, {bool isManual = true}) {
+    _isManualSelection = isManual;
+    state = radius;
+  }
+
+  void resetToAuto() {
+    _isManualSelection = false;
+    state = 1.0;
+  }
 }
 
 // 2. Main Shop List
@@ -68,6 +79,16 @@ class ShopController extends AsyncNotifier<List<Shop>> {
       userId: userId,
       query: query,
     );
+
+    // If auto-mode progressively matched a wider radius, sync the UI filter bar
+    if (!ref.read(nearbyRadiusProvider.notifier).isManualSelection) {
+      final matched = ShopRepositoryImpl.lastMatchedShopRadius;
+      if (matched != null && matched > radius) {
+        Future.microtask(() {
+          ref.read(nearbyRadiusProvider.notifier).setRadius(matched, isManual: false);
+        });
+      }
+    }
 
     return results;
   }
@@ -239,6 +260,28 @@ final userBusinessesProvider = FutureProvider<List<Map<String, dynamic>>>((ref) 
   }
 });
 
+bool _isPlaceholderProfileName(String? value, {String? userId}) {
+  if (value == null) return true;
+  final v = value.trim();
+  if (v.isEmpty || v.toLowerCase() == 'null' || v.toLowerCase() == 'undefined') return true;
+  final upper = v.toUpperCase();
+  if (upper.startsWith('USER_') || upper.startsWith('CUSTOMER_') || upper.startsWith('BUSINESS_')) {
+    return true;
+  }
+  if (userId != null && userId.isNotEmpty) {
+    final cleanId = userId.trim().toUpperCase();
+    final strippedId = cleanId.replaceFirst('USER_', '');
+    if (upper == cleanId || upper == strippedId || upper == 'USER $strippedId') {
+      return true;
+    }
+  }
+  // Backend auto-heal sets "User <alphanum_id>" when CustomerProfile was created on the fly
+  if (RegExp(r'^User\s+[A-Za-z0-9_-]{6,}$', caseSensitive: false).hasMatch(v)) {
+    return true;
+  }
+  return false;
+}
+
 // 6. Dashboard
 final shopkeeperDashboardControllerProvider = AsyncNotifierProvider<ShopkeeperDashboardController, Map<String, dynamic>>(ShopkeeperDashboardController.new);
 
@@ -271,6 +314,12 @@ class ShopkeeperDashboardController extends AsyncNotifier<Map<String, dynamic>> 
           if (profile != null) {
             dashboard['customerId'] = profile['customerId'];
             dashboard['username'] = profile['username'];
+            final rawProfileName = profile['fullName']?.toString().trim();
+            if (!_isPlaceholderProfileName(rawProfileName, userId: userId)) {
+              dashboard['customerName'] = rawProfileName;
+            } else if (!_isPlaceholderProfileName(authUser.fullName, userId: userId)) {
+              dashboard['customerName'] = authUser.fullName.trim();
+            }
             dashboard['customerLogo'] = profile['logoUrl'];
             dashboard['customerBanner'] = profile['bannerUrl'];
 
@@ -329,7 +378,16 @@ class CustomerProfileController extends AsyncNotifier<CustomerProfile?> {
       final data = res.data;
       final profileData = data is List ? (data.isNotEmpty ? data[0] : null) : (data['data'] ?? data);
       if (profileData != null) {
-        return CustomerProfile.fromJson(Map<String, dynamic>.from(profileData as Map));
+        var profile = CustomerProfile.fromJson(Map<String, dynamic>.from(profileData as Map));
+        if (_isPlaceholderProfileName(profile.fullName, userId: user.userId) &&
+            !_isPlaceholderProfileName(user.fullName, userId: user.userId)) {
+          profile = profile.copyWith(fullName: user.fullName.trim());
+        }
+        if ((profile.email == null || profile.email!.endsWith('@dhondoto.com')) &&
+            user.email.isNotEmpty) {
+          profile = profile.copyWith(email: user.email);
+        }
+        return profile;
       }
     } catch (_) {}
     return null;
@@ -492,8 +550,9 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
     try {
       final user = ref.read(authControllerProvider).value;
       if (user == null || user.userId == null) return 'UNAUTHORIZED';
-      
-      final pos = await ref.read(locationServiceProvider.notifier).getCurrentLocation();
+
+      final pos = await ref.read(locationServiceProvider.notifier).switchToLiveGps() ??
+          await ref.read(locationServiceProvider.notifier).getCurrentLocation(fallbackToDefault: false);
       if (pos != null) {
         await ref.read(shopRepositoryProvider).updateCustomerLocation(
           latitude: pos.latitude,

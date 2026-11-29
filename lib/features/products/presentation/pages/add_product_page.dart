@@ -202,16 +202,19 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
       }
 
       ShopRepositoryImpl.invalidateShopCache(currentBusinessId);
-      ref.invalidate(shopkeeperDashboardControllerProvider);
-      ref.invalidate(nearbyProductsControllerProvider);
-      ref.invalidate(shopControllerProvider);
-      ref.invalidate(shopDetailControllerProvider(currentBusinessId));
 
       if (mounted) {
+        final container = ProviderScope.containerOf(context, listen: false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(_isEditMode ? 'Product updated successfully' : 'Product added successfully')),
         );
         Navigator.pop(context);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          container.invalidate(shopkeeperDashboardControllerProvider);
+          container.invalidate(nearbyProductsControllerProvider);
+          container.invalidate(shopControllerProvider);
+          container.invalidate(shopDetailControllerProvider(currentBusinessId));
+        });
       }
     } catch (e) {
       if (mounted) {

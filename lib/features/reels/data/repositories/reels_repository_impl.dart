@@ -17,6 +17,7 @@ class ReelsRepositoryImpl implements ReelsRepository {
   Future<List<Reel>> getReels({
     double? lat,
     double? lon,
+    double? radiusKm,
     String? category,
     String? query,
     int page = 0,
@@ -31,7 +32,7 @@ class ReelsRepositoryImpl implements ReelsRepository {
         if (hasCoords) ...{
           'latitude': lat,
           'longitude': lon,
-          'radiusKm': 10,
+          'radiusKm': radiusKm ?? 1.0,
         },
         'limit': size,
       });

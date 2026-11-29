@@ -232,17 +232,20 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
       }
 
       ShopRepositoryImpl.invalidateShopCache(currentBusinessId);
-      ref.invalidate(shopkeeperDashboardControllerProvider);
-      ref.invalidate(reelsControllerProvider);
-      ref.invalidate(nearbyReelsControllerProvider);
-      ref.invalidate(shopControllerProvider);
-      ref.invalidate(shopDetailControllerProvider(currentBusinessId));
 
       if (mounted) {
+        final container = ProviderScope.containerOf(context, listen: false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(_isEditMode ? 'Reel updated successfully' : 'Reel published successfully')),
         );
         Navigator.pop(context);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          container.invalidate(shopkeeperDashboardControllerProvider);
+          container.invalidate(reelsControllerProvider);
+          container.invalidate(nearbyReelsControllerProvider);
+          container.invalidate(shopControllerProvider);
+          container.invalidate(shopDetailControllerProvider(currentBusinessId));
+        });
       }
     } catch (e) {
       if (mounted) {

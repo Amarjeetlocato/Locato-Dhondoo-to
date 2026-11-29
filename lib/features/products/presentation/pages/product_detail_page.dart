@@ -54,7 +54,8 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
 
     final name = (widget.product['name'] ?? widget.product['productName'] ?? 'Product').toString();
     final desc = (widget.product['description'] ?? widget.product['productDescription'] ?? '').toString();
-    final price = (widget.product['price'] ?? widget.product['productPrice'] ?? 0.0) as num;
+    final rawPrice = widget.product['price'] ?? widget.product['productPrice'];
+    final price = rawPrice is num ? rawPrice : (num.tryParse(rawPrice?.toString() ?? '') ?? 0.0);
     final imageUrl = (widget.product['imageUrl'] ?? widget.product['image'] ?? '').toString();
     final productId = (widget.product['id'] ?? widget.product['productId'] ?? '').toString();
 
@@ -156,8 +157,13 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
 
   Widget _buildProductMedia({bool compact = false, bool isDesktop = false, bool showOverlay = false}) {
     final l10n = AppLocalizations.of(context)!;
-    final media = (widget.product['media'] as List?)?.map((e) => e.toString()).toList() ??
-                  [(widget.product['imageUrl'] ?? '').toString()];
+    final rawMedia = (widget.product['media'] as List?)
+            ?.map((e) => e.toString())
+            .where((e) => e.trim().isNotEmpty)
+            .toList() ??
+        const <String>[];
+    final fallbackImg = (widget.product['imageUrl'] ?? widget.product['image'] ?? '').toString();
+    final media = rawMedia.isNotEmpty ? rawMedia : [fallbackImg];
     final height = isDesktop ? 430.0 : (compact ? 180.0 : 400.0);
 
     return Stack(

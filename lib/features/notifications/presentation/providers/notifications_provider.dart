@@ -28,6 +28,17 @@ class NotificationList extends AsyncNotifier<List<NotificationModel>> {
   final NotificationType? arg;
   NotificationList(this.arg);
 
+  void _invalidateSiblingLists() {
+    if (arg != null) {
+      ref.invalidate(notificationListProvider(null));
+    }
+    for (final tabType in NotificationType.filterTabs) {
+      if (tabType != arg) {
+        ref.invalidate(notificationListProvider(tabType));
+      }
+    }
+  }
+
   @override
   FutureOr<List<NotificationModel>> build() async {
     final user = await ref.watch(authControllerProvider.future);
@@ -54,7 +65,7 @@ class NotificationList extends AsyncNotifier<List<NotificationModel>> {
   Future<void> markAsRead(String notificationId) async {
     await ref.read(notificationRepositoryProvider).markAsRead(notificationId);
     ref.invalidate(unreadCountProvider);
-    
+
     if (state.hasValue) {
       state = AsyncValue.data(
         state.value!.map((NotificationModel n) {
@@ -65,6 +76,7 @@ class NotificationList extends AsyncNotifier<List<NotificationModel>> {
         }).toList(),
       );
     }
+    _invalidateSiblingLists();
   }
 
   Future<void> markAllAsRead() async {
@@ -73,23 +85,25 @@ class NotificationList extends AsyncNotifier<List<NotificationModel>> {
 
     await ref.read(notificationRepositoryProvider).markAllAsRead(user.userId!);
     ref.invalidate(unreadCountProvider);
-    
+
     if (state.hasValue) {
       state = AsyncValue.data(
         state.value!.map((NotificationModel n) => n.copyWith(isRead: true)).toList(),
       );
     }
+    _invalidateSiblingLists();
   }
 
   Future<void> deleteNotification(String notificationId) async {
     await ref.read(notificationRepositoryProvider).deleteNotification(notificationId);
     ref.invalidate(unreadCountProvider);
-    
+
     if (state.hasValue) {
       state = AsyncValue.data(
         state.value!.where((NotificationModel n) => n.notificationId != notificationId).toList(),
       );
     }
+    _invalidateSiblingLists();
   }
 }
 

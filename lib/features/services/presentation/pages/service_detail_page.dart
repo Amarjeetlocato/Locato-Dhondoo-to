@@ -54,7 +54,8 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
 
     final name = (widget.service['name'] ?? widget.service['serviceName'] ?? 'Service').toString();
     final desc = (widget.service['description'] ?? widget.service['serviceDescription'] ?? '').toString();
-    final price = (widget.service['price'] ?? 0.0) as num;
+    final rawPrice = widget.service['price'];
+    final price = rawPrice is num ? rawPrice : (num.tryParse(rawPrice?.toString() ?? '') ?? 0.0);
     final imageUrl = (widget.service['imageUrl'] ?? widget.service['thumbnailUrl'] ?? '').toString();
     final serviceId = (widget.service['id'] ?? widget.service['serviceId'] ?? '').toString();
 
@@ -171,8 +172,13 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
   }
 
   Widget _buildServiceMedia({bool compact = false, bool isDesktop = false}) {
-    final media = (widget.service['media'] as List?)?.map((e) => e.toString()).toList() ??
-                  [(widget.service['imageUrl'] ?? widget.service['thumbnailUrl'] ?? '').toString()];
+    final rawMedia = (widget.service['media'] as List?)
+            ?.map((e) => e.toString())
+            .where((e) => e.trim().isNotEmpty)
+            .toList() ??
+        const <String>[];
+    final fallbackImg = (widget.service['imageUrl'] ?? widget.service['thumbnailUrl'] ?? '').toString();
+    final media = rawMedia.isNotEmpty ? rawMedia : [fallbackImg];
     final height = isDesktop ? 430.0 : (compact ? 180.0 : 300.0);
 
     return Container(

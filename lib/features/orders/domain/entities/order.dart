@@ -1,3 +1,18 @@
+double? _toNullableDouble(dynamic value) {
+  if (value == null) return null;
+  if (value is num) return value.toDouble();
+  return double.tryParse(value.toString().trim());
+}
+
+double _toDouble(dynamic value, {double fallback = 0.0}) =>
+    _toNullableDouble(value) ?? fallback;
+
+int _toInt(dynamic value, {int fallback = 1}) {
+  if (value == null) return fallback;
+  if (value is num) return value.toInt();
+  return int.tryParse(value.toString().trim()) ?? fallback;
+}
+
 class Order {
   final String orderId;
   final String customerId;
@@ -77,6 +92,14 @@ class Order {
     final rawCreatedAt = json['createdAt'] ?? json['created_at'] ?? json['createdDate'];
     final rawUpdatedAt = json['updatedAt'] ?? json['updated_at'] ?? json['updatedDate'];
 
+    final dynamic rawItems = json['items'] ?? json['orderItems'] ?? json['order_items'];
+    final List<OrderItem> parsedItems = rawItems is List
+        ? rawItems
+            .whereType<Map>()
+            .map((e) => OrderItem.fromJson(Map<String, dynamic>.from(e)))
+            .toList()
+        : const <OrderItem>[];
+
     return Order(
       orderId: orderId,
       customerId: customerId,
@@ -88,15 +111,15 @@ class Order {
       businessBanner: (json['businessBanner'] ?? json['business_banner'] ?? json['businessBannerSnapshot'])?.toString(),
       businessAddress: (json['businessAddress'] ?? json['business_address'] ?? json['shopAddress'])?.toString(),
       businessPhone: (json['businessPhone'] ?? json['business_phone'] ?? json['shopPhone'])?.toString(),
-      businessLat: (json['businessLat'] ?? json['business_lat'] ?? json['shopLat'] as num?)?.toDouble(),
-      businessLng: (json['businessLng'] ?? json['business_lng'] ?? json['shopLng'] as num?)?.toDouble(),
-      customerLat: (json['customerLat'] ?? json['customer_lat'] as num?)?.toDouble(),
-      customerLng: (json['customerLng'] ?? json['customer_lng'] as num?)?.toDouble(),
+      businessLat: _toNullableDouble(json['businessLat'] ?? json['business_lat'] ?? json['shopLat']),
+      businessLng: _toNullableDouble(json['businessLng'] ?? json['business_lng'] ?? json['shopLng']),
+      customerLat: _toNullableDouble(json['customerLat'] ?? json['customer_lat']),
+      customerLng: _toNullableDouble(json['customerLng'] ?? json['customer_lng']),
       fulfillmentType: (json['fulfillmentType'] ?? json['fulfillment_type'] ?? json['deliveryType'])?.toString() ?? 'HOME_DELIVERY',
-      deliveryFee: (json['deliveryFee'] ?? json['delivery_fee'] ?? json['shippingFee'] as num?)?.toDouble() ?? 0.0,
+      deliveryFee: _toDouble(json['deliveryFee'] ?? json['delivery_fee'] ?? json['shippingFee']),
       sellerUserId: (json['sellerUserId'] ?? json['seller_user_id'] ?? json['shopkeeperId'] ?? json['shopkeeper_id'])?.toString(),
       status: (json['status'] ?? json['orderStatus'] ?? json['order_status'])?.toString() ?? 'REQUESTED',
-      subtotal: (json['subtotal'] ?? json['total'] ?? json['totalAmount'] as num?)?.toDouble() ?? 0.0,
+      subtotal: _toDouble(json['subtotal'] ?? json['total'] ?? json['totalAmount']),
       customerNote: (json['customerNote'] ?? json['customer_note'] ?? json['notes'])?.toString(),
       deliveryAddress: (json['deliveryAddress'] ?? json['delivery_address'] ?? json['address'])?.toString(),
       deliveryPartner: (json['deliveryPartner'] ?? json['delivery_partner'] ?? json['courierPartner'])?.toString(),
@@ -104,8 +127,8 @@ class Order {
       deliveryStatus: (json['deliveryStatus'] ?? json['delivery_status'])?.toString(),
       deliveryBoyName: (json['deliveryBoyName'] ?? json['delivery_boy_name'] ?? json['riderName'])?.toString(),
       deliveryBoyPhone: (json['deliveryBoyPhone'] ?? json['delivery_boy_phone'] ?? json['riderPhone'])?.toString(),
-      deliveryBoyLat: (json['deliveryBoyLat'] ?? json['delivery_boy_lat'] ?? json['riderLat'] as num?)?.toDouble(),
-      deliveryBoyLng: (json['deliveryBoyLng'] ?? json['delivery_boy_lng'] ?? json['riderLng'] as num?)?.toDouble(),
+      deliveryBoyLat: _toNullableDouble(json['deliveryBoyLat'] ?? json['delivery_boy_lat'] ?? json['riderLat']),
+      deliveryBoyLng: _toNullableDouble(json['deliveryBoyLng'] ?? json['delivery_boy_lng'] ?? json['riderLng']),
       estimatedDeliveryTime: (json['estimatedDeliveryTime'] ?? json['estimated_delivery_time'] ?? json['eta'])?.toString(),
       dispatchApiUrl: (json['dispatchApiUrl'] ??
               json['dispatch_api_url'] ??
@@ -120,10 +143,7 @@ class Order {
           ?.toString(),
       createdAt: rawCreatedAt != null ? DateTime.tryParse(rawCreatedAt.toString()) ?? DateTime.now() : DateTime.now(),
       updatedAt: rawUpdatedAt != null ? DateTime.tryParse(rawUpdatedAt.toString()) ?? DateTime.now() : DateTime.now(),
-      items: (json['items'] ?? json['orderItems'] ?? json['order_items'] as List?)
-              ?.map((e) => OrderItem.fromJson(Map<String, dynamic>.from(e as Map)))
-              .toList() ??
-          [],
+      items: parsedItems,
     );
   }
 
@@ -193,9 +213,9 @@ class OrderItem {
       productId: (json['productId'] ?? json['product_id'] ?? json['id'])?.toString() ?? '',
       productName: (json['productNameSnapshot'] ?? json['productName'] ?? json['product_name'] ?? json['name'])?.toString() ?? '',
       imageUrl: (json['imageSnapshot'] ?? json['imageUrl'] ?? json['image_url'] ?? json['image'])?.toString(),
-      price: (json['priceSnapshot'] ?? json['price'] as num?)?.toDouble() ?? 0.0,
-      quantity: (json['quantity'] as num?)?.toInt() ?? 1,
-      totalPrice: (json['totalPrice'] ?? json['total_price'] ?? json['total'] as num?)?.toDouble() ?? 0.0,
+      price: _toDouble(json['priceSnapshot'] ?? json['price']),
+      quantity: _toInt(json['quantity']),
+      totalPrice: _toDouble(json['totalPrice'] ?? json['total_price'] ?? json['total']),
     );
   }
 

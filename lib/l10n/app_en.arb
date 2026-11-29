@@ -762,5 +762,14 @@
   "openInGoogleMaps": "Open in Google Maps / Uber 🗺️",
   "customerDeliveryLocation": "Customer Delivery Location",
   "confirmDispatchNotifyCustomer": "CONFIRM DISPATCH & NOTIFY CUSTOMER 🛵",
-  "payShopViaQrUpi": "Pay Shop via QR / UPI App ⚡"
+  "payShopViaQrUpi": "Pay Shop via QR / UPI App ⚡",
+  "urdu": "Urdu",
+  "autoDetectLanguage": "Auto-Detect Language from Location 🌐",
+  "autoDetectLanguageSub": "Detect regional language automatically using your GPS location",
+  "manageBusiness": "Manage Business",
+  "createBusiness": "Create Business",
+  "authRequired": "Authentication Required",
+  "loginToViewOrders": "Please log in to view your orders and track purchase history.",
+  "loginToViewCart": "Please log in to view your shopping cart, add items, and place orders.",
+  "loginRegisterBtn": "LOG IN / REGISTER"
 }

@@ -466,7 +466,13 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
     String? logoUrl,
   ) {
     final l10n = AppLocalizations.of(context)!;
-    final shopName = data['shopName'] ?? data['fullName'] ?? l10n.shop;
+    final rawShopName = (data['businessName'] ?? data['shopName'] ?? data['fullName'])?.toString().trim();
+    final shopName = (rawShopName != null &&
+            rawShopName.isNotEmpty &&
+            !rawShopName.toUpperCase().startsWith('USER_') &&
+            !RegExp(r'^User\s+[A-Za-z0-9_-]{6,}$', caseSensitive: false).hasMatch(rawShopName))
+        ? rawShopName
+        : l10n.shop;
     final shopkeeperId = data['userId']?.toString() ?? data['email']?.toString() ?? '';
     final shopId = data['shopId']?.toString() ?? data['id']?.toString() ?? (isOwner ? '' : shopkeeperId);
     final status = data['status']?.toString().toUpperCase() ?? 'OPEN';
@@ -742,7 +748,7 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
         final id = (item['id'] ?? item['serviceId']).toString();
         return DiscoveryServiceCard(
           service: item,
-          isOwner: isOwner,
+           isOwner: isOwner,
           onEdit: () => _onEdit('SERVICE', item),
           onDelete: () => _onDelete('SERVICE', id, item, currentShopId),
           onToggleVisibility: () => _onToggleVisibility('SERVICE', id, item['visibility']?.toString() ?? 'PUBLIC', shopId: currentShopId),
@@ -756,12 +762,13 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
 
     final l10n = AppLocalizations.of(context)!;
     double rating = 5.0;
+    bool isSubmitting = false;
     final commentController = TextEditingController();
 
     showDialog(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setStateDialog) => AlertDialog(
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setStateDialog) => AlertDialog(
           title: Text(l10n.reviews),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -773,35 +780,63 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
                     index < rating ? Icons.star : Icons.star_border,
                     color: Colors.amber,
                   ),
-                  onPressed: () => setStateDialog(() => rating = index + 1.0),
+                  onPressed: isSubmitting ? null : () => setStateDialog(() => rating = index + 1.0),
                 )),
               ),
               TextField(
                 controller: commentController,
+                enabled: !isSubmitting,
                 decoration: InputDecoration(hintText: l10n.additionalDetailsOptional),
                 maxLines: 3,
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+            TextButton(
+              onPressed: isSubmitting ? null : () => Navigator.pop(dialogContext),
+              child: Text(l10n.cancel),
+            ),
             ElevatedButton(
-              onPressed: () async {
-                final user = ref.read(authControllerProvider).value;
-                await ref.read(shopRepositoryProvider).submitReview(
-                  shopId,
-                  rating,
-                  commentController.text.trim(),
-                  userEmail: user?.email,
-                  userId: user?.userId,
-                );
-                if (context.mounted) {
-                  Navigator.pop(context);
-                  ref.invalidate(shopReviewsProvider(shopId));
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.reviewSubmitted)));
-                }
-              },
-              child: Text(l10n.save),
+              onPressed: isSubmitting
+                  ? null
+                  : () async {
+                      setStateDialog(() => isSubmitting = true);
+                      try {
+                        final user = ref.read(authControllerProvider).value;
+                        await ref.read(shopRepositoryProvider).submitReview(
+                          shopId,
+                          rating,
+                          commentController.text.trim(),
+                          userEmail: user?.email,
+                          userId: user?.userId,
+                        );
+                        if (dialogContext.mounted) {
+                          Navigator.pop(dialogContext);
+                        }
+                        if (mounted) {
+                          ref.invalidate(shopReviewsProvider(shopId));
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(l10n.reviewSubmitted)),
+                          );
+                        }
+                      } catch (e) {
+                        if (dialogContext.mounted) {
+                          setStateDialog(() => isSubmitting = false);
+                        }
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('${l10n.somethingWentWrong}: $e')),
+                          );
+                        }
+                      }
+                    },
+              child: isSubmitting
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(l10n.save),
             ),
           ],
         ),

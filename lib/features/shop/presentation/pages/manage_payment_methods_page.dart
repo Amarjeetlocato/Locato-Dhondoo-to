@@ -238,10 +238,9 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
 
       await dio.patch('/api/businesses/${widget.businessId}', data: payload);
       ShopRepositoryImpl.invalidateShopCache(widget.businessId);
-      ref.invalidate(shopkeeperDashboardControllerProvider);
-      ref.invalidate(shopDetailControllerProvider(widget.businessId));
 
       if (mounted) {
+        final container = ProviderScope.containerOf(context, listen: false);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Payment details updated successfully! ✅'),
@@ -249,6 +248,10 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
           ),
         );
         Navigator.pop(context, true);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          container.invalidate(shopkeeperDashboardControllerProvider);
+          container.invalidate(shopDetailControllerProvider(widget.businessId));
+        });
       }
     } catch (e) {
       if (mounted) {

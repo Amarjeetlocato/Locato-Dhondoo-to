@@ -7,6 +7,7 @@ import 'package:locato/core/router/route_helpers.dart';
 import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
 import 'package:locato/features/shop/domain/models/shop_preview_model.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
+import 'package:locato/features/shop/data/repositories/shop_repository_impl.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/cart/presentation/controllers/cart_provider.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
@@ -212,16 +213,45 @@ class DiscoveryShopCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     
-    final id = (shop['shopId'] ?? shop['id'] ?? shop['email'] ?? '').toString();
-    final shopkeeperId = shop['userId']?.toString() ?? id;
+    final id = (shop['shopId'] ?? shop['id'] ?? shop['businessId'] ?? shop['email'] ?? '').toString();
+    final shopkeeperId = (shop['userId'] ?? id).toString();
     
-    // Resolve images via userId profile if possible
+    // Resolve images via userId profile if possible or cached shop details
     final resolvedAsync = shopkeeperId.startsWith('USER_') 
         ? ref.watch(resolvedShopProfileProvider(shopkeeperId))
         : const AsyncValue.data({'logoUrl': null, 'bannerUrl': null});
 
-    final bannerUrl = resolvedAsync.value?['bannerUrl'] ?? shop['bannerUrl']?.toString();
-    final logoUrl = resolvedAsync.value?['logoUrl'] ?? shop['logoUrl'] ?? shop['imageUrl'];
+    final cachedShop = ShopRepositoryImpl.getCachedShop(id) ?? ShopRepositoryImpl.getCachedShop(shopkeeperId);
+
+    final rawBanner = (resolvedAsync.value?['bannerUrl'] != null && resolvedAsync.value!['bannerUrl']!.isNotEmpty)
+        ? resolvedAsync.value!['bannerUrl']
+        : (cachedShop?['bannerUrl'] != null && cachedShop!['bannerUrl'].toString().isNotEmpty)
+            ? cachedShop['bannerUrl'].toString()
+            : (shop['bannerUrl'] != null && shop['bannerUrl'].toString().isNotEmpty)
+                ? shop['bannerUrl'].toString()
+                : (shop['banner'] != null && shop['banner'].toString().isNotEmpty)
+                    ? shop['banner'].toString()
+                    : shop['customerBanner']?.toString();
+
+    final cleanedBanner = CommonNetworkImage.cleanUrl(rawBanner);
+    final bannerUrl = (cleanedBanner != null && cleanedBanner.isNotEmpty && !cleanedBanner.contains('null'))
+        ? cleanedBanner
+        : 'assets/images/default_banner.png';
+
+    final rawLogo = (resolvedAsync.value?['logoUrl'] != null && resolvedAsync.value!['logoUrl']!.isNotEmpty)
+        ? resolvedAsync.value!['logoUrl']
+        : (cachedShop?['logoUrl'] != null && cachedShop!['logoUrl'].toString().isNotEmpty)
+            ? cachedShop['logoUrl'].toString()
+            : (shop['logoUrl'] != null && shop['logoUrl'].toString().isNotEmpty)
+                ? shop['logoUrl'].toString()
+                : (shop['imageUrl'] != null && shop['imageUrl'].toString().isNotEmpty)
+                    ? shop['imageUrl'].toString()
+                    : shop['image']?.toString();
+
+    final cleanedLogo = CommonNetworkImage.cleanUrl(rawLogo);
+    final logoUrl = (cleanedLogo != null && cleanedLogo.isNotEmpty && !cleanedLogo.contains('null'))
+        ? cleanedLogo
+        : 'assets/images/default_logo.png';
 
     final lat = shop['latitude'] ?? shop['lat'] ?? shop['location']?['latitude'];
     final lon = shop['longitude'] ?? shop['lng'] ?? shop['lon'] ?? shop['location']?['longitude'];
@@ -353,10 +383,32 @@ class DiscoveryProductCard extends BaseDiscoveryCard {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final images = (product['productImages'] as List?)?.map((e) => e.toString()).toList() ?? 
-                   (product['media'] as List?)?.map((e) => e.toString()).toList() ?? 
-                   [product['imageUrl']?.toString() ?? ''];
-    final imageUrl = images.firstOrNull;
+    final rawList = (product['productImages'] is List && (product['productImages'] as List).isNotEmpty)
+        ? (product['productImages'] as List)
+        : ((product['images'] is List && (product['images'] as List).isNotEmpty)
+            ? (product['images'] as List)
+            : ((product['media'] is List && (product['media'] as List).isNotEmpty)
+                ? (product['media'] as List)
+                : null));
+
+    final List<String> images = [];
+    if (rawList != null) {
+      for (final item in rawList) {
+        final cleaned = CommonNetworkImage.cleanUrl(item);
+        if (cleaned != null && cleaned.isNotEmpty) {
+          images.add(cleaned);
+        }
+      }
+    }
+    if (images.isEmpty) {
+      final singleImg = CommonNetworkImage.cleanUrl(
+        product['imageUrl'] ?? product['image'] ?? product['firstImage'] ?? product['thumbnailUrl']
+      );
+      if (singleImg != null && singleImg.isNotEmpty) {
+        images.add(singleImg);
+      }
+    }
+    final imageUrl = images.firstOrNull ?? CommonNetworkImage.cleanUrl(product['imageUrl'] ?? product['firstImage']);
     final shopId = (product['businessId'] ??
             product['shopId'] ??
             product['shop']?['businessId'] ??
@@ -521,14 +573,21 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
   }
 
   static String? _extractThumbnailUrl(dynamic item) {
+    if (item == null) return null;
     final candidates = [
-      item['thumbnailUrl'],
-      item['reelThumbnail'],
-      item['thumbnail'],
-      item['imageUrl'],
-      item['image'],
-      if (item['images'] is List && (item['images'] as List).isNotEmpty) (item['images'] as List).first,
-      if (item['productImages'] is List && (item['productImages'] as List).isNotEmpty) (item['productImages'] as List).first,
+      if (item is Map) ...[
+        item['reelThumbnail'],
+        item['thumbnailUrl'],
+        item['thumbnail'],
+        item['imageUrl'],
+        item['image'],
+        item['coverUrl'],
+        item['posterUrl'],
+        item['firstImage'],
+        if (item['images'] is List && (item['images'] as List).isNotEmpty) (item['images'] as List).first,
+        if (item['productImages'] is List && (item['productImages'] as List).isNotEmpty) (item['productImages'] as List).first,
+        if (item['media'] is List && (item['media'] as List).isNotEmpty) (item['media'] as List).first,
+      ]
     ];
     for (final c in candidates) {
       final cleaned = CommonNetworkImage.cleanUrl(c);
@@ -540,12 +599,16 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
   }
 
   static String? _extractVideoUrl(dynamic item) {
+    if (item == null) return null;
     final candidates = [
-      item['reelVideo'],
-      item['promoVideoUrl'],
-      item['videoUrl'],
-      item['video'],
-      if (item['serviceVideos'] is List && (item['serviceVideos'] as List).isNotEmpty) (item['serviceVideos'] as List).first,
+      if (item is Map) ...[
+        item['reelVideo'],
+        item['promoVideoUrl'],
+        item['videoUrl'],
+        item['video'],
+        if (item['serviceVideos'] is List && (item['serviceVideos'] as List).isNotEmpty) (item['serviceVideos'] as List).first,
+        if (item['videos'] is List && (item['videos'] as List).isNotEmpty) (item['videos'] as List).first,
+      ]
     ];
     for (final c in candidates) {
       final cleaned = CommonNetworkImage.cleanUrl(c);

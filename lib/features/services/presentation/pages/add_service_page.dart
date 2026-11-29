@@ -262,16 +262,19 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
       }
 
       ShopRepositoryImpl.invalidateShopCache(currentBusinessId);
-      ref.invalidate(shopkeeperDashboardControllerProvider);
-      ref.invalidate(nearbyServicesControllerProvider);
-      ref.invalidate(shopControllerProvider);
-      ref.invalidate(shopDetailControllerProvider(currentBusinessId));
 
       if (mounted) {
+        final container = ProviderScope.containerOf(context, listen: false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(_isEditMode ? 'Service updated successfully' : 'Service added successfully')),
         );
         Navigator.pop(context);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          container.invalidate(shopkeeperDashboardControllerProvider);
+          container.invalidate(nearbyServicesControllerProvider);
+          container.invalidate(shopControllerProvider);
+          container.invalidate(shopDetailControllerProvider(currentBusinessId));
+        });
       }
     } catch (e) {
       if (mounted) {

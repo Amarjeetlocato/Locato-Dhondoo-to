@@ -3695,6 +3695,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pay Shop via QR / UPI App ⚡'**
   String get payShopViaQrUpi;
+
+  /// No description provided for @urdu.
+  ///
+  /// In en, this message translates to:
+  /// **'Urdu'**
+  String get urdu;
+
+  /// No description provided for @autoDetectLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-Detect Language from Location 🌐'**
+  String get autoDetectLanguage;
+
+  /// No description provided for @autoDetectLanguageSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Detect regional language automatically using your GPS location'**
+  String get autoDetectLanguageSub;
+
+  /// No description provided for @manageBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Business'**
+  String get manageBusiness;
+
+  /// No description provided for @createBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Business'**
+  String get createBusiness;
+
+  /// No description provided for @authRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication Required'**
+  String get authRequired;
+
+  /// No description provided for @loginToViewOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Please log in to view your orders and track purchase history.'**
+  String get loginToViewOrders;
+
+  /// No description provided for @loginToViewCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Please log in to view your shopping cart, add items, and place orders.'**
+  String get loginToViewCart;
+
+  /// No description provided for @loginRegisterBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'LOG IN / REGISTER'**
+  String get loginRegisterBtn;
 }
 
 class _AppLocalizationsDelegate

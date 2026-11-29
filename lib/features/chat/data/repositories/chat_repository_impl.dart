@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/entities/chat_message.dart';
-import '../../domain/entities/conversation.dart';
-import '../../domain/repositories/chat_repository.dart';
-import '../services/chat_api_service.dart';
-import '../services/chat_socket_service.dart';
+import 'package:locato/features/chat/domain/entities/chat_message.dart';
+import 'package:locato/features/chat/domain/entities/conversation.dart';
+import 'package:locato/features/chat/domain/repositories/chat_repository.dart';
+import 'package:locato/features/chat/data/services/chat_api_service.dart';
+import 'package:locato/features/chat/data/services/chat_socket_service.dart';
 
 final chatRepositoryProvider = Provider<ChatRepository>((ref) {
   return ChatRepositoryImpl(

@@ -27,6 +27,7 @@ class LanguageSelectionScreen extends ConsumerWidget {
       {'name': l10n.punjabi, 'native': 'ਪੰਜਾਬੀ (Punjabi)', 'code': 'pa'},
       {'name': l10n.odia, 'native': 'ଓଡ଼ିଆ (Odia)', 'code': 'or'},
       {'name': l10n.assamese, 'native': 'অসমীয়া (Assamese)', 'code': 'as'},
+      {'name': l10n.urdu, 'native': 'اردو (Urdu)', 'code': 'ur'},
     ];
 
     return Scaffold(
@@ -39,13 +40,13 @@ class LanguageSelectionScreen extends ConsumerWidget {
           ListTile(
             tileColor: theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
             leading: const Icon(Icons.my_location_rounded, color: Colors.blue),
-            title: const Text(
-              'Auto-Detect Language from Location 🌐',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+            title: Text(
+              l10n.autoDetectLanguage,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
             ),
-            subtitle: const Text(
-              'e.g. Telangana -> Telugu (తెలుగు), Tamil Nadu -> Tamil (தமிழ்)',
-              style: TextStyle(fontSize: 11, color: Colors.grey),
+            subtitle: Text(
+              l10n.autoDetectLanguageSub,
+              style: const TextStyle(fontSize: 11, color: Colors.grey),
             ),
             trailing: const Icon(Icons.arrow_forward_ios, size: 14),
             onTap: () async {
