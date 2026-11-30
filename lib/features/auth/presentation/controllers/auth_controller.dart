@@ -269,6 +269,9 @@ if (kIsWeb) {
   final fb.GoogleAuthProvider googleProvider = fb.GoogleAuthProvider();
   googleProvider.addScope('email');
   googleProvider.addScope('profile');
+  googleProvider.setCustomParameters({
+    'prompt': 'select_account',
+  });
   try {
     userCredential = await fb.FirebaseAuth.instance.signInWithPopup(googleProvider);
   } catch (e) {
@@ -287,6 +290,12 @@ if (kIsWeb) {
   final GoogleSignIn googleSignIn = GoogleSignIn(
     scopes: ['email', 'profile'],
   );
+  // Ensure previous cached account session is cleared so user always gets the Gmail account selection prompt
+  try {
+    await googleSignIn.signOut();
+  } catch (e) {
+    debugPrint('ℹ️ [AUTH] Pre-signin Google signOut: $e');
+  }
   final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
   if (googleUser == null) {
     debugPrint('ℹ️ [AUTH] Google sign-in was cancelled by user');
@@ -461,6 +470,21 @@ final storage = ref.read(storageServiceProvider);
 await storage.deleteToken();
 await storage.setUserId('');
 await storage.setUserEmail('');
+
+try {
+  final GoogleSignIn googleSignIn = GoogleSignIn(
+    scopes: ['email', 'profile'],
+  );
+  await googleSignIn.signOut();
+} catch (e) {
+  debugPrint('⚠️ [AUTH] Error during Google signOut: $e');
+}
+
+try {
+  await fb.FirebaseAuth.instance.signOut();
+} catch (e) {
+  debugPrint('⚠️ [AUTH] Error during FirebaseAuth signOut: $e');
+}
 
 state = false;
 }
