@@ -6,7 +6,6 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
-import 'package:locato/core/services/location_service.dart';
 
 class StartupService {
   final Ref ref;

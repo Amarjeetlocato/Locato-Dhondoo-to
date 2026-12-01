@@ -39,13 +39,16 @@ class ShopFollowController extends Notifier<ShopFollowState> {
   ShopFollowState build() {
     final user = ref.watch(authControllerProvider).value;
     
-    // Initial state from shop detail if available
-    final shopDetail = ref.watch(shopDetailControllerProvider(shopId)).value;
+    // Read cached shop detail snapshot instead of watching it synchronously,
+    // preventing TickerMode-resume flush() from triggering cross-provider
+    // invalidateSelf() during widget build.
+    final shopDetail = ref.read(shopDetailControllerProvider(shopId)).value;
     
     if (shopDetail != null) {
-      // Return detail state immediately, but trigger a fresh status load
       if (user != null && user.userId != null) {
-        Future.microtask(() => loadStatus(user.userId!));
+        Future.microtask(() {
+          if (ref.mounted) loadStatus(user.userId!);
+        });
       }
       
       return ShopFollowState(
@@ -54,24 +57,28 @@ class ShopFollowController extends Notifier<ShopFollowState> {
       );
     }
 
-    // If detail not available yet, but user is logged in, load status
     if (user != null && user.userId != null) {
-      Future.microtask(() => loadStatus(user.userId!));
+      Future.microtask(() {
+        if (ref.mounted) loadStatus(user.userId!);
+      });
     }
 
     return ShopFollowState();
   }
 
   Future<void> loadStatus(String userId) async {
+    if (!ref.mounted) return;
     state = state.copyWith(isLoading: true);
     try {
       final res = await ref.read(shopRepositoryProvider).getFollowStatus(shopId, userId);
+      if (!ref.mounted) return;
       state = state.copyWith(
         isLoading: false,
         following: res.following,
         followersCount: res.followersCount,
       );
     } catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
@@ -96,10 +103,14 @@ class ShopFollowController extends Notifier<ShopFollowState> {
       }
       
       // Invalidate shop details to keep other components in sync
-      ref.invalidate(shopDetailControllerProvider(shopId));
+      if (ref.mounted) {
+        ref.invalidate(shopDetailControllerProvider(shopId));
+      }
     } catch (e) {
       // Rollback on error
-      state = oldState.copyWith(error: 'Failed to update follow status');
+      if (ref.mounted) {
+        state = oldState.copyWith(error: 'Failed to update follow status');
+      }
     }
   }
 }

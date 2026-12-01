@@ -1762,134 +1762,207 @@ class AppLocalizationsMr extends AppLocalizations {
   String get seconds => 'सेकंद';
 
   @override
-  String get account => 'Account';
+  String get account => 'खाते';
 
   @override
-  String get preferences => 'Preferences';
+  String get preferences => 'प्राधान्ये';
 
   @override
-  String get support => 'Support';
+  String get support => 'सपोर्ट';
 
   @override
-  String get helpSupport => 'Help & Support';
+  String get helpSupport => 'मदत आणि सपोर्ट';
 
   @override
-  String get dangerZone => 'Danger Zone';
+  String get dangerZone => 'धोकादायक विभाग';
 
   @override
-  String get admin => 'Admin';
+  String get admin => 'अॅडमिन';
 
   @override
-  String get general => 'General';
+  String get general => 'सामान्य';
 
   @override
   String get beFirstInArea =>
-      'Be the first in your area to take your shop online!';
+      'तुमच्या परिसरात तुमचे दुकान ऑनलाइन आणणारे पहिले व्हा!';
 
   @override
   String get promoteWithReels =>
-      'Create a reel and promote your shop to attract customers!';
+      'ग्राहकांना आकर्षित करण्यासाठी रील्स बनवा आणि तुमच्या दुकानाचा प्रचार करा!';
 
   @override
-  String get addFirstProductHook => 'Add your first product to start selling!';
+  String get addFirstProductHook =>
+      'विक्री सुरू करण्यासाठी तुमचे पहिले उत्पादन जोडा!';
 
   @override
   String get addFirstServiceHook =>
-      'Add your first service to offer your expertise!';
+      'तुमच्या सेवा देण्यासाठी तुमची पहिली सेवा जोडा!';
 
   @override
-  String get watchGuide => 'Watch Guide';
+  String get watchGuide => 'मार्गदर्शक पहा';
 
   @override
-  String get createShopNow => 'Create Shop Now';
+  String get createShopNow => 'आताच दुकान तयार करा';
 
   @override
-  String get analytics => 'Analytics';
+  String get analytics => 'अॅनालिटिक्स';
 
   @override
-  String get totalRevenue => 'Total Revenue';
+  String get totalRevenue => 'एकूण महसूल';
 
   @override
-  String get totalOrders => 'Total Orders';
+  String get totalOrders => 'एकूण ऑर्डर';
 
   @override
-  String get productsSold => 'Products Sold';
+  String get productsSold => 'विकलेली उत्पादने';
 
   @override
-  String get servicesBooked => 'Services Booked';
+  String get servicesBooked => 'बुक केलेल्या सेवा';
 
   @override
-  String get last7Days => 'Last 7 Days';
+  String get last7Days => 'मागील ७ दिवस';
 
   @override
-  String get last30Days => 'Last 30 Days';
+  String get last30Days => 'मागील ३० दिवस';
 
   @override
-  String get thisMonth => 'This Month';
+  String get thisMonth => 'हा महिना';
 
   @override
-  String get lastMonth => 'Last Month';
+  String get lastMonth => 'मागील महिना';
 
   @override
-  String get noSalesFound => 'No sales found';
+  String get noSalesFound => 'कोणतीही विक्री आढळली नाही';
 
   @override
   String get noSalesFoundDescription =>
-      'Sales will appear here once customers place orders.';
+      'ग्राहकांनी ऑर्डर दिल्यावर विक्री येथे दिसेल.';
 
   @override
   String get createShopToAccessAnalytics =>
-      'Create a shop to access analytics.';
+      'अॅनालिटिक्स पाहण्यासाठी दुकान तयार करा.';
 
   @override
-  String get filter => 'Filter';
+  String get filter => 'फिल्टर';
 
   @override
-  String get calculator => 'Calculator';
+  String get calculator => 'कॅल्क्युलेटर';
 
   @override
-  String get fullName => 'Full Name';
+  String get fullName => 'पूर्ण नाव';
 
   @override
-  String get managePaymentMethods => 'Manage Payment Methods & QR';
+  String get managePaymentMethods => 'पेमेंट पद्धती आणि QR व्यवस्थापित करा';
 
   @override
-  String get shopUpiId => 'Shop UPI ID / VPA';
+  String get shopUpiId => 'दुकानाचा UPI आयडी / VPA';
 
   @override
-  String get payViaUpiApp => 'PAY VIA GPay / PhonePe / Paytm ⚡';
+  String get payViaUpiApp => 'GPay / PhonePe / Paytm द्वारे पैसे द्या ⚡';
 
   @override
-  String get copyUpiId => 'COPY';
+  String get copyUpiId => 'कॉपी करा';
 
   @override
   String upiIdCopied(String upi) {
-    return 'UPI ID copied: $upi! 📋';
+    return 'UPI आयडी कॉपी झाला: $upi! 📋';
   }
 
   @override
-  String get scanShopQrCode => 'Or Scan Shop QR Code 📷';
+  String get scanShopQrCode => 'किंवा दुकानाचा QR कोड स्कॅन करा 📷';
 
   @override
-  String get paymentNotesInstructions =>
-      'Payment Notes & Instructions for Customers';
+  String get paymentNotesInstructions => 'ग्राहकांसाठी पेमेंट नोट्स आणि सूचना';
 
   @override
-  String get savePaymentDetails => 'SAVE PAYMENT DETAILS';
+  String get savePaymentDetails => 'पेमेंट तपशील जतन करा';
 
   @override
-  String get bookCourierDispatch => 'Book Parcel / Dispatch Order 🛵';
+  String get bookCourierDispatch => 'पार्सल बुक करा / ऑर्डर पाठवा 🛵';
 
   @override
-  String get openInGoogleMaps => 'Open in Google Maps / Uber 🗺️';
+  String get openInGoogleMaps => 'Google Maps / Uber मध्ये उघडा 🗺️';
 
   @override
-  String get customerDeliveryLocation => 'Customer Delivery Location';
+  String get customerDeliveryLocation => 'ग्राहकाचे डिलिव्हरी ठिकाण';
 
   @override
   String get confirmDispatchNotifyCustomer =>
-      'CONFIRM DISPATCH & NOTIFY CUSTOMER 🛵';
+      'डिस्पॅचची पुष्टी करा आणि ग्राहकाला कळवा 🛵';
 
   @override
-  String get payShopViaQrUpi => 'Pay Shop via QR / UPI App ⚡';
+  String get payShopViaQrUpi => 'QR / UPI अॅपद्वारे दुकानाला पैसे द्या ⚡';
+
+  @override
+  String get urdu => 'उर्दू';
+
+  @override
+  String get autoDetectLanguage => 'स्थानावरून भाषा आपोआप ओळखा 🌐';
+
+  @override
+  String get autoDetectLanguageSub =>
+      'तुमच्या GPS स्थानाचा वापर करून प्रादेशिक भाषा आपोआप निवडा';
+
+  @override
+  String get manageBusiness => 'व्यवसाय व्यवस्थापित करा';
+
+  @override
+  String get createBusiness => 'व्यवसाय तयार करा';
+
+  @override
+  String get authRequired => 'लॉगिन आवश्यक आहे';
+
+  @override
+  String get loginToViewOrders =>
+      'तुमच्या ऑर्डर पाहण्यासाठी आणि खरेदीचा इतिहास पाहण्यासाठी कृपया लॉगिन करा.';
+
+  @override
+  String get loginToViewCart =>
+      'तुमची शॉपिंग कार्ट पाहण्यासाठी, आयटम जोडण्यासाठी आणि ऑर्डर देण्यासाठी कृपया लॉगिन करा.';
+
+  @override
+  String get loginRegisterBtn => 'लॉगिन / नोंदणी करा';
+
+  @override
+  String get termsOfService => 'सेवा अटी';
+
+  @override
+  String get privacyPolicy => 'गोपनीयता धोरण';
+
+  @override
+  String get readPrivacyPolicy => 'गोपनीयता धोरण वाचा';
+
+  @override
+  String get viewTermsOfService => 'सेवा अटी पहा';
+
+  @override
+  String get acknowledgeAndClose => 'मान्य करा आणि बंद करा';
+
+  @override
+  String get iAgreeToThe => 'मी सहमत आहे ';
+
+  @override
+  String get andWord => ' आणि ';
+
+  @override
+  String get acceptTermsPrivacyError =>
+      'पुढे जाण्यासाठी कृपया सेवा अटी आणि गोपनीयता धोरण स्वीकारा.';
+
+  @override
+  String get governedUnderIndianLaw => 'भारतीय कायद्यांच्या अधीन';
+
+  @override
+  String get dpdpaCompliantBadge => 'DPDPA 2023 आणि IT नियम 2021 सुसंगत';
+
+  @override
+  String get effectiveDateLabel => 'प्रभावी तारीख: नोव्हेंबर २०२६';
+
+  @override
+  String get lastUpdatedLabel => 'शेवटचे अद्यतन: ३० नोव्हेंबर २०२६';
+
+  @override
+  String get jurisdictionLabel => 'अधिकार क्षेत्र: भारतीय प्रजासत्ताक';
+
+  @override
+  String get allRightsReservedFooter => '© २०२६ Dhondoo To. सर्व हक्क राखीव.';
 }

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/core/router/route_names.dart';
-import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import '../../controller/splash_controller.dart';
 import '../widgets/bottom_branding.dart';
+import 'package:locato/features/notifications/services/notification_action_executor_impl.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -47,30 +47,49 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
       if (mounted) {
         String destination = AppRoutes.explore;
 
-        // Detect if app was launched via deep link URL (/shop/..., /s/..., /product/...)
-        try {
-          final baseUri = Uri.base;
-          String rawPath = baseUri.path;
-          if (baseUri.hasFragment && baseUri.fragment.isNotEmpty) {
-            rawPath = baseUri.fragment;
-          }
+        // 1. Check if app was cold-started by tapping a notification (Awesome / FCM)
+        final pendingNotificationRoute =
+            NotificationActionExecutorImpl.consumePendingRoute();
+        if (pendingNotificationRoute != null &&
+            pendingNotificationRoute.isNotEmpty) {
+          destination = pendingNotificationRoute;
+          debugPrint(
+              '🔔 [COLD START NOTIFICATION] Redirecting after splash to: $destination');
+        } else {
+          // 2. Detect if app was launched via deep link URL (/shop/..., /s/..., /product/...)
+          try {
+            final baseUri = Uri.base;
+            String rawPath = baseUri.path;
+            if (baseUri.hasFragment && baseUri.fragment.isNotEmpty) {
+              rawPath = baseUri.fragment;
+            }
 
-          if (rawPath.contains('/shop/') ||
-              rawPath.contains('/s/') ||
-              rawPath.contains('/business/') ||
-              rawPath.contains('/product/') ||
-              rawPath.contains('/service/') ||
-              rawPath.contains('/reel/')) {
-            destination = rawPath;
-            debugPrint('🔗 [DEEP LINK DETECTED] Preserving initial deep link path: $destination');
-          }
-        } catch (_) {}
+            if (rawPath.contains('/shop/') ||
+                rawPath.contains('/s/') ||
+                rawPath.contains('/business/') ||
+                rawPath.contains('/product/') ||
+                rawPath.contains('/service/') ||
+                rawPath.contains('/reel/')) {
+              destination = rawPath;
+              debugPrint(
+                  '🔗 [DEEP LINK DETECTED] Preserving initial deep link path: $destination');
+            }
+          } catch (_) {}
+        }
 
         if (elapsed >= 1500) {
           context.go(destination);
         } else {
           Future.delayed(Duration(milliseconds: 1500 - elapsed), () {
-            if (mounted) context.go(destination);
+            if (mounted) {
+              final latePending =
+                  NotificationActionExecutorImpl.consumePendingRoute();
+              context.go(
+                (latePending != null && latePending.isNotEmpty)
+                    ? latePending
+                    : destination,
+              );
+            }
           });
         }
       }

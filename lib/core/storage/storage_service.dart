@@ -28,6 +28,10 @@ class StorageService {
     return await _storage.read(key: _refreshTokenKey);
   }
 
+  Future<void> deleteRefreshToken() async {
+    await _storage.delete(key: _refreshTokenKey);
+  }
+
   Future<void> setUserEmail(String email) async {
     await _storage.write(key: _emailKey, value: email);
   }

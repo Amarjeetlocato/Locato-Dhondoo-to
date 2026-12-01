@@ -5,11 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/media/enums/media_type.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
-import 'package:locato/core/l10n/l10n_extension.dart';
-import 'camera_controller.dart';
-import 'camera_service.dart';
-import 'camera_result.dart';
+import 'package:locato/core/media/camera/camera_controller.dart';
+import 'package:locato/core/media/camera/camera_service.dart';
+import 'package:locato/core/media/camera/camera_result.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:locato/core/media/camera/web_camera_screen_stub.dart'
+    if (dart.library.html) 'package:locato/core/media/camera/web_camera_screen.dart';
 
 class CameraScreen extends ConsumerStatefulWidget {
   final CameraMode initialMode;
@@ -47,22 +48,22 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
   @override
   Widget build(BuildContext context) {
     if (kIsWeb) {
-      return Scaffold(
-        body: Center(
-          child: Text(context.l10n.cameraNotSupportedOnWeb),
-        ),
+      return WebCameraScreen(
+        initialMode: widget.initialMode,
+        onMediaCaptured: widget.onMediaCaptured,
       );
     }
 
     final service = ref.read(cameraServiceProvider);
     
     return Scaffold(
+      backgroundColor: Colors.black,
       body: CameraAwesomeBuilder.awesome(
         saveConfig: widget.initialMode == CameraMode.photo 
             ? SaveConfig.photo(
                 pathBuilder: (sensors) async {
                   final extDir = await getTemporaryDirectory();
-                  final testPath = p.join(extDir.path, 'test');
+                  final testPath = p.join(extDir.path, 'captures');
                   await Directory(testPath).create(recursive: true);
                   final String filePath = p.join(testPath, '${DateTime.now().millisecondsSinceEpoch}.jpg');
                   return SingleCaptureRequest(filePath, sensors.first);
@@ -71,12 +72,32 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
             : SaveConfig.video(
                 pathBuilder: (sensors) async {
                   final extDir = await getTemporaryDirectory();
-                  final testPath = p.join(extDir.path, 'test');
+                  final testPath = p.join(extDir.path, 'captures');
                   await Directory(testPath).create(recursive: true);
                   final String filePath = p.join(testPath, '${DateTime.now().millisecondsSinceEpoch}.mp4');
                   return SingleCaptureRequest(filePath, sensors.first);
                 },
               ),
+        topActionsBuilder: (state) => AwesomeTopActions(
+          state: state,
+          children: [
+            AwesomeFlashButton(state: state),
+            if (state is PhotoCameraState) AwesomeAspectRatioButton(state: state),
+            IconButton(
+              icon: const Icon(Icons.close_rounded, color: Colors.white, size: 28),
+              onPressed: () {
+                if (Navigator.of(context).canPop()) {
+                  Navigator.of(context).pop();
+                }
+              },
+            ),
+          ],
+        ),
+        bottomActionsBuilder: (state) => AwesomeBottomActions(
+          state: state,
+          captureButton: AwesomeCaptureButton(state: state),
+          right: AwesomeCameraSwitchButton(state: state),
+        ),
         onMediaTap: (mediaCapture) {
           if (_handled) return;
           mediaCapture.captureRequest.when(

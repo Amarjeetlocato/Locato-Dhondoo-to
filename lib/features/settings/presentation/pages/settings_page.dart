@@ -76,6 +76,18 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 onTap: () {},
               ),
               ListTile(
+                leading: const Icon(Icons.gavel_outlined),
+                title: Text(l10n.termsOfService),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(AppRoutes.terms),
+              ),
+              ListTile(
+                leading: const Icon(Icons.privacy_tip_outlined),
+                title: Text(l10n.privacyPolicy),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(AppRoutes.privacy),
+              ),
+              ListTile(
                 leading: const Icon(Icons.info_outline),
                 title: Text(l10n.about),
                 onTap: () {},
@@ -296,7 +308,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               style: const TextStyle(color: Colors.orange, fontSize: 10, fontWeight: FontWeight.bold),
             ),
           ],
-          ),
         ],
       ),
     );

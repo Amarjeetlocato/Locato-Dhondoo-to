@@ -1723,19 +1723,19 @@ class AppLocalizationsMl extends AppLocalizations {
   String get couldNotGetLocation => 'നിലവിലെ സ്ഥലം കണ്ടെത്താനായില്ല';
 
   @override
-  String get pending => 'Pending';
+  String get pending => 'തീർപ്പുകൽപ്പിക്കാത്തത്';
 
   @override
-  String get active => 'Active';
+  String get active => 'സജീവം';
 
   @override
-  String get inactive => 'Inactive';
+  String get inactive => 'നിഷ്ക്രിയം';
 
   @override
-  String get approved => 'Approved';
+  String get approved => 'അംഗീകരിച്ചു';
 
   @override
-  String get rejected => 'Rejected';
+  String get rejected => 'നിരസിച്ചു';
 
   @override
   String get sessionExpiredMessage =>
@@ -1771,134 +1771,210 @@ class AppLocalizationsMl extends AppLocalizations {
   String get seconds => 'സെക്കൻഡുകൾ';
 
   @override
-  String get account => 'Account';
+  String get account => 'അക്കൗണ്ട്';
 
   @override
-  String get preferences => 'Preferences';
+  String get preferences => 'മുൻഗണനകൾ';
 
   @override
-  String get support => 'Support';
+  String get support => 'പിന്തുണ';
 
   @override
-  String get helpSupport => 'Help & Support';
+  String get helpSupport => 'സഹായവും പിന്തുണയും';
 
   @override
-  String get dangerZone => 'Danger Zone';
+  String get dangerZone => 'അപകട മേഖല';
 
   @override
-  String get admin => 'Admin';
+  String get admin => 'അഡ്മിൻ';
 
   @override
-  String get general => 'General';
+  String get general => 'പൊതുവായത്';
 
   @override
   String get beFirstInArea =>
-      'Be the first in your area to take your shop online!';
+      'നിങ്ങളുടെ പ്രദേശത്ത് നിങ്ങളുടെ കട ഓൺലൈനിൽ എത്തിക്കുന്ന ആദ്യത്തെയാളാകൂ!';
 
   @override
   String get promoteWithReels =>
-      'Create a reel and promote your shop to attract customers!';
+      'ഉപഭോക്താക്കളെ ആകർഷിക്കാൻ റീലുകൾ നിർമ്മിക്കുകയും നിങ്ങളുടെ കട പ്രോത്സാഹിപ്പിക്കുകയും ചെയ്യുക!';
 
   @override
-  String get addFirstProductHook => 'Add your first product to start selling!';
+  String get addFirstProductHook =>
+      'വിൽപ്പന ആരംഭിക്കാൻ നിങ്ങളുടെ ആദ്യത്തെ ഉൽപ്പന്നം ചേർക്കുക!';
 
   @override
   String get addFirstServiceHook =>
-      'Add your first service to offer your expertise!';
+      'നിങ്ങളുടെ സേവനങ്ങൾ നൽകാൻ നിങ്ങളുടെ ആദ്യത്തെ സേവനം ചേർക്കുക!';
 
   @override
-  String get watchGuide => 'Watch Guide';
+  String get watchGuide => 'ഗൈഡ് കാണുക';
 
   @override
-  String get createShopNow => 'Create Shop Now';
+  String get createShopNow => 'ഇപ്പോൾ കട സൃഷ്ടിക്കുക';
 
   @override
-  String get analytics => 'Analytics';
+  String get analytics => 'അനലിറ്റിക്സ്';
 
   @override
-  String get totalRevenue => 'Total Revenue';
+  String get totalRevenue => 'ആകെ വരുമാനം';
 
   @override
-  String get totalOrders => 'Total Orders';
+  String get totalOrders => 'ആകെ ഓർഡറുകൾ';
 
   @override
-  String get productsSold => 'Products Sold';
+  String get productsSold => 'വിറ്റ ഉൽപ്പന്നങ്ങൾ';
 
   @override
-  String get servicesBooked => 'Services Booked';
+  String get servicesBooked => 'ബുക്ക് ചെയ്ത സേവനങ്ങൾ';
 
   @override
-  String get last7Days => 'Last 7 Days';
+  String get last7Days => 'കഴിഞ്ഞ 7 ദിവസം';
 
   @override
-  String get last30Days => 'Last 30 Days';
+  String get last30Days => 'കഴിഞ്ഞ 30 ദിവസം';
 
   @override
-  String get thisMonth => 'This Month';
+  String get thisMonth => 'ഈ മാസം';
 
   @override
-  String get lastMonth => 'Last Month';
+  String get lastMonth => 'കഴിഞ്ഞ മാസം';
 
   @override
-  String get noSalesFound => 'No sales found';
+  String get noSalesFound => 'വിൽപ്പനയൊന്നും കണ്ടെത്തിയില്ല';
 
   @override
   String get noSalesFoundDescription =>
-      'Sales will appear here once customers place orders.';
+      'ഉപഭോക്താക്കൾ ഓർഡർ നൽകിയ ശേഷം വിൽപ്പന ഇവിടെ ദൃശ്യമാകും.';
 
   @override
   String get createShopToAccessAnalytics =>
-      'Create a shop to access analytics.';
+      'അനലിറ്റിക്സ് കാണാൻ ഒരു കട സൃഷ്ടിക്കുക.';
 
   @override
-  String get filter => 'Filter';
+  String get filter => 'ഫിൽട്ടർ';
 
   @override
-  String get calculator => 'Calculator';
+  String get calculator => 'കാൽക്കുലേറ്റർ';
 
   @override
-  String get fullName => 'Full Name';
+  String get fullName => 'മുഴുവൻ പേര്';
 
   @override
-  String get managePaymentMethods => 'Manage Payment Methods & QR';
+  String get managePaymentMethods =>
+      'പേയ്‌മെന്റ് രീതികളും QR-ഉം കൈകാര്യം ചെയ്യുക';
 
   @override
-  String get shopUpiId => 'Shop UPI ID / VPA';
+  String get shopUpiId => 'കടയുടെ UPI ഐഡി / VPA';
 
   @override
-  String get payViaUpiApp => 'PAY VIA GPay / PhonePe / Paytm ⚡';
+  String get payViaUpiApp => 'GPay / PhonePe / Paytm വഴി പണമടയ്ക്കുക ⚡';
 
   @override
-  String get copyUpiId => 'COPY';
+  String get copyUpiId => 'പകർത്തുക';
 
   @override
   String upiIdCopied(String upi) {
-    return 'UPI ID copied: $upi! 📋';
+    return 'UPI ഐഡി പകർത്തി: $upi! 📋';
   }
 
   @override
-  String get scanShopQrCode => 'Or Scan Shop QR Code 📷';
+  String get scanShopQrCode => 'അല്ലെങ്കിൽ കടയുടെ QR കോഡ് സ്കാൻ ചെയ്യുക 📷';
 
   @override
   String get paymentNotesInstructions =>
-      'Payment Notes & Instructions for Customers';
+      'ഉപഭോക്താക്കൾക്കുള്ള പേയ്‌മെന്റ് കുറിപ്പുകളും നിർദ്ദേശങ്ങളും';
 
   @override
-  String get savePaymentDetails => 'SAVE PAYMENT DETAILS';
+  String get savePaymentDetails => 'പേയ്‌മെന്റ് വിവരങ്ങൾ സംരക്ഷിക്കുക';
 
   @override
-  String get bookCourierDispatch => 'Book Parcel / Dispatch Order 🛵';
+  String get bookCourierDispatch => 'പാർസൽ ബുക്ക് ചെയ്യുക / ഓർഡർ അയയ്ക്കുക 🛵';
 
   @override
-  String get openInGoogleMaps => 'Open in Google Maps / Uber 🗺️';
+  String get openInGoogleMaps => 'Google Maps / Uber-ൽ തുറക്കുക 🗺️';
 
   @override
-  String get customerDeliveryLocation => 'Customer Delivery Location';
+  String get customerDeliveryLocation => 'ഉപഭോക്താവിന്റെ ഡെലിവറി സ്ഥലം';
 
   @override
   String get confirmDispatchNotifyCustomer =>
-      'CONFIRM DISPATCH & NOTIFY CUSTOMER 🛵';
+      'ഡിസ്പാച്ച് സ്ഥിരീകരിച്ച് ഉപഭോക്താവിനെ അറിയിക്കുക 🛵';
 
   @override
-  String get payShopViaQrUpi => 'Pay Shop via QR / UPI App ⚡';
+  String get payShopViaQrUpi => 'QR / UPI ആപ്പ് വഴി കടയിലേക്ക് പണമടയ്ക്കുക ⚡';
+
+  @override
+  String get urdu => 'ഉറുദു';
+
+  @override
+  String get autoDetectLanguage => 'സ്ഥലത്തിൽ നിന്ന് ഭാഷ സ്വയമേവ കണ്ടെത്തുക 🌐';
+
+  @override
+  String get autoDetectLanguageSub =>
+      'നിങ്ങളുടെ GPS സ്ഥലം ഉപയോഗിച്ച് പ്രാദേശിക ഭാഷ സ്വയമേവ തിരഞ്ഞെടുക്കുക';
+
+  @override
+  String get manageBusiness => 'ബിസിനസ്സ് കൈകാര്യം ചെയ്യുക';
+
+  @override
+  String get createBusiness => 'ബിസിനസ്സ് സൃഷ്ടിക്കുക';
+
+  @override
+  String get authRequired => 'ലോഗിൻ ആവശ്യമാണ്';
+
+  @override
+  String get loginToViewOrders =>
+      'നിങ്ങളുടെ ഓർഡറുകൾ കാണാനും വാങ്ങൽ ചരിത്രം ട്രാക്ക് ചെയ്യാനും ദയവായി ലോഗിൻ ചെയ്യുക.';
+
+  @override
+  String get loginToViewCart =>
+      'നിങ്ങളുടെ ഷോപ്പിംഗ് കാർട്ട് കാണാനും സാധനങ്ങൾ ചേർക്കാനും ഓർഡർ നൽകാനും ദയവായി ലോഗിൻ ചെയ്യുക.';
+
+  @override
+  String get loginRegisterBtn => 'ലോഗിൻ / രജിസ്റ്റർ';
+
+  @override
+  String get termsOfService => 'സേവന നിബന്ധനകൾ';
+
+  @override
+  String get privacyPolicy => 'സ്വകാര്യതാ നയം';
+
+  @override
+  String get readPrivacyPolicy => 'സ്വകാര്യതാ നയം വായിക്കുക';
+
+  @override
+  String get viewTermsOfService => 'സേവന നിബന്ധനകൾ കാണുക';
+
+  @override
+  String get acknowledgeAndClose => 'അംഗീകരിച്ച് അടയ്ക്കുക';
+
+  @override
+  String get iAgreeToThe => 'ഞാൻ സമ്മതിക്കുന്നു ';
+
+  @override
+  String get andWord => ' കൂടാതെ ';
+
+  @override
+  String get acceptTermsPrivacyError =>
+      'തുടരാൻ ദയവായി സേവന നിബന്ധനകളും സ്വകാര്യതാ നയവും അംഗീകരിക്കുക.';
+
+  @override
+  String get governedUnderIndianLaw => 'ഇന്ത്യൻ നിയമങ്ങൾക്ക് വിധേയമാണ്';
+
+  @override
+  String get dpdpaCompliantBadge => 'DPDPA 2023 & IT നിയമങ്ങൾ 2021 അനുസൃതം';
+
+  @override
+  String get effectiveDateLabel => 'പ്രാബല്യത്തിൽ വരുന്ന തീയതി: നവംബർ 2026';
+
+  @override
+  String get lastUpdatedLabel => 'അവസാന അപ്‌ഡേറ്റ്: നവംബർ 30, 2026';
+
+  @override
+  String get jurisdictionLabel => 'അധികാരപരിധി: റിപ്പബ്ലിക് ഓഫ് ഇന്ത്യ';
+
+  @override
+  String get allRightsReservedFooter =>
+      '© 2026 Dhondoo To. എല്ലാ അവകാശങ്ങളും നിക്ഷിപ്തം.';
 }

@@ -1,10 +1,6 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
-import 'dart:io' show File;
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:locato/core/media/camera/camera_screen.dart';
 import 'package:locato/core/media/camera/camera_controller.dart';
-import 'package:locato/core/media/enums/media_type.dart';
 import 'package:locato/core/media/camera/camera_result.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 
@@ -16,71 +12,10 @@ class CameraTestScreen extends StatefulWidget {
 }
 
 class _CameraTestScreenState extends State<CameraTestScreen> {
-  final ImagePicker _picker = ImagePicker();
   CameraResult? _result;
-  bool _isLoading = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _handleLostData();
-  }
-
-  Future<void> _handleLostData() async {
-    if (kIsWeb) return;
-    try {
-      final response = await _picker.retrieveLostData();
-      if (response.isEmpty || response.file == null) return;
-      final file = response.file!;
-      final stats = await File(file.path).stat();
-      if (mounted) {
-        setState(() {
-          _result = CameraResult(
-            path: file.path,
-            name: file.name.isNotEmpty ? file.name : 'photo_${DateTime.now().millisecondsSinceEpoch}.jpg',
-            type: MediaType.image,
-            size: stats.size,
-            captureTime: DateTime.now(),
-          );
-        });
-      }
-    } catch (e) {
-      debugPrint('Error retrieving lost camera data: $e');
-    }
-  }
+  final bool _isLoading = false;
 
   Future<void> _openCamera() async {
-    if (kIsWeb) {
-      // On Web, CamerAwesome is not supported, use ImagePicker fallback
-      setState(() => _isLoading = true);
-      try {
-        final XFile? file = await _picker.pickImage(
-          source: ImageSource.camera,
-          maxWidth: 1280,
-          maxHeight: 1280,
-          imageQuality: 75,
-        );
-        if (file != null) {
-          final bytes = await file.readAsBytes();
-          setState(() {
-            _result = CameraResult(
-              path: file.path,
-              name: file.name.isNotEmpty ? file.name : 'photo_${DateTime.now().millisecondsSinceEpoch}.jpg',
-              type: MediaType.image,
-              size: bytes.length,
-              captureTime: DateTime.now(),
-            );
-          });
-        }
-      } catch (e) {
-        debugPrint('Web camera error: $e');
-      } finally {
-        if (mounted) setState(() => _isLoading = false);
-      }
-      return;
-    }
-
-    // On Android/iOS: Open CamerAwesome embedded in-app camera (Never launches system OS camera)
     await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => CameraScreen(
@@ -121,49 +56,75 @@ class _CameraTestScreenState extends State<CameraTestScreen> {
                   ),
                 )
               : SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    height: 300,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      border: Border.all(color: Colors.grey),
-                    ),
-                    child: kIsWeb 
-                        ? Image.network(_result!.path, fit: BoxFit.contain)
-                        : Image.file(File(_result!.path), fit: BoxFit.contain),
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.network(
+                          _result!.path,
+                          height: 250,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              height: 250,
+                              color: Colors.grey[300],
+                              child: const Center(
+                                child: Icon(Icons.broken_image, size: 48, color: Colors.grey),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        l10n.metadata,
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                      ),
+                      const SizedBox(height: 8),
+                      _buildMetadataTile(context, l10n.fileName, _result!.name),
+                      _buildMetadataTile(context, l10n.filePath, _result!.path),
+                      _buildMetadataTile(context, l10n.fileSize, '${(_result!.size / 1024).toStringAsFixed(2)} KB'),
+                      _buildMetadataTile(context, l10n.captureTime, _result!.captureTime.toString()),
+                      if (_result!.width != null && _result!.height != null)
+                        _buildMetadataTile(context, l10n.resolution, '${_result!.width}x${_result!.height}'),
+                      const SizedBox(height: 24),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: () => setState(() => _result = null),
+                          child: Text(l10n.retakePhoto),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 16),
-                  Text(l10n.metadata, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  const Divider(),
-                  _buildMetaItem(l10n.fileName, _result!.name),
-                  _buildMetaItem(l10n.filePath, _result!.path),
-                  _buildMetaItem(l10n.fileSize, '${(_result!.size / 1024).toStringAsFixed(2)} KB'),
-                  _buildMetaItem(l10n.captureTime, _result!.captureTime.toString()),
-                  const SizedBox(height: 24),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () => setState(() => _result = null),
-                      child: Text(l10n.retakePhoto),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+                ),
     );
   }
 
-  Widget _buildMetaItem(String label, String value) {
+  Widget _buildMetadataTile(BuildContext context, String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 4.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(color: Colors.grey, fontSize: 12)),
-          Text(value, style: const TextStyle(fontSize: 14)),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Colors.grey[600],
+                ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w500,
+                ),
+          ),
         ],
       ),
     );

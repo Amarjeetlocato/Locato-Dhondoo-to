@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:stomp_dart_client/stomp_dart_client.dart';
 import 'package:locato/core/api/api_config.dart';
-import '../../domain/entities/chat_message.dart';
+import 'package:locato/features/chat/domain/entities/chat_message.dart';
 
 final chatSocketServiceProvider = Provider<ChatSocketService>((ref) {
   final service = ChatSocketService();

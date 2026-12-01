@@ -12,6 +12,7 @@ import 'package:locato/core/services/media_provider.dart';
 import 'package:locato/core/theme/app_theme.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
 import 'package:locato/core/widgets/interactive_square_cropper_dialog.dart';
+import 'package:locato/features/shop/data/repositories/shop_repository_impl.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 
 class ManagePaymentMethodsPage extends ConsumerStatefulWidget {
@@ -232,14 +233,14 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
         'upiId2': _upiId2Controller.text.trim(),
         'paymentQrCode1Url': qr1,
         'paymentQrCode2Url': qr2,
-        'paymentQrCodes': _qrCodes.where((e) => e.trim().isNotEmpty).toList(),
         'paymentNotes': notes,
       };
 
       await dio.patch('/api/businesses/${widget.businessId}', data: payload);
-      ref.invalidate(shopkeeperDashboardControllerProvider);
+      ShopRepositoryImpl.invalidateShopCache(widget.businessId);
 
       if (mounted) {
+        final container = ProviderScope.containerOf(context, listen: false);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Payment details updated successfully! ✅'),
@@ -247,6 +248,10 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
           ),
         );
         Navigator.pop(context, true);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          container.invalidate(shopkeeperDashboardControllerProvider);
+          container.invalidate(shopDetailControllerProvider(widget.businessId));
+        });
       }
     } catch (e) {
       if (mounted) {

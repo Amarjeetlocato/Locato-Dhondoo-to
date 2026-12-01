@@ -26,8 +26,8 @@ class OrderController extends AsyncNotifier<List<Order>> {
     List<String> targetIds = [userId];
 
     if (idParamName == 'shopId' || idParamName == 'businessId') {
-      final userChannel = ref.watch(userChannelControllerProvider).value;
-      final dashboard = ref.watch(shopkeeperDashboardControllerProvider).value;
+      final userChannel = ref.read(userChannelControllerProvider).value;
+      final dashboard = ref.read(shopkeeperDashboardControllerProvider).value;
 
       final bId1 = (userChannel?['businessId'] ?? userChannel?['shopId'] ?? userChannel?['id'])?.toString();
       final bId2 = (dashboard?['businessId'] ?? dashboard?['shopId'] ?? dashboard?['id'])?.toString();
@@ -36,6 +36,23 @@ class OrderController extends AsyncNotifier<List<Order>> {
       if (bId2 != null && bId2.isNotEmpty && bId2 != 'null') targetIds.add(bId2);
 
       targetIds = targetIds.toSet().toList();
+
+      void scheduleIfNewBusinessId(String? nextId) {
+        if (nextId != null && nextId.isNotEmpty && nextId != 'null' && !targetIds.contains(nextId)) {
+          Future.microtask(() {
+            if (ref.mounted) ref.invalidateSelf();
+          });
+        }
+      }
+
+      ref.listen(userChannelControllerProvider, (_, next) {
+        final map = next.value;
+        scheduleIfNewBusinessId((map?['businessId'] ?? map?['shopId'] ?? map?['id'])?.toString());
+      });
+      ref.listen(shopkeeperDashboardControllerProvider, (_, next) {
+        final map = next.value;
+        scheduleIfNewBusinessId((map?['businessId'] ?? map?['shopId'] ?? map?['id'])?.toString());
+      });
     }
 
     final timer = Timer.periodic(const Duration(seconds: 15), (_) => fetchOrders(isBackground: true));
@@ -99,8 +116,8 @@ class OrderController extends AsyncNotifier<List<Order>> {
       data = responseData['orders'];
     }
     
-    final orders = data.map((e) {
-      final map = Map<String, dynamic>.from(e as Map);
+    final orders = data.whereType<Map>().map((e) {
+      final map = Map<String, dynamic>.from(e);
       final sId = (map['businessId'] ?? map['business_id'] ?? map['shopId'] ?? map['shop_id'])?.toString();
       // ⚡ Modular enrichment from local shop cache if order snapshot is incomplete
       if (sId != null && sId.isNotEmpty) {
@@ -224,6 +241,61 @@ class OrderController extends AsyncNotifier<List<Order>> {
     }
     await fetchOrders(isBackground: true);
   }
+
+  Future<Order> createReceiptOrder({
+    required String businessId,
+    required String customerName,
+    required String customerPhone,
+    required List<Map<String, dynamic>> items,
+    required String fulfillmentType,
+    String? deliveryAddress,
+    double deliveryFee = 0.0,
+    String status = 'DELIVERED',
+    String? note,
+    String? businessName,
+    String? businessLogo,
+    String? businessBanner,
+    String? businessPhone,
+    String? businessAddress,
+  }) async {
+    final dio = ref.read(dioProvider);
+    final payload = <String, dynamic>{
+      'businessId': businessId,
+      'customerName': customerName.trim(),
+      'customerPhone': customerPhone.trim(),
+      'fulfillmentType': fulfillmentType,
+      'deliveryFee': deliveryFee,
+      'status': status,
+      'items': items,
+      if (deliveryAddress != null && deliveryAddress.trim().isNotEmpty)
+        'deliveryAddress': deliveryAddress.trim(),
+      if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+      if (businessName != null && businessName.trim().isNotEmpty)
+        'businessName': businessName.trim(),
+      if (businessLogo != null && businessLogo.trim().isNotEmpty)
+        'businessLogo': businessLogo.trim(),
+      if (businessBanner != null && businessBanner.trim().isNotEmpty)
+        'businessBanner': businessBanner.trim(),
+      if (businessPhone != null && businessPhone.trim().isNotEmpty)
+        'businessPhone': businessPhone.trim(),
+      if (businessAddress != null && businessAddress.trim().isNotEmpty)
+        'businessAddress': businessAddress.trim(),
+    };
+
+    final response = await dio.post(
+      '/api/orders/business/create-receipt',
+      data: payload,
+      queryParameters: {'businessId': businessId},
+    );
+
+    final raw = response.data;
+    final map = raw is Map && raw.containsKey('data') && raw['data'] is Map
+        ? Map<String, dynamic>.from(raw['data'] as Map)
+        : Map<String, dynamic>.from(raw as Map);
+    final createdOrder = Order.fromJson(map);
+    await fetchOrders(isBackground: true);
+    return createdOrder;
+  }
 }
 
 final customerOrdersProvider = AsyncNotifierProvider<OrderController, List<Order>>(() {
@@ -258,7 +330,7 @@ class OrderActions {
     } else if (responseData is Map) {
       return [Order.fromJson(Map<String, dynamic>.from(responseData))];
     }
-    return data.map((e) => Order.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+    return data.whereType<Map>().map((e) => Order.fromJson(Map<String, dynamic>.from(e))).toList();
   }
 
   Future<List<Order>> placeOrder({
@@ -266,12 +338,16 @@ class OrderActions {
     String? customerNote,
     double? latitude,
     double? longitude,
+    String fulfillmentType = 'HOME_DELIVERY',
+    double deliveryFee = 0.0,
   }) async {
     if (_userId == null) throw Exception('User not logged in');
 
     final payload = {
       'deliveryAddress': deliveryAddress,
       'customerNote': customerNote ?? '',
+      'fulfillmentType': fulfillmentType,
+      'deliveryFee': deliveryFee,
       if (latitude != null) 'customerLat': latitude,
       if (longitude != null) 'customerLng': longitude,
     };

@@ -1,12 +1,11 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/router/route_names.dart';
-import '../../../auth/presentation/controllers/auth_controller.dart';
-import '../../../auth/domain/entities/user.dart';
-import '../controllers/shop_provider.dart';
+import 'package:locato/core/router/route_names.dart';
+import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:locato/features/auth/domain/entities/user.dart';
+import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/shop/presentation/widgets/business_header.dart';
 import 'package:locato/features/shop/presentation/widgets/profile_widgets.dart';
@@ -126,8 +125,8 @@ class _AccountPageState extends ConsumerState<AccountPage> {
 
       if (response != null) {
         debugPrint('🖼️ [ACCOUNT] Upload success, updating backend: ${response.url}');
-        final currentProfile = ref.read(customerProfileControllerProvider).value;
-        final oldBanner = currentProfile?.bannerUrl;
+        final currentDashboard = ref.read(shopkeeperDashboardControllerProvider).value;
+        final oldBanner = currentDashboard?['bannerUrl']?.toString();
         await ref.read(customerProfileControllerProvider.notifier).updateProfile(bannerUrl: response.url);
         if (oldBanner != null && oldBanner.isNotEmpty && oldBanner != response.url) {
           ref.read(mediaServiceProvider).deleteMedia(oldBanner);
@@ -257,26 +256,60 @@ class _AccountPageState extends ConsumerState<AccountPage> {
       return s;
     }
 
-    final hasRealShop = dashboard['shopId'] != null &&
-        dashboard['shopName'] != null &&
-        dashboard['shopName'].toString().trim().isNotEmpty &&
-        dashboard['shopName'].toString().trim().toLowerCase() != 'my business' &&
-        !dashboard['shopName'].toString().contains('@');
-
     final hasShop = dashboard['shopId'] != null;
-    final shopName = clean(dashboard['shopName']) ?? (hasShop ? l10n.shops : '');
+    final currentUserId = user?.userId ?? clean(dashboard['userId']);
 
-    final userFullNameCandidate = (customerProfile?.fullName != null && customerProfile!.fullName!.trim().isNotEmpty && !customerProfile.fullName!.contains('@'))
-        ? customerProfile.fullName!.trim()
-        : (user?.fullName != null && user!.fullName.trim().isNotEmpty && !user.fullName.contains('@'))
-            ? user.fullName.trim()
-            : (dashboard['customerName'] != null && dashboard['customerName'].toString().trim().isNotEmpty && !dashboard['customerName'].toString().contains('@'))
-                ? dashboard['customerName'].toString().trim()
-                : (user?.email != null && user!.email.contains('@'))
-                    ? user.email.split('@').first
-                    : l10n.profile;
+    bool isValidDisplayName(String? value) {
+      if (value == null) return false;
+      final v = value.trim();
+      if (v.isEmpty || v.contains('@')) return false;
+      final lower = v.toLowerCase();
+      if (lower == 'null' || lower == 'undefined') return false;
+      final upper = v.toUpperCase();
+      if (upper.startsWith('USER_') ||
+          upper.startsWith('CUSTOMER_') ||
+          upper.startsWith('BUSINESS_')) {
+        return false;
+      }
+      if (currentUserId != null && currentUserId.isNotEmpty) {
+        final cleanId = currentUserId.trim().toUpperCase();
+        final strippedId = cleanId.replaceFirst('USER_', '');
+        if (upper == cleanId || upper == strippedId || upper == 'USER $strippedId') {
+          return false;
+        }
+      }
+      if (RegExp(r'^User\s+[A-Za-z0-9_-]{6,}$', caseSensitive: false).hasMatch(v)) {
+        return false;
+      }
+      return true;
+    }
 
-    final topName = hasRealShop ? shopName : userFullNameCandidate;
+    final rawShopName = clean(dashboard['shopName']) ?? clean(dashboard['businessName']);
+    final validShopName = (hasShop &&
+            isValidDisplayName(rawShopName) &&
+            rawShopName != 'Your Business' &&
+            rawShopName != 'Business')
+        ? rawShopName!.trim()
+        : null;
+
+    String? emailPrefix;
+    if (user?.email != null && user!.email.contains('@') && !user.email.endsWith('@dhondoto.com')) {
+      final prefix = user.email.split('@').first.trim();
+      if (isValidDisplayName(prefix)) {
+        emailPrefix = prefix;
+      }
+    }
+
+    final userFullNameCandidate = isValidDisplayName(customerProfile?.fullName)
+        ? customerProfile!.fullName!.trim()
+        : isValidDisplayName(user?.fullName)
+            ? user!.fullName.trim()
+            : isValidDisplayName(clean(dashboard['customerName']))
+                ? clean(dashboard['customerName'])!.trim()
+                : validShopName ?? emailPrefix ?? l10n.profile;
+
+    // Personal full name (never userId placeholder) shown next to logo, with Shop Name underneath when available
+    final topName = userFullNameCandidate;
 
     final phone = clean(dashboard['mobileNumber']) ?? clean(dashboard['phone']) ?? '';
     final address = clean(dashboard['address']) ?? '';
@@ -299,7 +332,6 @@ class _AccountPageState extends ConsumerState<AccountPage> {
     ]);
 
     final bannerUrl = firstNonEmpty([
-      customerProfile?.bannerUrl,
       dashboard['customerBanner'],
       dashboard['bannerUrl'],
     ]);
@@ -359,26 +391,34 @@ class _AccountPageState extends ConsumerState<AccountPage> {
               children: [
                 BusinessHeader(
                   name: topName,
+                  shopName: validShopName,
                   logoUrl: logoUrl,
                   bannerUrl: bannerUrl,
-                  slug: dashboard['slug']?.toString(),
+                  slug: clean(dashboard['slug']),
                   phone: phone,
                   address: address,
+                  latitude: (dashboard['latitude'] is num)
+                      ? (dashboard['latitude'] as num).toDouble()
+                      : double.tryParse(dashboard['latitude']?.toString() ?? ''),
+                  longitude: (dashboard['longitude'] is num)
+                      ? (dashboard['longitude'] as num).toDouble()
+                      : double.tryParse(dashboard['longitude']?.toString() ?? ''),
                   isVerified: dashboard['isVerified'] == true ||
                       dashboard['verified'] == true ||
                       clean(dashboard['verificationStatus'])?.toUpperCase() == 'VERIFICATION_APPROVED' ||
                       clean(dashboard['verificationStatus'])?.toUpperCase() == 'APPROVED',
                   verificationVideoUrl: clean(dashboard['verificationVideoUrl']),
                   shopId: dashboard['shopId']?.toString(),
+                  showQr: hasShop,
                   onBannerTap: _updateBanner,
                   onLogoTap: () => _showLogoPreview(context, logoUrl),
                   onQrTap: hasShop
                       ? () => context.pushNamed(
                             'profile-qr',
                             extra: {
-                              'name': topName,
+                              'name': validShopName ?? topName,
                               'shopId': dashboard['shopId'].toString(),
-                              'slug': dashboard['slug']?.toString() ?? dashboard['shopId']?.toString(),
+                              'slug': clean(dashboard['slug']) ?? dashboard['shopId']?.toString(),
                               'logoUrl': logoUrl,
                             },
                           )
@@ -400,7 +440,7 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                           ),
                           child: Text(
-                            'Manage Business',
+                            l10n.manageBusiness,
                             style: TextStyle(
                               color: theme.colorScheme.onSurface,
                               fontWeight: FontWeight.bold,
@@ -449,18 +489,24 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                         side: BorderSide(color: theme.colorScheme.onSurface.withValues(alpha: 0.1)),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
-                      child: Text('Create Business', style: TextStyle(color: theme.colorScheme.onSurface, fontWeight: FontWeight.bold)),
+                      child: Text(l10n.createBusiness, style: TextStyle(color: theme.colorScheme.onSurface, fontWeight: FontWeight.bold)),
                     ),
                   ),
 
                 const Divider(thickness: 1, color: Color(0xFFEEEEEE)),
                 ProfileMenuItem(icon: Icons.video_library_outlined, title: l10n.yourReels, onTap: () => openOwnerShopTab(0)),
                 ProfileMenuItem(icon: Icons.shopping_bag_outlined, title: l10n.yourOrders, onTap: () => context.push(AppRoutes.orders)),
+                if (hasShop)
+                  ProfileMenuItem(
+                    icon: Icons.receipt_long_outlined,
+                    title: 'Create Receipt',
+                    onTap: () => context.push('${AppRoutes.orders}/create-receipt'),
+                  ),
                 ProfileMenuItem(icon: Icons.inventory_2_outlined, title: l10n.yourProducts, onTap: () => openOwnerShopTab(1)),
                 ProfileMenuItem(icon: Icons.build_circle_outlined, title: l10n.yourServices, onTap: () => openOwnerShopTab(2)),
                 ProfileMenuItem(
                   icon: Icons.bug_report_outlined,
-                  title: 'Developer Tools (Camera & Media Test)',
+                  title: l10n.developerTools,
                   onTap: () => context.push(AppRoutes.devTools),
                 ),
 

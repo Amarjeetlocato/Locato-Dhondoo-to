@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:locato/core/router/active_tab_provider.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/l10n/app_localizations.dart';
@@ -79,8 +80,16 @@ class _ShellPageState extends ConsumerState<ShellPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isReels = widget.navigationShell.currentIndex == 1;
+    final currentTab = widget.navigationShell.currentIndex;
+    final isReels = currentTab == 1;
     final l10n = AppLocalizations.of(context)!;
+
+    // Sync active tab with Riverpod so nested views (like Reels) pause videos on tab switch
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (ref.read(activeTabProvider) != currentTab) {
+        ref.read(activeTabProvider.notifier).setTab(currentTab);
+      }
+    });
     
     return PopScope(
       canPop: _history.length <= 1,

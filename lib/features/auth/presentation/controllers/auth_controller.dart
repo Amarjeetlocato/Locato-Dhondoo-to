@@ -121,17 +121,22 @@ final dio = ref.read(authDioProvider);
 final response = await dio.post(
 '/api/auth/forgot-password',
 data: {
-'email': email,
+'email': email.trim(),
 },
+options: Options(extra: {'noAuth': true}),
 );
 
 final dynamic data = response.data;
 
-if (data['success'] == true) {
+if (data is Map && (data['success'] == true || data['success'] == 'true')) {
 return null;
 }
 
-return data['message'] ?? 'Failed to send OTP';
+if (data is Map && data['message'] != null) {
+return data['message'].toString();
+}
+
+return 'Failed to send OTP';
 } catch (e) {
 return _getErrorMessage(e);
 }
@@ -147,18 +152,23 @@ final dio = ref.read(authDioProvider);
 final response = await dio.post(
 '/api/auth/verify-reset-otp',
 data: {
-'email': email,
-'otp': otp,
+'email': email.trim(),
+'otp': otp.trim(),
 },
+options: Options(extra: {'noAuth': true}),
 );
 
 final dynamic data = response.data;
 
-if (data['success'] == true) {
+if (data is Map && (data['success'] == true || data['success'] == 'true')) {
 return null;
 }
 
-return data['message'] ?? 'OTP verification failed';
+if (data is Map && data['message'] != null) {
+return data['message'].toString();
+}
+
+return 'OTP verification failed';
 } catch (e) {
 return _getErrorMessage(e);
 }
@@ -174,18 +184,23 @@ final dio = ref.read(authDioProvider);
 final response = await dio.post(
 '/api/auth/update-password',
 data: {
-'email': email,
+'email': email.trim(),
 'newPassword': newPassword,
 },
+options: Options(extra: {'noAuth': true}),
 );
 
 final dynamic data = response.data;
 
-if (data['success'] == true) {
+if (data is Map && (data['success'] == true || data['success'] == 'true')) {
 return null;
 }
 
-return data['message'] ?? 'Password reset failed';
+if (data is Map && data['message'] != null) {
+return data['message'].toString();
+}
+
+return 'Password reset failed';
 } catch (e) {
 return _getErrorMessage(e);
 }
@@ -254,6 +269,9 @@ if (kIsWeb) {
   final fb.GoogleAuthProvider googleProvider = fb.GoogleAuthProvider();
   googleProvider.addScope('email');
   googleProvider.addScope('profile');
+  googleProvider.setCustomParameters({
+    'prompt': 'select_account',
+  });
   try {
     userCredential = await fb.FirebaseAuth.instance.signInWithPopup(googleProvider);
   } catch (e) {
@@ -272,6 +290,12 @@ if (kIsWeb) {
   final GoogleSignIn googleSignIn = GoogleSignIn(
     scopes: ['email', 'profile'],
   );
+  // Ensure previous cached account session is cleared so user always gets the Gmail account selection prompt
+  try {
+    await googleSignIn.signOut();
+  } catch (e) {
+    debugPrint('ℹ️ [AUTH] Pre-signin Google signOut: $e');
+  }
   final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
   if (googleUser == null) {
     debugPrint('ℹ️ [AUTH] Google sign-in was cancelled by user');
@@ -304,11 +328,6 @@ await storage.deleteToken();
 
 final response = await dio.post(
   '/api/auth/google',
-  options: Options(
-    headers: {
-      'Authorization': 'Bearer $idToken',
-    },
-  ),
   data: {
     'email': firebaseUser.email,
     'fullName': firebaseUser.displayName ?? (firebaseUser.email?.contains('@') == true ? firebaseUser.email!.split('@').first : 'User'),
@@ -373,10 +392,10 @@ if (data['data'] is Map &&
 data['message'] == 'Validation failed') {
 final Map fieldErrors = data['data'];
 
-return fieldErrors.values.join('\n');
+return fieldErrors.values.map((v) => v.toString()).join('\n');
 }
 
-return data['message'];
+return data['message'].toString();
 }
 }
 
@@ -451,6 +470,21 @@ final storage = ref.read(storageServiceProvider);
 await storage.deleteToken();
 await storage.setUserId('');
 await storage.setUserEmail('');
+
+try {
+  final GoogleSignIn googleSignIn = GoogleSignIn(
+    scopes: ['email', 'profile'],
+  );
+  await googleSignIn.signOut();
+} catch (e) {
+  debugPrint('⚠️ [AUTH] Error during Google signOut: $e');
+}
+
+try {
+  await fb.FirebaseAuth.instance.signOut();
+} catch (e) {
+  debugPrint('⚠️ [AUTH] Error during FirebaseAuth signOut: $e');
+}
 
 state = false;
 }

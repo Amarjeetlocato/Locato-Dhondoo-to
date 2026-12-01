@@ -7,9 +7,11 @@ import 'package:locato/core/router/route_helpers.dart';
 import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
 import 'package:locato/features/shop/domain/models/shop_preview_model.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
+import 'package:locato/features/shop/data/repositories/shop_repository_impl.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/cart/presentation/controllers/cart_provider.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
+import 'package:locato/features/shop/presentation/widgets/hover_video_preview.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/features/social/domain/entities/report.dart';
 import 'package:locato/features/social/presentation/widgets/report_bottom_sheet.dart';
@@ -42,6 +44,7 @@ abstract class BaseDiscoveryCard extends ConsumerWidget {
     VoidCallback? onEdit,
     VoidCallback? onDelete,
     VoidCallback? onToggleVisibility,
+    VoidCallback? onUpdateStock,
     Widget? cartQuantityWidget,
   }) {
     final theme = Theme.of(context);
@@ -82,6 +85,7 @@ abstract class BaseDiscoveryCard extends ConsumerWidget {
                     onEdit: onEdit,
                     onDelete: onDelete,
                     onToggleVisibility: onToggleVisibility,
+                    onUpdateStock: onUpdateStock,
                     onAddToCart: onAddToCart,
                     onShare: () => ModularLogic.share(
                       context: context,
@@ -209,16 +213,45 @@ class DiscoveryShopCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     
-    final id = (shop['shopId'] ?? shop['id'] ?? shop['email'] ?? '').toString();
-    final shopkeeperId = shop['userId']?.toString() ?? id;
+    final id = (shop['shopId'] ?? shop['id'] ?? shop['businessId'] ?? shop['email'] ?? '').toString();
+    final shopkeeperId = (shop['userId'] ?? id).toString();
     
-    // Resolve images via userId profile if possible
+    // Resolve images via userId profile if possible or cached shop details
     final resolvedAsync = shopkeeperId.startsWith('USER_') 
         ? ref.watch(resolvedShopProfileProvider(shopkeeperId))
         : const AsyncValue.data({'logoUrl': null, 'bannerUrl': null});
 
-    final bannerUrl = resolvedAsync.value?['bannerUrl'] ?? shop['bannerUrl']?.toString();
-    final logoUrl = resolvedAsync.value?['logoUrl'] ?? shop['logoUrl'] ?? shop['imageUrl'];
+    final cachedShop = ShopRepositoryImpl.getCachedShop(id) ?? ShopRepositoryImpl.getCachedShop(shopkeeperId);
+
+    final rawBanner = (resolvedAsync.value?['bannerUrl'] != null && resolvedAsync.value!['bannerUrl']!.isNotEmpty)
+        ? resolvedAsync.value!['bannerUrl']
+        : (cachedShop?['bannerUrl'] != null && cachedShop!['bannerUrl'].toString().isNotEmpty)
+            ? cachedShop['bannerUrl'].toString()
+            : (shop['bannerUrl'] != null && shop['bannerUrl'].toString().isNotEmpty)
+                ? shop['bannerUrl'].toString()
+                : (shop['banner'] != null && shop['banner'].toString().isNotEmpty)
+                    ? shop['banner'].toString()
+                    : shop['customerBanner']?.toString();
+
+    final cleanedBanner = CommonNetworkImage.cleanUrl(rawBanner);
+    final bannerUrl = (cleanedBanner != null && cleanedBanner.isNotEmpty && !cleanedBanner.contains('null'))
+        ? cleanedBanner
+        : 'assets/images/default_banner.png';
+
+    final rawLogo = (resolvedAsync.value?['logoUrl'] != null && resolvedAsync.value!['logoUrl']!.isNotEmpty)
+        ? resolvedAsync.value!['logoUrl']
+        : (cachedShop?['logoUrl'] != null && cachedShop!['logoUrl'].toString().isNotEmpty)
+            ? cachedShop['logoUrl'].toString()
+            : (shop['logoUrl'] != null && shop['logoUrl'].toString().isNotEmpty)
+                ? shop['logoUrl'].toString()
+                : (shop['imageUrl'] != null && shop['imageUrl'].toString().isNotEmpty)
+                    ? shop['imageUrl'].toString()
+                    : shop['image']?.toString();
+
+    final cleanedLogo = CommonNetworkImage.cleanUrl(rawLogo);
+    final logoUrl = (cleanedLogo != null && cleanedLogo.isNotEmpty && !cleanedLogo.contains('null'))
+        ? cleanedLogo
+        : 'assets/images/default_logo.png';
 
     final lat = shop['latitude'] ?? shop['lat'] ?? shop['location']?['latitude'];
     final lon = shop['longitude'] ?? shop['lng'] ?? shop['lon'] ?? shop['location']?['longitude'];
@@ -336,7 +369,7 @@ class DiscoveryShopCard extends ConsumerWidget {
 class DiscoveryProductCard extends BaseDiscoveryCard {
   final dynamic product;
   final bool isOwner;
-  final VoidCallback? onEdit, onDelete, onToggleVisibility;
+  final VoidCallback? onEdit, onDelete, onToggleVisibility, onUpdateStock;
   
   const DiscoveryProductCard({
     super.key, 
@@ -345,14 +378,37 @@ class DiscoveryProductCard extends BaseDiscoveryCard {
     this.onEdit,
     this.onDelete,
     this.onToggleVisibility,
+    this.onUpdateStock,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final images = (product['productImages'] as List?)?.map((e) => e.toString()).toList() ?? 
-                   (product['media'] as List?)?.map((e) => e.toString()).toList() ?? 
-                   [product['imageUrl']?.toString() ?? ''];
-    final imageUrl = images.firstOrNull;
+    final rawList = (product['productImages'] is List && (product['productImages'] as List).isNotEmpty)
+        ? (product['productImages'] as List)
+        : ((product['images'] is List && (product['images'] as List).isNotEmpty)
+            ? (product['images'] as List)
+            : ((product['media'] is List && (product['media'] as List).isNotEmpty)
+                ? (product['media'] as List)
+                : null));
+
+    final List<String> images = [];
+    if (rawList != null) {
+      for (final item in rawList) {
+        final cleaned = CommonNetworkImage.cleanUrl(item);
+        if (cleaned != null && cleaned.isNotEmpty) {
+          images.add(cleaned);
+        }
+      }
+    }
+    if (images.isEmpty) {
+      final singleImg = CommonNetworkImage.cleanUrl(
+        product['imageUrl'] ?? product['image'] ?? product['firstImage'] ?? product['thumbnailUrl']
+      );
+      if (singleImg != null && singleImg.isNotEmpty) {
+        images.add(singleImg);
+      }
+    }
+    final imageUrl = images.firstOrNull ?? CommonNetworkImage.cleanUrl(product['imageUrl'] ?? product['firstImage']);
     final shopId = (product['businessId'] ??
             product['shopId'] ??
             product['shop']?['businessId'] ??
@@ -460,6 +516,7 @@ class DiscoveryProductCard extends BaseDiscoveryCard {
       onEdit: onEdit,
       onDelete: onDelete,
       onToggleVisibility: onToggleVisibility,
+      onUpdateStock: onUpdateStock,
       cartQuantityWidget: cartPill,
       onAddToCart: () => ModularLogic.addToCart(
         context: context,
@@ -504,10 +561,66 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
     this.onToggleVisibility,
   });
 
+  static bool _isVideoMediaUrl(String url) {
+    final lower = url.toLowerCase().split('?').first;
+    return lower.endsWith('.mp4') ||
+        lower.endsWith('.mov') ||
+        lower.endsWith('.avi') ||
+        lower.endsWith('.wmv') ||
+        lower.endsWith('.flv') ||
+        lower.endsWith('.mkv') ||
+        lower.endsWith('.webm');
+  }
+
+  static String? _extractThumbnailUrl(dynamic item) {
+    if (item == null) return null;
+    final candidates = [
+      if (item is Map) ...[
+        item['reelThumbnail'],
+        item['thumbnailUrl'],
+        item['thumbnail'],
+        item['imageUrl'],
+        item['image'],
+        item['coverUrl'],
+        item['posterUrl'],
+        item['firstImage'],
+        if (item['images'] is List && (item['images'] as List).isNotEmpty) (item['images'] as List).first,
+        if (item['productImages'] is List && (item['productImages'] as List).isNotEmpty) (item['productImages'] as List).first,
+        if (item['media'] is List && (item['media'] as List).isNotEmpty) (item['media'] as List).first,
+      ]
+    ];
+    for (final c in candidates) {
+      final cleaned = CommonNetworkImage.cleanUrl(c);
+      if (cleaned != null && !_isVideoMediaUrl(cleaned)) {
+        return cleaned;
+      }
+    }
+    return null;
+  }
+
+  static String? _extractVideoUrl(dynamic item) {
+    if (item == null) return null;
+    final candidates = [
+      if (item is Map) ...[
+        item['reelVideo'],
+        item['promoVideoUrl'],
+        item['videoUrl'],
+        item['video'],
+        if (item['serviceVideos'] is List && (item['serviceVideos'] as List).isNotEmpty) (item['serviceVideos'] as List).first,
+        if (item['videos'] is List && (item['videos'] as List).isNotEmpty) (item['videos'] as List).first,
+      ]
+    ];
+    for (final c in candidates) {
+      final cleaned = CommonNetworkImage.cleanUrl(c);
+      if (cleaned != null) return cleaned;
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final videoUrl = service['promoVideoUrl']?.toString() ?? service['videoUrl']?.toString();
-    final imageUrl = service['imageUrl']?.toString() ?? service['thumbnailUrl']?.toString();
+    final videoUrl = _extractVideoUrl(service);
+    final imageUrl = _extractThumbnailUrl(service);
     final shopId = (service['businessId'] ??
             service['shopId'] ??
             service['shop']?['businessId'] ??
@@ -600,19 +713,11 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
     return buildCardFrame(
       context: context,
       ref: ref,
-      mediaWidget: Stack(
-        fit: StackFit.expand,
-        children: [
-          CommonNetworkImage(imageUrl: imageUrl, fit: BoxFit.cover, placeholderAsset: 'assets/images/service.png'),
-          if (videoUrl != null && videoUrl.isNotEmpty)
-            Center(
-              child: Container(
-                padding: const EdgeInsets.all(6),
-                decoration: const BoxDecoration(color: Colors.black45, shape: BoxShape.circle),
-                child: const Icon(Icons.play_arrow, color: Colors.white, size: 20),
-              ),
-            ),
-        ],
+      mediaWidget: HoverVideoPreview(
+        thumbnailUrl: imageUrl,
+        videoUrl: videoUrl,
+        placeholderAsset: 'assets/images/service.png',
+        showPlayIcon: videoUrl != null && videoUrl.isNotEmpty,
       ),
       price: context.l10n.priceDisplay(service['price']?.toString() ?? '0'),
       badge: 'service',
@@ -675,8 +780,8 @@ class DiscoveryReelCard extends BaseDiscoveryCard {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final videoUrl = reel['reelVideo']?.toString() ?? reel['videoUrl']?.toString();
-    final imageUrl = reel['thumbnailUrl']?.toString() ?? reel['imageUrl']?.toString();
+    final videoUrl = DiscoveryServiceCard._extractVideoUrl(reel);
+    final imageUrl = DiscoveryServiceCard._extractThumbnailUrl(reel);
     final shopId = (reel['businessId'] ??
             reel['shopId'] ??
             reel['shop']?['businessId'] ??
@@ -693,22 +798,19 @@ class DiscoveryReelCard extends BaseDiscoveryCard {
     return buildCardFrame(
       context: context,
       ref: ref,
-      mediaWidget: Stack(
-        fit: StackFit.expand,
-        children: [
-          CommonNetworkImage(imageUrl: imageUrl, fit: BoxFit.cover, placeholderAsset: 'assets/images/reel.png'),
-          Center(
-            child: Container(
-              padding: const EdgeInsets.all(6),
-              decoration: const BoxDecoration(color: Colors.black45, shape: BoxShape.circle),
-              child: const Icon(Icons.play_arrow, color: Colors.white, size: 20),
-            ),
-          ),
-        ],
+      mediaWidget: HoverVideoPreview(
+        thumbnailUrl: imageUrl,
+        videoUrl: videoUrl,
+        placeholderAsset: 'assets/images/reel.png',
+        showPlayIcon: true,
       ),
       price: null,
       badge: 'reel',
-      title: reel['caption']?.toString() ?? reel['description']?.toString(),
+      title: reel['reelTitle']?.toString() ??
+          reel['title']?.toString() ??
+          reel['caption']?.toString() ??
+          reel['reelDescription']?.toString() ??
+          reel['description']?.toString(),
       shopId: shopId,
       distance: distance,
       latitude: (lat is num) ? lat.toDouble() : double.tryParse(lat?.toString() ?? ''),
@@ -890,7 +992,7 @@ class DiscoverySidebarCard extends StatelessWidget {
 class DiscoveryActionMenu extends ConsumerWidget {
   final Color? color;
   final double size;
-  final VoidCallback? onAddToCart, onDirections, onShare, onChat, onReport, onEdit, onDelete, onToggleVisibility;
+  final VoidCallback? onAddToCart, onDirections, onShare, onChat, onReport, onEdit, onDelete, onToggleVisibility, onUpdateStock;
   final bool isOwner;
   final String? visibility;
   final String? shopId;
@@ -911,6 +1013,7 @@ class DiscoveryActionMenu extends ConsumerWidget {
     this.onEdit,
     this.onDelete,
     this.onToggleVisibility,
+    this.onUpdateStock,
     this.isOwner = false,
     this.visibility,
     this.shopId,
@@ -941,7 +1044,13 @@ class DiscoveryActionMenu extends ConsumerWidget {
     
     final List<String> options = [];
     if (isOwner) {
-      options.addAll(['EDIT', visibility == 'PRIVATE' ? 'MAKE_PUBLIC' : 'MAKE_PRIVATE', 'DELETE']);
+      options.addAll([
+        'EDIT',
+        if (onUpdateStock != null) 'UPDATE_STOCK',
+        if (onToggleVisibility != null)
+          visibility == 'PRIVATE' ? 'MAKE_PUBLIC' : 'MAKE_PRIVATE',
+        'DELETE',
+      ]);
     } else {
       options.addAll(['DIRECTION', 'SHOPS', 'SHARE', 'CHAT', 'RATINGS', 'REPORT']);
     }
@@ -961,6 +1070,9 @@ class DiscoveryActionMenu extends ConsumerWidget {
         switch (value.toUpperCase()) {
           case 'EDIT':
             onEdit?.call();
+            break;
+          case 'UPDATE_STOCK':
+            onUpdateStock?.call();
             break;
           case 'DELETE':
             onDelete?.call();
@@ -1055,6 +1167,7 @@ class DiscoveryActionMenu extends ConsumerWidget {
     final l10n = context.l10n;
     switch (value.toUpperCase()) {
       case 'EDIT': return l10n.update;
+      case 'UPDATE_STOCK': return l10n.stockStatus;
       case 'DELETE': return l10n.delete;
       case 'MAKE_PRIVATE': return l10n.private;
       case 'MAKE_PUBLIC': return l10n.public;
@@ -1073,6 +1186,8 @@ class DiscoveryActionMenu extends ConsumerWidget {
     switch (c.toUpperCase()) {
       case 'EDIT':
         return Icons.edit_outlined;
+      case 'UPDATE_STOCK':
+        return Icons.inventory_2_outlined;
       case 'DELETE':
         return Icons.delete_outline;
       case 'MAKE_PRIVATE':

@@ -24,6 +24,7 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
   String? _error;
   bool _isScreenVisible = true;
   bool _isAppActive = true;
+  bool _userPausedManually = false;
 
   bool _controllerInitialized = false;
 
@@ -57,7 +58,7 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
   void _initializeController() {
     final l10n = AppLocalizations.of(context)!;
     if (widget.reel.videoUrl == null || widget.reel.videoUrl!.isEmpty) {
-      setState(() => _error = l10n.somethingWentWrong); // Or add a specific key
+      setState(() => _error = l10n.somethingWentWrong);
       return;
     }
 
@@ -83,17 +84,28 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
 
   void _handlePlayback() {
     if (!_initialized) return;
-    
-    if (widget.isVisible && _isScreenVisible && _isAppActive) {
-      _controller.play();
+
+    // Play ONLY if the tab is active, screen is visible, app is active, AND user didn't manually pause
+    if (widget.isVisible && _isScreenVisible && _isAppActive && !_userPausedManually) {
+      if (!_controller.value.isPlaying) {
+        _controller.play();
+      }
     } else {
-      _controller.pause();
+      if (_controller.value.isPlaying) {
+        _controller.pause();
+      }
     }
   }
 
   @override
   void didUpdateWidget(VideoFeedWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
+
+    // Reset manual pause state if the visible reel changes
+    if (oldWidget.reel.id != widget.reel.id) {
+      _userPausedManually = false;
+    }
+
     _handlePlayback();
   }
 
@@ -102,6 +114,20 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
     WidgetsBinding.instance.removeObserver(this);
     _controller.dispose();
     super.dispose();
+  }
+
+  void _togglePlayPause() {
+    if (!_initialized) return;
+
+    setState(() {
+      if (_controller.value.isPlaying) {
+        _userPausedManually = true;
+        _controller.pause();
+      } else {
+        _userPausedManually = false;
+        _controller.play();
+      }
+    });
   }
 
   @override
@@ -121,12 +147,8 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
       child: Container(
         color: Colors.black,
         child: GestureDetector(
-          onTap: () {
-            if (_initialized) {
-              _controller.value.isPlaying ? _controller.pause() : _controller.play();
-              setState(() {});
-            }
-          },
+          behavior: HitTestBehavior.opaque,
+          onTap: _togglePlayPause,
           child: Stack(
             alignment: Alignment.center,
             children: [
@@ -170,8 +192,25 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
                 )
               else if (!_initialized)
                 const Center(child: CircularProgressIndicator(color: Colors.white)),
+
+              // Pause / Play Indicator Overlay on Tap
               if (_initialized && !_controller.value.isPlaying && _error == null)
-                const Icon(Icons.play_arrow, size: 80, color: Colors.white54),
+                AnimatedOpacity(
+                  duration: const Duration(milliseconds: 200),
+                  opacity: 1.0,
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.5),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.play_arrow_rounded,
+                      size: 64,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
             ],
           ),
         ),

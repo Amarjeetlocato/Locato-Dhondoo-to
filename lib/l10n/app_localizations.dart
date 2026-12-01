@@ -3695,6 +3695,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pay Shop via QR / UPI App ⚡'**
   String get payShopViaQrUpi;
+
+  /// No description provided for @urdu.
+  ///
+  /// In en, this message translates to:
+  /// **'Urdu'**
+  String get urdu;
+
+  /// No description provided for @autoDetectLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-Detect Language from Location 🌐'**
+  String get autoDetectLanguage;
+
+  /// No description provided for @autoDetectLanguageSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Detect regional language automatically using your GPS location'**
+  String get autoDetectLanguageSub;
+
+  /// No description provided for @manageBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Business'**
+  String get manageBusiness;
+
+  /// No description provided for @createBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Business'**
+  String get createBusiness;
+
+  /// No description provided for @authRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication Required'**
+  String get authRequired;
+
+  /// No description provided for @loginToViewOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Please log in to view your orders and track purchase history.'**
+  String get loginToViewOrders;
+
+  /// No description provided for @loginToViewCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Please log in to view your shopping cart, add items, and place orders.'**
+  String get loginToViewCart;
+
+  /// No description provided for @loginRegisterBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'LOG IN / REGISTER'**
+  String get loginRegisterBtn;
+
+  /// No description provided for @termsOfService.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get termsOfService;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @readPrivacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Read Privacy Policy'**
+  String get readPrivacyPolicy;
+
+  /// No description provided for @viewTermsOfService.
+  ///
+  /// In en, this message translates to:
+  /// **'View Terms of Service'**
+  String get viewTermsOfService;
+
+  /// No description provided for @acknowledgeAndClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Acknowledge & Close'**
+  String get acknowledgeAndClose;
+
+  /// No description provided for @iAgreeToThe.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the '**
+  String get iAgreeToThe;
+
+  /// No description provided for @andWord.
+  ///
+  /// In en, this message translates to:
+  /// **' and '**
+  String get andWord;
+
+  /// No description provided for @acceptTermsPrivacyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please accept the Terms of Service and Privacy Policy to continue.'**
+  String get acceptTermsPrivacyError;
+
+  /// No description provided for @governedUnderIndianLaw.
+  ///
+  /// In en, this message translates to:
+  /// **'Governed under the Laws of India'**
+  String get governedUnderIndianLaw;
+
+  /// No description provided for @dpdpaCompliantBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'DPDPA 2023 & IT Rules 2021 Compliant'**
+  String get dpdpaCompliantBadge;
+
+  /// No description provided for @effectiveDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective Date: November 2026'**
+  String get effectiveDateLabel;
+
+  /// No description provided for @lastUpdatedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Updated: November 30, 2026'**
+  String get lastUpdatedLabel;
+
+  /// No description provided for @jurisdictionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Jurisdiction: Republic of India'**
+  String get jurisdictionLabel;
+
+  /// No description provided for @allRightsReservedFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'© 2026 Dhondoo To. All Rights Reserved.'**
+  String get allRightsReservedFooter;
 }
 
 class _AppLocalizationsDelegate

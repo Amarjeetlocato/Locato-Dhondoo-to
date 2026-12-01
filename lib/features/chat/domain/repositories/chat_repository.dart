@@ -1,5 +1,5 @@
-import '../entities/chat_message.dart';
-import '../entities/conversation.dart';
+import 'package:locato/features/chat/domain/entities/chat_message.dart';
+import 'package:locato/features/chat/domain/entities/conversation.dart';
 
 abstract class ChatRepository {
   Future<List<Conversation>> getConversations(String userId, {String? email});

@@ -46,11 +46,16 @@ class AppRoutes {
   static const shop = '/shop';
   static const cart = '/cart';
   static const orders = '/orders';
+  static const createReceipt = 'create-receipt';
   static const notifications = '/notifications';
   static const notificationSettings = '/notification-settings';
   static const activityFeed = '/activity-feed';
   static const languageSelection = '/language-selection';
   static const settings = '/settings';
+
+  // Legal & Compliance
+  static const terms = '/terms';
+  static const privacy = '/privacy';
 
   // Shopping List
   static const shoppingListManual = '/shopping-list/manual';

@@ -21,7 +21,12 @@ class AppNav {
 
   /// 💬 Open chat
   static void toChat(BuildContext context, Map<String, dynamic> data) {
-    context.push('${AppRoutes.chat}/detail', extra: data);
+    final id = (data['conversationId'] ?? data['id'] ?? data['receiverId'] ?? '').toString().trim();
+    if (id.isNotEmpty) {
+      context.push('${AppRoutes.chat}/detail/$id', extra: data);
+    } else {
+      context.go(AppRoutes.chat);
+    }
   }
 
   /// 🏪 Open business with tab

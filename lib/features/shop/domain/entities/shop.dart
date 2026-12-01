@@ -5,15 +5,25 @@ class Shop {
   final String? userId;
   final String? slug;
   final String name;
+  final String businessType; // RESTAURANT, PHARMACY, GROCERY, B2B_SUPPLIER, RETAIL, SERVICE, OTHER
   final String description;
   final String imageUrl;
   final String? bannerUrl;
   final String address;
+  final String? village;
+  final String? block;
+  final String? district;
+  final String? state;
+  final String? country;
+  final String? pincode;
   final String? phone;
   final double rating;
   final bool isOpen;
-  final String status; // OPEN, CLOSED, AUTO
+  final String status; // OPEN, CLOSED, AUTO, ACTIVE
   final String activity; // ACTIVE, PAUSED
+  final bool acceptingOrders;
+  final bool hideProductsWhenClosed;
+  final bool autoMode;
   final String? openingTime;
   final String? closingTime;
   final int followerCount;
@@ -46,15 +56,25 @@ class Shop {
     this.userId,
     this.slug,
     required this.name,
+    this.businessType = 'RETAIL',
     required this.description,
     required this.imageUrl,
     this.bannerUrl,
     required this.rating,
     required this.isOpen,
     required this.address,
+    this.village,
+    this.block,
+    this.district,
+    this.state,
+    this.country,
+    this.pincode,
     this.phone,
     this.status = 'OPEN',
     this.activity = 'ACTIVE',
+    this.acceptingOrders = true,
+    this.hideProductsWhenClosed = false,
+    this.autoMode = false,
     this.openingTime,
     this.closingTime,
     this.followerCount = 0,
@@ -82,6 +102,16 @@ class Shop {
     this.paymentNotes,
     this.socialLinks = const [],
   });
+
+  static double _parseDouble(dynamic v, [double fallback = 0.0]) {
+    if (v is num) return v.toDouble();
+    return double.tryParse(v?.toString() ?? '') ?? fallback;
+  }
+
+  static int _parseInt(dynamic v, [int fallback = 0]) {
+    if (v is num) return v.toInt();
+    return int.tryParse(v?.toString() ?? '') ?? fallback;
+  }
 
   factory Shop.fromJson(Map<String, dynamic> json) {
     final businessId = json['businessId']?.toString() ?? json['shopId']?.toString() ?? json['id']?.toString() ?? '';
@@ -137,23 +167,33 @@ class Shop {
       userId: json['userId']?.toString(),
       slug: json['slug']?.toString(),
       name: businessName,
+      businessType: (json['businessType'] ?? json['type'] ?? 'RETAIL').toString().toUpperCase(),
       description: json['description']?.toString() ?? json['shopDescription']?.toString() ?? '',
       imageUrl: json['imageUrl']?.toString() ?? json['logoUrl']?.toString() ?? '',
       bannerUrl: json['bannerUrl']?.toString(),
       address: json['address']?.toString() ?? '',
-      phone: json['phone']?.toString() ?? json['mobileNumber']?.toString(),
-      rating: (json['rating'] ?? 0.0).toDouble(),
+      village: json['village']?.toString(),
+      block: json['block']?.toString(),
+      district: json['district']?.toString(),
+      state: json['state']?.toString() ?? json['regionState']?.toString(),
+      country: json['country']?.toString(),
+      pincode: json['pincode']?.toString(),
+      phone: json['mobileNumber']?.toString() ?? json['phone']?.toString(),
+      rating: _parseDouble(json['rating']),
       isOpen: json['isOpen'] ?? (status == 'OPEN' || status == 'ACTIVE'),
       status: status,
       activity: json['activity']?.toString() ?? 'ACTIVE',
+      acceptingOrders: json['acceptingOrders'] != false,
+      hideProductsWhenClosed: json['hideProductsWhenClosed'] == true,
+      autoMode: json['autoMode'] == true,
       openingTime: json['openingTime']?.toString(),
       closingTime: json['closingTime']?.toString(),
-      followerCount: (json['followerCount'] ?? 0).toInt(),
-      reviewCount: (json['reviewCount'] ?? json['totalReviews'] ?? 0).toInt(),
-      productCount: (json['productCount'] ?? json['totalProducts'] ?? 0).toInt(),
-      serviceCount: (json['serviceCount'] ?? json['totalServices'] ?? 0).toInt(),
-      reelCount: (json['reelCount'] ?? json['totalReels'] ?? 0).toInt(),
-      distanceKm: (json['distanceKm'] ?? json['distance'] ?? 0.0).toDouble(),
+      followerCount: _parseInt(json['followerCount']),
+      reviewCount: _parseInt(json['reviewCount'] ?? json['totalReviews']),
+      productCount: _parseInt(json['productCount'] ?? json['totalProducts']),
+      serviceCount: _parseInt(json['serviceCount'] ?? json['totalServices']),
+      reelCount: _parseInt(json['reelCount'] ?? json['totalReels']),
+      distanceKm: _parseDouble(json['distanceKm'] ?? json['distance']),
       latitude: (json['latitude'] ?? json['lat'] ?? json['location']?['latitude'] as num?)?.toDouble() ??
           double.tryParse((json['latitude'] ?? json['lat'] ?? json['location']?['latitude'])?.toString() ?? ''),
       longitude: (json['longitude'] ?? json['lng'] ?? json['lon'] ?? json['location']?['longitude'] as num?)?.toDouble() ??
@@ -198,16 +238,28 @@ class Shop {
       'slug': slug,
       'name': name,
       'businessName': name,
+      'shopName': name,
+      'businessType': businessType,
       'description': description,
       'imageUrl': imageUrl,
       'bannerUrl': bannerUrl,
       'address': address,
+      'village': village,
+      'block': block,
+      'district': district,
+      'state': state,
+      'country': country,
+      'pincode': pincode,
       'phone': phone,
+      'mobileNumber': phone,
       'rating': rating,
       'isOpen': isOpen,
       'status': status,
       'businessStatus': status,
       'activity': activity,
+      'acceptingOrders': acceptingOrders,
+      'hideProductsWhenClosed': hideProductsWhenClosed,
+      'autoMode': autoMode,
       'openingTime': openingTime,
       'closingTime': closingTime,
       'followerCount': followerCount,
@@ -241,15 +293,25 @@ class Shop {
     String? userId,
     String? slug,
     String? name,
+    String? businessType,
     String? description,
     String? imageUrl,
     String? bannerUrl,
     String? address,
+    String? village,
+    String? block,
+    String? district,
+    String? state,
+    String? country,
+    String? pincode,
     String? phone,
     double? rating,
     bool? isOpen,
     String? status,
     String? activity,
+    bool? acceptingOrders,
+    bool? hideProductsWhenClosed,
+    bool? autoMode,
     String? openingTime,
     String? closingTime,
     int? followerCount,
@@ -274,15 +336,25 @@ class Shop {
       userId: userId ?? this.userId,
       slug: slug ?? this.slug,
       name: name ?? this.name,
+      businessType: businessType ?? this.businessType,
       description: description ?? this.description,
       imageUrl: imageUrl ?? this.imageUrl,
       bannerUrl: bannerUrl ?? this.bannerUrl,
       address: address ?? this.address,
+      village: village ?? this.village,
+      block: block ?? this.block,
+      district: district ?? this.district,
+      state: state ?? this.state,
+      country: country ?? this.country,
+      pincode: pincode ?? this.pincode,
       phone: phone ?? this.phone,
       rating: rating ?? this.rating,
       isOpen: isOpen ?? this.isOpen,
       status: status ?? this.status,
       activity: activity ?? this.activity,
+      acceptingOrders: acceptingOrders ?? this.acceptingOrders,
+      hideProductsWhenClosed: hideProductsWhenClosed ?? this.hideProductsWhenClosed,
+      autoMode: autoMode ?? this.autoMode,
       openingTime: openingTime ?? this.openingTime,
       closingTime: closingTime ?? this.closingTime,
       followerCount: followerCount ?? this.followerCount,

@@ -2,35 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:locato/features/billing/domain/models/billing_transaction.dart';
 import 'package:locato/features/billing/domain/models/payment_response.dart';
-
-abstract class BillingRepository {
-  Future<BillingTransaction> createTransaction({
-    required String customerId,
-    required String businessId,
-    required String idempotencyKey,
-    String purpose = 'VERIFICATION_FEE',
-    double amount = 149.00,
-    String currency = 'INR',
-  });
-
-  Future<PaymentResponse> createPayment({
-    required String transactionUuid,
-    required String gateway,
-    double amount = 149.00,
-    String currency = 'INR',
-    String? paymentMethod,
-  });
-
-  Future<PaymentResponse> verifyRazorpayPayment({
-    required String paymentId,
-    required String razorpayPaymentId,
-    required String razorpayOrderId,
-    required String razorpaySignature,
-  });
-
-  Future<PaymentResponse> checkPaymentStatus(String paymentId);
-  Future<BillingTransaction> checkTransactionStatus(String transactionId);
-}
+import 'package:locato/features/billing/domain/models/subscription_response.dart';
+import 'package:locato/features/billing/domain/models/billing_plan.dart';
+import 'package:locato/features/billing/domain/repositories/billing_repository.dart';
+export 'package:locato/features/billing/domain/repositories/billing_repository.dart';
 
 class BillingRepositoryImpl implements BillingRepository {
   final Dio _dio;
@@ -166,6 +141,32 @@ class BillingRepositoryImpl implements BillingRepository {
     } on DioException catch (e) {
       debugPrint('❌ [BILLING REPO] checkTransactionStatus Error: ${e.message}');
       rethrow;
+    }
+  }
+
+  @override
+  Future<List<SubscriptionModel>> getSubscriptions(String customerId) async {
+    try {
+      final response = await _dio.get('/api/billing/subscriptions/customer/$customerId');
+      final raw = response.data;
+      final List list = raw is List ? raw : (raw is Map && raw['data'] is List ? raw['data'] : []);
+      return list.map((e) => SubscriptionModel.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+    } on DioException catch (e) {
+      debugPrint('❌ [BILLING REPO] getSubscriptions Error: ${e.message}');
+      return [];
+    }
+  }
+
+  @override
+  Future<List<BillingPlanModel>> getBillingPlans() async {
+    try {
+      final response = await _dio.get('/api/billing/plans');
+      final raw = response.data;
+      final List list = raw is List ? raw : (raw is Map && raw['data'] is List ? raw['data'] : []);
+      return list.map((e) => BillingPlanModel.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+    } on DioException catch (e) {
+      debugPrint('❌ [BILLING REPO] getBillingPlans Error: ${e.message}');
+      return [];
     }
   }
 }

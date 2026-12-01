@@ -30,6 +30,7 @@ abstract class ShopRepository {
   Future<void> patchShop(String shopId, Map<String, dynamic> shopDetails);
   Future<void> updateShopStatus(String shopId, String status);
   Future<void> updateShopDetails(Map<String, dynamic> shopData);
+  Future<void> submitBusinessChangeRequest(String businessId, Map<String, dynamic> changeDetails);
   Future<void> addProduct(Map<String, dynamic> productData);
   Future<void> addService(Map<String, dynamic> serviceData);
   Future<void> addReel(Map<String, dynamic> reelData);
@@ -44,10 +45,11 @@ abstract class ShopRepository {
   Future<FollowShopResponse> unfollowShop(String shopId, String userId);
   Future<FollowShopResponse> getFollowStatus(String shopId, String userId);
 
-  Future<void> submitReview(String shopId, double rating, String comment, {String? userEmail});
+  Future<void> submitReview(String shopId, double rating, String comment, {String? userEmail, String? userId});
   Future<List<dynamic>> getReviews(String shopId);
 
   // Content Management (Edit/Delete)
+  Future<void> deleteShop(String id);
   Future<void> updateProduct(String id, Map<String, dynamic> productData);
   Future<void> deleteProduct(String id);
   Future<void> updateService(String id, Map<String, dynamic> serviceData);

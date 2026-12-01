@@ -4,9 +4,24 @@ import 'package:locato/features/notifications/data/models/notification_model.dar
 import 'package:locato/features/notifications/domain/entities/notification_type.dart';
 
 class NotificationTranslator {
+  static bool _isMeaningfulText(String text) {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return false;
+    final isBareCode =
+        trimmed.toUpperCase() == trimmed && !trimmed.contains(' ');
+    return !isBareCode;
+  }
+
   static String getTitle(BuildContext context, NotificationModel notification) {
+    // Prefer rich role-aware backend title (e.g., Shopkeeper "New Order Received 🔔",
+    // "Order Bill Updated 🧾", "Message from Rahul 💬") when present.
+    if (_isMeaningfulText(notification.title)) {
+      return notification.title;
+    }
+
     final l10n = context.l10n;
-    switch (notification.type) {
+    final effectiveType = notification.subType ?? notification.type;
+    switch (effectiveType) {
       case NotificationType.NEW_PRODUCT:
         return l10n.notificationNewProduct(notification.shopName ?? l10n.shop);
       case NotificationType.NEW_REEL:
@@ -20,19 +35,29 @@ class NotificationTranslator {
       case NotificationType.ORDER_ACCEPTED:
         return l10n.notificationOrderAccepted;
       case NotificationType.ORDER_COMPLETED:
+      case NotificationType.ORDER_DELIVERED:
         return l10n.notificationOrderCompleted;
       case NotificationType.ORDER_CANCELLED:
+      case NotificationType.ORDER_REJECTED:
         return l10n.notificationOrderCancelled;
       case NotificationType.FOLLOW:
         return l10n.notificationFollow(notification.senderName ?? l10n.anonymous);
       default:
-        return notification.title;
+        return notification.title.isNotEmpty
+            ? notification.title
+            : l10n.notifications;
     }
   }
 
-  static String getMessage(BuildContext context, NotificationModel notification) {
+  static String getMessage(
+      BuildContext context, NotificationModel notification) {
+    if (_isMeaningfulText(notification.message)) {
+      return notification.message;
+    }
+
     final l10n = context.l10n;
-    switch (notification.type) {
+    final effectiveType = notification.subType ?? notification.type;
+    switch (effectiveType) {
       case NotificationType.NEW_PRODUCT:
         return l10n.notificationNewProductMessage(
           notification.productName ?? l10n.product,
@@ -41,10 +66,6 @@ class NotificationTranslator {
       case NotificationType.FOLLOW:
         return l10n.notificationFollow(notification.senderName ?? l10n.anonymous);
       default:
-        // Attempt to translate the message if it's a known code
-        if (notification.message.toUpperCase() == notification.message && !notification.message.contains(' ')) {
-           // Might be a code
-        }
         return notification.message;
     }
   }

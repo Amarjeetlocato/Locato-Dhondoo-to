@@ -49,6 +49,8 @@ void openWebRazorpayCheckout({
     // Amount in paise (e.g. 14900 paise for ₹149.00)
     final amountInPaise = (amount * 100).toInt();
 
+    final isMockOrder = orderId.startsWith('order_rzp_mock_');
+
     final options = {
       'key': keyId,
       'amount': amountInPaise,
@@ -56,7 +58,7 @@ void openWebRazorpayCheckout({
       'name': 'Dhondoo To',
       'description': 'Business Verification Fee (₹${amount.toStringAsFixed(0)})',
       'image': 'https://dhondoto.com/icons/Icon-512.png',
-      if (orderId.isNotEmpty) 'order_id': orderId,
+      if (orderId.isNotEmpty && !isMockOrder) 'order_id': orderId,
       'prefill': {
         'name': businessName,
         'email': userEmail,

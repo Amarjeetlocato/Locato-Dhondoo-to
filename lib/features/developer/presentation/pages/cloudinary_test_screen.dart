@@ -86,6 +86,11 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
   }
 
   Future<void> _pickNative(bool isVideo) async {
+    if (!kIsWeb) {
+      await _capture(isVideo ? CameraMode.video : CameraMode.photo);
+      return;
+    }
+
     final XFile? file = isVideo 
         ? await _picker.pickVideo(source: ImageSource.camera, maxDuration: const Duration(minutes: 1))
         : await _picker.pickImage(source: ImageSource.camera, maxWidth: 1280, maxHeight: 1280, imageQuality: 75);
@@ -125,13 +130,6 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
   }
 
   Future<void> _capture(CameraMode mode) async {
-    if (kIsWeb) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.cameraNotSupportedOnWeb))
-      );
-      return;
-    }
-
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => CameraScreen(
@@ -143,7 +141,11 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
             });
             if (result.type == MediaType.video) {
               _videoController?.dispose();
-              _videoController = VideoPlayerController.file(File(result.path));
+              if (kIsWeb) {
+                _videoController = VideoPlayerController.networkUrl(Uri.parse(result.path));
+              } else {
+                _videoController = VideoPlayerController.file(File(result.path));
+              }
               await _videoController!.initialize();
               setState(() {});
             }

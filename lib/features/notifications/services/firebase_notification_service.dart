@@ -6,13 +6,15 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:locato/core/widgets/form_components.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/notifications/data/repository/notification_repository_impl.dart';
 import 'package:locato/features/notifications/presentation/providers/notifications_provider.dart';
+import 'package:locato/features/notifications/presentation/widgets/notification_router.dart';
 import 'package:locato/features/chat/presentation/controllers/chat_presence_controller.dart';
 import 'package:locato/core/router/app_router.dart';
+import 'package:locato/core/router/route_names.dart';
+import 'package:locato/features/orders/presentation/controllers/order_controller.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/firebase_options.dart';
@@ -20,6 +22,8 @@ import 'package:awesome_notifications/awesome_notifications.dart';
 import '../domain/models/notification_action.dart';
 import '../presentation/providers/notification_action_provider.dart';
 import 'awesome_notification_service.dart';
+import 'notification_action_executor_impl.dart';
+import 'notification_action_handler.dart';
 
 /// Top-level background message handler.
 /// This must be public (no underscore) and annotated with @pragma('vm:entry-point').
@@ -27,24 +31,24 @@ import 'awesome_notification_service.dart';
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   debugPrint('────────────────────────────────────────────────────────');
   debugPrint('🚀 [Background] Handler Started');
-  
-  // Initialize Firebase for the background isolate
+
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
+  // Initialize AwesomeNotifications channels in the background isolate
+  await AwesomeNotificationService.ensureInitializedForBackground();
+
   if (message.notification != null) {
-    debugPrint('⚠️ [WARNING] Notification Block Found - System will override rich UI');
+    debugPrint(
+        '⚠️ [WARNING] Notification Block Found - System will also render notification');
   }
 
   debugPrint('[FCM] Raw Data Received: ${message.data}');
-  
-  // In background isolates, we create a temporary service instance to handle the display
-  // We don't need a full Ref here since we are only using showNotification
-  final service = AwesomeNotificationService(null); 
-  
+
+  final service = AwesomeNotificationService(null);
   await FirebaseNotificationService.processMessage(message, service);
-  
+
   debugPrint('✅ [Background] Notification Created / Handler Completed');
   debugPrint('────────────────────────────────────────────────────────');
 }
@@ -58,53 +62,165 @@ class FirebaseNotificationService {
 
   FirebaseNotificationService(this._ref);
 
+  static Map<String, dynamic> _parseMetadata(dynamic raw) {
+    if (raw is Map<String, dynamic>) return raw;
+    if (raw is Map) return Map<String, dynamic>.from(raw);
+    if (raw is String && raw.trim().isNotEmpty) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map<String, dynamic>) return decoded;
+        if (decoded is Map) return Map<String, dynamic>.from(decoded);
+      } catch (_) {}
+    }
+    return const <String, dynamic>{};
+  }
+
+  static String? _firstValidUrl(List<dynamic> candidates) {
+    for (final candidate in candidates) {
+      final valid = AwesomeNotificationService.validHttpUrl(
+        candidate?.toString(),
+      );
+      if (valid != null) return valid;
+    }
+    return null;
+  }
+
+  static String? _firstNonEmpty(List<dynamic> candidates) {
+    for (final candidate in candidates) {
+      if (candidate == null) continue;
+      final str = candidate.toString().trim();
+      if (str.isNotEmpty && str != 'null') return str;
+    }
+    return null;
+  }
+
   /// Logic shared between foreground and background handlers
-  static Future<void> processMessage(RemoteMessage message, AwesomeNotificationService service) async {
+  static Future<void> processMessage(
+      RemoteMessage message, AwesomeNotificationService service) async {
     final data = message.data;
     final type = data['type']?.toString().toUpperCase() ?? 'DEFAULT';
-    
-    debugPrint('[FCM] Processing Type: $type');
+    final targetType = data['targetType']?.toString().toUpperCase() ?? '';
+    final meta = _parseMetadata(data['metadataJson']);
+    final eventType = _firstNonEmpty([
+          data['subType'],
+          meta['eventType'],
+          meta['subType'],
+          targetType,
+        ])?.toUpperCase() ??
+        '';
+
+    debugPrint('[FCM] Processing Type: $type (eventType: $eventType)');
 
     // 1. Determine Channel
-    String channelKey = 'shop_updates';
-    switch (type) {
-      case 'CHAT': channelKey = 'chat_messages'; break;
-      case 'ORDER': channelKey = 'orders'; break;
-      case 'PRODUCT': channelKey = 'product_updates'; break;
-      case 'SERVICE': channelKey = 'service_updates'; break;
-      case 'REEL': channelKey = 'reel_updates'; break;
+    String channelKey = 'general_updates';
+    if (type.startsWith('CHAT')) {
+      channelKey = 'chat_messages';
+    } else if (type.startsWith('ORDER')) {
+      channelKey = 'orders';
+    } else if (type.contains('PRODUCT')) {
+      channelKey = 'product_updates';
+    } else if (type.contains('SERVICE')) {
+      channelKey = 'service_updates';
+    } else if (type.contains('REEL')) {
+      channelKey = 'reel_updates';
+    } else if (type.contains('FOLLOW')) {
+      channelKey = 'follow_updates';
+    } else if (type.startsWith('SHOP') || type == 'BUSINESS_VERIFICATION') {
+      channelKey = 'shop_updates';
     }
 
-    // 2. Determine Layout
-    NotificationLayout layout = NotificationLayout.Default;
-    switch (type) {
-      case 'CHAT': layout = NotificationLayout.Messaging; break;
-      case 'PRODUCT':
-      case 'SERVICE':
-      case 'REEL':
-      case 'SHOP_CREATED':
-        layout = NotificationLayout.BigPicture;
-        break;
-      case 'ORDER':
-        layout = NotificationLayout.Inbox;
-        break;
+    // 2. Extract Rich Images cleanly (treat "" as null!)
+    final largeIcon = _firstValidUrl([
+      data['largeIcon'],
+      data['avatarUrl'],
+      data['senderAvatar'],
+      data['shopLogo'],
+      data['userAvatar'],
+      meta['shopLogo'],
+      meta['businessLogo'],
+      meta['logoUrl'],
+      meta['senderLogo'],
+    ]);
+
+    var bigPicture = _firstValidUrl([
+      data['bigPicture'],
+      data['imageUrl'],
+      data['bannerUrl'],
+      data['productImage'],
+      data['serviceImage'],
+      data['reelThumbnail'],
+      meta['bannerUrl'],
+      meta['businessBanner'],
+      meta['shopBanner'],
+      message.notification?.android?.imageUrl,
+    ]);
+
+    // If order/shop only provided a logo in imageUrl and no distinct banner,
+    // use it as bigPicture ONLY when largeIcon is empty or different, or keep BigPicture rich.
+    if (bigPicture == null && largeIcon != null && (type.contains('PRODUCT') || type.contains('SERVICE') || type.contains('REEL') || type.startsWith('SHOP'))) {
+      bigPicture = largeIcon;
     }
 
-    // 3. Extract Images
-    // largeIcon (Avatar/Logo)
-    String? largeIcon = data['avatarUrl'] ?? data['senderAvatar'] ?? data['shopLogo'] ?? data['userAvatar'];
-    // bigPicture (Banner/Product/Reel)
-    String? bigPicture = data['imageUrl'] ?? data['bannerUrl'] ?? data['productImage'] ?? data['serviceImage'] ?? data['reelThumbnail'];
+    // 3. Determine Rich Notification Layout
+    NotificationLayout layout;
+    if (type.startsWith('CHAT')) {
+      layout = bigPicture != null && bigPicture != largeIcon
+          ? NotificationLayout.BigPicture
+          : NotificationLayout.Messaging;
+    } else if (bigPicture != null) {
+      layout = NotificationLayout.BigPicture;
+    } else if (type.startsWith('ORDER') ||
+        type.startsWith('SHOP') ||
+        type == 'BUSINESS_VERIFICATION' ||
+        type == 'PROMOTION' ||
+        type == 'ADMIN') {
+      layout = NotificationLayout.BigText;
+    } else {
+      layout = NotificationLayout.BigText;
+    }
 
-    // 4. Parse Actions
+    // 4. Build normalized payload with guaranteed deepLink
+    final payload = <String, String?>{};
+    data.forEach((key, value) {
+      payload[key] = value?.toString();
+    });
+    if (eventType.isNotEmpty) {
+      payload['subType'] ??= eventType;
+    }
+    final resolvedDeepLink =
+        NotificationRouter.normalizeDeepLink(data['deepLink']?.toString()) ??
+            NotificationActionHandler.buildFallbackRoute(payload);
+    if (resolvedDeepLink != null && resolvedDeepLink.isNotEmpty) {
+      payload['deepLink'] = resolvedDeepLink;
+    }
+
+    // 5. Parse Actions
     final actions = parseActionsStatic(message);
 
-    // 5. Show Notification
+    // 6. Compute stable ID so updates for same notificationId replace cleanly
+    final notifIdStr = data['notificationId']?.toString();
+    final notificationId = (notifIdStr != null && notifIdStr.isNotEmpty)
+        ? notifIdStr.hashCode & 0x7FFFFFFF
+        : DateTime.now().millisecondsSinceEpoch.remainder(1000000);
+
+    final title = _firstNonEmpty([
+          message.notification?.title,
+          data['title'],
+        ]) ??
+        'Dhondoo To';
+    final body = _firstNonEmpty([
+          message.notification?.body,
+          data['body'],
+          data['message'],
+        ]) ??
+        '';
+
+    // 7. Show Rich Awesome Notification
     await service.showNotification(
-      id: message.hashCode,
-      title: message.notification?.title ?? data['title'] ?? 'New Notification',
-      body: message.notification?.body ?? data['body'] ?? '',
-      payload: data.map((key, value) => MapEntry(key, value.toString())),
+      id: notificationId,
+      title: title,
+      body: body,
+      payload: payload,
       largeIcon: largeIcon,
       bigPicture: bigPicture,
       layout: layout,
@@ -116,9 +232,12 @@ class FirebaseNotificationService {
   static List<NotificationAction> parseActionsStatic(RemoteMessage message) {
     try {
       final actionsJson = message.data['actionsJson'];
-      if (actionsJson == null) return [];
+      if (actionsJson == null || actionsJson.toString().isEmpty) return [];
       final decoded = jsonDecode(actionsJson);
-      return (decoded as List).map((e) => NotificationAction.fromJson(e)).toList();
+      return (decoded as List)
+          .map((e) => NotificationAction.fromJson(
+              Map<String, dynamic>.from(e as Map)))
+          .toList();
     } catch (e) {
       debugPrint('❌ [FCM PARSER] Action parse error: $e');
       return [];
@@ -160,10 +279,12 @@ class FirebaseNotificationService {
       }
 
       _onMessageSubscription?.cancel();
-      _onMessageSubscription = FirebaseMessaging.onMessage.listen(_onForegroundMessage);
-      
+      _onMessageSubscription =
+          FirebaseMessaging.onMessage.listen(_onForegroundMessage);
+
       _onMessageOpenedAppSubscription?.cancel();
-      _onMessageOpenedAppSubscription = FirebaseMessaging.onMessageOpenedApp.listen(_onMessageOpenedApp);
+      _onMessageOpenedAppSubscription =
+          FirebaseMessaging.onMessageOpenedApp.listen(_onMessageOpenedApp);
 
       RemoteMessage? initialMessage = await _fcm.getInitialMessage();
       if (initialMessage != null) {
@@ -206,7 +327,9 @@ class FirebaseNotificationService {
     final user = await _ref.read(authControllerProvider.future);
     if (token != null && user != null && user.userId != null) {
       try {
-        await _ref.read(notificationRepositoryProvider).removeDeviceToken(user.userId!, token);
+        await _ref
+            .read(notificationRepositoryProvider)
+            .removeDeviceToken(user.userId!, token);
       } catch (e) {
         debugPrint('❌ [FCM] Error removing token: $e');
       }
@@ -216,33 +339,43 @@ class FirebaseNotificationService {
   void _onForegroundMessage(RemoteMessage message) {
     debugPrint('🔔 [Foreground] FCM Received');
     debugPrint('[FCM] Raw Data: ${message.data}');
-    
-    if (message.notification != null) {
-      debugPrint('⚠️ [WARNING] Notification Block Found - System might duplicate notification');
-    }
 
     final data = message.data;
-    final type = data['type'];
-    final chatId = data['chatId'] ?? data['conversationId'] ?? data['targetId'];
+    final upperType = data['type']?.toString().toUpperCase() ?? '';
+    final chatId =
+        data['chatId'] ?? data['conversationId'] ?? data['targetId'];
 
-    if (type == 'CHAT' && chatId != null) {
+    if (upperType.startsWith('CHAT') && chatId != null) {
       final presence = _ref.read(chatPresenceProvider.notifier);
-      final bool suppressed = presence.shouldSuppressNotification(chatId.toString());
+      final bool suppressed =
+          presence.shouldSuppressNotification(chatId.toString());
       if (suppressed) {
-        debugPrint('🔇 Suppressing foreground notification for active chat: $chatId');
+        debugPrint(
+            '🔇 Suppressing foreground notification for active chat: $chatId');
         return;
       }
     }
 
     Future.microtask(() {
       _ref.invalidate(unreadCountProvider);
+      _ref.invalidate(notificationListProvider);
+      if (upperType.startsWith('ORDER')) {
+        _ref
+            .read(customerOrdersProvider.notifier)
+            .fetchOrders(isBackground: true);
+        _ref.read(shopOrdersProvider.notifier).fetchOrders(isBackground: true);
+      }
     });
-    
+
     if (!kIsWeb) {
       processMessage(message, _ref.read(awesomeNotificationServiceProvider));
     } else {
-      final title = message.notification?.title ?? data['title'] ?? 'Notification';
-      final body = message.notification?.body ?? data['body'] ?? data['message'] ?? '';
+      final title =
+          message.notification?.title ?? data['title'] ?? 'Notification';
+      final body = message.notification?.body ??
+          data['body'] ??
+          data['message'] ??
+          '';
       final ctx = rootNavigatorKey.currentContext;
       if (ctx != null && body.isNotEmpty) {
         ModularLogic.showCustomSnackBar(
@@ -255,80 +388,108 @@ class FirebaseNotificationService {
     }
   }
 
+  void _markFcmNotificationRead(Map<String, dynamic> data) {
+    final notifId = data['notificationId']?.toString().trim();
+    if (notifId == null || notifId.isEmpty) return;
+    if (!_ref.read(isLoggedInProvider)) return;
+    Future.microtask(() async {
+      try {
+        await _ref.read(notificationRepositoryProvider).markAsRead(notifId);
+      } catch (_) {}
+      _ref.invalidate(unreadCountProvider);
+      _ref.invalidate(notificationListProvider);
+    });
+  }
+
   void _onMessageOpenedApp(RemoteMessage message) {
-    debugPrint('🔔 NOTIFICATION TAPPED: ${message.data}');
+    debugPrint('🔔 NOTIFICATION TAPPED (FCM): ${message.data}');
     final data = message.data;
-    
-    // Check if deepLink is provided
-    String? deepLink = data['deepLink']?.toString();
-    if (deepLink != null && deepLink.isNotEmpty) {
-      if (deepLink.startsWith('http://') || deepLink.startsWith('https://')) {
-        final uri = Uri.tryParse(deepLink);
-        if (uri != null) {
-          deepLink = uri.path + (uri.hasQuery ? '?${uri.query}' : '');
-        }
-      }
-      if (deepLink.isNotEmpty) {
-        rootNavigatorKey.currentContext?.go(deepLink);
-        return;
-      }
+    _markFcmNotificationRead(data);
+
+    final normalizedDeepLink =
+        NotificationRouter.normalizeDeepLink(data['deepLink']?.toString());
+    if (normalizedDeepLink != null && normalizedDeepLink.isNotEmpty) {
+      _ref.read(notificationActionHandlerProvider).executor.executeDeepLink(
+            normalizedDeepLink,
+          );
+      return;
     }
 
-    final type = data['type']?.toString().toUpperCase();
-    final targetId = data['targetId']?.toString();
+    final type = data['type']?.toString().toUpperCase() ?? '';
+    final targetType = data['targetType']?.toString().toUpperCase() ?? '';
+    final targetId = data['targetId']?.toString().trim();
+    final meta = _parseMetadata(data['metadataJson']);
+    final eventType =
+        meta['eventType']?.toString().toUpperCase() ?? targetType;
 
-    if (targetId == null || targetId.isEmpty) {
-      switch (type) {
-        case 'ORDER':
-          rootNavigatorKey.currentContext?.go('/orders');
-          break;
-        case 'CHAT':
-          rootNavigatorKey.currentContext?.go('/chat');
-          break;
-        case 'REEL':
-          rootNavigatorKey.currentContext?.go('/reels');
-          break;
-        case 'SHOP':
-        case 'FOLLOW':
-          rootNavigatorKey.currentContext?.go('/account');
-          break;
-        default:
-          rootNavigatorKey.currentContext?.go('/explore');
-          break;
+    final ctx = rootNavigatorKey.currentContext;
+    bool isOnSplash = true;
+    if (ctx != null && ctx.mounted) {
+      try {
+        final currentLoc =
+            GoRouter.of(ctx).routeInformationProvider.value.uri.path;
+        isOnSplash = currentLoc == AppRoutes.splash;
+      } catch (_) {}
+    }
+
+    if (ctx == null || isOnSplash) {
+      final fallback = NotificationActionHandler.buildFallbackRoute(data);
+      if (fallback != null && fallback.isNotEmpty) {
+        NotificationActionExecutorImpl.setPendingRoute(fallback);
       }
       return;
     }
 
-    switch (type) {
-      case 'PRODUCT':
-        // Navigate to Product Detail
-        _ref.read(shopRepositoryProvider).getProductDetail(targetId).then((product) {
-          rootNavigatorKey.currentContext?.goNamed('product-detail', extra: product);
+    if (type == 'BUSINESS_VERIFICATION' ||
+        targetType == 'BUSINESS_VERIFICATION' ||
+        eventType == 'BUSINESS_VERIFICATION') {
+      final query = (targetId != null && targetId.isNotEmpty)
+          ? '?businessId=$targetId'
+          : '';
+      _ref.read(notificationActionHandlerProvider).executor.executeDeepLink(
+            '/account/verification-dashboard$query',
+          );
+      return;
+    }
+
+    if (targetId != null && targetId.isNotEmpty) {
+      if (type.contains('PRODUCT')) {
+        _ref
+            .read(shopRepositoryProvider)
+            .getProductDetail(targetId)
+            .then((product) {
+          rootNavigatorKey.currentContext
+              ?.goNamed('product-detail', extra: product);
         }).catchError((_) {
-          rootNavigatorKey.currentContext?.go('/product/$targetId');
+          _ref
+              .read(notificationActionHandlerProvider)
+              .executor
+              .executeDeepLink('/product/$targetId');
         });
-        break;
-      case 'SERVICE':
-        // Navigate to Service Detail
-        _ref.read(shopRepositoryProvider).getServiceDetail(targetId).then((service) {
-          rootNavigatorKey.currentContext?.goNamed('product-detail', extra: service);
+        return;
+      } else if (type.contains('SERVICE')) {
+        _ref
+            .read(shopRepositoryProvider)
+            .getServiceDetail(targetId)
+            .then((service) {
+          rootNavigatorKey.currentContext
+              ?.goNamed('product-detail', extra: service);
         }).catchError((_) {
-          rootNavigatorKey.currentContext?.go('/service/$targetId');
+          _ref
+              .read(notificationActionHandlerProvider)
+              .executor
+              .executeDeepLink('/service/$targetId');
         });
-        break;
-      case 'REEL':
-        rootNavigatorKey.currentContext?.go('/reels?reelId=$targetId');
-        break;
-      case 'CHAT':
-        rootNavigatorKey.currentContext?.go('/chat/detail/$targetId');
-        break;
-      case 'SHOP':
-      case 'FOLLOW':
-        rootNavigatorKey.currentContext?.go('/shop/$targetId');
-        break;
-      case 'ORDER':
-        rootNavigatorKey.currentContext?.go('/orders/$targetId');
-        break;
+        return;
+      }
+    }
+
+    final fallback = NotificationActionHandler.buildFallbackRoute(data);
+    if (fallback != null && fallback.isNotEmpty) {
+      _ref
+          .read(notificationActionHandlerProvider)
+          .executor
+          .executeDeepLink(fallback);
     }
   }
 

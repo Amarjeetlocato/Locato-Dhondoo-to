@@ -11,19 +11,21 @@ class ReelsController extends AsyncNotifier<List<Reel>> {
   @override
   FutureOr<List<Reel>> build() async {
     final location = ref.watch(locationServiceProvider);
+    final radius = ref.watch(nearbyRadiusProvider);
     final search = ref.watch(shopSearchQueryProvider);
     final user = ref.watch(authControllerProvider).value;
     final repository = ref.read(shopRepositoryProvider);
-    
+
     final List<dynamic> reelsData = await location.when(
       data: (pos) => repository.getReels(
         lat: pos?.latitude,
         lon: pos?.longitude,
+        radiusKm: radius,
         query: search,
         userId: user?.userId,
       ),
-      loading: () => repository.getReels(query: search, userId: user?.userId),
-      error: (err, stack) => repository.getReels(query: search, userId: user?.userId),
+      loading: () => repository.getReels(query: search, userId: user?.userId, radiusKm: radius),
+      error: (err, stack) => repository.getReels(query: search, userId: user?.userId, radiusKm: radius),
     );
 
     return reelsData.map((json) {

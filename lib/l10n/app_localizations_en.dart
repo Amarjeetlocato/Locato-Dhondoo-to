@@ -1889,4 +1889,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payShopViaQrUpi => 'Pay Shop via QR / UPI App ⚡';
+
+  @override
+  String get urdu => 'Urdu';
+
+  @override
+  String get autoDetectLanguage => 'Auto-Detect Language from Location 🌐';
+
+  @override
+  String get autoDetectLanguageSub =>
+      'Detect regional language automatically using your GPS location';
+
+  @override
+  String get manageBusiness => 'Manage Business';
+
+  @override
+  String get createBusiness => 'Create Business';
+
+  @override
+  String get authRequired => 'Authentication Required';
+
+  @override
+  String get loginToViewOrders =>
+      'Please log in to view your orders and track purchase history.';
+
+  @override
+  String get loginToViewCart =>
+      'Please log in to view your shopping cart, add items, and place orders.';
+
+  @override
+  String get loginRegisterBtn => 'LOG IN / REGISTER';
+
+  @override
+  String get termsOfService => 'Terms of Service';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get readPrivacyPolicy => 'Read Privacy Policy';
+
+  @override
+  String get viewTermsOfService => 'View Terms of Service';
+
+  @override
+  String get acknowledgeAndClose => 'Acknowledge & Close';
+
+  @override
+  String get iAgreeToThe => 'I agree to the ';
+
+  @override
+  String get andWord => ' and ';
+
+  @override
+  String get acceptTermsPrivacyError =>
+      'Please accept the Terms of Service and Privacy Policy to continue.';
+
+  @override
+  String get governedUnderIndianLaw => 'Governed under the Laws of India';
+
+  @override
+  String get dpdpaCompliantBadge => 'DPDPA 2023 & IT Rules 2021 Compliant';
+
+  @override
+  String get effectiveDateLabel => 'Effective Date: November 2026';
+
+  @override
+  String get lastUpdatedLabel => 'Last Updated: November 30, 2026';
+
+  @override
+  String get jurisdictionLabel => 'Jurisdiction: Republic of India';
+
+  @override
+  String get allRightsReservedFooter =>
+      '© 2026 Dhondoo To. All Rights Reserved.';
 }

@@ -153,14 +153,65 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           echo "Checking/creating Cloudflare Pages project '${{ env.PROJECT_NAME }}'..."
-          npx wrangler pages project create "${{ env.PROJECT_NAME }}" --production-branch="${{ github.ref_name }}" >/dev/null 2>&1 || true
+          npx wrangler pages project create "${{ env.PROJECT_NAME }}" --production-branch="main" >/dev/null 2>&1 || true
 
       - name: 🚀 Deploy to Cloudflare Pages
+        id: deploy
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy build/web --project-name=${{ env.PROJECT_NAME }} --branch=${{ github.ref_name }} --commit-dirty=true
+
+      - name: 📢 Publish Deployment Preview & Summary
+        if: always() && steps.deploy.outcome == 'success'
+        shell: bash
+        run: |
+          TARGET_ENV="${{ env.TARGET_ENV }}"
+          PROJECT_NAME="${{ env.PROJECT_NAME }}"
+          BRANCH="${{ github.ref_name }}"
+          
+          if [ "$BRANCH" = "development" ]; then
+            BRANCH_URL="https://development.${PROJECT_NAME}.pages.dev"
+            ENV_BADGE="🟡 DEVELOPMENT (PREVIEW)"
+            API_CONNECTED="https://dev-api.dhondooto.com"
+          else
+            BRANCH_URL="https://${PROJECT_NAME}.pages.dev"
+            ENV_BADGE="🟢 PRODUCTION"
+            API_CONNECTED="https://api.dhondooto.com"
+          fi
+
+          DEPLOYMENT_URL="${{ steps.deploy.outputs.deployment-url }}"
+          if [ -z "$DEPLOYMENT_URL" ]; then
+            DEPLOYMENT_URL="$BRANCH_URL"
+          fi
+
+          echo "========================================================="
+          echo "🎉 DEPLOYMENT SUCCESSFUL!"
+          echo "Environment:      $TARGET_ENV ($ENV_BADGE)"
+          echo "Branch:           $BRANCH"
+          echo "Branch Alias URL: $BRANCH_URL"
+          echo "Direct Preview:   $DEPLOYMENT_URL"
+          echo "Connected API:    $API_CONNECTED"
+          echo "========================================================="
+
+          cat << EOF >> $GITHUB_STEP_SUMMARY
+          # 🚀 Cloudflare Pages Deployment Report
+
+          | Property | Details |
+          |---|---|
+          | **Status** | ✅ **Successfully Deployed** |
+          | **Environment** | **$ENV_BADGE** |
+          | **Branch** | \`$BRANCH\` |
+          | **Primary Preview / Live URL** | [🔗 **$BRANCH_URL**]($BRANCH_URL) |
+          | **Direct Deployment URL** | [🌐 **$DEPLOYMENT_URL**]($DEPLOYMENT_URL) |
+          | **Connected Backend API** | \`$API_CONNECTED\` |
+          | **Build Run** | [#${{ github.run_number }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) |
+          | **Git Commit** | \`${{ github.sha }}\` |
+
+          > [!TIP]
+          > $([ "$BRANCH" = "development" ] && echo "This is an isolated **Development Preview**. You can safely test features, developer options, and dev-api calls here without affecting Production!" || echo "This is the **Live Production** deployment. Developer tools and commit hashes are hidden.")
+          EOF
 
       - name: 🧹 Purge & Delete Old Cloudflare Deployments
         env:
@@ -169,11 +220,11 @@ jobs:
         run: |
           echo "Scanning Cloudflare Pages deployments for project '${{ env.PROJECT_NAME }}'..."
           
-          # Extract deployment IDs (Line 1 is the ACTIVE production deployment)
+          # Extract deployment IDs
           DEPLOYMENT_IDS=$(npx wrangler pages deployment list --project-name="${{ env.PROJECT_NAME }}" | grep -oE '[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}' || true)
           
-          # Line 1 is Active deployment. Lines 2+ are OLD deployments to delete.
-          OLD_DEPLOYMENTS=$(echo "$DEPLOYMENT_IDS" | sed 1d | grep -v '^$' || true)
+          # Keep the latest 3 deployments (protecting both latest production 'main' and latest preview 'development')
+          OLD_DEPLOYMENTS=$(echo "$DEPLOYMENT_IDS" | sed '1,3d' | grep -v '^$' || true)
           
           if [ -n "$OLD_DEPLOYMENTS" ]; then
             echo "Deleting old inactive deployments to keep storage clean:"
@@ -181,7 +232,7 @@ jobs:
               echo "Deleting old deployment: $DEP_ID..."
               npx wrangler pages deployment delete "$DEP_ID" --project-name="${{ env.PROJECT_NAME }}" --force >/dev/null 2>&1 || true
             done
-            echo "✅ Old deployment cleanup completed successfully! Active production deployment preserved."
+            echo "✅ Old deployment cleanup completed successfully! Active production and preview deployments preserved."
           else
             echo "✅ No old deployments found. Storage is clean."
           fi

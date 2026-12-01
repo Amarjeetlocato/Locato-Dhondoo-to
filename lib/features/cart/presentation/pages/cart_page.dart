@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/features/cart/presentation/controllers/cart_provider.dart';
 import 'package:locato/features/cart/domain/entities/cart_item.dart';
@@ -10,7 +9,9 @@ import 'package:locato/features/auth/presentation/controllers/auth_controller.da
 import 'package:locato/core/error/error_translator.dart';
 import 'package:locato/core/api/api_client.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:locato/core/services/geocoding_service.dart';
 import 'package:locato/core/services/location_service.dart';
+import 'package:locato/core/widgets/exact_location_picker_sheet.dart';
 import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -29,37 +30,69 @@ class _CartPageState extends ConsumerState<CartPage> {
   double? _selectedLng;
   bool _isGettingLocation = false;
   String _fulfillmentType = 'HOME_DELIVERY'; // 'HOME_DELIVERY' or 'SELF_PICKUP'
-  double _deliveryFee = 45.0;
 
   Future<void> _useCurrentLocation() async {
     setState(() => _isGettingLocation = true);
     try {
       final pos = await ref.read(locationServiceProvider.notifier).getCurrentLocation(
         fallbackToDefault: false,
-        accuracy: LocationAccuracy.high,
+        forceGps: true,
+        accuracy: LocationAccuracy.bestForNavigation,
+        targetAccuracyMeters: 20.0,
       );
-      if (pos != null) {
+      if (pos != null &&
+          LocationService.isValidCoordinate(pos.latitude, pos.longitude) &&
+          !LocationService.isDefaultLocation(pos.latitude, pos.longitude)) {
+        _selectedLat = pos.latitude;
+        _selectedLng = pos.longitude;
+        final addr = await ref.read(geocodingServiceProvider).reverseGeocode(pos.latitude, pos.longitude);
+        if (!mounted) return;
         setState(() {
-          _selectedLat = pos.latitude;
-          _selectedLng = pos.longitude;
           if (_addressController.text.trim().isEmpty || _addressController.text.startsWith('GPS:')) {
-            _addressController.text = 'GPS: ${pos.latitude.toStringAsFixed(6)}, ${pos.longitude.toStringAsFixed(6)}';
+            _addressController.text = (addr?.formattedAddress.isNotEmpty == true)
+                ? addr!.formattedAddress
+                : 'GPS: ${pos.latitude.toStringAsFixed(6)}, ${pos.longitude.toStringAsFixed(6)}';
           }
         });
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Accurate Delivery Location Captured for Courier/Rider 📍')),
-          );
-        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Exact Delivery GPS Captured (±${pos.accuracy.round()}m) 📍')),
+        );
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not detect GPS location. Please turn on Location.')),
+          const SnackBar(content: Text('GPS weak/off. Tap the Map Pin icon to mark your exact delivery location.')),
         );
       }
     } catch (_) {
     } finally {
       if (mounted) setState(() => _isGettingLocation = false);
     }
+  }
+
+  Future<void> _pickDeliveryLocationOnMap() async {
+    final pos = ref.read(locationServiceProvider).value;
+    final picked = await ExactLocationPickerSheet.show(
+      context,
+      initialLat: _selectedLat ?? pos?.latitude,
+      initialLng: _selectedLng ?? pos?.longitude,
+      gpsLat: pos?.latitude,
+      gpsLng: pos?.longitude,
+      gpsAccuracyMeters: pos?.accuracy,
+      title: 'Pinpoint Delivery Location',
+      confirmLabel: 'Confirm Delivery Pin',
+      defaultSatellite: true,
+    );
+    if (picked == null || !mounted) return;
+
+    setState(() {
+      _selectedLat = picked.latitude;
+      _selectedLng = picked.longitude;
+      if (_addressController.text.trim().isEmpty || _addressController.text.startsWith('GPS:')) {
+        final formatted = picked.address?.formattedAddress;
+        _addressController.text = (formatted != null && formatted.isNotEmpty)
+            ? formatted
+            : 'Pinned: ${picked.latitude.toStringAsFixed(6)}, ${picked.longitude.toStringAsFixed(6)}';
+      }
+    });
   }
 
   @override
@@ -96,15 +129,15 @@ class _CartPageState extends ConsumerState<CartPage> {
                   child: const Icon(Icons.lock_outline, size: 64, color: Colors.blueAccent),
                 ),
                 const SizedBox(height: 20),
-                const Text(
-                  'Authentication Required',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                Text(
+                  l10n.authRequired,
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Please log in to view your shopping cart, add items, and place orders.',
+                Text(
+                  l10n.loginToViewCart,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey, fontSize: 13, height: 1.4),
+                  style: const TextStyle(color: Colors.grey, fontSize: 13, height: 1.4),
                 ),
                 const SizedBox(height: 28),
                 SizedBox(
@@ -112,7 +145,7 @@ class _CartPageState extends ConsumerState<CartPage> {
                   child: ElevatedButton.icon(
                     onPressed: () => context.push('/login'),
                     icon: const Icon(Icons.login),
-                    label: const Text('LOG IN / REGISTER', style: TextStyle(fontWeight: FontWeight.bold)),
+                    label: Text(l10n.loginRegisterBtn, style: const TextStyle(fontWeight: FontWeight.bold)),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.black,
                       foregroundColor: Colors.white,
@@ -344,7 +377,6 @@ class _CartPageState extends ConsumerState<CartPage> {
   Widget _buildCheckoutSection(double subtotal) {
     final l10n = AppLocalizations.of(context)!;
     final isHomeDelivery = _fulfillmentType == 'HOME_DELIVERY';
-    final double finalTotal = isHomeDelivery ? (subtotal + _deliveryFee) : subtotal;
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -391,25 +423,55 @@ class _CartPageState extends ConsumerState<CartPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text('Items Subtotal:', style: TextStyle(fontSize: 14, color: Colors.grey)),
-                Text('₹$subtotal', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                Text('₹${subtotal.toStringAsFixed(2)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               ],
             ),
             if (isHomeDelivery) ...[
               const SizedBox(height: 6),
-              Row(
+              const Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Uber Delivery Charge:', style: TextStyle(fontSize: 14, color: Colors.grey)),
-                  Text('₹${_deliveryFee.toStringAsFixed(2)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.blue)),
+                  Text('Delivery Charge:', style: TextStyle(fontSize: 14, color: Colors.grey)),
+                  Text(
+                    'Added by shopkeeper',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.deepOrange),
+                  ),
                 ],
+              ),
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.blue.shade50,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.blue.shade200),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.info_outline, size: 17, color: Colors.blue),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'The delivery charge will be added by the shopkeeper. Please confirm before payment.',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.black87),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
             const Divider(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(l10n.totalAmount, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                Text('₹${finalTotal.toStringAsFixed(2)}', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.red)),
+                Text(
+                  isHomeDelivery ? 'Items Total' : l10n.totalAmount,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+                Text(
+                  '₹${subtotal.toStringAsFixed(2)}',
+                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.red),
+                ),
               ],
             ),
             const SizedBox(height: 16),
@@ -421,15 +483,28 @@ class _CartPageState extends ConsumerState<CartPage> {
                 decoration: InputDecoration(
                   hintText: '${l10n.deliveryAddress} *',
                   prefixIcon: const Icon(Icons.location_on_outlined),
-                  suffixIcon: IconButton(
-                    icon: _isGettingLocation
-                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                        : Icon(
-                            _selectedLat != null ? Icons.my_location : Icons.location_searching,
-                            color: _selectedLat != null ? Colors.green : Colors.blue,
-                          ),
-                    tooltip: 'Use Current GPS Location',
-                    onPressed: _useCurrentLocation,
+                  suffixIcon: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: Icon(
+                          Icons.pin_drop_outlined,
+                          color: _selectedLat != null ? Colors.deepOrange : Colors.blueGrey,
+                        ),
+                        tooltip: 'Pin Delivery Location on Map',
+                        onPressed: _pickDeliveryLocationOnMap,
+                      ),
+                      IconButton(
+                        icon: _isGettingLocation
+                            ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                            : Icon(
+                                _selectedLat != null ? Icons.my_location : Icons.location_searching,
+                                color: _selectedLat != null ? Colors.green : Colors.blue,
+                              ),
+                        tooltip: 'Use Current GPS Location',
+                        onPressed: _useCurrentLocation,
+                      ),
+                    ],
                   ),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   filled: true,
@@ -531,9 +606,13 @@ class _CartPageState extends ConsumerState<CartPage> {
         try {
           final pos = await ref.read(locationServiceProvider.notifier).getCurrentLocation(
             fallbackToDefault: false,
-            accuracy: LocationAccuracy.high,
+            forceGps: true,
+            accuracy: LocationAccuracy.bestForNavigation,
+            targetAccuracyMeters: 25.0,
           );
-          if (pos != null) {
+          if (pos != null &&
+              LocationService.isValidCoordinate(pos.latitude, pos.longitude) &&
+              !LocationService.isDefaultLocation(pos.latitude, pos.longitude)) {
             _selectedLat = pos.latitude;
             _selectedLng = pos.longitude;
           }
@@ -545,6 +624,8 @@ class _CartPageState extends ConsumerState<CartPage> {
             customerNote: _noteController.text.trim(),
             latitude: isHomeDelivery ? _selectedLat : null,
             longitude: isHomeDelivery ? _selectedLng : null,
+            fulfillmentType: _fulfillmentType,
+            deliveryFee: 0.0,
           );
       
       if (mounted) {

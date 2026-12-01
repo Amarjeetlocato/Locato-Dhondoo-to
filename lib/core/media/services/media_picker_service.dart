@@ -14,16 +14,14 @@ import 'package:flutter/material.dart';
 class MediaPickerService {
   static final ImagePicker _picker = ImagePicker();
 
-  /// Picks an image using CamerAwesome in-app camera (falls back on web).
+  /// Picks an image using CamerAwesome (Android/iOS) or In-App Web Camera Viewfinder (Web/PWA).
   static Future<MediaFile?> pickImageFromCamera(BuildContext context) async {
-    if (kIsWeb) {
-      return _pickMedia(ImageSource.camera, MediaType.image);
-    }
-
-    final hasPermission = await MediaPermissionService.requestCameraPermission();
-    if (!hasPermission) {
-      debugPrint('MediaPickerService: Camera permission denied');
-      return null;
+    if (!kIsWeb) {
+      final hasPermission = await MediaPermissionService.requestCameraPermission();
+      if (!hasPermission) {
+        debugPrint('MediaPickerService: Camera permission denied');
+        return null;
+      }
     }
 
     if (!context.mounted) return null;
@@ -38,7 +36,7 @@ class MediaPickerService {
             capturedMedia = MediaFile(
               path: result.path,
               fileName: result.name,
-              extension: p.extension(result.path),
+              extension: p.extension(result.name.isNotEmpty ? result.name : result.path),
               fileSize: result.size,
               type: MediaType.image,
               duration: result.duration,
@@ -48,19 +46,47 @@ class MediaPickerService {
       ),
     );
 
+    if (capturedMedia != null) {
+      try {
+        final xFile = XFile(capturedMedia!.path);
+        final int size = capturedMedia!.fileSize > 0 ? capturedMedia!.fileSize : await xFile.length();
+        MediaValidationService.validate(xFile.path, MediaType.image, size, fileName: xFile.name);
+
+        String finalPath = xFile.path;
+        int finalSize = size;
+
+        if (!kIsWeb) {
+          final compressed = await MediaCompressionService.compressImage(xFile);
+          if (compressed != null) {
+            finalPath = compressed.path;
+            finalSize = await compressed.length();
+          }
+        }
+
+        capturedMedia = MediaFile(
+          path: finalPath,
+          fileName: p.basename(finalPath),
+          extension: p.extension(finalPath),
+          fileSize: finalSize,
+          type: MediaType.image,
+          duration: capturedMedia!.duration,
+        );
+      } catch (e) {
+        debugPrint('MediaPickerService camera image processing error: $e');
+      }
+    }
+
     return capturedMedia;
   }
 
-  /// Picks a video using CamerAwesome in-app video recorder (falls back on web).
+  /// Picks a video using CamerAwesome (Android/iOS) or In-App Web Video Recorder (Web/PWA).
   static Future<MediaFile?> pickVideoFromCamera(BuildContext context) async {
-    if (kIsWeb) {
-      return _pickMedia(ImageSource.camera, MediaType.video);
-    }
-
-    final hasPermission = await MediaPermissionService.requestCameraPermission();
-    if (!hasPermission) {
-      debugPrint('MediaPickerService: Camera permission denied');
-      return null;
+    if (!kIsWeb) {
+      final hasPermission = await MediaPermissionService.requestCameraPermission();
+      if (!hasPermission) {
+        debugPrint('MediaPickerService: Camera permission denied');
+        return null;
+      }
     }
 
     if (!context.mounted) return null;
@@ -75,7 +101,7 @@ class MediaPickerService {
             capturedMedia = MediaFile(
               path: result.path,
               fileName: result.name,
-              extension: p.extension(result.path),
+              extension: p.extension(result.name.isNotEmpty ? result.name : result.path),
               fileSize: result.size,
               type: MediaType.video,
               duration: result.duration,
@@ -84,6 +110,16 @@ class MediaPickerService {
         ),
       ),
     );
+
+    if (capturedMedia != null) {
+      try {
+        final xFile = XFile(capturedMedia!.path);
+        final int size = capturedMedia!.fileSize > 0 ? capturedMedia!.fileSize : await xFile.length();
+        MediaValidationService.validate(xFile.path, MediaType.video, size, fileName: xFile.name);
+      } catch (e) {
+        debugPrint('MediaPickerService camera video validation error: $e');
+      }
+    }
 
     return capturedMedia;
   }

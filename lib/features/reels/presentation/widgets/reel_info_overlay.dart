@@ -3,8 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/features/reels/domain/entities/reel.dart';
+import 'package:locato/features/reels/presentation/controllers/reels_controller.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/chat/presentation/controllers/chat_provider.dart';
+import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
 import 'package:locato/features/shop/presentation/widgets/follow_button.dart';
 import 'package:locato/features/social/domain/entities/report.dart';
@@ -34,54 +36,144 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
 
   void _showMoreOptions(BuildContext context, bool isOwner) {
     final l10n = context.l10n;
+    final reelId = widget.reel.id ?? '';
+    final shopId = widget.reel.shop?.id ?? widget.reel.businessId;
+
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) {
-        return Container(
-          padding: const EdgeInsets.symmetric(vertical: 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _buildMenuOption(context, Icons.flag_outlined, l10n.reportReel, () {
-                final reelId = widget.reel.id ?? '';
-                ReportBottomSheet.show(context, ref, ReportTargetType.REEL, reelId);
-              }),
-              _buildMenuOption(context, Icons.bookmark_border, l10n.saveReel, () {}),
-              if (isOwner) ...[
-                _buildMenuOption(context, Icons.edit_outlined, l10n.editReelPost, () {}),
-                _buildMenuOption(context, Icons.comment_bank_outlined, l10n.whoCanComment, () {}),
-                _buildMenuOption(context, Icons.privacy_tip_outlined, l10n.editPrivacy, () {}),
-                _buildMenuOption(context, Icons.archive_outlined, l10n.moveToArchive, () {}),
-                _buildMenuOption(context, Icons.delete_outline, l10n.moveToTrash, () {}, 
-                  subtitle: l10n.trashDeletionNotice),
-                _buildMenuOption(context, Icons.star_outline, l10n.turnOffStars, () {}),
-                _buildMenuOption(context, Icons.notifications_off_outlined, l10n.turnOffNotifications, () {}),
-              ],
-              _buildMenuOption(context, Icons.link, l10n.copyLink, () {
-                final url = '$qrBaseUrl/reels?reelId=${widget.reel.id}';
-                Clipboard.setData(ClipboardData(text: url));
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n.reelLinkCopied), duration: const Duration(seconds: 2)),
-                );
-              }),
-              if (isOwner) ...[
-                _buildMenuOption(context, Icons.handshake_outlined, l10n.sharePartnershipCode, () {}),
-              ],
-            ],
+      builder: (sheetContext) {
+        return SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 10, bottom: 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 40,
+                    height: 4,
+                    margin: const EdgeInsets.only(bottom: 12),
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade400,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  _buildMenuOption(
+                    sheetContext,
+                    Icons.flag_outlined,
+                    l10n.reportReel,
+                    () {
+                      ReportBottomSheet.show(
+                        context,
+                        ref,
+                        ReportTargetType.REEL,
+                        reelId,
+                      );
+                    },
+                  ),
+                  if (isOwner)
+                    _buildMenuOption(
+                      sheetContext,
+                      Icons.delete_outline,
+                      '${l10n.delete} ${l10n.notificationReel}',
+                      () => _confirmAndDeleteReel(reelId, shopId),
+                      color: Colors.red,
+                    ),
+                ],
+              ),
+            ),
           ),
         );
       },
     );
   }
 
-  Widget _buildMenuOption(BuildContext context, IconData icon, String title, VoidCallback onTap, {String? subtitle}) {
+  Future<void> _confirmAndDeleteReel(String reelId, String? shopId) async {
+    if (reelId.isEmpty || !mounted) return;
+    final l10n = context.l10n;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('${l10n.delete} ${l10n.notificationReel}'),
+        content: Text(
+          l10n.deleteConfirmation(l10n.notificationReel.toLowerCase()),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    try {
+      await ref
+          .read(shopManagementControllerProvider.notifier)
+          .deleteItem(reelId, 'REEL', shopId: shopId);
+      final deleteState = ref.read(shopManagementControllerProvider);
+      if (deleteState.hasError) {
+        throw deleteState.error!;
+      }
+      ref.invalidate(reelsControllerProvider);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.successfullyUpdated)),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${l10n.somethingWentWrong}: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  Widget _buildMenuOption(
+    BuildContext context,
+    IconData icon,
+    String title,
+    VoidCallback onTap, {
+    String? subtitle,
+    Color? color,
+  }) {
+    final textColor = color ?? Colors.black87;
     return ListTile(
-      leading: Icon(icon, color: Colors.black),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
-      subtitle: subtitle != null ? Text(subtitle, style: const TextStyle(fontSize: 12, color: Colors.grey)) : null,
+      leading: Icon(icon, color: textColor),
+      title: Text(
+        title,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(fontWeight: FontWeight.w600, color: textColor),
+      ),
+      subtitle: subtitle != null
+          ? Text(
+              subtitle,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
+            )
+          : null,
       onTap: () {
         Navigator.pop(context);
         onTap();
@@ -92,9 +184,19 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(authControllerProvider).value;
+    final myDashboard = ref.watch(shopkeeperDashboardControllerProvider).value;
+    final myShopId = (myDashboard?['shopId'] ?? myDashboard?['businessId'])?.toString();
     final shopId = widget.reel.shop?.id;
     final creatorId = widget.reel.creator?.id;
-    final isOwner = user != null && (user.userId == shopId || user.email == shopId || user.userId == creatorId || user.email == creatorId);
+    final isOwner = user != null &&
+        ((myShopId != null &&
+                myShopId.isNotEmpty &&
+                (myShopId == shopId || myShopId == widget.reel.businessId)) ||
+            user.userId == shopId ||
+            user.email == shopId ||
+            user.userId == creatorId ||
+            user.email == creatorId ||
+            user.userId == widget.reel.userId);
 
     final likeStatusAsync = ref.watch(reelLikeStatusProvider(widget.reel.id ?? ''));
     final likeCountAsync = ref.watch(reelLikeCountProvider(widget.reel.id ?? ''));
@@ -175,7 +277,7 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
           right: 0,
           bottom: 0,
           child: Container(
-            padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
+            padding: const EdgeInsets.fromLTRB(16, 32, 72, 16),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
@@ -186,9 +288,9 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Reel Detail (Caption/Description)
+                // Reel Detail (Title/Caption/Description)
                 Text(
-                  widget.reel.caption ?? widget.reel.description ?? '',
+                  widget.reel.title ?? widget.reel.caption ?? widget.reel.description ?? '',
                   style: const TextStyle(
                     color: Colors.white, 
                     fontSize: 14, 
@@ -236,9 +338,13 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        widget.reel.creator?.name ?? widget.reel.shop?.displayName ?? context.l10n.locatoCreator,
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                      Expanded(
+                        child: Text(
+                          widget.reel.creator?.name ?? widget.reel.shop?.displayName ?? context.l10n.locatoCreator,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                        ),
                       ),
                     ],
                   ),

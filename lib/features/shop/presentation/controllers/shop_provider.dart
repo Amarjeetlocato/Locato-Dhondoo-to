@@ -32,10 +32,21 @@ class ShopSearchQuery extends Notifier<String> {
 final nearbyRadiusProvider = NotifierProvider<NearbyRadiusNotifier, double>(NearbyRadiusNotifier.new);
 
 class NearbyRadiusNotifier extends Notifier<double> {
-  @override
-  double build() => 10.0;
+  bool _isManualSelection = false;
+  bool get isManualSelection => _isManualSelection;
 
-  void setRadius(double radius) => state = radius;
+  @override
+  double build() => 1.0;
+
+  void setRadius(double radius, {bool isManual = true}) {
+    _isManualSelection = isManual;
+    state = radius;
+  }
+
+  void resetToAuto() {
+    _isManualSelection = false;
+    state = 1.0;
+  }
 }
 
 // 2. Main Shop List
@@ -68,6 +79,16 @@ class ShopController extends AsyncNotifier<List<Shop>> {
       userId: userId,
       query: query,
     );
+
+    // If auto-mode progressively matched a wider radius, sync the UI filter bar
+    if (!ref.read(nearbyRadiusProvider.notifier).isManualSelection) {
+      final matched = ShopRepositoryImpl.lastMatchedShopRadius;
+      if (matched != null && matched > radius) {
+        Future.microtask(() {
+          ref.read(nearbyRadiusProvider.notifier).setRadius(matched, isManual: false);
+        });
+      }
+    }
 
     return results;
   }
@@ -239,6 +260,28 @@ final userBusinessesProvider = FutureProvider<List<Map<String, dynamic>>>((ref) 
   }
 });
 
+bool _isPlaceholderProfileName(String? value, {String? userId}) {
+  if (value == null) return true;
+  final v = value.trim();
+  if (v.isEmpty || v.toLowerCase() == 'null' || v.toLowerCase() == 'undefined') return true;
+  final upper = v.toUpperCase();
+  if (upper.startsWith('USER_') || upper.startsWith('CUSTOMER_') || upper.startsWith('BUSINESS_')) {
+    return true;
+  }
+  if (userId != null && userId.isNotEmpty) {
+    final cleanId = userId.trim().toUpperCase();
+    final strippedId = cleanId.replaceFirst('USER_', '');
+    if (upper == cleanId || upper == strippedId || upper == 'USER $strippedId') {
+      return true;
+    }
+  }
+  // Backend auto-heal sets "User <alphanum_id>" when CustomerProfile was created on the fly
+  if (RegExp(r'^User\s+[A-Za-z0-9_-]{6,}$', caseSensitive: false).hasMatch(v)) {
+    return true;
+  }
+  return false;
+}
+
 // 6. Dashboard
 final shopkeeperDashboardControllerProvider = AsyncNotifierProvider<ShopkeeperDashboardController, Map<String, dynamic>>(ShopkeeperDashboardController.new);
 
@@ -271,6 +314,12 @@ class ShopkeeperDashboardController extends AsyncNotifier<Map<String, dynamic>> 
           if (profile != null) {
             dashboard['customerId'] = profile['customerId'];
             dashboard['username'] = profile['username'];
+            final rawProfileName = profile['fullName']?.toString().trim();
+            if (!_isPlaceholderProfileName(rawProfileName, userId: userId)) {
+              dashboard['customerName'] = rawProfileName;
+            } else if (!_isPlaceholderProfileName(authUser.fullName, userId: userId)) {
+              dashboard['customerName'] = authUser.fullName.trim();
+            }
             dashboard['customerLogo'] = profile['logoUrl'];
             dashboard['customerBanner'] = profile['bannerUrl'];
 
@@ -329,7 +378,16 @@ class CustomerProfileController extends AsyncNotifier<CustomerProfile?> {
       final data = res.data;
       final profileData = data is List ? (data.isNotEmpty ? data[0] : null) : (data['data'] ?? data);
       if (profileData != null) {
-        return CustomerProfile.fromJson(Map<String, dynamic>.from(profileData as Map));
+        var profile = CustomerProfile.fromJson(Map<String, dynamic>.from(profileData as Map));
+        if (_isPlaceholderProfileName(profile.fullName, userId: user.userId) &&
+            !_isPlaceholderProfileName(user.fullName, userId: user.userId)) {
+          profile = profile.copyWith(fullName: user.fullName.trim());
+        }
+        if ((profile.email == null || profile.email!.endsWith('@dhondoto.com')) &&
+            user.email.isNotEmpty) {
+          profile = profile.copyWith(email: user.email);
+        }
+        return profile;
       }
     } catch (_) {}
     return null;
@@ -348,14 +406,22 @@ class CustomerProfileController extends AsyncNotifier<CustomerProfile?> {
     final updatedProfile = profile.copyWith(
       email: email,
       logoUrl: logoUrl,
-      bannerUrl: bannerUrl,
     );
 
     try {
-      final result = await ref.read(shopRepositoryProvider).updateCustomerProfile(
-        profile.customerId!,
-        updatedProfile,
-      );
+      CustomerProfile? result = profile;
+      if (email != null || logoUrl != null) {
+        result = await ref.read(shopRepositoryProvider).updateCustomerProfile(
+          profile.customerId!,
+          updatedProfile,
+        );
+      }
+
+      final dashboard = ref.read(shopkeeperDashboardControllerProvider).value;
+      final bId = (dashboard?['businessId'] ?? dashboard?['shopId'])?.toString();
+      if (bannerUrl != null && bId != null && bId.isNotEmpty) {
+        await ref.read(shopRepositoryProvider).patchShop(bId, {'bannerUrl': bannerUrl});
+      }
 
       if (result != null) {
         debugPrint('👤 [PROFILE CTRL] Update successful: ${result.logoUrl}');
@@ -365,15 +431,13 @@ class CustomerProfileController extends AsyncNotifier<CustomerProfile?> {
         if (user?.userId != null) {
           ref.invalidate(resolvedShopProfileProvider(user!.userId!));
         }
-        final dashboard = ref.read(shopkeeperDashboardControllerProvider).value;
-        final bId = (dashboard?['businessId'] ?? dashboard?['shopId'])?.toString();
         if (bId != null && bId.isNotEmpty) {
           ShopRepositoryImpl.invalidateShopCache(bId);
           ref.invalidate(resolvedShopProfileProvider(bId));
           ref.invalidate(shopDetailControllerProvider(bId));
         }
         if (email != null) {
-           ref.invalidate(authControllerProvider);
+          ref.invalidate(authControllerProvider);
         }
       } else {
         debugPrint('👤 [PROFILE CTRL] Repository returned null result');
@@ -486,8 +550,9 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
     try {
       final user = ref.read(authControllerProvider).value;
       if (user == null || user.userId == null) return 'UNAUTHORIZED';
-      
-      final pos = await ref.read(locationServiceProvider.notifier).getCurrentLocation();
+
+      final pos = await ref.read(locationServiceProvider.notifier).switchToLiveGps() ??
+          await ref.read(locationServiceProvider.notifier).getCurrentLocation(fallbackToDefault: false);
       if (pos != null) {
         await ref.read(shopRepositoryProvider).updateCustomerLocation(
           latitude: pos.latitude,
@@ -523,55 +588,93 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
     String? status,
     String? activity,
     bool? acceptingOrders,
+    bool? hideProductsWhenClosed,
     bool? autoMode,
     String? openingTime,
     String? closingTime,
     String? businessType,
+    String? existingBusinessName,
+    String? existingMobileNumber,
+    bool submitChangeRequestForCoreDetails = false,
   }) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       final storage = ref.read(storageServiceProvider);
       final userId = await storage.getUserId();
-      
-      await ref.read(shopRepositoryProvider).updateShopDetails({
-        'businessId': shopId,
-        'shopId': shopId,
-        'userId': userId,
-        'email': email,
-        'businessName': fullName,
-        'shopName': fullName,
-        'businessType': businessType ?? 'RETAIL',
-        'type': businessType ?? 'RETAIL',
-        'mobileNumber': phone,
-        'address': address,
-        'village': village,
-        'block': block,
-        'district': district,
-        'state': regionState,
-        'country': country,
-        'pincode': pincode,
-        'latitude': latitude,
-        'longitude': longitude,
-        'logoUrl': logoUrl,
-        'logoUrlPublicId': logoUrlPublicId,
-        'bannerUrl': bannerUrl,
-        'bannerUrlPublicId': bannerUrlPublicId,
-        'businessStatus': status ?? 'OPEN',
-        'status': status ?? 'OPEN',
-        'activity': activity,
-        'acceptingOrders': acceptingOrders,
-        'autoMode': autoMode,
-        'openingTime': openingTime,
-        'closingTime': closingTime,
-      });
-      // ⚡ Modular reactive invalidation across all app screens
+
+      final cleanPhone = (phone ?? '').replaceAll(RegExp(r'\D'), '');
+      final normalizedPhone = cleanPhone.length > 10
+          ? cleanPhone.substring(cleanPhone.length - 10)
+          : cleanPhone;
+
+      if (shopId != null && shopId.isNotEmpty) {
+        final safeName = (existingBusinessName != null && existingBusinessName.trim().length >= 3)
+            ? existingBusinessName.trim()
+            : fullName.trim();
+        final safePhone = (existingMobileNumber != null && existingMobileNumber.trim().length == 10)
+            ? existingMobileNumber.trim()
+            : normalizedPhone;
+
+        await ref.read(shopRepositoryProvider).updateShopDetails({
+          'businessId': shopId,
+          'businessName': safeName,
+          'mobileNumber': safePhone,
+          'businessType': (businessType ?? 'RETAIL').toUpperCase(),
+          'businessStatus': (status ?? 'OPEN').toUpperCase(),
+          if (acceptingOrders != null) 'acceptingOrders': acceptingOrders,
+          if (hideProductsWhenClosed != null) 'hideProductsWhenClosed': hideProductsWhenClosed,
+          if (autoMode != null) 'autoMode': autoMode,
+          if (openingTime != null) 'openingTime': openingTime,
+          if (closingTime != null) 'closingTime': closingTime,
+          if (bannerUrl != null && bannerUrl.isNotEmpty) 'bannerUrl': bannerUrl,
+        });
+
+        if (submitChangeRequestForCoreDetails) {
+          await ref.read(shopRepositoryProvider).submitBusinessChangeRequest(shopId, {
+            'businessName': fullName.trim(),
+            'mobileNumber': normalizedPhone,
+            'address': address,
+            'village': village,
+            'block': block,
+            'district': district,
+            'state': regionState,
+            'country': country,
+            'pincode': pincode,
+            'latitude': latitude,
+            'longitude': longitude,
+          });
+        }
+      } else {
+        await ref.read(shopRepositoryProvider).updateShopDetails({
+          'userId': userId,
+          'businessName': fullName.trim(),
+          'mobileNumber': normalizedPhone,
+          'address': address,
+          'village': village,
+          'block': block,
+          'district': district,
+          'state': regionState,
+          'country': country,
+          'pincode': pincode,
+          'latitude': latitude,
+          'longitude': longitude,
+          'businessType': (businessType ?? 'RETAIL').toUpperCase(),
+          'openingTime': openingTime ?? '09:00:00',
+          'closingTime': closingTime ?? '21:00:00',
+          'acceptingOrders': acceptingOrders ?? true,
+          'autoMode': autoMode ?? false,
+          'bannerUrl': bannerUrl ?? '',
+        });
+      }
+
+      if (shopId != null && shopId.isNotEmpty) {
+        ShopRepositoryImpl.invalidateShopCache(shopId);
+        ref.invalidate(shopDetailControllerProvider(shopId));
+      }
       ref.invalidate(shopkeeperDashboardControllerProvider);
       ref.invalidate(userChannelControllerProvider);
       ref.invalidate(userBusinessesProvider);
       ref.invalidate(shopControllerProvider);
-      if (shopId != null && shopId.isNotEmpty) {
-        ref.invalidate(shopDetailControllerProvider(shopId));
-      }
     });
   }
 
@@ -584,13 +687,19 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
 
   Future<void> submitReview(String shopId, double rating, String comment) async {
     final user = ref.read(authControllerProvider).value;
-    await ref.read(shopRepositoryProvider).submitReview(shopId, rating, comment, userEmail: user?.email);
+    await ref.read(shopRepositoryProvider).submitReview(
+      shopId,
+      rating,
+      comment,
+      userEmail: user?.email,
+      userId: user?.userId,
+    );
     ref.invalidate(shopReviewsProvider(shopId));
   }
 
   Future<void> patchShop({required String shopId, required Map<String, dynamic> details}) async {
     await ref.read(shopRepositoryProvider).patchShop(shopId, details);
-    // ⚡ Modular reactive invalidation across all app screens
+    ShopRepositoryImpl.invalidateShopCache(shopId);
     ref.invalidate(shopkeeperDashboardControllerProvider);
     ref.invalidate(userChannelControllerProvider);
     ref.invalidate(userBusinessesProvider);
@@ -602,7 +711,7 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       await ref.read(shopRepositoryProvider).updateShopStatus(shopId, status);
-      // ⚡ Modular reactive invalidation across all app screens
+      ShopRepositoryImpl.invalidateShopCache(shopId);
       ref.invalidate(shopkeeperDashboardControllerProvider);
       ref.invalidate(userChannelControllerProvider);
       ref.invalidate(userBusinessesProvider);
@@ -611,7 +720,7 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
     });
   }
 
-  Future<void> deleteItem(String id, String type) async {
+  Future<void> deleteItem(String id, String type, {String? shopId}) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       if (type == 'PRODUCT') {
@@ -624,11 +733,15 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
         await ref.read(shopRepositoryProvider).deleteReel(id);
         ref.invalidate(nearbyReelsControllerProvider);
       }
+      if (shopId != null && shopId.isNotEmpty) {
+        ShopRepositoryImpl.invalidateShopCache(shopId);
+        ref.invalidate(shopDetailControllerProvider(shopId));
+      }
       ref.invalidate(shopkeeperDashboardControllerProvider);
     });
   }
 
-  Future<void> updateItemStatus(String id, String type, String status) async {
+  Future<void> updateItemStatus(String id, String type, String status, {String? shopId}) async {
     state = await AsyncValue.guard(() async {
       if (type == 'PRODUCT') {
         await ref.read(shopRepositoryProvider).updateProduct(id, {'visibility': status});
@@ -639,6 +752,25 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
       } else if (type == 'REEL') {
         await ref.read(shopRepositoryProvider).updateReel(id, {'visibility': status});
         ref.invalidate(nearbyReelsControllerProvider);
+      }
+      if (shopId != null && shopId.isNotEmpty) {
+        ShopRepositoryImpl.invalidateShopCache(shopId);
+        ref.invalidate(shopDetailControllerProvider(shopId));
+      }
+      ref.invalidate(shopkeeperDashboardControllerProvider);
+    });
+  }
+
+  Future<void> updateProductStock(String id, String stockStatus, {int? quantity, String? shopId}) async {
+    state = await AsyncValue.guard(() async {
+      await ref.read(shopRepositoryProvider).updateProduct(id, {
+        'stock': stockStatus,
+        if (quantity != null) 'quantity': quantity,
+      });
+      ref.invalidate(nearbyProductsControllerProvider);
+      if (shopId != null && shopId.isNotEmpty) {
+        ShopRepositoryImpl.invalidateShopCache(shopId);
+        ref.invalidate(shopDetailControllerProvider(shopId));
       }
       ref.invalidate(shopkeeperDashboardControllerProvider);
     });
@@ -656,26 +788,28 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
     String? shopId,
     String? visibility,
     dynamic badges,
+    String? category,
   }) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       await ref.read(shopRepositoryProvider).addProduct({
-        'productName': name,
-        'productPrice': price,
-        'productImages': imageUrls,
-        'productDescription': description,
-        'quantity': quantity,
-        'stockStatus': stockStatus ?? 'AVAILABLE',
-        'quality': quality,
-        'orderType': orderType,
         'businessId': shopId,
-        'shopId': shopId,
-        'visibility': visibility,
-        'badges': badges is List ? badges.join(',') : badges?.toString(),
+        'name': name,
+        'price': price,
+        'images': imageUrls,
+        'description': description ?? '',
+        'quantity': quantity ?? 1,
+        'stock': stockStatus ?? 'AVAILABLE',
+        'quality': quality ?? 'NEW',
+        'orderType': orderType ?? 'STANDARD',
+        'visibility': visibility ?? 'PUBLIC',
+        'badges': badges is List ? badges.join(',') : (badges?.toString() ?? 'REGULAR'),
+        'category': category ?? 'General',
       });
       ref.invalidate(shopkeeperDashboardControllerProvider);
       ref.invalidate(nearbyProductsControllerProvider);
       if (shopId != null && shopId.isNotEmpty) {
+        ShopRepositoryImpl.invalidateShopCache(shopId);
         ref.invalidate(shopDetailControllerProvider(shopId));
       }
     });
@@ -694,27 +828,29 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
     String? shopId,
     String? visibility,
     dynamic badges,
+    String? category,
   }) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       await ref.read(shopRepositoryProvider).updateProduct(id, {
         'productId': id,
-        'productName': name,
-        'productPrice': price,
-        'productImages': imageUrls,
-        'productDescription': description,
-        'quantity': quantity,
-        'stockStatus': stockStatus ?? 'AVAILABLE',
-        'quality': quality,
-        'orderType': orderType,
         'businessId': shopId,
-        'shopId': shopId,
-        'visibility': visibility,
-        'badges': badges is List ? badges.join(',') : badges?.toString(),
+        'name': name,
+        'price': price,
+        'images': imageUrls,
+        'description': description ?? '',
+        'quantity': quantity ?? 1,
+        'stock': stockStatus ?? 'AVAILABLE',
+        'quality': quality ?? 'NEW',
+        'orderType': orderType ?? 'STANDARD',
+        'visibility': visibility ?? 'PUBLIC',
+        'badges': badges is List ? badges.join(',') : (badges?.toString() ?? 'REGULAR'),
+        'category': category ?? 'General',
       });
       ref.invalidate(shopkeeperDashboardControllerProvider);
       ref.invalidate(nearbyProductsControllerProvider);
       if (shopId != null && shopId.isNotEmpty) {
+        ShopRepositoryImpl.invalidateShopCache(shopId);
         ref.invalidate(shopDetailControllerProvider(shopId));
       }
     });
@@ -734,32 +870,30 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
     String? visibility,
     String? shopId,
     String? orderType,
+    String? category,
     double? latitude,
     double? longitude,
   }) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       await ref.read(shopRepositoryProvider).addService({
-        'serviceName': name,
-        'price': price,
-        'duration': duration,
-        'serviceDescription': description,
-        'thumbnailUrl': thumbnailUrl,
-        'thumbnailPublicId': thumbnailPublicId,
-        'promoVideoUrl': promoVideoUrl,
-        'videoPublicId': videoPublicId,
-        'suggestion': suggestion,
-        'badges': badges is List ? badges.join(',') : badges?.toString(),
-        'visibility': visibility,
         'businessId': shopId,
-        'shopId': shopId,
-        'orderType': orderType,
-        'latitude': latitude,
-        'longitude': longitude,
+        'name': name,
+        'price': price,
+        'duration': duration ?? '1 Hour',
+        'description': description ?? '',
+        'thumbnailUrl': thumbnailUrl ?? '',
+        'videoUrl': promoVideoUrl ?? '',
+        'suggestion': suggestion ?? 'DEFAULT',
+        'badges': badges is List ? badges.join(',') : (badges?.toString() ?? 'REGULAR'),
+        'visibility': visibility ?? 'PUBLIC',
+        'orderType': orderType ?? 'STANDARD',
+        'category': category ?? 'General',
       });
       ref.invalidate(shopkeeperDashboardControllerProvider);
       ref.invalidate(nearbyServicesControllerProvider);
       if (shopId != null && shopId.isNotEmpty) {
+        ShopRepositoryImpl.invalidateShopCache(shopId);
         ref.invalidate(shopDetailControllerProvider(shopId));
       }
     });
@@ -780,38 +914,38 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
     String? visibility,
     String? shopId,
     String? orderType,
+    String? category,
     double? latitude,
     double? longitude,
   }) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       await ref.read(shopRepositoryProvider).updateService(id, {
-        'serviceName': name,
-        'price': price,
-        'duration': duration,
-        'serviceDescription': description,
-        'thumbnailUrl': thumbnailUrl,
-        'thumbnailPublicId': thumbnailPublicId,
-        'promoVideoUrl': promoVideoUrl,
-        'videoPublicId': videoPublicId,
-        'suggestion': suggestion,
-        'badges': badges is List ? badges.join(',') : badges?.toString(),
-        'visibility': visibility,
+        'serviceId': id,
         'businessId': shopId,
-        'shopId': shopId,
-        'orderType': orderType,
-        'latitude': latitude,
-        'longitude': longitude,
+        'name': name,
+        'price': price,
+        'duration': duration ?? '1 Hour',
+        'description': description ?? '',
+        'thumbnailUrl': thumbnailUrl ?? '',
+        'videoUrl': promoVideoUrl ?? '',
+        'suggestion': suggestion ?? 'DEFAULT',
+        'badges': badges is List ? badges.join(',') : (badges?.toString() ?? 'REGULAR'),
+        'visibility': visibility ?? 'PUBLIC',
+        'orderType': orderType ?? 'STANDARD',
+        'category': category ?? 'General',
       });
       ref.invalidate(shopkeeperDashboardControllerProvider);
       ref.invalidate(nearbyServicesControllerProvider);
       if (shopId != null && shopId.isNotEmpty) {
+        ShopRepositoryImpl.invalidateShopCache(shopId);
         ref.invalidate(shopDetailControllerProvider(shopId));
       }
     });
   }
 
   Future<void> addReel({
+    required String title,
     required String videoUrl,
     String? videoUrlPublicId,
     String? thumbnail,
@@ -825,20 +959,18 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       await ref.read(shopRepositoryProvider).addReel({
-        'reelVideo': videoUrl,
-        'videoUrlPublicId': videoUrlPublicId,
-        'reelThumbnail': thumbnail,
-        'reelDescription': caption,
-        'channelEmail': channelEmail,
         'businessId': shopId,
-        'shopId': shopId,
-        'category': category,
-        'latitude': latitude,
-        'longitude': longitude,
+        'reelTitle': title,
+        'reelVideo': videoUrl,
+        'reelThumbnail': thumbnail ?? '',
+        'reelDescription': caption ?? '',
+        'ratings': 0.0,
+        'reelLikes': 0,
       });
       ref.invalidate(shopkeeperDashboardControllerProvider);
       ref.invalidate(nearbyReelsControllerProvider);
       if (shopId != null && shopId.isNotEmpty) {
+        ShopRepositoryImpl.invalidateShopCache(shopId);
         ref.invalidate(shopDetailControllerProvider(shopId));
       }
     });
@@ -846,6 +978,7 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
 
   Future<void> updateReel({
     required String id,
+    required String title,
     required String videoUrl,
     String? videoUrlPublicId,
     String? thumbnail,
@@ -859,20 +992,17 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       await ref.read(shopRepositoryProvider).updateReel(id, {
-        'reelVideo': videoUrl,
-        'videoUrlPublicId': videoUrlPublicId,
-        'reelThumbnail': thumbnail,
-        'reelDescription': caption,
-        'channelEmail': channelEmail,
+        'reelId': id,
         'businessId': shopId,
-        'shopId': shopId,
-        'category': category,
-        'latitude': latitude,
-        'longitude': longitude,
+        'reelTitle': title,
+        'reelVideo': videoUrl,
+        'reelThumbnail': thumbnail ?? '',
+        'reelDescription': caption ?? '',
       });
       ref.invalidate(shopkeeperDashboardControllerProvider);
       ref.invalidate(nearbyReelsControllerProvider);
       if (shopId != null && shopId.isNotEmpty) {
+        ShopRepositoryImpl.invalidateShopCache(shopId);
         ref.invalidate(shopDetailControllerProvider(shopId));
       }
     });

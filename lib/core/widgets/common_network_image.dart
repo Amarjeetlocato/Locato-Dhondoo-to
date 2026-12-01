@@ -24,11 +24,19 @@ class CommonNetworkImage extends StatelessWidget {
 
   static String? cleanUrl(dynamic value) {
     if (value == null) return null;
-    final s = value.toString().trim();
-    if (s.isEmpty || s == 'null' || s == 'undefined' || s == '[]') return null;
-    if (s.startsWith('/')) {
+    var s = value.toString().trim();
+    if (s.isEmpty || s == 'null' || s == 'undefined' || s == '[]' || s == '""') return null;
+    if (s.startsWith('//')) {
+      s = 'https:$s';
+    } else if (s.startsWith('/')) {
       final base = EnvironmentConfig.apiUrl;
-      return '$base$s';
+      s = '$base$s';
+    }
+    if (s.contains(':808')) {
+      s = s.replaceAll(RegExp(r'http://[^:/]+:808\d'), EnvironmentConfig.apiUrl);
+    }
+    if (s.contains(' ') && (s.startsWith('http://') || s.startsWith('https://'))) {
+      s = Uri.encodeFull(s);
     }
     return s;
   }

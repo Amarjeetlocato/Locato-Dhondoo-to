@@ -20,7 +20,7 @@ factory User.fromJson(Map<String, dynamic> json) {
   final email = json['email']?.toString() ?? '';
   final cleanName = (nameCandidate != null && nameCandidate.trim().isNotEmpty)
       ? nameCandidate.trim()
-      : (email.contains('@') ? email.split('@').first : 'User');
+      : (email.contains('@') ? email.split('@').first : '');
 
   return User(
     userId: json['userId']?.toString() ?? json['id']?.toString(),

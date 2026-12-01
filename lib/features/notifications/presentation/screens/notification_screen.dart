@@ -22,19 +22,25 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final types = widget.initialType != null ? [widget.initialType!] : NotificationType.values.toList();
-    
+    final types = widget.initialType != null
+        ? [widget.initialType!]
+        : NotificationType.filterTabs;
+
     return DefaultTabController(
       length: types.length + (widget.initialType == null ? 1 : 0),
       child: Scaffold(
         appBar: AppBar(
           title: Text(
-            widget.initialType != null ? '${_getLocalizedTypeName(context, widget.initialType!)} ${l10n.notifications}' : l10n.notifications,
-            style: const TextStyle(fontWeight: FontWeight.bold)
+            widget.initialType != null
+                ? '${_getLocalizedTypeName(context, widget.initialType!)} ${l10n.notifications}'
+                : l10n.notifications,
+            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           actions: [
             TextButton(
-              onPressed: () => ref.read(notificationListProvider(widget.initialType).notifier).markAllAsRead(),
+              onPressed: () => ref
+                  .read(notificationListProvider(widget.initialType).notifier)
+                  .markAllAsRead(),
               child: Text(l10n.markAllAsRead),
             ),
             if (widget.initialType == null)
@@ -43,21 +49,28 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                 onPressed: () => context.push(AppRoutes.notificationSettings),
               ),
           ],
-          bottom: types.length > 1 || (widget.initialType == null && types.isNotEmpty)
+          bottom: types.length > 1 ||
+                  (widget.initialType == null && types.isNotEmpty)
               ? TabBar(
                   isScrollable: true,
                   tabAlignment: TabAlignment.start,
                   tabs: [
                     if (widget.initialType == null) Tab(text: l10n.all),
-                    ...types.map((NotificationType type) => Tab(text: _getLocalizedTypeName(context, type))),
+                    ...types.map(
+                      (NotificationType type) =>
+                          Tab(text: _getLocalizedTypeName(context, type)),
+                    ),
                   ],
                 )
               : null,
         ),
         body: TabBarView(
           children: [
-            if (widget.initialType == null) const NotificationListView(type: null),
-            ...types.map((NotificationType type) => NotificationListView(type: type)),
+            if (widget.initialType == null)
+              const NotificationListView(type: null),
+            ...types.map(
+              (NotificationType type) => NotificationListView(type: type),
+            ),
           ],
         ),
       ),
@@ -66,52 +79,18 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
 
   String _getLocalizedTypeName(BuildContext context, NotificationType type) {
     final l10n = context.l10n;
-    switch (type) {
-      case NotificationType.ORDER:
-      case NotificationType.ORDER_CREATED:
-      case NotificationType.ORDER_ACCEPTED:
-      case NotificationType.ORDER_COMPLETED:
-      case NotificationType.ORDER_CANCELLED:
-        return l10n.notificationOrder;
-      case NotificationType.CHAT:
-      case NotificationType.CHAT_MESSAGE:
-      case NotificationType.CHAT_SHARED_SHOP:
-      case NotificationType.CHAT_SHARED_PRODUCT:
-      case NotificationType.CHAT_SHARED_SERVICE:
-      case NotificationType.CHAT_SHARED_REEL:
-        return l10n.notificationChat;
-      case NotificationType.SHOP:
-      case NotificationType.SHOP_CREATED:
-      case NotificationType.SHOP_OPENED:
-      case NotificationType.SHOP_CLOSED:
-        return l10n.notificationShop;
-      case NotificationType.PRODUCT:
-      case NotificationType.NEW_PRODUCT:
-      case NotificationType.PRODUCT_HIDDEN:
-      case NotificationType.PRODUCT_OUT_OF_STOCK:
-      case NotificationType.PRODUCT_BACK_IN_STOCK:
-        return l10n.notificationProduct;
-      case NotificationType.REEL:
-      case NotificationType.NEW_REEL:
-      case NotificationType.REEL_FEATURED:
-      case NotificationType.REEL_UPDATED:
-        return l10n.notificationReel;
-      case NotificationType.SERVICE:
-      case NotificationType.NEW_SERVICE:
-      case NotificationType.SERVICE_UNAVAILABLE:
-      case NotificationType.SERVICE_AVAILABLE:
-        return l10n.notificationService;
-      case NotificationType.FOLLOW:
-        return l10n.followers;
-      case NotificationType.ADMIN:
-        return l10n.notificationAdmin;
-      case NotificationType.SYSTEM:
-        return l10n.notificationSystem;
-      case NotificationType.PROMOTION:
-        return l10n.notificationPromotion;
-      case NotificationType.BUSINESS_VERIFICATION:
-        return l10n.notificationAdmin;
+    if (type.isOrder) return l10n.notificationOrder;
+    if (type.isChat) return l10n.notificationChat;
+    if (type.isShop) return l10n.notificationShop;
+    if (type.isProduct) return l10n.notificationProduct;
+    if (type.isReel) return l10n.notificationReel;
+    if (type.isService) return l10n.notificationService;
+    if (type == NotificationType.FOLLOW) return l10n.followers;
+    if (type == NotificationType.ADMIN || type.isVerification) {
+      return l10n.notificationAdmin;
     }
+    if (type == NotificationType.PROMOTION) return l10n.notificationPromotion;
+    return l10n.notificationSystem;
   }
 }
 
@@ -120,7 +99,8 @@ class NotificationListView extends ConsumerStatefulWidget {
   const NotificationListView({super.key, this.type});
 
   @override
-  ConsumerState<NotificationListView> createState() => _NotificationListViewState();
+  ConsumerState<NotificationListView> createState() =>
+      _NotificationListViewState();
 }
 
 class _NotificationListViewState extends ConsumerState<NotificationListView> {
@@ -140,20 +120,24 @@ class _NotificationListViewState extends ConsumerState<NotificationListView> {
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
       _loadMore();
     }
   }
 
   Future<void> _loadMore() async {
     _currentPage++;
-    await ref.read(notificationListProvider(widget.type).notifier).fetchNextPage(page: _currentPage);
+    await ref
+        .read(notificationListProvider(widget.type).notifier)
+        .fetchNextPage(page: _currentPage);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final AsyncValue<List<NotificationModel>> notificationsAsync = ref.watch(notificationListProvider(widget.type));
+    final AsyncValue<List<NotificationModel>> notificationsAsync =
+        ref.watch(notificationListProvider(widget.type));
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -167,9 +151,11 @@ class _NotificationListViewState extends ConsumerState<NotificationListView> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.notifications_none, size: 64, color: Colors.grey),
+                  const Icon(Icons.notifications_none,
+                      size: 64, color: Colors.grey),
                   const SizedBox(height: 16),
-                  Text(l10n.noNotifications, style: const TextStyle(color: Colors.grey)),
+                  Text(l10n.noNotifications,
+                      style: const TextStyle(color: Colors.grey)),
                 ],
               ),
             );
@@ -185,7 +171,7 @@ class _NotificationListViewState extends ConsumerState<NotificationListView> {
               if (index == entries.length) {
                 return const SizedBox(height: 100);
               }
-              
+
               final entry = entries[index];
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -201,24 +187,42 @@ class _NotificationListViewState extends ConsumerState<NotificationListView> {
                       ),
                     ),
                   ),
-                  ...entry.value.map((NotificationModel n) => Dismissible(
-                        key: Key(n.notificationId),
-                        direction: DismissDirection.endToStart,
-                        onDismissed: (_) => ref.read(notificationListProvider(widget.type).notifier).deleteNotification(n.notificationId),
-                        background: Container(
-                          color: Colors.red,
-                          alignment: Alignment.centerRight,
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: const Icon(Icons.delete, color: Colors.white),
-                        ),
-                        child: NotificationCardFactory(
-                          notification: n,
-                          onTap: () {
-                            ref.read(notificationListProvider(widget.type).notifier).markAsRead(n.notificationId);
-                            NotificationRouter.navigate(context, n.type, n.targetId, ref);
-                          },
-                        ),
-                      )),
+                  ...entry.value.map(
+                    (NotificationModel n) => Dismissible(
+                      key: Key(n.notificationId),
+                      direction: DismissDirection.endToStart,
+                      onDismissed: (_) => ref
+                          .read(notificationListProvider(widget.type).notifier)
+                          .deleteNotification(n.notificationId),
+                      background: Container(
+                        color: Colors.red,
+                        alignment: Alignment.centerRight,
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: const Icon(Icons.delete, color: Colors.white),
+                      ),
+                      child: NotificationCardFactory(
+                        notification: n,
+                        listType: widget.type,
+                        onTap: () {
+                          if (!n.isRead) {
+                            ref
+                                .read(notificationListProvider(widget.type)
+                                    .notifier)
+                                .markAsRead(n.notificationId);
+                          }
+                          NotificationRouter.navigate(
+                            context,
+                            n.type,
+                            n.targetId,
+                            ref,
+                            n.deepLink,
+                            n.targetType,
+                            n.subType,
+                          );
+                        },
+                      ),
+                    ),
+                  ),
                 ],
               );
             },
@@ -226,14 +230,19 @@ class _NotificationListViewState extends ConsumerState<NotificationListView> {
         },
         loading: () => ListView.builder(
           itemCount: 10,
-          itemBuilder: (context, index) => NotificationCardFactory.shimmer(context),
+          itemBuilder: (context, index) =>
+              NotificationCardFactory.shimmer(context),
         ),
-        error: (Object err, StackTrace stack) => Center(child: Text('${l10n.somethingWentWrong}: $err')),
+        error: (Object err, StackTrace stack) =>
+            Center(child: Text('${l10n.somethingWentWrong}: $err')),
       ),
     );
   }
 
-  Map<String, List<NotificationModel>> _groupNotifications(List<NotificationModel> notifications, BuildContext context) {
+  Map<String, List<NotificationModel>> _groupNotifications(
+    List<NotificationModel> notifications,
+    BuildContext context,
+  ) {
     final l10n = AppLocalizations.of(context)!;
     final Map<String, List<NotificationModel>> groups = {};
     final now = DateTime.now();
@@ -242,7 +251,8 @@ class _NotificationListViewState extends ConsumerState<NotificationListView> {
     final thisWeek = today.subtract(const Duration(days: 7));
 
     for (var n in notifications) {
-      final date = DateTime(n.createdAt.year, n.createdAt.month, n.createdAt.day);
+      final date =
+          DateTime(n.createdAt.year, n.createdAt.month, n.createdAt.day);
       String label;
       if (date == today) {
         label = l10n.today;

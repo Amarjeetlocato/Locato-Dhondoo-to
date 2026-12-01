@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/features/notifications/services/notification_service_initializer.dart';
 import 'package:locato/features/chat/presentation/controllers/chat_presence_controller.dart';
-import 'package:locato/features/chat/domain/repositories/chat_repository.dart';
 import 'package:locato/features/chat/data/repositories/chat_repository_impl.dart';
 import 'package:locato/features/notifications/presentation/providers/notifications_provider.dart';
 
@@ -81,4 +80,3 @@ class _NotificationInitializerState extends ConsumerState<NotificationInitialize
     return widget.child;
   }
 }
-

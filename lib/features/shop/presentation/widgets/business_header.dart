@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 import 'package:locato/core/api/api_config.dart';
 import 'package:locato/core/theme/app_theme.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
+import 'package:locato/features/shop/presentation/widgets/animated_qr_scanner_box.dart';
 import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 import 'package:locato/core/utils/navigation_launcher.dart';
 
 class BusinessHeader extends StatelessWidget {
   final String name;
+  final String? shopName;
   final String? logoUrl;
   final String? bannerUrl;
   final String? slug;
@@ -15,6 +16,7 @@ class BusinessHeader extends StatelessWidget {
   final String? address;
   final bool isVerified;
   final bool showBanner;
+  final bool showQr;
   final String? verificationVideoUrl;
   final String? shopId;
   final double? latitude;
@@ -27,6 +29,7 @@ class BusinessHeader extends StatelessWidget {
   const BusinessHeader({
     super.key,
     required this.name,
+    this.shopName,
     this.logoUrl,
     this.bannerUrl,
     this.slug,
@@ -36,6 +39,7 @@ class BusinessHeader extends StatelessWidget {
     this.longitude,
     this.isVerified = false,
     this.showBanner = true,
+    this.showQr = true,
     this.verificationVideoUrl,
     this.shopId,
     this.onLogoTap,
@@ -44,16 +48,40 @@ class BusinessHeader extends StatelessWidget {
     this.actionWidget,
   });
 
+  bool _isCleanSlug(String? value) {
+    if (value == null) return false;
+    final trimmed = value.trim();
+    if (trimmed.isEmpty || trimmed == 'null') return false;
+    final upper = trimmed.toUpperCase();
+    if (upper.startsWith('USER_') ||
+        upper.startsWith('BUSINESS_') ||
+        upper.startsWith('CUSTOMER_')) {
+      return false;
+    }
+    return true;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cleanSlug = (slug != null && slug!.trim().isNotEmpty)
+    final cleanSlug = (slug != null && slug!.trim().isNotEmpty && slug!.trim() != 'null')
         ? slug!.trim()
-        : (shopId != null && shopId!.trim().isNotEmpty ? shopId!.trim() : name);
+        : (shopId != null && shopId!.trim().isNotEmpty && shopId!.trim() != 'null'
+            ? shopId!.trim()
+            : name);
 
     final qrData = cleanSlug.startsWith('http')
         ? cleanSlug
         : '$qrBaseUrl/shop/$cleanSlug';
+
+    final hasDistinctShopName = shopName != null &&
+        shopName!.trim().isNotEmpty &&
+        shopName!.trim() != 'null' &&
+        shopName!.trim().toLowerCase() != name.trim().toLowerCase();
+
+    final shouldShowQr = showQr &&
+        (onQrTap != null ||
+            (shopId != null && shopId!.trim().isNotEmpty && shopId!.trim() != 'null'));
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -96,7 +124,7 @@ class BusinessHeader extends StatelessWidget {
               ),
             ),
 
-          // 2. Info Details Row: Logo Avatar (Left) + Full Business Name & Details (Middle) + QR Code (Right)
+          // 2. Info Details Row: Logo Avatar (Left) + Name & Details (Middle) + Animated QR (Right)
           Padding(
             padding: const EdgeInsets.all(16),
             child: Row(
@@ -114,12 +142,12 @@ class BusinessHeader extends StatelessWidget {
                 ),
                 const SizedBox(width: 14),
 
-                // Middle: Full Business Name (Right side of Logo), Slug, Phone, Address
+                // Middle: Primary Name, Shop Name (if distinct), Slug, Phone, Address
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Full Business Name
+                      // Primary Name (Customer or Shop Name)
                       Text(
                         name,
                         style: const TextStyle(
@@ -130,17 +158,40 @@ class BusinessHeader extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
+
+                      // Distinct Shop Name badge/row (when showing personal name on Profile tab)
+                      if (hasDistinctShopName) ...[
+                        const SizedBox(height: 3),
+                        Row(
+                          children: [
+                            const Icon(Icons.storefront_rounded, size: 14, color: AppTheme.secondaryColor),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                shopName!.trim(),
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.secondaryColor,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                       const SizedBox(height: 4),
 
-                      // Slug
-                      if (slug != null && slug!.isNotEmpty)
+                      // Slug (only show human-readable slug, never raw USER_/BUSINESS_ ID)
+                      if (_isCleanSlug(slug))
                         Row(
                           children: [
                             const Icon(Icons.link_rounded, size: 14, color: AppTheme.primaryColor),
                             const SizedBox(width: 4),
                             Expanded(
                               child: Text(
-                                '@$slug',
+                                '@${slug!.trim()}',
                                 style: const TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
@@ -152,7 +203,7 @@ class BusinessHeader extends StatelessWidget {
                             ),
                           ],
                         ),
-                      if (slug != null && slug!.isNotEmpty) const SizedBox(height: 4),
+                      if (_isCleanSlug(slug)) const SizedBox(height: 4),
 
                       // Contact Number
                       if (phone != null && phone!.isNotEmpty)
@@ -190,7 +241,7 @@ class BusinessHeader extends StatelessWidget {
                             NavigationLauncher.navigateToDestination(
                               latitude: latitude ?? 0.0,
                               longitude: longitude ?? 0.0,
-                              name: name,
+                              name: hasDistinctShopName ? shopName!.trim() : name,
                               address: address,
                             );
                           },
@@ -221,58 +272,69 @@ class BusinessHeader extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 10),
-
-                // Scan QR Code Box
-                if (onQrTap != null || qrData.isNotEmpty)
+                if (shouldShowQr) ...[
+                  const SizedBox(width: 10),
+                  // YONO SBI-inspired Animated Scan QR Code Box
                   InkWell(
                     onTap: onQrTap ?? () {},
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                     child: Container(
-                      padding: const EdgeInsets.all(6),
+                      padding: const EdgeInsets.fromLTRB(6, 6, 6, 5),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        border: Border.all(color: AppTheme.borderColor, width: 1.5),
-                        borderRadius: BorderRadius.circular(12),
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Color(0xFFFFFFFF),
+                            Color(0xFFF3F6FF),
+                          ],
+                        ),
+                        border: Border.all(
+                          color: AppTheme.primaryColor.withValues(alpha: 0.25),
+                          width: 1.2,
+                        ),
+                        borderRadius: BorderRadius.circular(14),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.04),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
+                            color: AppTheme.primaryColor.withValues(alpha: 0.10),
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
                           ),
                         ],
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          QrImageView(
+                          AnimatedQrScannerBox(
                             data: qrData,
-                            version: QrVersions.auto,
-                            size: 58.0,
-                            padding: EdgeInsets.zero,
-                            eyeStyle: const QrEyeStyle(
-                              eyeShape: QrEyeShape.square,
-                              color: AppTheme.primaryColor,
-                            ),
-                            dataModuleStyle: const QrDataModuleStyle(
-                              dataModuleShape: QrDataModuleShape.square,
-                              color: AppTheme.primaryColor,
-                            ),
+                            size: 56.0,
+                            compact: true,
+                            showCenterLogo: true,
                           ),
-                          const SizedBox(height: 2),
-                          const Text(
-                            'SCAN QR',
-                            style: TextStyle(
-                              fontSize: 8,
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.primaryColor,
-                              letterSpacing: 0.5,
+                          const SizedBox(height: 4),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [AppTheme.primaryColor, AppTheme.secondaryColor],
+                              ),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Text(
+                              'SCAN QR',
+                              style: TextStyle(
+                                fontSize: 8,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                                letterSpacing: 0.6,
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
                   ),
+                ],
               ],
             ),
           ),

@@ -354,7 +354,14 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
         } else if (isVideo) {
           context.push('/chat/media/video', extra: {'url': url, 'thumbnail': m.thumbnailUrl});
         } else if (isReel) {
-          context.push('/reels?reelId=${m.mediaUrl ?? m.content}');
+          final reelId = m.referenceId?.trim();
+          if (reelId != null && reelId.isNotEmpty) {
+            context.push('/reel/${Uri.encodeComponent(reelId)}');
+          } else if (m.mediaUrl != null && m.mediaUrl!.startsWith('http')) {
+            context.push('/chat/media/video', extra: {'url': m.mediaUrl, 'thumbnail': m.thumbnailUrl});
+          } else {
+            context.go('/reels');
+          }
         }
       },
       child: Container(

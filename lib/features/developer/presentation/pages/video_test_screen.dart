@@ -1,8 +1,7 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
-import 'dart:io' show File;
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:locato/core/media/camera/camera_screen.dart';
 import 'package:locato/core/media/camera/camera_controller.dart';
 import 'package:locato/core/media/enums/media_type.dart';
@@ -17,39 +16,9 @@ class VideoTestScreen extends StatefulWidget {
 }
 
 class _VideoTestScreenState extends State<VideoTestScreen> {
-  final ImagePicker _picker = ImagePicker();
   CameraResult? _result;
   VideoPlayerController? _videoController;
-  bool _isLoading = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _handleLostData();
-  }
-
-  Future<void> _handleLostData() async {
-    if (kIsWeb) return;
-    try {
-      final response = await _picker.retrieveLostData();
-      if (response.isEmpty || response.file == null) return;
-      final file = response.file!;
-      final stats = await File(file.path).stat();
-      final result = CameraResult(
-        path: file.path,
-        name: file.name.isNotEmpty ? file.name : 'video_${DateTime.now().millisecondsSinceEpoch}.mp4',
-        type: MediaType.video,
-        size: stats.size,
-        captureTime: DateTime.now(),
-      );
-      if (mounted) {
-        setState(() => _result = result);
-        await _initVideo(result.path);
-      }
-    } catch (e) {
-      debugPrint('Error retrieving lost video data: $e');
-    }
-  }
+  final bool _isLoading = false;
 
   @override
   void dispose() {
@@ -58,6 +27,7 @@ class _VideoTestScreenState extends State<VideoTestScreen> {
   }
 
   Future<void> _initVideo(String path) async {
+    _videoController?.dispose();
     if (kIsWeb) {
       _videoController = VideoPlayerController.networkUrl(Uri.parse(path));
     } else {
@@ -68,35 +38,7 @@ class _VideoTestScreenState extends State<VideoTestScreen> {
   }
 
   Future<void> _recordVideo() async {
-    if (kIsWeb) {
-      // Fallback for Web
-      setState(() => _isLoading = true);
-      try {
-        final XFile? file = await _picker.pickVideo(
-          source: ImageSource.camera,
-          maxDuration: const Duration(minutes: 1),
-        );
-        if (file != null) {
-          final bytes = await file.readAsBytes();
-          final result = CameraResult(
-            path: file.path,
-            name: file.name.isNotEmpty ? file.name : 'video_${DateTime.now().millisecondsSinceEpoch}.mp4',
-            type: MediaType.video,
-            size: bytes.length,
-            captureTime: DateTime.now(),
-          );
-          setState(() => _result = result);
-          await _initVideo(result.path);
-        }
-      } catch (e) {
-        debugPrint('Web video error: $e');
-      } finally {
-        if (mounted) setState(() => _isLoading = false);
-      }
-      return;
-    }
-
-    // On Android/iOS: Open CamerAwesome embedded in-app video recorder
+    // Both Android/iOS & Web/PWA open in-app video recorder (Never launches system OS camera)
     await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => CameraScreen(
@@ -136,72 +78,90 @@ class _VideoTestScreenState extends State<VideoTestScreen> {
                   ),
                 )
               : SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (_videoController != null && _videoController!.value.isInitialized)
-                    AspectRatio(
-                      aspectRatio: _videoController!.value.aspectRatio,
-                      child: Stack(
-                        alignment: Alignment.bottomCenter,
-                        children: [
-                          VideoPlayer(_videoController!),
-                          VideoProgressIndicator(_videoController!, allowScrubbing: true),
-                          Center(
-                            child: IconButton(
-                              icon: Icon(
-                                _videoController!.value.isPlaying ? Icons.pause : Icons.play_arrow,
-                                size: 50,
-                                color: Colors.white,
-                              ),
-                              onPressed: () {
-                                setState(() {
-                                  _videoController!.value.isPlaying 
-                                      ? _videoController!.pause() 
-                                      : _videoController!.play();
-                                });
-                              },
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (_videoController != null && _videoController!.value.isInitialized)
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: AspectRatio(
+                            aspectRatio: _videoController!.value.aspectRatio,
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                VideoPlayer(_videoController!),
+                                IconButton(
+                                  icon: Icon(
+                                    _videoController!.value.isPlaying ? Icons.pause : Icons.play_arrow,
+                                    size: 64,
+                                    color: Colors.white,
+                                  ),
+                                  onPressed: () {
+                                    setState(() {
+                                      _videoController!.value.isPlaying
+                                          ? _videoController!.pause()
+                                          : _videoController!.play();
+                                    });
+                                  },
+                                ),
+                              ],
                             ),
                           ),
-                        ],
+                        ),
+                      if (_videoController != null && _videoController!.value.isInitialized)
+                        VideoProgressIndicator(_videoController!, allowScrubbing: true),
+                      const SizedBox(height: 16),
+                      Text(
+                        l10n.metadata,
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
                       ),
-                    )
-                  else
-                    const Center(child: CircularProgressIndicator()),
-                  const SizedBox(height: 16),
-                  Text(l10n.metadata, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  const Divider(),
-                  _buildMetaItem(l10n.fileName, _result!.name),
-                  _buildMetaItem(l10n.filePath, _result!.path),
-                  _buildMetaItem(l10n.fileSize, '${(_result!.size / (1024 * 1024)).toStringAsFixed(2)} MB'),
-                  _buildMetaItem(l10n.captureTime, _result!.captureTime.toString()),
-                  const SizedBox(height: 24),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        _videoController?.dispose();
-                        _videoController = null;
-                        setState(() => _result = null);
-                      },
-                      child: Text(l10n.recordAgain),
-                    ),
+                      const SizedBox(height: 8),
+                      _buildMetadataTile(context, l10n.fileName, _result!.name),
+                      _buildMetadataTile(context, l10n.filePath, _result!.path),
+                      _buildMetadataTile(context, l10n.fileSize, '${(_result!.size / 1024).toStringAsFixed(2)} KB'),
+                      _buildMetadataTile(context, l10n.captureTime, _result!.captureTime.toString()),
+                      if (_result!.duration != null)
+                        _buildMetadataTile(context, l10n.duration, '${_result!.duration!.inSeconds} seconds'),
+                      const SizedBox(height: 24),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            _videoController?.dispose();
+                            _videoController = null;
+                            setState(() => _result = null);
+                          },
+                          child: Text(l10n.recordAgain),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
+                ),
     );
   }
 
-  Widget _buildMetaItem(String label, String value) {
+  Widget _buildMetadataTile(BuildContext context, String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 4.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(color: Colors.grey, fontSize: 12)),
-          Text(value, style: const TextStyle(fontSize: 14)),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Colors.grey[600],
+                ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w500,
+                ),
+          ),
         ],
       ),
     );

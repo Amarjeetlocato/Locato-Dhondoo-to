@@ -566,13 +566,13 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
 
     switch (type.toUpperCase()) {
       case 'PRODUCT':
-        context.push('/explore/detail', extra: {'id': id, 'productName': m.content});
+        context.push('/product/${Uri.encodeComponent(id)}');
         break;
       case 'SERVICE':
-        context.push('/explore/detail', extra: {'id': id, 'serviceName': m.content, 'duration': 0}); // dummy duration to trigger service detail
+        context.push('/service/${Uri.encodeComponent(id)}');
         break;
       case 'REEL':
-        context.push('${AppRoutes.reels}?reelId=$id');
+        context.push('/reel/${Uri.encodeComponent(id)}');
         break;
       case 'SHOP':
         context.push('${AppRoutes.shop}/$id');
