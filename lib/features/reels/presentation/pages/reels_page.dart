@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:locato/core/router/active_tab_provider.dart';
 import 'package:locato/core/router/route_names.dart';
 import 'package:locato/features/reels/domain/entities/reel.dart';
 import 'package:locato/features/reels/presentation/controllers/reels_controller.dart';
@@ -91,6 +92,8 @@ class _ReelsPageState extends ConsumerState<ReelsPage> {
     );
 
     final reelsAsync = ref.watch(reelsControllerProvider);
+    final activeTab = ref.watch(activeTabProvider);
+    final isReelsTabActive = activeTab == 1;
     final l10n = context.l10n;
     final theme = Theme.of(context);
     
@@ -145,7 +148,7 @@ class _ReelsPageState extends ConsumerState<ReelsPage> {
                         children: [
                           VideoFeedWidget(
                             reel: reel,
-                            isVisible: _currentIndex == index,
+                            isVisible: _currentIndex == index && isReelsTabActive,
                           ),
                           ReelInfoOverlay(
                             reel: reel, 
