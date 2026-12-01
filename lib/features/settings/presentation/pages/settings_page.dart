@@ -77,13 +77,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               ),
               ListTile(
                 leading: const Icon(Icons.gavel_outlined),
-                title: const Text('Terms of Service'),
+                title: Text(l10n.termsOfService),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push(AppRoutes.terms),
               ),
               ListTile(
                 leading: const Icon(Icons.privacy_tip_outlined),
-                title: const Text('Privacy Policy'),
+                title: Text(l10n.privacyPolicy),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push(AppRoutes.privacy),
               ),

@@ -766,5 +766,19 @@
   "authRequired": "লগইন আৱশ্যক",
   "loginToViewOrders": "আপোনাৰ অৰ্ডাৰ চাবলৈ আৰু ক্ৰয়ৰ ইতিহাস ট্ৰেক কৰিবলৈ অনুগ্ৰহ কৰি লগইন কৰক।",
   "loginToViewCart": "আপোনাৰ শ্বপিং কাৰ্ট চাবলৈ, সামগ্ৰী যোগ কৰিবলৈ আৰু অৰ্ডাৰ দিবলৈ অনুগ্ৰহ কৰি লগইন কৰক।",
-  "loginRegisterBtn": "লগইন / ৰেজিষ্টাৰ"
+  "loginRegisterBtn": "লগইন / ৰেজিষ্টাৰ",
+  "termsOfService": "সেৱাৰ চৰ্তাৱলী",
+  "privacyPolicy": "গোপনীয়তা নীতি",
+  "readPrivacyPolicy": "গোপনীয়তা নীতি পঢ়ক",
+  "viewTermsOfService": "সেৱাৰ চৰ্তাৱলী চাওক",
+  "acknowledgeAndClose": "স্বীকাৰ কৰক আৰু বন্ধ কৰক",
+  "iAgreeToThe": "মই সন্মত ",
+  "andWord": " আৰু ",
+  "acceptTermsPrivacyError": "আগবাঢ়িবলৈ অনুগ্ৰহ কৰি সেৱাৰ চৰ্তাৱলী আৰু গোপনীয়তা নীতি গ্ৰহণ কৰক।",
+  "governedUnderIndianLaw": "ভাৰতৰ আইনৰ দ্বাৰা পৰিচালিত",
+  "dpdpaCompliantBadge": "DPDPA 2023 আৰু IT বিধি 2021 সন্মত",
+  "effectiveDateLabel": "কাৰ্যকৰী তাৰিখ: নৱেম্বৰ ২০২৬",
+  "lastUpdatedLabel": "শেষ আপডেট: ৩০ নৱেম্বৰ ২০২৬",
+  "jurisdictionLabel": "অধিকাৰ ক্ষেত্ৰ: ভাৰতীয় গণৰাজ্য",
+  "allRightsReservedFooter": "© ২০২৬ Dhondoo To। সৰ্বস্বত্ব সংৰক্ষিত।"
 }

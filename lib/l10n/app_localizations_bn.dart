@@ -1925,4 +1925,48 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get loginRegisterBtn => 'লগইন / রেজিস্টার';
+
+  @override
+  String get termsOfService => 'পরিষেবার শর্তাবলী';
+
+  @override
+  String get privacyPolicy => 'গোপনীয়তা নীতি';
+
+  @override
+  String get readPrivacyPolicy => 'গোপনীয়তা নীতি পড়ুন';
+
+  @override
+  String get viewTermsOfService => 'পরিষেবার শর্তাবলী দেখুন';
+
+  @override
+  String get acknowledgeAndClose => 'স্বীকার করুন এবং বন্ধ করুন';
+
+  @override
+  String get iAgreeToThe => 'আমি সম্মত ';
+
+  @override
+  String get andWord => ' এবং ';
+
+  @override
+  String get acceptTermsPrivacyError =>
+      'এগিয়ে যেতে অনুগ্রহ করে পরিষেবার শর্তাবলী এবং গোপনীয়তা নীতি গ্রহণ করুন।';
+
+  @override
+  String get governedUnderIndianLaw => 'ভারতের আইন দ্বারা পরিচালিত';
+
+  @override
+  String get dpdpaCompliantBadge => 'DPDPA 2023 ও IT বিধি 2021 সম্মত';
+
+  @override
+  String get effectiveDateLabel => 'কার্যকর তারিখ: নভেম্বর ২০২৬';
+
+  @override
+  String get lastUpdatedLabel => 'সর্বশেষ আপডেট: ৩০ নভেম্বর ২০২৬';
+
+  @override
+  String get jurisdictionLabel => 'বিচারব্যবস্থার ক্ষেত্র: ভারতীয় প্রজাতন্ত্র';
+
+  @override
+  String get allRightsReservedFooter =>
+      '© ২০২৬ Dhondoo To। সর্বস্বত্ব সংরক্ষিত।';
 }

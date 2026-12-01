@@ -771,5 +771,19 @@
   "authRequired": "Authentication Required",
   "loginToViewOrders": "Please log in to view your orders and track purchase history.",
   "loginToViewCart": "Please log in to view your shopping cart, add items, and place orders.",
-  "loginRegisterBtn": "LOG IN / REGISTER"
+  "loginRegisterBtn": "LOG IN / REGISTER",
+  "termsOfService": "Terms of Service",
+  "privacyPolicy": "Privacy Policy",
+  "readPrivacyPolicy": "Read Privacy Policy",
+  "viewTermsOfService": "View Terms of Service",
+  "acknowledgeAndClose": "Acknowledge & Close",
+  "iAgreeToThe": "I agree to the ",
+  "andWord": " and ",
+  "acceptTermsPrivacyError": "Please accept the Terms of Service and Privacy Policy to continue.",
+  "governedUnderIndianLaw": "Governed under the Laws of India",
+  "dpdpaCompliantBadge": "DPDPA 2023 & IT Rules 2021 Compliant",
+  "effectiveDateLabel": "Effective Date: November 2026",
+  "lastUpdatedLabel": "Last Updated: November 30, 2026",
+  "jurisdictionLabel": "Jurisdiction: Republic of India",
+  "allRightsReservedFooter": "© 2026 Dhondoo To. All Rights Reserved."
 }

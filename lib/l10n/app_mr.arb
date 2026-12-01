@@ -767,5 +767,19 @@
   "authRequired": "लॉगिन आवश्यक आहे",
   "loginToViewOrders": "तुमच्या ऑर्डर पाहण्यासाठी आणि खरेदीचा इतिहास पाहण्यासाठी कृपया लॉगिन करा.",
   "loginToViewCart": "तुमची शॉपिंग कार्ट पाहण्यासाठी, आयटम जोडण्यासाठी आणि ऑर्डर देण्यासाठी कृपया लॉगिन करा.",
-  "loginRegisterBtn": "लॉगिन / नोंदणी करा"
+  "loginRegisterBtn": "लॉगिन / नोंदणी करा",
+  "termsOfService": "सेवा अटी",
+  "privacyPolicy": "गोपनीयता धोरण",
+  "readPrivacyPolicy": "गोपनीयता धोरण वाचा",
+  "viewTermsOfService": "सेवा अटी पहा",
+  "acknowledgeAndClose": "मान्य करा आणि बंद करा",
+  "iAgreeToThe": "मी सहमत आहे ",
+  "andWord": " आणि ",
+  "acceptTermsPrivacyError": "पुढे जाण्यासाठी कृपया सेवा अटी आणि गोपनीयता धोरण स्वीकारा.",
+  "governedUnderIndianLaw": "भारतीय कायद्यांच्या अधीन",
+  "dpdpaCompliantBadge": "DPDPA 2023 आणि IT नियम 2021 सुसंगत",
+  "effectiveDateLabel": "प्रभावी तारीख: नोव्हेंबर २०२६",
+  "lastUpdatedLabel": "शेवटचे अद्यतन: ३० नोव्हेंबर २०२६",
+  "jurisdictionLabel": "अधिकार क्षेत्र: भारतीय प्रजासत्ताक",
+  "allRightsReservedFooter": "© २०२६ Dhondoo To. सर्व हक्क राखीव."
 }

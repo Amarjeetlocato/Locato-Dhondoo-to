@@ -771,5 +771,19 @@
   "authRequired": "लॉगिन आवश्यक है",
   "loginToViewOrders": "अपने ऑर्डर देखने और खरीदारी का इतिहास ट्रैक करने के लिए कृपया लॉगिन करें।",
   "loginToViewCart": "अपना शॉपिंग कार्ट देखने, आइटम जोड़ने और ऑर्डर देने के लिए कृपया लॉगिन करें।",
-  "loginRegisterBtn": "लॉगिन / रजिस्टर करें"
+  "loginRegisterBtn": "लॉगिन / रजिस्टर करें",
+  "termsOfService": "सेवा की शर्तें",
+  "privacyPolicy": "गोपनीयता नीति",
+  "readPrivacyPolicy": "गोपनीयता नीति पढ़ें",
+  "viewTermsOfService": "सेवा की शर्तें देखें",
+  "acknowledgeAndClose": "स्वीकार करें और बंद करें",
+  "iAgreeToThe": "मैं सहमत हूँ ",
+  "andWord": " और ",
+  "acceptTermsPrivacyError": "आगे बढ़ने के लिए कृपया सेवा की शर्तें और गोपनीयता नीति स्वीकार करें।",
+  "governedUnderIndianLaw": "भारत के कानूनों के अधीन",
+  "dpdpaCompliantBadge": "DPDPA 2023 और IT नियम 2021 के अनुरूप",
+  "effectiveDateLabel": "प्रभावी तिथि: नवंबर 2026",
+  "lastUpdatedLabel": "अंतिम अपडेट: 30 नवंबर 2026",
+  "jurisdictionLabel": "अधिकार क्षेत्र: भारत गणराज्य",
+  "allRightsReservedFooter": "© 2026 ढूंढो तो (Dhondoo To)। सर्वाधिकार सुरक्षित।"
 }

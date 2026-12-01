@@ -7,6 +7,7 @@ import 'package:locato/features/auth/presentation/widgets/auth_widgets.dart';
 import 'package:locato/l10n/app_localizations.dart';
 import 'package:locato/core/error/error_translator.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:locato/core/router/route_names.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -240,6 +241,40 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                   decoration: TextDecoration.underline,
                                 ),
                               ),
+                            ),
+                            const SizedBox(height: 12),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                GestureDetector(
+                                  onTap: () => context.push(AppRoutes.terms),
+                                  child: Text(
+                                    l10n.termsOfService,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: Colors.white70,
+                                      fontWeight: FontWeight.w600,
+                                      decoration: TextDecoration.underline,
+                                    ),
+                                  ),
+                                ),
+                                const Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 8),
+                                  child: Text('•', style: TextStyle(color: Colors.white38, fontSize: 11)),
+                                ),
+                                GestureDetector(
+                                  onTap: () => context.push(AppRoutes.privacy),
+                                  child: Text(
+                                    l10n.privacyPolicy,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: Colors.white70,
+                                      fontWeight: FontWeight.w600,
+                                      decoration: TextDecoration.underline,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),

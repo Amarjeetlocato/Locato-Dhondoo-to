@@ -6,6 +6,7 @@ import 'package:locato/core/router/route_names.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/billing/presentation/pages/subscription_plans_page.dart';
+import 'package:locato/l10n/app_localizations.dart';
 
 class BusinessManagementBottomSheet extends ConsumerStatefulWidget {
   final Map<String, dynamic> dashboard;
@@ -481,7 +482,10 @@ class _BusinessManagementBottomSheetState
                       ),
                     ),
                     child: Text(
-                      'privacy policy',
+                      AppLocalizations.of(context)!.privacyPolicy.toLowerCase(),
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w900,
@@ -502,7 +506,10 @@ class _BusinessManagementBottomSheetState
                       ),
                     ),
                     child: Text(
-                      'terms and conditions',
+                      AppLocalizations.of(context)!.termsOfService.toLowerCase(),
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w900,

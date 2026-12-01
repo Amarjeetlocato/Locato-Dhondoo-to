@@ -1925,4 +1925,48 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get loginRegisterBtn => 'लॉगिन / रजिस्टर करें';
+
+  @override
+  String get termsOfService => 'सेवा की शर्तें';
+
+  @override
+  String get privacyPolicy => 'गोपनीयता नीति';
+
+  @override
+  String get readPrivacyPolicy => 'गोपनीयता नीति पढ़ें';
+
+  @override
+  String get viewTermsOfService => 'सेवा की शर्तें देखें';
+
+  @override
+  String get acknowledgeAndClose => 'स्वीकार करें और बंद करें';
+
+  @override
+  String get iAgreeToThe => 'मैं सहमत हूँ ';
+
+  @override
+  String get andWord => ' और ';
+
+  @override
+  String get acceptTermsPrivacyError =>
+      'आगे बढ़ने के लिए कृपया सेवा की शर्तें और गोपनीयता नीति स्वीकार करें।';
+
+  @override
+  String get governedUnderIndianLaw => 'भारत के कानूनों के अधीन';
+
+  @override
+  String get dpdpaCompliantBadge => 'DPDPA 2023 और IT नियम 2021 के अनुरूप';
+
+  @override
+  String get effectiveDateLabel => 'प्रभावी तिथि: नवंबर 2026';
+
+  @override
+  String get lastUpdatedLabel => 'अंतिम अपडेट: 30 नवंबर 2026';
+
+  @override
+  String get jurisdictionLabel => 'अधिकार क्षेत्र: भारत गणराज्य';
+
+  @override
+  String get allRightsReservedFooter =>
+      '© 2026 ढूंढो तो (Dhondoo To)। सर्वाधिकार सुरक्षित।';
 }
