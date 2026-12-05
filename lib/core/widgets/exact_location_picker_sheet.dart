@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -83,6 +84,7 @@ class ExactLocationPickerSheet extends ConsumerStatefulWidget {
 class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSheet> {
   final MapController _mapController = MapController();
   final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
 
   late LatLng _center;
   LatLng? _liveGpsCenter;
@@ -95,11 +97,23 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
   bool _isSearching = false;
   bool _hasMovedPin = false;
   bool _hasTileLoadIssue = false;
+  bool _showHelpBanner = true;
 
   GeocodedAddress? _resolvedAddress;
   List<GeocodedAddress> _searchResults = [];
   Timer? _reverseDebounce;
   Timer? _searchDebounce;
+
+  static const List<Map<String, String>> _popularCities = [
+    {'name': 'Delhi NCR', 'query': '110001'},
+    {'name': 'Mumbai', 'query': '400001'},
+    {'name': 'Bengaluru', 'query': '560001'},
+    {'name': 'Kolkata', 'query': '700001'},
+    {'name': 'Chennai', 'query': '600001'},
+    {'name': 'Hyderabad', 'query': '500001'},
+    {'name': 'Pune', 'query': '411001'},
+    {'name': 'Jaipur', 'query': '302001'},
+  ];
 
   @override
   void initState() {
@@ -111,13 +125,13 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
         ? widget.initialLat!
         : (LocationService.isValidCoordinate(widget.gpsLat, widget.gpsLng)
             ? widget.gpsLat!
-            : 22.9734); // India center if literally no GPS & no cache yet
+            : 28.6139); // Default to New Delhi center if no location
     final startLng = LocationService.isValidCoordinate(widget.initialLat, widget.initialLng) &&
             !LocationService.isDefaultLocation(widget.initialLat, widget.initialLng)
         ? widget.initialLng!
         : (LocationService.isValidCoordinate(widget.gpsLat, widget.gpsLng)
             ? widget.gpsLng!
-            : 78.6569);
+            : 77.2090);
 
     _center = LatLng(startLat, startLng);
 
@@ -141,7 +155,7 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
         !LocationService.isDefaultLocation(widget.initialLat, widget.initialLng)) {
       return 17.5;
     }
-    return _liveGpsCenter != null ? 16.5 : 5.0;
+    return _liveGpsCenter != null ? 16.5 : 12.0;
   }
 
   Future<void> _reverseGeocodeCenter(LatLng point) async {
@@ -150,7 +164,6 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
     try {
       final addr = await ref.read(geocodingServiceProvider).reverseGeocode(point.latitude, point.longitude);
       if (!mounted) return;
-      // Only update if map is still near this point
       if ((_center.latitude - point.latitude).abs() < 0.0005 &&
           (_center.longitude - point.longitude).abs() < 0.0005) {
         setState(() {
@@ -196,6 +209,7 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
             forceGps: true,
             fallbackToDefault: false,
             targetAccuracyMeters: 15.0,
+            maxWait: kIsWeb ? const Duration(seconds: 4) : const Duration(seconds: 7),
           );
       if (!mounted) return;
       if (pos != null &&
@@ -211,15 +225,75 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
         _mapController.move(target, 17.8);
         await _reverseGeocodeCenter(target);
       } else if (!silentIfUnavailable && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('GPS signal unavailable — search your area/pincode above and drag the pin.'),
-          ),
-        );
+        // Prompt user to search by pincode or area if GPS is not available (e.g. Desktop/Laptop)
+        _showPincodePromptDialog();
       }
     } finally {
       if (mounted) setState(() => _isFetchingGps = false);
     }
+  }
+
+  void _showPincodePromptDialog() {
+    final pincodeController = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Row(
+          children: [
+            Icon(Icons.location_off_rounded, color: Colors.orange),
+            SizedBox(width: 8),
+            Expanded(child: Text('GPS Signal Unavailable', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Hardware GPS is disabled or unavailable on this device.\n\nEnter your 6-digit Pincode or City name below to locate your area:',
+              style: TextStyle(fontSize: 13),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: pincodeController,
+              autofocus: true,
+              keyboardType: TextInputType.text,
+              decoration: InputDecoration(
+                hintText: 'e.g. 110001 or Jaipur',
+                prefixIcon: const Icon(Icons.pin_drop_outlined),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              onSubmitted: (val) {
+                Navigator.of(ctx).pop();
+                if (val.trim().isNotEmpty) {
+                  _searchController.text = val.trim();
+                  _performSearch(val.trim());
+                }
+              },
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton.icon(
+            onPressed: () {
+              final val = pincodeController.text.trim();
+              Navigator.of(ctx).pop();
+              if (val.isNotEmpty) {
+                _searchController.text = val;
+                _performSearch(val);
+              }
+            },
+            icon: const Icon(Icons.search, size: 18),
+            label: const Text('Search Area'),
+          ),
+        ],
+      ),
+    );
   }
 
   void _onSearchChanged(String val) {
@@ -241,6 +315,14 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
       final list = await ref.read(geocodingServiceProvider).searchLocations(query.trim());
       if (!mounted) return;
       setState(() => _searchResults = list);
+
+      // Auto-jump to first result if only 1 exact match or user typed 6-digit pincode
+      if (list.isNotEmpty) {
+        final first = list.first;
+        if (RegExp(r'^\d{6}$').hasMatch(query.trim()) && first.latitude != null && first.longitude != null) {
+          _selectSearchResult(first);
+        }
+      }
     } catch (_) {
     } finally {
       if (mounted) setState(() => _isSearching = false);
@@ -257,7 +339,7 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
       _searchResults = [];
       _hasMovedPin = true;
     });
-    _mapController.move(target, item.pincode != null ? 15.5 : 16.8);
+    _mapController.move(target, item.pincode != null ? 16.5 : 16.8);
     _reverseGeocodeCenter(target);
   }
 
@@ -297,9 +379,7 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
           ),
         );
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not lock GPS. Please search and pin your location.')),
-        );
+        _showPincodePromptDialog();
       }
     } finally {
       if (mounted) setState(() => _isFetchingGps = false);
@@ -407,7 +487,7 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
             ],
           ),
 
-          // 2. Fixed Zomato-Style Center Pin (lifts smoothly while dragging)
+          // 2. Fixed Center Pin
           IgnorePointer(
             child: Center(
               child: Transform.translate(
@@ -449,12 +529,13 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
             ),
           ),
 
-          // 3. Top Search Bar (Area / Village / 6-digit Pincode)
+          // 3. Top Search Bar & Quick City Shortcuts
           Positioned(
             top: 12,
             left: 12,
             right: 12,
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Material(
                   elevation: 4,
@@ -462,13 +543,14 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
                   color: isDark ? Colors.grey[900] : Colors.white,
                   child: TextField(
                     controller: _searchController,
+                    focusNode: _searchFocusNode,
                     onChanged: _onSearchChanged,
                     onSubmitted: _performSearch,
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
-                      hintText: 'Search village, street, city or 6-digit pincode...',
+                      hintText: 'Type 6-digit Pincode, City, or Landmark...',
                       hintStyle: const TextStyle(fontSize: 13),
-                      prefixIcon: const Icon(Icons.search),
+                      prefixIcon: const Icon(Icons.search, color: Colors.red),
                       suffixIcon: _isSearching
                           ? const Padding(
                               padding: EdgeInsets.all(12),
@@ -488,6 +570,43 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
                     ),
                   ),
                 ),
+
+                // Quick City / Pincode Shortcuts Bar
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Row(
+                    children: [
+                      ActionChip(
+                        avatar: const Icon(Icons.my_location, size: 14, color: Colors.blue),
+                        label: const Text('📍 Live GPS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                        backgroundColor: isDark ? Colors.grey[850] : Colors.white,
+                        onPressed: () => _recenterToLiveGps(),
+                      ),
+                      const SizedBox(width: 6),
+                      ActionChip(
+                        avatar: const Icon(Icons.pin_drop, size: 14, color: Colors.orange),
+                        label: const Text('📮 Enter Pincode', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                        backgroundColor: isDark ? Colors.grey[850] : Colors.white,
+                        onPressed: _showPincodePromptDialog,
+                      ),
+                      const SizedBox(width: 6),
+                      ..._popularCities.map((city) => Padding(
+                            padding: const EdgeInsets.only(right: 6),
+                            child: ActionChip(
+                              label: Text(city['name']!, style: const TextStyle(fontSize: 11)),
+                              backgroundColor: isDark ? Colors.grey[850] : Colors.white,
+                              onPressed: () {
+                                _searchController.text = city['query']!;
+                                _performSearch(city['query']!);
+                              },
+                            ),
+                          )),
+                    ],
+                  ),
+                ),
+
+                // Search Results Dropdown
                 if (_searchResults.isNotEmpty)
                   Container(
                     margin: const EdgeInsets.only(top: 6),
@@ -525,6 +644,35 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
                       },
                     ),
                   ),
+
+                // Helper Guidance Banner
+                if (_showHelpBanner)
+                  Container(
+                    margin: const EdgeInsets.only(top: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: isDark ? Colors.blueGrey[900] : Colors.blue.shade50,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.blue.shade200),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.info_outline, size: 16, color: Colors.blue),
+                        const SizedBox(width: 8),
+                        const Expanded(
+                          child: Text(
+                            '💡 Type your Pincode/Area above or drag map to pinpoint exact location.',
+                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
+                          ),
+                        ),
+                        InkWell(
+                          onTap: () => setState(() => _showHelpBanner = false),
+                          child: const Icon(Icons.close, size: 16, color: Colors.grey),
+                        ),
+                      ],
+                    ),
+                  ),
+
                 if (_hasTileLoadIssue)
                   Container(
                     margin: const EdgeInsets.only(top: 6),
@@ -539,7 +687,7 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
                         const SizedBox(width: 6),
                         const Expanded(
                           child: Text(
-                            'Slow network: map tiles loading slowly. Coordinates & Search still work accurately.',
+                            'Slow network: map tiles loading slowly. Search & Coordinates work accurately.',
                             style: TextStyle(fontSize: 11, color: Colors.brown),
                           ),
                         ),
@@ -554,10 +702,10 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
             ),
           ),
 
-          // 4. Right-side Zoom + Recenter GPS Controls
+          // 4. Right-side Zoom + Recenter Controls
           Positioned(
             right: 12,
-            bottom: 205,
+            bottom: 215,
             child: Column(
               children: [
                 _mapControlBtn(
@@ -671,7 +819,7 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
                                   Text(
                                     _resolvedAddress?.formattedAddress.isNotEmpty == true
                                         ? _resolvedAddress!.formattedAddress
-                                        : (_resolvedAddress?.displayName ?? 'Drag map or switch to Satellite for roof-level pinpoint'),
+                                        : (_resolvedAddress?.displayName ?? 'Drag map or search your area above'),
                                     style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
@@ -731,6 +879,7 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
     _reverseDebounce?.cancel();
     _searchDebounce?.cancel();
     _searchController.dispose();
+    _searchFocusNode.dispose();
     _mapController.dispose();
     super.dispose();
   }
