@@ -13,6 +13,8 @@ import 'package:locato/features/shop/presentation/widgets/accessibility_action_m
 import 'package:locato/l10n/app_localizations.dart';
 import 'package:locato/core/utils/seo_helper.dart';
 
+import 'package:locato/core/widgets/modular_location_selector.dart';
+
 class ExploreFeedPage extends ConsumerStatefulWidget {
   const ExploreFeedPage({super.key});
 
@@ -25,43 +27,11 @@ class _ExploreFeedPageState extends ConsumerState<ExploreFeedPage> {
   bool _isUpdatingGps = false;
 
   Future<void> _openLocationPicker() async {
-    final meta = ref.read(activeLocationMetaProvider);
-    final pos = ref.read(locationServiceProvider).value;
-    final picked = await ExactLocationPickerSheet.show(
+    await ModularLocationSelector.showLocationPickerModal(
       context,
-      initialLat: meta?.latitude ?? pos?.latitude,
-      initialLng: meta?.longitude ?? pos?.longitude,
-      gpsLat: pos?.latitude,
-      gpsLng: pos?.longitude,
-      gpsAccuracyMeters: meta?.accuracyMeters ?? pos?.accuracy,
-      title: 'Choose Area / Pinpoint Location',
-      confirmLabel: 'Show Nearby Shops Here',
-      showUseLiveGpsButton: true,
+      ref,
+      onLocationChanged: _refreshFeeds,
     );
-
-    if (picked == null || !mounted) return;
-
-    if (picked.isManualPin) {
-      await ref.read(locationServiceProvider.notifier).setManualLocation(
-            latitude: picked.latitude,
-            longitude: picked.longitude,
-            areaLabel: picked.address?.shortLabel,
-            pincode: picked.address?.pincode,
-          );
-    }
-
-    final userId = ref.read(authControllerProvider).value?.userId;
-    if (userId != null && userId.isNotEmpty) {
-      ref.read(shopRepositoryProvider).updateCustomerLocation(
-            latitude: picked.latitude,
-            longitude: picked.longitude,
-            userId: userId,
-          );
-    }
-
-    if (mounted) {
-      _refreshFeeds();
-    }
   }
 
   Future<void> _refreshLiveGps() async {

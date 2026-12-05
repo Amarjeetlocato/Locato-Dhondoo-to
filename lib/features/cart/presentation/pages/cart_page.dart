@@ -11,9 +11,7 @@ import 'package:locato/core/api/api_client.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:locato/core/services/geocoding_service.dart';
 import 'package:locato/core/services/location_service.dart';
-import 'package:locato/core/widgets/exact_location_picker_sheet.dart';
-import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
-import '../../../../l10n/app_localizations.dart';
+import 'package:locato/core/widgets/modular_location_selector.dart';
 
 class CartPage extends ConsumerStatefulWidget {
   const CartPage({super.key});
@@ -69,30 +67,22 @@ class _CartPageState extends ConsumerState<CartPage> {
   }
 
   Future<void> _pickDeliveryLocationOnMap() async {
-    final pos = ref.read(locationServiceProvider).value;
-    final picked = await ExactLocationPickerSheet.show(
+    await ModularLocationSelector.showLocationPickerModal(
       context,
-      initialLat: _selectedLat ?? pos?.latitude,
-      initialLng: _selectedLng ?? pos?.longitude,
-      gpsLat: pos?.latitude,
-      gpsLng: pos?.longitude,
-      gpsAccuracyMeters: pos?.accuracy,
-      title: 'Pinpoint Delivery Location',
-      confirmLabel: 'Confirm Delivery Pin',
-      defaultSatellite: true,
+      ref,
+      onLocationChanged: () {
+        final meta = ref.read(activeLocationMetaProvider);
+        if (meta != null && mounted) {
+          setState(() {
+            _selectedLat = meta.latitude;
+            _selectedLng = meta.longitude;
+            if (meta.areaLabel != null && meta.areaLabel!.isNotEmpty) {
+              _addressController.text = meta.areaLabel!;
+            }
+          });
+        }
+      },
     );
-    if (picked == null || !mounted) return;
-
-    setState(() {
-      _selectedLat = picked.latitude;
-      _selectedLng = picked.longitude;
-      if (_addressController.text.trim().isEmpty || _addressController.text.startsWith('GPS:')) {
-        final formatted = picked.address?.formattedAddress;
-        _addressController.text = (formatted != null && formatted.isNotEmpty)
-            ? formatted
-            : 'Pinned: ${picked.latitude.toStringAsFixed(6)}, ${picked.longitude.toStringAsFixed(6)}';
-      }
-    });
   }
 
   @override

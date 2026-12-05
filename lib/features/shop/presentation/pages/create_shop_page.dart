@@ -13,6 +13,7 @@ import 'package:locato/core/services/media_service.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
 import 'package:locato/core/widgets/exact_location_picker_sheet.dart';
 import 'package:locato/core/widgets/interactive_square_cropper_dialog.dart';
+import 'package:locato/core/widgets/modular_location_selector.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 
@@ -818,25 +819,23 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
               ),
 
               const SizedBox(height: 32),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(l10n.addressInformation, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
-                  ),
-                  TextButton.icon(
-                    onPressed: (_isLoadingLocation || _isLoadingAddress) ? null : _openMapPinPicker,
-                    icon: const Icon(Icons.pin_drop_outlined, size: 16),
-                    label: const Text('Pin on Map', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                  ),
-                  TextButton.icon(
-                    onPressed: (_isLoadingLocation || _isLoadingAddress) ? null : () => _fetchCurrentLocation(autoFill: true),
-                    icon: (_isLoadingLocation || _isLoadingAddress)
-                        ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.auto_awesome, size: 16),
-                    label: const Text('Auto GPS', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                  ),
-                ],
+              Text(l10n.addressInformation, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
+              const SizedBox(height: 8),
+              ModularLocationSelector(
+                label: 'Shop Location & Address',
+                onLocationChanged: () {
+                  final meta = ref.read(activeLocationMetaProvider);
+                  if (meta != null && mounted) {
+                    setState(() {
+                      _lat = meta.latitude;
+                      _lng = meta.longitude;
+                      if (meta.pincode != null) {
+                        _pincodeController.text = meta.pincode!;
+                        _onPincodeChanged(meta.pincode!);
+                      }
+                    });
+                  }
+                },
               ),
               if (_isLoadingAddress)
                 Padding(
