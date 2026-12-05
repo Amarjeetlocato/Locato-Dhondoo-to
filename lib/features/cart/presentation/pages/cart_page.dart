@@ -12,6 +12,8 @@ import 'package:geolocator/geolocator.dart';
 import 'package:locato/core/services/geocoding_service.dart';
 import 'package:locato/core/services/location_service.dart';
 import 'package:locato/core/widgets/modular_location_selector.dart';
+import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
+import 'package:locato/l10n/app_localizations.dart';
 
 class CartPage extends ConsumerStatefulWidget {
   const CartPage({super.key});
