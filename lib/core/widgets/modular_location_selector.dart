@@ -5,6 +5,7 @@ import 'package:locato/core/services/location_service.dart';
 import 'package:locato/core/widgets/exact_location_picker_sheet.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/shop/domain/repositories/shop_repository.dart';
+import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 
 /// Universal Modular Location Selector Widget
 /// Used across Explore Feed, Create Shop, Cart, and Header Bars for 100% consistent location management.
