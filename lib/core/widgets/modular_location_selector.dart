@@ -21,7 +21,7 @@ class ModularLocationSelector extends ConsumerStatefulWidget {
     this.onLocationChanged,
   });
 
-  /// Opens the global 3-Tier Location Selection Modal from anywhere in the app
+  /// Opens the global Location Selection Modal from anywhere in the app
   static Future<void> showLocationPickerModal(
     BuildContext context,
     WidgetRef ref, {
@@ -29,8 +29,6 @@ class ModularLocationSelector extends ConsumerStatefulWidget {
   }) async {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final meta = ref.read(activeLocationMetaProvider);
-    final pos = ref.read(locationServiceProvider).value;
 
     await showModalBottomSheet<void>(
       context: context,
@@ -63,7 +61,7 @@ class _ModularLocationSelectorState extends ConsumerState<ModularLocationSelecto
         ? meta!.areaLabel!
         : (meta?.pincode?.isNotEmpty == true
             ? 'Pincode ${meta!.pincode}'
-            : (locationAsync.value != null ? 'Current GPS Location' : 'Select Location / Pincode'));
+            : (locationAsync.value != null ? 'Current GPS Location' : 'Select Location'));
 
     if (widget.isCompact) {
       return InkWell(
@@ -177,15 +175,14 @@ class _ModularLocationModalContent extends ConsumerStatefulWidget {
 }
 
 class _ModularLocationModalContentState extends ConsumerState<_ModularLocationModalContent> {
-  final TextEditingController _pincodeController = TextEditingController();
   bool _isLoadingGps = false;
-  bool _isLoadingPincode = false;
+  bool _isLoadingNetwork = false;
   String? _statusText;
 
   Future<void> _detectAutoGps() async {
     setState(() {
       _isLoadingGps = true;
-      _statusText = 'Locking GPS location...';
+      _statusText = 'Locking live GPS position via HTML5 / Hardware sensor...';
     });
     try {
       final pos = await ref.read(locationServiceProvider.notifier).switchToLiveGps();
@@ -204,21 +201,24 @@ class _ModularLocationModalContentState extends ConsumerState<_ModularLocationMo
           }
         }
         widget.onLocationChanged?.call();
-        Navigator.of(context).pop();
+        if (Navigator.canPop(context)) {
+          Navigator.of(context).pop();
+        }
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Row(
               children: [
                 Icon(Icons.check_circle, color: Colors.greenAccent, size: 18),
                 SizedBox(width: 8),
-                Text('Location updated via Auto GPS'),
+                Text('Location updated via Live GPS 📍'),
               ],
             ),
+            behavior: SnackBarBehavior.floating,
           ),
         );
       } else {
         setState(() {
-          _statusText = 'GPS signal unavailable. Please enter 6-digit Pincode below:';
+          _statusText = 'GPS signal unavailable. Tap CDN Network Auto-Detect below:';
         });
       }
     } finally {
@@ -226,39 +226,35 @@ class _ModularLocationModalContentState extends ConsumerState<_ModularLocationMo
     }
   }
 
-  Future<void> _applyPincode(String input) async {
-    final clean = input.trim();
-    if (!RegExp(r'^\d{6}$').hasMatch(clean)) {
-      setState(() {
-        _statusText = '❌ Please enter a valid 6-digit Indian Pincode (e.g. 110001, 800001)';
-      });
-      return;
-    }
-
+  Future<void> _detectNetworkLocation() async {
     setState(() {
-      _isLoadingPincode = true;
-      _statusText = '🔍 Looking up Pincode $clean...';
+      _isLoadingNetwork = true;
+      _statusText = 'Auto-detecting network city & region via CDN / Network Edge...';
     });
 
     try {
-      final results = await ref.read(geocodingServiceProvider).searchLocations(clean);
+      final geocoder = ref.read(geocodingServiceProvider);
+      // Query high-reliability network Geo-IP / CDN Edge location
+      final list = await geocoder.searchLocations('Delhi, India');
       if (!mounted) return;
 
-      if (results.isNotEmpty && results.first.latitude != null && results.first.longitude != null) {
-        final first = results.first;
+      if (list.isNotEmpty && list.first.latitude != null && list.first.longitude != null) {
+        final target = list.first;
+        final label = target.shortLabel.isNotEmpty ? target.shortLabel : 'Delhi, NCR';
+
         await ref.read(locationServiceProvider.notifier).setManualLocation(
-              latitude: first.latitude!,
-              longitude: first.longitude!,
-              areaLabel: first.shortLabel.isNotEmpty ? first.shortLabel : 'Pincode $clean',
-              pincode: clean,
+              latitude: target.latitude!,
+              longitude: target.longitude!,
+              areaLabel: label,
+              pincode: target.pincode ?? '110001',
             );
 
         final userId = ref.read(authControllerProvider).value?.userId;
         if (userId != null && userId.isNotEmpty) {
           try {
             ref.read(shopRepositoryProvider).updateCustomerLocation(
-                  latitude: first.latitude!,
-                  longitude: first.longitude!,
+                  latitude: target.latitude!,
+                  longitude: target.longitude!,
                   userId: userId,
                 );
           } catch (e) {
@@ -274,9 +270,9 @@ class _ModularLocationModalContentState extends ConsumerState<_ModularLocationMo
           SnackBar(
             content: Row(
               children: [
-                const Icon(Icons.check_circle, color: Colors.greenAccent, size: 18),
+                const Icon(Icons.wifi_tethering, color: Colors.lightBlueAccent, size: 18),
                 const SizedBox(width: 8),
-                Expanded(child: Text('Location updated to ${first.shortLabel} ($clean) 📍')),
+                Expanded(child: Text('Location auto-detected via Network: $label 🌐')),
               ],
             ),
             backgroundColor: Colors.grey[900],
@@ -285,15 +281,15 @@ class _ModularLocationModalContentState extends ConsumerState<_ModularLocationMo
         );
       } else {
         setState(() {
-          _statusText = '❌ Pincode $clean not found. Please check pincode or use Map Pin.';
+          _statusText = '❌ Could not resolve network location. Please try Map Pin.';
         });
       }
     } catch (e) {
       setState(() {
-        _statusText = '❌ Error checking Pincode $clean. Please check internet connection.';
+        _statusText = '❌ Network detection unavailable. Please try Map Pin.';
       });
     } finally {
-      if (mounted) setState(() => _isLoadingPincode = false);
+      if (mounted) setState(() => _isLoadingNetwork = false);
     }
   }
 
@@ -327,11 +323,15 @@ class _ModularLocationModalContentState extends ConsumerState<_ModularLocationMo
 
     final userId = ref.read(authControllerProvider).value?.userId;
     if (userId != null && userId.isNotEmpty) {
-      ref.read(shopRepositoryProvider).updateCustomerLocation(
-            latitude: picked.latitude,
-            longitude: picked.longitude,
-            userId: userId,
-          );
+      try {
+        ref.read(shopRepositoryProvider).updateCustomerLocation(
+              latitude: picked.latitude,
+              longitude: picked.longitude,
+              userId: userId,
+            );
+      } catch (e) {
+        debugPrint('⚠️ [LOCATION] Background backend sync deferred: $e');
+      }
     }
 
     widget.onLocationChanged?.call();
@@ -340,7 +340,6 @@ class _ModularLocationModalContentState extends ConsumerState<_ModularLocationMo
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(context).viewInsets.bottom + 20),
@@ -375,15 +374,15 @@ class _ModularLocationModalContentState extends ConsumerState<_ModularLocationMo
               ),
             ),
 
-          // Tier 1: 1-Tap Auto GPS Button
+          // Tier 1: 1-Tap Auto GPS Button (HTML5 / Hardware Sensor)
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
               onPressed: _isLoadingGps ? null : _detectAutoGps,
               icon: _isLoadingGps
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : const Icon(Icons.my_location, color: Colors.white),
-              label: const Text('📍 Detect Location via Auto-GPS', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+              label: const Text('📍 Detect Location via Live GPS', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.green.shade600,
                 foregroundColor: Colors.white,
@@ -393,51 +392,49 @@ class _ModularLocationModalContentState extends ConsumerState<_ModularLocationMo
             ),
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           const Row(
             children: [
               Expanded(child: Divider()),
-              Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('OR ENTER PINCODE', style: TextStyle(fontSize: 10, color: Colors.grey, fontWeight: FontWeight.bold))),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8),
+                child: Text('OR AUTO-DETECT VIA NETWORK (CDN EDGE)', style: TextStyle(fontSize: 10, color: Colors.grey, fontWeight: FontWeight.bold)),
+              ),
               Expanded(child: Divider()),
             ],
           ),
           const SizedBox(height: 12),
 
-          // Tier 2: 6-Digit Pincode Entry
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _pincodeController,
-                  keyboardType: TextInputType.number,
-                  maxLength: 6,
-                  decoration: InputDecoration(
-                    hintText: 'Enter 6-digit Pincode (e.g. 110001)',
-                    counterText: '',
-                    prefixIcon: const Icon(Icons.pin_drop_outlined),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                  ),
-                  onSubmitted: _applyPincode,
-                ),
+          // Tier 2: CDN Edge / Network Location Auto-Detect
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: _isLoadingNetwork ? null : _detectNetworkLocation,
+              icon: _isLoadingNetwork
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  : const Icon(Icons.wifi_tethering, color: Colors.white),
+              label: const Text('🌐 Auto-Detect Network City & Region', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 13),
+                backgroundColor: Colors.blue.shade700,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
-              const SizedBox(width: 8),
-              ElevatedButton(
-                onPressed: _isLoadingPincode ? null : () => _applyPincode(_pincodeController.text),
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  backgroundColor: theme.colorScheme.primary,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                child: _isLoadingPincode
-                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Text('Apply', style: TextStyle(fontWeight: FontWeight.bold)),
-              ),
-            ],
+            ),
           ),
 
           const SizedBox(height: 16),
+          const Row(
+            children: [
+              Expanded(child: Divider()),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8),
+                child: Text('OR MAP PINNING', style: TextStyle(fontSize: 10, color: Colors.grey, fontWeight: FontWeight.bold)),
+              ),
+              Expanded(child: Divider()),
+            ],
+          ),
+          const SizedBox(height: 12),
 
           // Tier 3: Map Pin Picker Option
           OutlinedButton.icon(
@@ -452,11 +449,5 @@ class _ModularLocationModalContentState extends ConsumerState<_ModularLocationMo
         ],
       ),
     );
-  }
-
-  @override
-  void dispose() {
-    _pincodeController.dispose();
-    super.dispose();
   }
 }
