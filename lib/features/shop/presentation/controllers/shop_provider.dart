@@ -58,15 +58,15 @@ class ShopController extends AsyncNotifier<List<Shop>> {
     final userAsync = ref.watch(authControllerProvider);
     final userId = userAsync.value?.userId;
     
+    final meta = ref.watch(activeLocationMetaProvider);
     final locationAsync = ref.watch(locationServiceProvider); 
-    // Wait for real location to resolve rather than sending fake New Delhi coordinates
-    if (locationAsync.isLoading && !state.hasValue) {
+    if (meta == null && locationAsync.isLoading && !state.hasValue) {
       return [];
     }
 
     final pos = locationAsync.value;
-    final lat = pos?.latitude;
-    final lon = pos?.longitude;
+    final lat = meta?.latitude ?? pos?.latitude;
+    final lon = meta?.longitude ?? pos?.longitude;
     final radius = ref.watch(nearbyRadiusProvider);
     
     final query = ref.watch(shopSearchQueryProvider);
@@ -107,14 +107,15 @@ class NearbyProductsController extends AsyncNotifier<List<dynamic>> {
   @override
   FutureOr<List<dynamic>> build() async {
     final user = ref.watch(authControllerProvider).value;
+    final meta = ref.watch(activeLocationMetaProvider);
     final locationAsync = ref.watch(locationServiceProvider);
-    if (locationAsync.isLoading && !state.hasValue) {
+    if (meta == null && locationAsync.isLoading && !state.hasValue) {
       return [];
     }
 
     final pos = locationAsync.value;
-    final lat = pos?.latitude;
-    final lon = pos?.longitude;
+    final lat = meta?.latitude ?? pos?.latitude;
+    final lon = meta?.longitude ?? pos?.longitude;
     final radius = ref.watch(nearbyRadiusProvider);
 
     final query = ref.watch(shopSearchQueryProvider);
@@ -144,14 +145,15 @@ class NearbyServicesController extends AsyncNotifier<List<dynamic>> {
   @override
   FutureOr<List<dynamic>> build() async {
     final user = ref.watch(authControllerProvider).value;
+    final meta = ref.watch(activeLocationMetaProvider);
     final locationAsync = ref.watch(locationServiceProvider);
-    if (locationAsync.isLoading && !state.hasValue) {
+    if (meta == null && locationAsync.isLoading && !state.hasValue) {
       return [];
     }
 
     final pos = locationAsync.value;
-    final lat = pos?.latitude;
-    final lon = pos?.longitude;
+    final lat = meta?.latitude ?? pos?.latitude;
+    final lon = meta?.longitude ?? pos?.longitude;
     final radius = ref.watch(nearbyRadiusProvider);
 
     final query = ref.watch(shopSearchQueryProvider);
@@ -181,14 +183,15 @@ class NearbyReelsController extends AsyncNotifier<List<dynamic>> {
   @override
   FutureOr<List<dynamic>> build() async {
     final user = ref.watch(authControllerProvider).value;
+    final meta = ref.watch(activeLocationMetaProvider);
     final locationAsync = ref.watch(locationServiceProvider);
-    if (locationAsync.isLoading && !state.hasValue) {
+    if (meta == null && locationAsync.isLoading && !state.hasValue) {
       return [];
     }
 
     final pos = locationAsync.value;
-    final lat = pos?.latitude;
-    final lon = pos?.longitude;
+    final lat = meta?.latitude ?? pos?.latitude;
+    final lon = meta?.longitude ?? pos?.longitude;
     final radius = ref.watch(nearbyRadiusProvider);
 
     final query = ref.watch(shopSearchQueryProvider);
