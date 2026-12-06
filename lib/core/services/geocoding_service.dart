@@ -426,11 +426,14 @@ class GeocodingService {
     final List<GeocodedAddress> results = [];
     final isIndianPincode = RegExp(r'^\d{6}$').hasMatch(trimmed);
 
-    // If 6-digit Indian pincode, enrich search query via India Post so coordinates always resolve even in villages
+    // If 6-digit Indian pincode, enrich search query via India Post safely (non-blocking)
     String effectiveQuery = trimmed;
     IndiaPostInfo? postInfo;
     if (isIndianPincode) {
-      postInfo = await lookupIndianPincode(trimmed);
+      try {
+        postInfo = await lookupIndianPincode(trimmed);
+      } catch (_) {}
+
       if (postInfo != null) {
         effectiveQuery = [
           postInfo.postOffice,
@@ -442,6 +445,61 @@ class GeocodingService {
         ].where((s) => _isMeaningful(s)).join(', ');
       } else {
         effectiveQuery = '$trimmed, India';
+      }
+
+      // Priority 0: Dedicated Structured Nominatim Pincode Search for 6-digit Indian Pincodes
+      try {
+        final Map<String, dynamic> params = {
+          'postalcode': trimmed,
+          'country': 'India',
+          'format': 'json',
+          'addressdetails': 1,
+          'limit': 3,
+          'email': 'support@dhondooto.com',
+        };
+
+        final Options options = kIsWeb
+            ? Options()
+            : Options(headers: {'User-Agent': 'LocatoApp/1.0'});
+
+        final res = await _dio.get(
+          'https://nominatim.openstreetmap.org/search',
+          queryParameters: params,
+          options: options,
+        );
+
+        if (res.statusCode == 200 && res.data is List && (res.data as List).isNotEmpty) {
+          for (final raw in (res.data as List)) {
+            if (raw is! Map) continue;
+            final addr = (raw['address'] as Map?) ?? {};
+            final lat = double.tryParse(raw['lat']?.toString() ?? '');
+            final lon = double.tryParse(raw['lon']?.toString() ?? '');
+            if (lat == null || lon == null) continue;
+
+            final displayLabel = [
+              trimmed,
+              _firstNonEmpty([addr['suburb'], addr['village'], addr['neighbourhood'], postInfo?.postOffice]),
+              _firstNonEmpty([addr['district'], addr['city'], addr['town'], postInfo?.district]),
+              _firstNonEmpty([addr['state'], postInfo?.state]),
+              'India',
+            ].where((s) => _isMeaningful(s)).toSet().join(', ');
+
+            results.add(GeocodedAddress(
+              village: _firstNonEmpty([addr['village'], addr['suburb'], postInfo?.postOffice]),
+              block: _firstNonEmpty([addr['subdistrict'], addr['county'], postInfo?.block]),
+              district: _firstNonEmpty([addr['district'], addr['city'], addr['town'], postInfo?.district]),
+              state: _firstNonEmpty([addr['state'], postInfo?.state]),
+              country: 'India',
+              pincode: trimmed,
+              latitude: lat,
+              longitude: lon,
+              displayName: displayLabel,
+              source: 'nominatim_pincode',
+            ));
+          }
+        }
+      } catch (e) {
+        debugPrint('⚠️ [GEOCODING] Nominatim structured pincode search failed: $e');
       }
     }
 

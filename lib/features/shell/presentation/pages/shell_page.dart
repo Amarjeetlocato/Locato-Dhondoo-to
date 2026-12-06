@@ -52,10 +52,10 @@ class _ShellPageState extends ConsumerState<ShellPage> {
       _history.add(index);
     });
 
-    // Navigate to branch
+    // Navigate to branch and ALWAYS reset to initial location (first page of that tab)
     widget.navigationShell.goBranch(
       index,
-      initialLocation: index == widget.navigationShell.currentIndex,
+      initialLocation: true,
     );
   }
 
