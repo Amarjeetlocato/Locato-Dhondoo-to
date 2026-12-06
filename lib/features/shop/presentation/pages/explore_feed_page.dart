@@ -48,11 +48,15 @@ class _ExploreFeedPageState extends ConsumerState<ExploreFeedPage> {
       } else {
         final userId = ref.read(authControllerProvider).value?.userId;
         if (userId != null && userId.isNotEmpty) {
-          ref.read(shopRepositoryProvider).updateCustomerLocation(
-                latitude: pos.latitude,
-                longitude: pos.longitude,
-                userId: userId,
-              );
+          try {
+            ref.read(shopRepositoryProvider).updateCustomerLocation(
+                  latitude: pos.latitude,
+                  longitude: pos.longitude,
+                  userId: userId,
+                );
+          } catch (e) {
+            debugPrint('⚠️ [LOCATION] Background server sync deferred: $e');
+          }
         }
         _refreshFeeds();
       }

@@ -549,21 +549,25 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
   Future<String?> updateCustomerLocation() async {
     try {
       final user = ref.read(authControllerProvider).value;
-      if (user == null || user.userId == null) return 'UNAUTHORIZED';
-
       final pos = await ref.read(locationServiceProvider.notifier).switchToLiveGps() ??
           await ref.read(locationServiceProvider.notifier).getCurrentLocation(fallbackToDefault: false);
       if (pos != null) {
-        await ref.read(shopRepositoryProvider).updateCustomerLocation(
-          latitude: pos.latitude,
-          longitude: pos.longitude,
-          userId: user.userId,
-        );
-        return null; // Success
+        if (user != null && user.userId != null && user.userId!.isNotEmpty) {
+          try {
+            await ref.read(shopRepositoryProvider).updateCustomerLocation(
+              latitude: pos.latitude,
+              longitude: pos.longitude,
+              userId: user.userId!,
+            );
+          } catch (e) {
+            debugPrint('⚠️ [LOCATION] Background server sync deferred: $e');
+          }
+        }
+        return null; // Local location successfully acquired and updated
       }
       return 'COULD_NOT_GET_LOCATION';
     } catch (e) {
-      return e.toString();
+      return getDioError(e);
     }
   }
 
