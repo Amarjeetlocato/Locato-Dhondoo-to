@@ -193,11 +193,15 @@ class _ModularLocationModalContentState extends ConsumerState<_ModularLocationMo
       if (pos != null) {
         final userId = ref.read(authControllerProvider).value?.userId;
         if (userId != null && userId.isNotEmpty) {
-          ref.read(shopRepositoryProvider).updateCustomerLocation(
-                latitude: pos.latitude,
-                longitude: pos.longitude,
-                userId: userId,
-              );
+          try {
+            ref.read(shopRepositoryProvider).updateCustomerLocation(
+                  latitude: pos.latitude,
+                  longitude: pos.longitude,
+                  userId: userId,
+                );
+          } catch (e) {
+            debugPrint('⚠️ [LOCATION] Background backend sync deferred: $e');
+          }
         }
         widget.onLocationChanged?.call();
         Navigator.of(context).pop();
@@ -251,11 +255,15 @@ class _ModularLocationModalContentState extends ConsumerState<_ModularLocationMo
 
         final userId = ref.read(authControllerProvider).value?.userId;
         if (userId != null && userId.isNotEmpty) {
-          ref.read(shopRepositoryProvider).updateCustomerLocation(
-                latitude: first.latitude!,
-                longitude: first.longitude!,
-                userId: userId,
-              );
+          try {
+            ref.read(shopRepositoryProvider).updateCustomerLocation(
+                  latitude: first.latitude!,
+                  longitude: first.longitude!,
+                  userId: userId,
+                );
+          } catch (e) {
+            debugPrint('⚠️ [LOCATION] Background backend sync deferred: $e');
+          }
         }
 
         widget.onLocationChanged?.call();
