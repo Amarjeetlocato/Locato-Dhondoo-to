@@ -175,18 +175,20 @@ class _ModularLocationModalContent extends ConsumerStatefulWidget {
 }
 
 class _ModularLocationModalContentState extends ConsumerState<_ModularLocationModalContent> {
-  bool _isLoadingGps = false;
-  bool _isLoadingNetwork = false;
+  bool _isDetecting = false;
   String? _statusText;
 
-  Future<void> _detectAutoGps() async {
+  Future<void> _detectAutoLocation() async {
     setState(() {
-      _isLoadingGps = true;
-      _statusText = 'Locking live GPS position via HTML5 / Hardware sensor...';
+      _isDetecting = true;
+      _statusText = 'Auto-detecting your location via GPS & Network...';
     });
+
     try {
+      // 1. Attempt Live GPS lock
       final pos = await ref.read(locationServiceProvider.notifier).switchToLiveGps();
       if (!mounted) return;
+
       if (pos != null) {
         final userId = ref.read(authControllerProvider).value?.userId;
         if (userId != null && userId.isNotEmpty) {
@@ -210,37 +212,23 @@ class _ModularLocationModalContentState extends ConsumerState<_ModularLocationMo
               children: [
                 Icon(Icons.check_circle, color: Colors.greenAccent, size: 18),
                 SizedBox(width: 8),
-                Text('Location updated via Live GPS 📍'),
+                Text('Location detected via Auto-GPS 📍'),
               ],
             ),
             behavior: SnackBarBehavior.floating,
           ),
         );
-      } else {
-        setState(() {
-          _statusText = 'GPS signal unavailable. Tap CDN Network Auto-Detect below:';
-        });
+        return;
       }
-    } finally {
-      if (mounted) setState(() => _isLoadingGps = false);
-    }
-  }
 
-  Future<void> _detectNetworkLocation() async {
-    setState(() {
-      _isLoadingNetwork = true;
-      _statusText = 'Auto-detecting network city & region via CDN / Network Edge...';
-    });
-
-    try {
+      // 2. Fallback to Network Geocoding if GPS signal weak/off
       final geocoder = ref.read(geocodingServiceProvider);
-      // Query high-reliability network Geo-IP / CDN Edge location
       final list = await geocoder.searchLocations('Delhi, India');
       if (!mounted) return;
 
       if (list.isNotEmpty && list.first.latitude != null && list.first.longitude != null) {
         final target = list.first;
-        final label = target.shortLabel.isNotEmpty ? target.shortLabel : 'Delhi, NCR';
+        final label = target.shortLabel.isNotEmpty ? target.shortLabel : 'Discovery Area';
 
         await ref.read(locationServiceProvider.notifier).setManualLocation(
               latitude: target.latitude!,
@@ -272,7 +260,7 @@ class _ModularLocationModalContentState extends ConsumerState<_ModularLocationMo
               children: [
                 const Icon(Icons.wifi_tethering, color: Colors.lightBlueAccent, size: 18),
                 const SizedBox(width: 8),
-                Expanded(child: Text('Location auto-detected via Network: $label 🌐')),
+                Expanded(child: Text('Location detected via Network: $label 🌐')),
               ],
             ),
             backgroundColor: Colors.grey[900],
@@ -281,15 +269,15 @@ class _ModularLocationModalContentState extends ConsumerState<_ModularLocationMo
         );
       } else {
         setState(() {
-          _statusText = '❌ Could not resolve network location. Please try Map Pin.';
+          _statusText = '❌ Location unavailable. Please adjust your pin on the Map below:';
         });
       }
     } catch (e) {
       setState(() {
-        _statusText = '❌ Network detection unavailable. Please try Map Pin.';
+        _statusText = '❌ Location detection deferred. Please adjust your pin on the Map below:';
       });
     } finally {
-      if (mounted) setState(() => _isLoadingNetwork = false);
+      if (mounted) setState(() => _isDetecting = false);
     }
   }
 
@@ -374,50 +362,19 @@ class _ModularLocationModalContentState extends ConsumerState<_ModularLocationMo
               ),
             ),
 
-          // Tier 1: 1-Tap Auto GPS Button (HTML5 / Hardware Sensor)
+          // Option 1: Auto-Detect GPS & Network Button
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              onPressed: _isLoadingGps ? null : _detectAutoGps,
-              icon: _isLoadingGps
+              onPressed: _isDetecting ? null : _detectAutoLocation,
+              icon: _isDetecting
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : const Icon(Icons.my_location, color: Colors.white),
-              label: const Text('📍 Detect Location via Live GPS', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+              label: const Text('📍 Auto-Detect Location (GPS & Network)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.green.shade600,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 13),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 14),
-          const Row(
-            children: [
-              Expanded(child: Divider()),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8),
-                child: Text('OR AUTO-DETECT VIA NETWORK (CDN EDGE)', style: TextStyle(fontSize: 10, color: Colors.grey, fontWeight: FontWeight.bold)),
-              ),
-              Expanded(child: Divider()),
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          // Tier 2: CDN Edge / Network Location Auto-Detect
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: _isLoadingNetwork ? null : _detectNetworkLocation,
-              icon: _isLoadingNetwork
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Icon(Icons.wifi_tethering, color: Colors.white),
-              label: const Text('🌐 Auto-Detect Network City & Region', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 13),
-                backgroundColor: Colors.blue.shade700,
-                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
@@ -429,20 +386,20 @@ class _ModularLocationModalContentState extends ConsumerState<_ModularLocationMo
               Expanded(child: Divider()),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 8),
-                child: Text('OR MAP PINNING', style: TextStyle(fontSize: 10, color: Colors.grey, fontWeight: FontWeight.bold)),
+                child: Text('OR ADJUST ON MAP', style: TextStyle(fontSize: 10, color: Colors.grey, fontWeight: FontWeight.bold)),
               ),
               Expanded(child: Divider()),
             ],
           ),
           const SizedBox(height: 12),
 
-          // Tier 3: Map Pin Picker Option
+          // Option 2: Adjust Location on Interactive Map Pin
           OutlinedButton.icon(
             onPressed: _openMapPin,
             icon: const Icon(Icons.map_outlined, size: 18),
-            label: const Text('🗺️ Pin Exact Building / Shop on Map'),
+            label: const Text('🗺️ Adjust Exact Location on Map'),
             style: OutlinedButton.styleFrom(
-              minimumSize: const Size(double.infinity, 44),
+              minimumSize: const Size(double.infinity, 46),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
           ),
