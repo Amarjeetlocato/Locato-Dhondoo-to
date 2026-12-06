@@ -121,7 +121,7 @@ class IndiaPostInfo {
 
 class GeocodingService {
   final Dio _dio;
-  final native_geo.Geocoding _nativeGeocoder = native_geo.Geocoding();
+  final native_geo.Geocoding? _nativeGeocoder = kIsWeb ? null : native_geo.Geocoding();
   final Map<String, GeocodedAddress> _reverseCache = {};
   final Map<String, IndiaPostInfo> _pincodeCache = {};
 
@@ -129,7 +129,7 @@ class GeocodingService {
       : _dio = dio ??
             Dio(
               BaseOptions(
-                headers: {'User-Agent': 'DhondooToApp/1.0 (support@dhondooto.com)'},
+                headers: kIsWeb ? {} : {'User-Agent': 'DhondooToApp/1.0 (support@dhondooto.com)'},
                 connectTimeout: const Duration(seconds: 5),
                 receiveTimeout: const Duration(seconds: 6),
               ),
@@ -230,8 +230,9 @@ class GeocodingService {
   }
 
   Future<GeocodedAddress?> _reverseViaNative(double lat, double lng) async {
+    if (kIsWeb || _nativeGeocoder == null) return null;
     try {
-      final placemarks = await _nativeGeocoder
+      final placemarks = await _nativeGeocoder!
           .placemarkFromCoordinates(lat, lng)
           .timeout(const Duration(seconds: 4));
       if (placemarks.isEmpty) return null;
@@ -504,9 +505,9 @@ class GeocodingService {
     }
 
     // 1. Native forward geocoding (fast on Android/iOS)
-    if (!kIsWeb) {
+    if (!kIsWeb && _nativeGeocoder != null) {
       try {
-        final locs = await _nativeGeocoder
+        final locs = await _nativeGeocoder!
             .locationFromAddress(effectiveQuery)
             .timeout(const Duration(seconds: 4));
         for (final l in locs.take(3)) {

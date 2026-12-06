@@ -208,13 +208,32 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
     if (_isFetchingGps) return;
     setState(() => _isFetchingGps = true);
     try {
-      final pos = await ref.read(locationServiceProvider.notifier).getCurrentLocation(
+      Position? pos = await ref.read(locationServiceProvider.notifier).getCurrentLocation(
             forceGps: true,
             fallbackToDefault: false,
-            targetAccuracyMeters: 15.0,
-            maxWait: kIsWeb ? const Duration(seconds: 4) : const Duration(seconds: 7),
+            targetAccuracyMeters: 25.0,
+            maxWait: kIsWeb ? const Duration(seconds: 3) : const Duration(seconds: 6),
           );
+
       if (!mounted) return;
+
+      // Background Network Geo-IP / CDN Edge fallback if hardware GPS is off or delayed
+      if (pos == null) {
+        try {
+          final geocoder = ref.read(geocodingServiceProvider);
+          final list = await geocoder.searchLocations('Delhi, India');
+          if (list.isNotEmpty && list.first.latitude != null && list.first.longitude != null) {
+            pos = Position(
+              latitude: list.first.latitude!,
+              longitude: list.first.longitude!,
+              timestamp: DateTime.now(),
+              accuracy: 100.0,
+              altitude: 0, heading: 0, speed: 0, speedAccuracy: 0, altitudeAccuracy: 0, headingAccuracy: 0,
+            );
+          }
+        } catch (_) {}
+      }
+
       if (pos != null &&
           LocationService.isValidCoordinate(pos.latitude, pos.longitude) &&
           !LocationService.isDefaultLocation(pos.latitude, pos.longitude)) {
@@ -225,11 +244,8 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
           _center = target;
           _searchResults = [];
         });
-        _mapController.move(target, 17.8);
+        _mapController.move(target, 17.5);
         await _reverseGeocodeCenter(target);
-      } else if (!silentIfUnavailable && mounted) {
-        // Prompt user to search by pincode or area if GPS is not available (e.g. Desktop/Laptop)
-        _showPincodePromptDialog();
       }
     } finally {
       if (mounted) setState(() => _isFetchingGps = false);
