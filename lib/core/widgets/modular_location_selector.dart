@@ -225,15 +225,15 @@ class _ModularLocationModalContentState extends ConsumerState<_ModularLocationMo
   Future<void> _applyPincode(String input) async {
     final clean = input.trim();
     if (!RegExp(r'^\d{6}$').hasMatch(clean)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a valid 6-digit Indian pincode (e.g. 110001)')),
-      );
+      setState(() {
+        _statusText = '❌ Please enter a valid 6-digit Indian Pincode (e.g. 110001, 800001)';
+      });
       return;
     }
 
     setState(() {
       _isLoadingPincode = true;
-      _statusText = 'Looking up Pincode $clean...';
+      _statusText = '🔍 Looking up Pincode $clean...';
     });
 
     try {
@@ -259,18 +259,31 @@ class _ModularLocationModalContentState extends ConsumerState<_ModularLocationMo
         }
 
         widget.onLocationChanged?.call();
-        Navigator.of(context).pop();
+        if (Navigator.canPop(context)) {
+          Navigator.of(context).pop();
+        }
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Location set to ${first.shortLabel} ($clean)'),
+            content: Row(
+              children: [
+                const Icon(Icons.check_circle, color: Colors.greenAccent, size: 18),
+                const SizedBox(width: 8),
+                Expanded(child: Text('Location updated to ${first.shortLabel} ($clean) 📍')),
+              ],
+            ),
+            backgroundColor: Colors.grey[900],
+            behavior: SnackBarBehavior.floating,
           ),
         );
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Pincode $clean not found. Please try map pin.')),
-        );
+        setState(() {
+          _statusText = '❌ Pincode $clean not found. Please check pincode or use Map Pin.';
+        });
       }
-    } catch (_) {
+    } catch (e) {
+      setState(() {
+        _statusText = '❌ Error checking Pincode $clean. Please check internet connection.';
+      });
     } finally {
       if (mounted) setState(() => _isLoadingPincode = false);
     }
@@ -344,7 +357,14 @@ class _ModularLocationModalContentState extends ConsumerState<_ModularLocationMo
           if (_statusText != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: Text(_statusText!, style: TextStyle(fontSize: 12, color: theme.colorScheme.primary, fontWeight: FontWeight.w600)),
+              child: Text(
+                _statusText!,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: _statusText!.startsWith('❌') ? Colors.red : theme.colorScheme.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
 
           // Tier 1: 1-Tap Auto GPS Button

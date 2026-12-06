@@ -88,9 +88,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 onTap: () => context.push(AppRoutes.privacy),
               ),
               ListTile(
-                leading: const Icon(Icons.info_outline),
-                title: Text(l10n.about),
-                onTap: () {},
+                leading: const Icon(Icons.system_update_outlined, color: Colors.blue),
+                title: const Text('Check for Updates'),
+                trailing: deploymentState.isChecking
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.chevron_right),
+                onTap: () => _handleCheckForUpdates(context, ref, deploymentState),
               ),
               const Divider(),
               _buildSectionHeader(l10n.dangerZone, color: Colors.red),
@@ -130,6 +133,65 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         ],
       ),
     );
+  }
+
+  Future<void> _handleCheckForUpdates(BuildContext context, WidgetRef ref, DeploymentVersionState state) async {
+    final notifier = ref.read(deploymentVersionProvider.notifier);
+    await notifier.checkForUpdates();
+    final updatedState = ref.read(deploymentVersionProvider);
+
+    if (!mounted) return;
+
+    if (updatedState.hasNewDeployment) {
+      showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: const Row(
+            children: [
+              Icon(Icons.system_update_rounded, color: Colors.blue),
+              SizedBox(width: 8),
+              Text('Update Available 🚀', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            ],
+          ),
+          content: const Text(
+            'A new deployment version is ready. Update now to access the latest features and fixes.',
+            style: TextStyle(fontSize: 13),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Later'),
+            ),
+            ElevatedButton.icon(
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                notifier.moveToLatestDeployment();
+              },
+              icon: const Icon(Icons.rocket_launch_rounded, size: 18),
+              label: const Text('Update Now', style: TextStyle(fontWeight: FontWeight.bold)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.blue.shade700,
+                foregroundColor: Colors.white,
+              ),
+            ),
+          ],
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Row(
+            children: [
+              Icon(Icons.check_circle_outline, color: Colors.greenAccent, size: 18),
+              SizedBox(width: 8),
+              Text('You are running the latest version!'),
+            ],
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   Widget _buildDeploymentCard(BuildContext context, WidgetRef ref, DeploymentVersionState state) {
@@ -220,7 +282,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'You are running an older commit website build.',
+                      'You are running an older commit build.',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -263,7 +325,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             ] else ...[
               const SizedBox(height: 8),
               Text(
-                'Your website is running the latest deployed commit build.',
+                'Your app/website is running the latest deployed commit build.',
                 style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
               ),
             ],

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:locato/core/services/geocoding_service.dart';
 import 'package:locato/core/services/location_service.dart';
@@ -59,20 +60,22 @@ class ExactLocationPickerSheet extends ConsumerStatefulWidget {
     bool defaultSatellite = false,
     bool showUseLiveGpsButton = false,
   }) {
-    return Navigator.of(context).push<PickedLocationResult>(
-      MaterialPageRoute(
-        fullscreenDialog: true,
-        builder: (_) => ExactLocationPickerSheet(
-          initialLat: initialLat,
-          initialLng: initialLng,
-          gpsLat: gpsLat,
-          gpsLng: gpsLng,
-          gpsAccuracyMeters: gpsAccuracyMeters,
-          title: title,
-          confirmLabel: confirmLabel,
-          defaultSatellite: defaultSatellite,
-          showUseLiveGpsButton: showUseLiveGpsButton,
-        ),
+    return showModalBottomSheet<PickedLocationResult>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      enableDrag: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => ExactLocationPickerSheet(
+        initialLat: initialLat,
+        initialLng: initialLng,
+        gpsLat: gpsLat,
+        gpsLng: gpsLng,
+        gpsAccuracyMeters: gpsAccuracyMeters,
+        title: title,
+        confirmLabel: confirmLabel,
+        defaultSatellite: defaultSatellite,
+        showUseLiveGpsButton: showUseLiveGpsButton,
       ),
     );
   }
@@ -125,13 +128,13 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
         ? widget.initialLat!
         : (LocationService.isValidCoordinate(widget.gpsLat, widget.gpsLng)
             ? widget.gpsLat!
-            : 28.6139); // Default to New Delhi center if no location
+            : 20.5937); // India geographic center (no hardcoded New Delhi)
     final startLng = LocationService.isValidCoordinate(widget.initialLat, widget.initialLng) &&
             !LocationService.isDefaultLocation(widget.initialLat, widget.initialLng)
         ? widget.initialLng!
         : (LocationService.isValidCoordinate(widget.gpsLat, widget.gpsLng)
             ? widget.gpsLng!
-            : 77.2090);
+            : 78.9629);
 
     _center = LatLng(startLat, startLng);
 
@@ -391,35 +394,55 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: ChoiceChip(
-              avatar: Icon(
-                _isSatellite ? Icons.map_outlined : Icons.satellite_alt_rounded,
-                size: 16,
-                color: _isSatellite ? Colors.white : theme.colorScheme.primary,
-              ),
-              label: Text(
-                _isSatellite ? 'Satellite ON' : 'Satellite',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: _isSatellite ? Colors.white : theme.colorScheme.onSurface,
+    return PopScope(
+      canPop: true,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && context.mounted) {
+          context.go('/explore');
+        }
+      },
+      child: ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        child: Scaffold(
+          appBar: AppBar(
+            leading: IconButton(
+              icon: const Icon(Icons.keyboard_arrow_down, size: 28),
+              tooltip: 'Close Location Map',
+              onPressed: () {
+                if (Navigator.canPop(context)) {
+                  Navigator.pop(context);
+                } else {
+                  context.go('/explore');
+                }
+              },
+            ),
+            title: Text(widget.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  avatar: Icon(
+                    _isSatellite ? Icons.map_outlined : Icons.satellite_alt_rounded,
+                    size: 16,
+                    color: _isSatellite ? Colors.white : theme.colorScheme.primary,
+                  ),
+                  label: Text(
+                    _isSatellite ? 'Satellite ON' : 'Satellite',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: _isSatellite ? Colors.white : theme.colorScheme.onSurface,
+                    ),
+                  ),
+                  selected: _isSatellite,
+                  selectedColor: theme.colorScheme.primary,
+                  onSelected: (v) => setState(() => _isSatellite = v),
                 ),
               ),
-              selected: _isSatellite,
-              selectedColor: theme.colorScheme.primary,
-              onSelected: (v) => setState(() => _isSatellite = v),
-            ),
+            ],
           ),
-        ],
-      ),
-      body: Stack(
-        children: [
+          body: Stack(
+            children: [
           // 1. Interactive Map
           FlutterMap(
             mapController: _mapController,
@@ -850,6 +873,8 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
           ),
         ],
       ),
+    ),
+    ),
     );
   }
 

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
@@ -166,13 +167,23 @@ class _ExploreFeedPageState extends ConsumerState<ExploreFeedPage> {
           const SizedBox(width: 4),
           if (!hasReal && !(locationAsync.isLoading && meta == null))
             TextButton(
-              onPressed: () => Geolocator.openLocationSettings(),
+              onPressed: () {
+                if (kIsWeb) {
+                  _openLocationPicker();
+                } else {
+                  try {
+                    Geolocator.openLocationSettings();
+                  } catch (_) {
+                    _openLocationPicker();
+                  }
+                }
+              },
               style: TextButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 6),
                 minimumSize: const Size(0, 28),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: const Text('Turn On GPS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+              child: const Text('Set Area / Pincode', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
             ),
           InkWell(
             onTap: _isUpdatingGps ? null : _refreshLiveGps,

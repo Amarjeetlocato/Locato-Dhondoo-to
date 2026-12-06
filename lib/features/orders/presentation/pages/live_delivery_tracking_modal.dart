@@ -649,7 +649,7 @@ class _LiveDeliveryTrackingModalState extends State<LiveDeliveryTrackingModal> {
                           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
                         ),
                         Text(
-                          'Rider Position: (Lat: 28.6145, Lng: 77.2092)',
+                          'Rider Position: Live GPS Broadcast Active',
                           style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 11),
                         ),
                       ],

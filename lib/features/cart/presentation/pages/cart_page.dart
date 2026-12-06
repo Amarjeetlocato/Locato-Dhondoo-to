@@ -100,12 +100,29 @@ class _CartPageState extends ConsumerState<CartPage> {
     final l10n = AppLocalizations.of(context)!;
 
     if (!isLoggedIn) {
-      return Scaffold(
-        backgroundColor: const Color(0xFFF5F5F5),
-        appBar: AppBar(
-          title: Text(l10n.shoppingCart, style: const TextStyle(fontWeight: FontWeight.bold)),
-          centerTitle: true,
-        ),
+      return PopScope(
+        canPop: true,
+        onPopInvokedWithResult: (didPop, result) {
+          if (!didPop && context.mounted) {
+            context.go('/explore');
+          }
+        },
+        child: Scaffold(
+          backgroundColor: const Color(0xFFF5F5F5),
+          appBar: AppBar(
+            leading: IconButton(
+              icon: const Icon(Icons.keyboard_arrow_down, size: 28),
+              onPressed: () {
+                if (Navigator.canPop(context)) {
+                  Navigator.pop(context);
+                } else {
+                  context.go('/explore');
+                }
+              },
+            ),
+            title: Text(l10n.shoppingCart, style: const TextStyle(fontWeight: FontWeight.bold)),
+            centerTitle: true,
+          ),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(28.0),
@@ -150,23 +167,42 @@ class _CartPageState extends ConsumerState<CartPage> {
             ),
           ),
         ),
+      ),
       );
     }
 
     final cartAsync = ref.watch(cartControllerProvider);
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
-      appBar: AppBar(
-        title: Text(l10n.shoppingCart, style: const TextStyle(fontWeight: FontWeight.bold)),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.delete_outline),
-            onPressed: () => _confirmClearCart(),
+    return PopScope(
+      canPop: true,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && context.mounted) {
+          context.go('/explore');
+        }
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF5F5F5),
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.keyboard_arrow_down, size: 28),
+            tooltip: 'Back to Explore',
+            onPressed: () {
+              if (Navigator.canPop(context)) {
+                Navigator.pop(context);
+              } else {
+                context.go('/explore');
+              }
+            },
           ),
-        ],
-      ),
+          title: Text(l10n.shoppingCart, style: const TextStyle(fontWeight: FontWeight.bold)),
+          centerTitle: true,
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.delete_outline),
+              onPressed: () => _confirmClearCart(),
+            ),
+          ],
+        ),
       body: RefreshIndicator(
         onRefresh: () async {
           await ref.read(cartControllerProvider.notifier).fetchCart();
@@ -219,6 +255,7 @@ class _CartPageState extends ConsumerState<CartPage> {
           ),
         ),
       ),
+    ),
     );
   }
 
