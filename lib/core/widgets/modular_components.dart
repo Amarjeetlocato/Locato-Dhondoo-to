@@ -688,7 +688,7 @@ class _NearbyIconWithLocationMenu extends ConsumerWidget {
         } else if (value == 'update_location') {
           final error = await ref.read(shopManagementControllerProvider.notifier).updateCustomerLocation();
           if (context.mounted) {
-            if (error != null) {
+            if (error != null && error != 'CONNECTION_ERROR' && error != 'NETWORK_ERROR' && error != 'SERVER_OFFLINE') {
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ErrorTranslator.translate(context, error))));
             } else {
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.locationUpdated)));
