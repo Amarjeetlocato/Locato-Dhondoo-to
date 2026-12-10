@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/theme/app_theme.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
@@ -92,8 +93,8 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
   void _addLink() {
     if (_links.length >= 5) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Maximum 5 social media links allowed.'),
+        SnackBar(
+          content: Text(context.l10n.maxSocialLinksAllowed),
           backgroundColor: AppTheme.warningColor,
         ),
       );
@@ -127,8 +128,8 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
           _links = validLinks.map((e) => Map<String, String>.from(e)).toList();
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Social media links saved successfully! ✅'),
+          SnackBar(
+            content: Text(context.l10n.socialLinksSavedSuccess),
             backgroundColor: AppTheme.successColor,
           ),
         );

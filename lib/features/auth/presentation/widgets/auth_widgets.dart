@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 
 class AuthTextField extends StatefulWidget {
   final TextEditingController controller;
@@ -137,9 +138,9 @@ class GoogleSignInButton extends StatelessWidget {
                     painter: const GoogleLogoPainter(),
                   ),
                   const SizedBox(width: 14),
-                  const Text(
-                    'CONTINUE WITH GOOGLE',
-                    style: TextStyle(
+                  Text(
+                    context.l10n.continueWithGoogle.toUpperCase(),
+                    style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 2,

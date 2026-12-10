@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/core/router/route_names.dart';
@@ -7,6 +8,7 @@ import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/billing/presentation/pages/subscription_plans_page.dart';
 import 'package:locato/l10n/app_localizations.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 
 class BusinessManagementBottomSheet extends ConsumerStatefulWidget {
   final Map<String, dynamic> dashboard;
@@ -168,7 +170,7 @@ class _BusinessManagementBottomSheetState
                       ),
                       error: (err, _) => Padding(
                         padding: const EdgeInsets.all(16.0),
-                        child: Text('Error loading businesses: $err'),
+                        child: Text(context.l10n.errorWithColon(err.toString())),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -219,21 +221,21 @@ class _BusinessManagementBottomSheetState
               dense: true,
               leading: const Icon(Icons.verified, color: Colors.green),
               title: Text(_businessName, style: const TextStyle(fontWeight: FontWeight.bold)),
-              subtitle: Text('ID: $_businessId'),
+              subtitle: Text(context.l10n.idLabelPrefix(_businessId)),
             ),
             const Divider(),
-            const ListTile(
+            ListTile(
               dense: true,
-              leading: Icon(Icons.check_circle, color: Colors.green, size: 18),
-              title: Text('Business Registration & Address Proof'),
-              subtitle: Text('Verified on Dhondoo To Platform'),
+              leading: const Icon(Icons.check_circle, color: Colors.green, size: 18),
+              title: Text(context.l10n.businessDocsSubtitle),
+              subtitle: Text(context.l10n.verifiedOnPlatform),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
+            child: Text(context.l10n.close),
           ),
         ],
       ),
@@ -433,9 +435,9 @@ class _BusinessManagementBottomSheetState
               isLocked: true,
               onTap: () {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Business Verification is currently in Beta version 🔒🚀'),
-                    duration: Duration(seconds: 2),
+                  SnackBar(
+                    content: Text(context.l10n.businessVerificationBetaNotice),
+                    duration: const Duration(seconds: 2),
                   ),
                 );
               },
@@ -450,9 +452,9 @@ class _BusinessManagementBottomSheetState
               isLocked: true,
               onTap: () {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Subscription plans are currently in Beta version 🔒🚀'),
-                    duration: Duration(seconds: 2),
+                  SnackBar(
+                    content: Text(context.l10n.subscriptionPlansBetaNotice),
+                    duration: const Duration(seconds: 2),
                   ),
                 );
               },

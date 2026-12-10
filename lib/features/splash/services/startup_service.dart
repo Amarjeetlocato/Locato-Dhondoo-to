@@ -15,14 +15,14 @@ class StartupService {
 
   Future<void> initialize(Function(String) onStatusChange) async {
     // 1. Connectivity Check
-    onStatusChange("Checking Internet...");
+    onStatusChange("STARTUP_CHECKING_INTERNET");
     final connectivityResult = await Connectivity().checkConnectivity();
     if (connectivityResult.contains(ConnectivityResult.none)) {
-      throw Exception("No Internet Connection");
+      throw Exception("STARTUP_NO_INTERNET");
     }
 
     // 2. Load and Validate JWT
-    onStatusChange("Authenticating...");
+    onStatusChange("STARTUP_AUTHENTICATING");
     final token = await _storage.read(key: 'auth_token');
     if (token != null) {
       // Logic to validate token could go here
@@ -30,7 +30,7 @@ class StartupService {
     }
 
     // 3. Permissions (Non-blocking with 2s timeout)
-    onStatusChange("Checking Permissions...");
+    onStatusChange("STARTUP_CHECKING_PERMISSIONS");
     try {
       await [
         Permission.location,
@@ -39,14 +39,14 @@ class StartupService {
     } catch (_) {}
 
     // 4. App Version & Info
-    onStatusChange("Loading System Data...");
+    onStatusChange("STARTUP_LOADING_SYSTEM");
     await PackageInfo.fromPlatform();
 
     // 5. User Profile & Shopkeeper Dashboard (Warming up)
-    onStatusChange("Preparing Marketplace...");
+    onStatusChange("STARTUP_PREPARING_MARKETPLACE");
     final isLoggedIn = ref.read(isLoggedInProvider);
     if (isLoggedIn) {
-      onStatusChange("Loading Profile...");
+      onStatusChange("STARTUP_LOADING_PROFILE");
       // Triggering provider reads to start fetching
       await Future.wait([
         ref.read(customerProfileControllerProvider.future),
@@ -55,7 +55,7 @@ class StartupService {
     }
 
     // 6. Final Polish
-    onStatusChange("Almost Ready...");
+    onStatusChange("STARTUP_ALMOST_READY");
     await Future.delayed(const Duration(milliseconds: 500));
   }
 }

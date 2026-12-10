@@ -175,14 +175,14 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
 
     if (_videoUrl == null || _videoUrl!.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please upload a video for the reel')),
+        SnackBar(content: Text(context.l10n.uploadReelVideoRequired)),
       );
       return;
     }
 
     if (_thumbnailUrl == null || _thumbnailUrl!.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please upload a cover thumbnail (9:16) for the reel')),
+        SnackBar(content: Text(context.l10n.uploadReelCoverRequired)),
       );
       return;
     }
@@ -196,7 +196,7 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
 
     if (currentBusinessId == null || currentBusinessId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Business ID is missing. Please create or select a shop first.')),
+        SnackBar(content: Text(context.l10n.businessIdMissing)),
       );
       return;
     }
@@ -250,7 +250,7 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to save reel: ${ErrorTranslator.translate(context, e.toString())}')),
+          SnackBar(content: Text('${context.l10n.failedToPostReel}: ${ErrorTranslator.translate(context, e.toString())}')),
         );
       }
     } finally {

@@ -184,8 +184,8 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
         });
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Cropped QR code uploaded successfully! ✅'),
+            SnackBar(
+              content: Text(context.l10n.croppedQrUploadedSuccess),
               backgroundColor: AppTheme.successColor,
             ),
           );
@@ -197,7 +197,7 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to upload QR image: $e'),
+            content: Text(context.l10n.failedToUploadQr(e.toString())),
             backgroundColor: AppTheme.errorColor,
           ),
         );
@@ -242,8 +242,8 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
       if (mounted) {
         final container = ProviderScope.containerOf(context, listen: false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Payment details updated successfully! ✅'),
+          SnackBar(
+            content: Text(context.l10n.paymentDetailsUpdatedSuccess),
             backgroundColor: AppTheme.successColor,
           ),
         );
@@ -257,7 +257,7 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to save payment details: $e'),
+            content: Text(context.l10n.failedToSavePayment(e.toString())),
             backgroundColor: AppTheme.errorColor,
           ),
         );

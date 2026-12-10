@@ -822,14 +822,14 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
           if (isBlocked) {
             ref.read(blockedUsersProvider.notifier).toggle(targetUserId);
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Unblocked $targetName')),
+              SnackBar(content: Text(l10n.unblockedUser(targetName))),
             );
           } else {
             showDialog(
               context: context,
               builder: (c) => AlertDialog(
-                title: Text('${l10n.blockUser} $targetName?'),
-                content: const Text('Blocked contacts will no longer be able to call you or send you messages.'),
+                title: Text(l10n.blockUserQuestion(targetName)),
+                content: Text(l10n.blockedContactsNotice),
                 actions: [
                   TextButton(onPressed: () => Navigator.pop(c), child: Text(l10n.cancel)),
                   TextButton(
@@ -837,7 +837,7 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
                       Navigator.pop(c);
                       ref.read(blockedUsersProvider.notifier).toggle(targetUserId);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Blocked $targetName')),
+                        SnackBar(content: Text(l10n.blockedUser(targetName))),
                       );
                     },
                     child: Text(l10n.blockUser, style: const TextStyle(color: Colors.red)),
@@ -851,7 +851,7 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
             context: context,
             builder: (c) => AlertDialog(
               title: Text(l10n.clearChat),
-              content: const Text('Are you sure you want to clear all messages in this conversation?'),
+              content: Text(l10n.clearChatConfirm),
               actions: [
                 TextButton(onPressed: () => Navigator.pop(c), child: Text(l10n.cancel)),
                 TextButton(

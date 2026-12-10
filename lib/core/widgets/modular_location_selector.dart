@@ -1,48 +1,72 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:locato/core/services/geocoding_service.dart';
 import 'package:locato/core/services/location_service.dart';
 import 'package:locato/core/widgets/exact_location_picker_sheet.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/shop/domain/repositories/shop_repository.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 
 /// Universal Modular Location Selector Widget
 /// Used across Explore Feed, Create Shop, Cart, and Header Bars for 100% consistent location management.
 class ModularLocationSelector extends ConsumerStatefulWidget {
-  final String label;
+  final String? label;
   final bool isCompact;
   final VoidCallback? onLocationChanged;
 
   const ModularLocationSelector({
     super.key,
-    this.label = 'Location',
+    this.label,
     this.isCompact = false,
     this.onLocationChanged,
   });
 
-  /// Opens the global Location Selection Modal from anywhere in the app
+  /// Opens the global Location Selection Map directly from anywhere in the app
   static Future<void> showLocationPickerModal(
     BuildContext context,
     WidgetRef ref, {
     VoidCallback? onLocationChanged,
   }) async {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final meta = ref.read(activeLocationMetaProvider);
+    final pos = ref.read(locationServiceProvider).value;
 
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: isDark ? Colors.grey[900] : Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return _ModularLocationModalContent(
-          onLocationChanged: onLocationChanged,
-        );
-      },
+    final picked = await ExactLocationPickerSheet.show(
+      context,
+      initialLat: meta?.latitude ?? pos?.latitude,
+      initialLng: meta?.longitude ?? pos?.longitude,
+      gpsLat: pos?.latitude,
+      gpsLng: pos?.longitude,
+      gpsAccuracyMeters: meta?.accuracyMeters ?? pos?.accuracy,
+      title: context.l10n.selectLocation,
+      confirmLabel: context.l10n.confirmLocation,
+      showUseLiveGpsButton: true,
     );
+
+    if (picked == null) return;
+
+    if (picked.isManualPin) {
+      await ref.read(locationServiceProvider.notifier).setManualLocation(
+            latitude: picked.latitude,
+            longitude: picked.longitude,
+            areaLabel: picked.address?.shortLabel,
+            pincode: picked.address?.pincode,
+          );
+    }
+
+    final userId = ref.read(authControllerProvider).value?.userId;
+    if (userId != null && userId.isNotEmpty) {
+      try {
+        ref.read(shopRepositoryProvider).updateCustomerLocation(
+              latitude: picked.latitude,
+              longitude: picked.longitude,
+              userId: userId,
+            );
+      } catch (e) {
+        debugPrint('⚠️ [LOCATION] Background backend sync deferred: $e');
+      }
+    }
+
+    onLocationChanged?.call();
   }
 
   @override
@@ -57,11 +81,12 @@ class _ModularLocationSelectorState extends ConsumerState<ModularLocationSelecto
     final meta = ref.watch(activeLocationMetaProvider);
     final locationAsync = ref.watch(locationServiceProvider);
 
+    final l10n = context.l10n;
     final displayLabel = meta?.areaLabel?.isNotEmpty == true
         ? meta!.areaLabel!
         : (meta?.pincode?.isNotEmpty == true
-            ? 'Pincode ${meta!.pincode}'
-            : (locationAsync.value != null ? 'Current GPS Location' : 'Select Location'));
+            ? l10n.pincodeLabel(meta!.pincode!)
+            : (locationAsync.value != null ? l10n.currentGpsLocation : l10n.selectLocation));
 
     if (widget.isCompact) {
       return InkWell(
@@ -128,7 +153,7 @@ class _ModularLocationSelectorState extends ConsumerState<ModularLocationSelecto
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      widget.label,
+                      widget.label ?? l10n.location,
                       style: TextStyle(fontSize: 10, color: Colors.grey[600], fontWeight: FontWeight.w500),
                     ),
                     const SizedBox(height: 2),
@@ -150,7 +175,7 @@ class _ModularLocationSelectorState extends ConsumerState<ModularLocationSelecto
                 child: Row(
                   children: [
                     Text(
-                      'Change',
+                      l10n.changeBtn,
                       style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: theme.colorScheme.primary),
                     ),
                     Icon(Icons.chevron_right, size: 14, color: theme.colorScheme.primary),
@@ -160,151 +185,6 @@ class _ModularLocationSelectorState extends ConsumerState<ModularLocationSelecto
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _ModularLocationModalContent extends ConsumerStatefulWidget {
-  final VoidCallback? onLocationChanged;
-
-  const _ModularLocationModalContent({this.onLocationChanged});
-
-  @override
-  ConsumerState<_ModularLocationModalContent> createState() => _ModularLocationModalContentState();
-}
-
-class _ModularLocationModalContentState extends ConsumerState<_ModularLocationModalContent> {
-  bool _isDetecting = false;
-  String? _statusText;
-
-  Future<void> _detectAutoLocation() async {
-    await _openMapPin();
-  }
-
-  Future<void> _openMapPin() async {
-    Navigator.of(context).pop();
-    final meta = ref.read(activeLocationMetaProvider);
-    final pos = ref.read(locationServiceProvider).value;
-
-    final picked = await ExactLocationPickerSheet.show(
-      context,
-      initialLat: meta?.latitude ?? pos?.latitude,
-      initialLng: meta?.longitude ?? pos?.longitude,
-      gpsLat: pos?.latitude,
-      gpsLng: pos?.longitude,
-      gpsAccuracyMeters: meta?.accuracyMeters ?? pos?.accuracy,
-      title: 'Pinpoint Location on Map',
-      confirmLabel: 'Confirm This Location',
-      showUseLiveGpsButton: true,
-    );
-
-    if (picked == null || !mounted) return;
-
-    if (picked.isManualPin) {
-      await ref.read(locationServiceProvider.notifier).setManualLocation(
-            latitude: picked.latitude,
-            longitude: picked.longitude,
-            areaLabel: picked.address?.shortLabel,
-            pincode: picked.address?.pincode,
-          );
-    }
-
-    final userId = ref.read(authControllerProvider).value?.userId;
-    if (userId != null && userId.isNotEmpty) {
-      try {
-        ref.read(shopRepositoryProvider).updateCustomerLocation(
-              latitude: picked.latitude,
-              longitude: picked.longitude,
-              userId: userId,
-            );
-      } catch (e) {
-        debugPrint('⚠️ [LOCATION] Background backend sync deferred: $e');
-      }
-    }
-
-    widget.onLocationChanged?.call();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(context).viewInsets.bottom + 20),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.location_on, color: Colors.red, size: 22),
-              const SizedBox(width: 8),
-              const Text('Select Your Location', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              const Spacer(),
-              IconButton(
-                icon: const Icon(Icons.close),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-            ],
-          ),
-          const Divider(),
-
-          if (_statusText != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Text(
-                _statusText!,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: _statusText!.startsWith('❌') ? Colors.red : theme.colorScheme.primary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-
-          // Option 1: Auto-Detect GPS & Network Button
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: _isDetecting ? null : _detectAutoLocation,
-              icon: _isDetecting
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Icon(Icons.my_location, color: Colors.white),
-              label: const Text('📍 Auto-Detect Location (GPS & Network)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green.shade600,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 16),
-          const Row(
-            children: [
-              Expanded(child: Divider()),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8),
-                child: Text('OR ADJUST ON MAP', style: TextStyle(fontSize: 10, color: Colors.grey, fontWeight: FontWeight.bold)),
-              ),
-              Expanded(child: Divider()),
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          // Option 2: Adjust Location on Interactive Map Pin
-          OutlinedButton.icon(
-            onPressed: _openMapPin,
-            icon: const Icon(Icons.map_outlined, size: 18),
-            label: const Text('🗺️ Adjust Exact Location on Map'),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(double.infinity, 46),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-          ),
-        ],
       ),
     );
   }

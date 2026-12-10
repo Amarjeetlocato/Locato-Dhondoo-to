@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/core/localization/locale_provider.dart';
 import 'package:locato/core/services/location_service.dart';
@@ -51,9 +53,9 @@ class LanguageSelectionScreen extends ConsumerWidget {
             trailing: const Icon(Icons.arrow_forward_ios, size: 14),
             onTap: () async {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Detecting GPS location & updating regional language... 🌐'),
-                  duration: Duration(seconds: 2),
+                SnackBar(
+                  content: Text(context.l10n.detectingGpsLanguage),
+                  duration: const Duration(seconds: 2),
                 ),
               );
               await ref.read(localeProvider.notifier).resetManualOverride();

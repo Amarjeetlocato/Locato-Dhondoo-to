@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/features/cart/presentation/controllers/cart_provider.dart';
@@ -55,11 +56,11 @@ class _CartPageState extends ConsumerState<CartPage> {
           }
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Exact Delivery GPS Captured (±${pos.accuracy.round()}m) 📍')),
+          SnackBar(content: Text(context.l10n.exactDeliveryGpsCaptured(pos.accuracy.round()))),
         );
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('GPS weak/off. Tap the Map Pin icon to mark your exact delivery location.')),
+          SnackBar(content: Text(context.l10n.gpsWeakTapPin)),
         );
       }
     } catch (_) {

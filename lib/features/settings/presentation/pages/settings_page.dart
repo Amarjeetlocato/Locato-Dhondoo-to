@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/router/route_names.dart';
 import '../../../../core/error/error_translator.dart';
@@ -89,7 +91,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               ),
               ListTile(
                 leading: const Icon(Icons.system_update_outlined, color: Colors.blue),
-                title: const Text('Check for Updates'),
+                title: Text(l10n.checkForUpdates),
                 trailing: deploymentState.isChecking
                     ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.chevron_right),
@@ -161,7 +163,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Later'),
+              child: Text(context.l10n.later),
             ),
             ElevatedButton.icon(
               onPressed: () {
@@ -180,12 +182,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Row(
             children: [
-              Icon(Icons.check_circle_outline, color: Colors.greenAccent, size: 18),
-              SizedBox(width: 8),
-              Text('You are running the latest version!'),
+              const Icon(Icons.check_circle_outline, color: Colors.greenAccent, size: 18),
+              const SizedBox(width: 8),
+              Text(context.l10n.runningLatestVersion),
             ],
           ),
           behavior: SnackBarBehavior.floating,

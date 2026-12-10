@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../services/deployment_version_service.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 
 class VersionCheckListener extends ConsumerWidget {
   final Widget child;
@@ -38,9 +39,9 @@ class VersionCheckListener extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text(
-                          'New Website Deployment Available!',
-                          style: TextStyle(
+                        Text(
+                          context.l10n.newWebsiteDeploymentTitle,
+                          style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
@@ -48,7 +49,10 @@ class VersionCheckListener extends ConsumerWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Current: ${versionState.shortCurrentCommit} → Latest: ${versionState.shortServerCommit}',
+                          context.l10n.deploymentCommitsCompare(
+                            versionState.shortCurrentCommit,
+                            versionState.shortServerCommit,
+                          ),
                           style: TextStyle(
                             color: Colors.grey.shade300,
                             fontSize: 12,
@@ -71,9 +75,9 @@ class VersionCheckListener extends ConsumerWidget {
                       ref.read(deploymentVersionProvider.notifier).moveToLatestDeployment();
                     },
                     icon: const Icon(Icons.refresh, size: 16, color: Colors.black),
-                    label: const Text(
-                      'MOVE TO LATEST DEPLOYMENT',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
+                    label: Text(
+                      context.l10n.moveToLatestDeployment,
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
                     ),
                   ),
                 ],

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/business_verification/domain/models/business_verification.dart';
@@ -109,7 +111,7 @@ class _VerificationDashboardPageState
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
+              child: Text(context.l10n.cancel),
             ),
             ElevatedButton.icon(
               onPressed: () {
@@ -125,7 +127,7 @@ class _VerificationDashboardPageState
                     );
               },
               icon: const Icon(Icons.upload_file),
-              label: const Text('Select File & Upload'),
+              label: Text(context.l10n.selectFileAndUpload),
             ),
           ],
         ),
@@ -494,7 +496,7 @@ class _VerificationDashboardPageState
                             OutlinedButton.icon(
                               onPressed: () => _showAddDocumentDialog(context, widget.businessId, appId),
                               icon: const Icon(Icons.upload_file),
-                              label: const Text('Upload Document'),
+                              label: Text(context.l10n.uploadDocumentBtn),
                             ),
                           ],
                         ),

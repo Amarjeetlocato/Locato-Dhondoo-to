@@ -211,7 +211,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to upload banner: $e')),
+          SnackBar(content: Text(context.l10n.failedToUploadBanner(e.toString()))),
         );
       }
     } finally {
@@ -246,9 +246,9 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
         }
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not lock sharp GPS indoors. Tap "Pin on Map" & switch to Satellite view to pinpoint your shop.'),
-            duration: Duration(seconds: 4),
+          SnackBar(
+            content: Text(context.l10n.gpsWeakIndoors),
+            duration: const Duration(seconds: 4),
           ),
         );
       }
@@ -341,15 +341,15 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
         _applyGeocodedAddress(geocoded, forceOverwrite: forceOverwrite);
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Row(
               children: [
-                Icon(Icons.check_circle, color: Colors.greenAccent, size: 20),
-                SizedBox(width: 8),
-                Expanded(child: Text('Address auto-detected from physical GPS location.')),
+                const Icon(Icons.check_circle, color: Colors.greenAccent, size: 20),
+                const SizedBox(width: 8),
+                Expanded(child: Text(context.l10n.addressAutoDetectedGps)),
               ],
             ),
-            duration: Duration(seconds: 3),
+            duration: const Duration(seconds: 3),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -409,12 +409,12 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, 'CANCEL'),
-            child: const Text('Edit Address'),
+            child: Text(context.l10n.editAddress),
           ),
           if (validation.enteredAddressGeocoded?.latitude != null)
             OutlinedButton(
               onPressed: () => Navigator.pop(ctx, 'UPDATE_GPS_TO_ADDRESS'),
-              child: const Text('Move Pin to Address'),
+              child: Text(context.l10n.movePinToAddress),
             ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, 'USE_GPS_ADDRESS'),
@@ -422,7 +422,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
               backgroundColor: theme.colorScheme.primary,
               foregroundColor: theme.colorScheme.onPrimary,
             ),
-            child: const Text('Auto-fill from GPS'),
+            child: Text(context.l10n.autoFillFromGps),
           ),
         ],
       ),
@@ -448,11 +448,11 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Review'),
+            child: Text(context.l10n.reviewBtn),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Proceed'),
+            child: Text(context.l10n.proceedBtn),
           ),
         ],
       ),
@@ -482,7 +482,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
     final l10n = context.l10n;
     if (_bannerUrl == null || _bannerUrl!.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please upload a shop banner image (required)')),
+        SnackBar(content: Text(context.l10n.uploadShopBannerRequired)),
       );
       return;
     }
@@ -496,7 +496,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
 
     if (LocationService.isDefaultLocation(_lat, _lng)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please tap the GPS button to detect your physical shop coordinates.')),
+        SnackBar(content: Text(context.l10n.tapGpsButtonToDetect)),
       );
       return;
     }
@@ -509,6 +509,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
       LocationValidationResult validation;
       try {
         validation = await ref.read(geocodingServiceProvider).validateAddressCoordinatesMatch(
+          l10n: context.l10n,
           gpsLat: _lat!,
           gpsLng: _lng!,
           enteredVillage: _villageController.text,

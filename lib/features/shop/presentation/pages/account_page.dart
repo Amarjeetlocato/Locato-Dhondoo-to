@@ -456,9 +456,9 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                         child: OutlinedButton(
                           onPressed: () {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Analytics is currently in Beta version 🚀'),
-                                duration: Duration(seconds: 2),
+                              SnackBar(
+                                content: Text(context.l10n.analyticsBetaNotice),
+                                duration: const Duration(seconds: 2),
                               ),
                             );
                           },

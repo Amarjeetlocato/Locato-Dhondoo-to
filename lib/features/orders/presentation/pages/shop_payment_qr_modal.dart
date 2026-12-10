@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:screenshot/screenshot.dart';
@@ -217,7 +218,7 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not open payment app: $e. You can copy the UPI ID below.'),
+            content: Text(context.l10n.couldNotOpenPaymentAppError(e.toString())),
             backgroundColor: AppTheme.errorColor,
           ),
         );
@@ -240,7 +241,7 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
           children: [
             const Icon(Icons.check_circle_rounded, color: Colors.white, size: 18),
             const SizedBox(width: 8),
-            Expanded(child: Text('$label copied! You can paste in your UPI app.')),
+            Expanded(child: Text(context.l10n.labelCopiedUpiHint(label))),
           ],
         ),
         backgroundColor: const Color(0xFF15803D),
@@ -276,7 +277,7 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error sharing QR code: $e')),
+          SnackBar(content: Text(context.l10n.errorSharingQr(e.toString()))),
         );
       }
     }
@@ -294,7 +295,7 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
         );
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Payment QR code downloaded successfully! 📥')),
+            SnackBar(content: Text(context.l10n.paymentQrDownloadedSuccess)),
           );
         }
         return;
@@ -317,13 +318,13 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Payment QR code saved to ${file.path} 📥')),
+          SnackBar(content: Text(context.l10n.paymentQrSavedPath(file.path))),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error saving QR code: $e')),
+          SnackBar(content: Text(context.l10n.errorSavingQr(e.toString()))),
         );
       }
     }

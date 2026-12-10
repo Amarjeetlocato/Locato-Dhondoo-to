@@ -9,13 +9,17 @@
   "mAgo": "{count} నిమిషాల క్రితం",
   "@mAgo": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "hAgo": "{count} గంటల క్రితం",
   "@hAgo": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "buyNow": "ఇప్పుడే కొనండి",
@@ -28,7 +32,9 @@
   "saveSomething": "{name} సేవ్ చేయి",
   "@saveSomething": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "search": "శోధించు",
@@ -85,13 +91,18 @@
   "hello": "హలో {name}",
   "@hello": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "followersCount": "{count, plural, =0{అనుచరులు లేరు} =1{1 అనుచరుడు} other{{count} అనుచరులు}}",
   "@followersCount": {
     "placeholders": {
-      "count": { "type": "num", "format": "compact" }
+      "count": {
+        "type": "num",
+        "format": "compact"
+      }
     }
   },
   "productName": "ఉత్పత్తి పేరు",
@@ -143,7 +154,7 @@
   "notificationProduct": "ఉత్పత్తి",
   "notificationReel": "రీల్",
   "notificationService": "సేవ",
-  "notificationFollow": "ఫాలో",
+  "notificationFollow": "{name} మిమ్మల్ని ఫాలో అవ్వడం ప్రారంభించారు",
   "notificationAdmin": "అడ్మిన్",
   "notificationSystem": "సిస్టమ్",
   "notificationPromotion": "ప్రమోషన్",
@@ -172,8 +183,12 @@
   "notificationNewProductMessage": "{productName} @ ₹{price}",
   "@notificationNewProductMessage": {
     "placeholders": {
-      "productName": { "type": "String" },
-      "price": { "type": "String" }
+      "productName": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
     }
   },
   "loginFailed": "లాగిన్ విఫలమైంది",
@@ -207,7 +222,9 @@
   "priceDisplay": "₹{price}",
   "@priceDisplay": {
     "placeholders": {
-      "price": { "type": "String" }
+      "price": {
+        "type": "String"
+      }
     }
   },
   "errorPickingImage": "చిత్రాన్ని ఎంచుకోవడంలో లోపం",
@@ -224,7 +241,9 @@
   "addedToCart": "{name} కార్ట్‌కు జోడించబడింది",
   "@addedToCart": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "passwordsDoNotMatch": "పాస్‌వర్డ్‌లు సరిపోలలేదు",
@@ -236,7 +255,9 @@
   "distanceKm": "{distance} కి.మీ",
   "@distanceKm": {
     "placeholders": {
-      "distance": { "type": "String" }
+      "distance": {
+        "type": "String"
+      }
     }
   },
   "about": "గురించి",
@@ -289,7 +310,9 @@
   "lastSeen": "చివరిసారి చూసింది {time}",
   "@lastSeen": {
     "placeholders": {
-      "time": { "type": "String" }
+      "time": {
+        "type": "String"
+      }
     }
   },
   "seen": "చూశారు",
@@ -329,24 +352,28 @@
   "notificationNewMessage": "{name} నుండి కొత్త మెసేజ్",
   "@notificationNewMessage": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "notificationOrderReceived": "కొత్త ఆర్డర్ వచ్చింది!",
   "notificationOrderConfirmed": "మీ ఆర్డర్ నిర్ధారించబడింది",
-  "notificationOrderCancelled": "ఆర్డర్ రద్దు చేయబడింది",
   "notificationPaymentSuccess": "చెల్లింపు విజయవంతమైంది",
-  "notificationFollow": "{name} మిమ్మల్ని ఫాలో అవ్వడం ప్రారంభించారు",
   "@notificationFollow": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "cameraNotSupportedOnWeb": "వెబ్‌లో CameraAwesome సపోర్ట్ చేయదు. దయచేసి ఫిజికల్ డివైజ్‌లో పరీక్షించండి.",
   "errorUsingCamera": "కెమెరా ఉపయోగించడంలో లోపం: {error}",
   "@errorUsingCamera": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "scanner": "స్కానర్",
@@ -355,39 +382,51 @@
   "updateFailed": "అప్‌డేట్ విఫలమైంది: {error}",
   "@updateFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "errorWithDetails": "లోపం: {error}",
   "@errorWithDetails": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "confirmClearCart": "మీరు ఖచ్చితంగా అన్ని ఐటెమ్‌లను తొలగించాలనుకుంటున్నారా?",
   "addedToCartSuccess": "{name} కార్ట్‌కు విజయవంతంగా జోడించబడింది!",
   "@addedToCartSuccess": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "failedToAddToCart": "కార్ట్‌కు జోడించడం విఫలమైంది: {error}",
   "@failedToAddToCart": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "failedToUpdateQuantity": "పరిమాణాన్ని అప్‌డేట్ చేయడం విఫలమైంది: {error}",
   "@failedToUpdateQuantity": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "downloadStarted": "డౌన్‌లోడ్ ప్రారంభమైంది...",
   "sharedTo": "{name} కి షేర్ చేయబడింది",
   "@sharedTo": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "shareToChat": "చాట్‌కు షేర్ చేయి",
@@ -463,27 +502,35 @@
   "failedToUpdateLogo": "లోగోను అప్‌డేట్ చేయడం విఫలమైంది: {error}",
   "@failedToUpdateLogo": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "bannerUpdated": "బ్యానర్ విజయవంతంగా అప్‌డేట్ చేయబడింది",
   "failedToUpdateBanner": "బ్యానర్‌ను అప్‌డేట్ చేయడం విఫలమైంది: {error}",
   "@failedToUpdateBanner": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "themeModeSystem": "థీమ్ సిస్టమ్ సెట్టింగ్‌లను అనుసరిస్తుంది",
   "errorLoadingAccount": "ఖాతాను లోడ్ చేయడంలో లోపం: {error}",
   "@errorLoadingAccount": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "failedToUpdateEmail": "ఇమెయిల్‌ను అప్‌డేట్ చేయడం విఫలమైంది: {error}",
   "@failedToUpdateEmail": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "confirmDeleteAccount": "మీరు ఖచ్చితంగా మీ ఖాతాను తొలగించాలనుకుంటున్నారా? ఇది శాశ్వతం.",
@@ -527,7 +574,9 @@
   "qrCodeSaved": "QR కోడ్ {path} లో సేవ్ చేయబడింది",
   "@qrCodeSaved": {
     "placeholders": {
-      "path": { "type": "String" }
+      "path": {
+        "type": "String"
+      }
     }
   },
   "download": "డౌన్‌లోడ్",
@@ -558,8 +607,12 @@
   "shareProductText": "Dhondoo To లో ₹{price} కి ఈ {title} చూడండి!",
   "@shareProductText": {
     "placeholders": {
-      "title": { "type": "String" },
-      "price": { "type": "String" }
+      "title": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
     }
   },
   "pleaseLoginToComment": "కామెంట్ చేయడానికి దయచేసి లాగిన్ చేయండి",
@@ -571,7 +624,9 @@
   "bookingDisabledStoreClosed": "ఆర్డర్ చేయడం నిలిపివేయబడింది. స్టోర్ ప్రస్తుతం {status} లో ఉంది",
   "@bookingDisabledStoreClosed": {
     "placeholders": {
-      "status": { "type": "String" }
+      "status": {
+        "type": "String"
+      }
     }
   },
   "stockStatus": "స్టాక్ స్థితి",
@@ -583,7 +638,6 @@
   "public": "పబ్లిక్",
   "private": "ప్రైవేట్",
   "hidden": "దాచబడింది",
-  "online": "ఆన్‌లైన్",
   "preOrder": "ప్రీ-ఆర్డర్",
   "standard": "స్టాండర్డ్",
   "premium": "ప్రీమియం",
@@ -686,14 +740,20 @@
   "shareLocationText": "ఈ ప్రదేశాన్ని చూడండి: {url}",
   "@shareLocationText": {
     "placeholders": {
-      "url": { "type": "String" }
+      "url": {
+        "type": "String"
+      }
     }
   },
   "shareProfileText": "Dhondoo To లో {name} తో చాట్ చేయండి! ID: {id}",
   "@shareProfileText": {
     "placeholders": {
-      "name": { "type": "String" },
-      "id": { "type": "String" }
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      }
     }
   },
   "status": "స్థితి",
@@ -736,7 +796,9 @@
   "upiIdCopied": "UPI ఐడి కాపీ చేయబడింది: {upi}! 📋",
   "@upiIdCopied": {
     "placeholders": {
-      "upi": { "type": "String" }
+      "upi": {
+        "type": "String"
+      }
     }
   },
   "scanShopQrCode": "లేదా షాపు QR కోడ్ స్కాన్ చేయండి 📷",
@@ -769,5 +831,894 @@
   "effectiveDateLabel": "అమలు తేదీ: నవంబర్ 2026",
   "lastUpdatedLabel": "చివరి నవీకరణ: నవంబర్ 30, 2026",
   "jurisdictionLabel": "న్యాయపరిధి: భారత గణతంత్రం",
-  "allRightsReservedFooter": "© 2026 Dhondoo To. సర్వ హక్కులు ప్రత్యేకించబడినవి."
+  "allRightsReservedFooter": "© 2026 Dhondoo To. సర్వ హక్కులు ప్రత్యేకించబడినవి.",
+  "channelChatName": "చాట్ సందేశాలు",
+  "channelChatDesc": "రియల్-టైమ్ డైరెక్ట్ చాట్ సందేశాలు",
+  "channelOrdersName": "ఆర్డర్లు",
+  "channelOrdersDesc": "ఆర్డర్ స్థితి మరియు అప్‌డేట్‌లు",
+  "channelShopUpdatesName": "దుకాణం అప్‌డేట్‌లు",
+  "channelShopUpdatesDesc": "దుకాణం స్థితి మరియు ప్రకటనలు",
+  "channelProductUpdatesName": "ఉత్పత్తి అప్‌డేట్‌లు",
+  "channelProductUpdatesDesc": "కొత్త ఉత్పత్తులు, స్టాక్ అప్‌డేట్‌లు మరియు ఆఫర్లు",
+  "channelServiceUpdatesName": "సేవ అప్‌డేట్‌లు",
+  "channelServiceUpdatesDesc": "కొత్త సేవలు మరియు లభ్యత అప్‌డేట్‌లు",
+  "channelReelUpdatesName": "రీల్ అప్‌డేట్‌లు",
+  "channelReelUpdatesDesc": "కొత్త రీల్స్ మరియు ఫీచర్డ్ వీడియో అప్‌డేట్‌లు",
+  "channelFollowUpdatesName": "ఫాలో అప్‌డేట్‌లు",
+  "channelFollowUpdatesDesc": "కొత్త ఫాలోవర్లు మరియు సోషల్ యాక్టివిటీ",
+  "channelGeneralUpdatesName": "సాధారణ అప్‌డేట్‌లు",
+  "channelGeneralUpdatesDesc": "యాప్ నోటిఫికేషన్లు మరియు ప్రకటనలు",
+  "brandBulletTime": "Dhondoo To • {time}",
+  "userNotLoggedIn": "వినియోగదారు లాగిన్ కాలేదు",
+  "shopIdRequiredUpdateOrder": "ఆర్డర్ స్థితిని అప్‌డేట్ చేయడానికి దుకాణం ID అవసరం",
+  "invalidResponseFormat": "చెల్లని ప్రతిస్పందన ఫార్మాట్",
+  "otpVerificationFailed": "OTP ధృవీకరణ విఫలమైంది",
+  "failedToSendOtp": "OTP పంపడం విఫలమైంది",
+  "passwordResetFailed": "పాస్‌వర్డ్ రీసెట్ విఫలమైంది",
+  "googleUserDetailsFailed": "Google నుండి వినియోగదారు వివరాలను పొందడంలో విఫలమైంది",
+  "firebaseIdTokenFailed": "Firebase ID టోకెన్ పొందడంలో విఫలమైంది",
+  "googleAuthFailed": "Google ప్రమాణీకరణ విఫలమైంది",
+  "failedToChangeEmail": "ఇమెయిల్ మార్చడం విఫలమైంది",
+  "failedToDeleteAccount": "ఖాతా తొలగించడం విఫలమైంది",
+  "startupCheckingInternet": "ఇంటర్నెట్ తనిఖీ చేస్తోంది...",
+  "startupNoInternet": "ఇంటర్నెట్ కనెక్షన్ లేదు",
+  "startupAuthenticating": "ప్రమాణీకరిస్తోంది...",
+  "startupCheckingPermissions": "అనుమతులు తనిఖీ చేస్తోంది...",
+  "startupLoadingSystem": "సిస్టమ్ డేటా లోడ్ అవుతోంది...",
+  "startupPreparingMarketplace": "మార్కెట్‌ప్లేస్ సిద్ధమవుతోంది...",
+  "startupLoadingProfile": "ప్రొఫైల్ లోడ్ అవుతోంది...",
+  "startupAlmostReady": "దాదాపు సిద్ధమైంది...",
+  "installPwaTitle": "Dhondoo To వెబ్ యాప్‌ను ఇన్‌స్టాల్ చేయండి",
+  "installPwaSubtitle": "వేగవంతమైన, ఫుల్‌స్క్రీన్ యాక్సెస్ కోసం హోమ్ స్క్రీన్‌కు జోడించండి",
+  "installBtn": "ఇన్‌స్టాల్",
+  "serverUnreachableRetrying": "సర్వర్ ప్రస్తుతం అందుబాటులో లేదు. మళ్లీ ప్రయత్నిస్తోంది...",
+  "newWebsiteDeploymentTitle": "కొత్త వెబ్‌సైట్ అప్‌డేట్ అందుబాటులో ఉంది!",
+  "deploymentCommitsCompare": "ప్రస్తుత: {current} → తాజా: {latest}",
+  "moveToLatestDeployment": "తాజా వెర్షన్‌కు వెళ్లండి",
+  "selectLocation": "స్థానాన్ని ఎంచుకోండి",
+  "confirmLocation": "స్థానాన్ని నిర్ధారించండి",
+  "pincodeLabel": "పిన్‌కోడ్ {pincode}",
+  "currentGpsLocation": "ప్రస్తుత GPS స్థానం",
+  "changeBtn": "మార్చు",
+  "pinpointExactLocation": "ఖచ్చితమైన స్థానాన్ని ఎంచుకోండి",
+  "confirmExactPin": "ఖచ్చితమైన పిన్‌ను నిర్ధారించండి",
+  "gpsSignalUnavailable": "GPS సిగ్నల్ అందుబాటులో లేదు",
+  "gpsHardwareDisabledMsg": "పరికరం GPS ఆఫ్‌లో లేదా బ్లాక్ చేయబడింది. దయచేసి సెట్టింగ్‌లలో లొకేషన్ సేవలను ఆన్ చేయండి, లేదా పై శోధన పట్టీలో మీ పిన్‌కోడ్ / నగరాన్ని టైప్ చేయండి.",
+  "searchAreaExample": "ఉదా. 500001 లేదా హైదరాబాద్",
+  "searchArea": "ప్రాంతాన్ని శోధించండి",
+  "closeLocationMap": "స్థాన మ్యాప్‌ను మూసివేయండి",
+  "satelliteOn": "శాటిలైట్ ఆన్",
+  "satellite": "శాటిలైట్",
+  "moveMapToPlacePin": "పిన్ ఉంచడానికి మ్యాప్‌ను కదిలించండి",
+  "exactShopAreaPin": "దుకాణం / ప్రాంతం యొక్క ఖచ్చితమైన పిన్",
+  "searchLocationHint": "6-అంకెల పిన్‌కోడ్, నగరం లేదా ల్యాండ్‌మార్క్ టైప్ చేయండి...",
+  "liveGpsChip": "📍 లైవ్ GPS",
+  "enterPincodeChip": "📮 పిన్‌కోడ్ నమోదు చేయండి",
+  "cityDelhiNcr": "ఢిల్లీ NCR",
+  "cityMumbai": "ముంబై",
+  "cityBengaluru": "బెంగళూరు",
+  "cityKolkata": "కోల్‌కతా",
+  "cityChennai": "చెన్నై",
+  "cityHyderabad": "హైదరాబాద్",
+  "cityPune": "పుణె",
+  "cityJaipur": "జైపూర్",
+  "mapDragGuidance": "మీ ప్రాంతం లేదా దుకాణంపై ఎరుపు పిన్ ఉంచడానికి మ్యాప్‌ను లాగండి. భవనాలను చూడటానికి శాటిలైట్ వ్యూ ఉపయోగించండి.",
+  "mapTileSlowWarning": "నెట్‌వర్క్ నెమ్మదిగా ఉంది — శాటిలైట్ మ్యాప్ లోడ్ అవుతోంది. మీరు పిన్‌ను స్వేచ్ఛగా కదిలించవచ్చు!",
+  "zoomIn": "జూమ్ ఇన్",
+  "zoomOut": "జూమ్ అవుట్",
+  "recenterToLiveGps": "లైవ్ GPS వద్దకు కేంద్రీకరించండి",
+  "useAutoGps": "ఆటో GPS ఉపయోగించండి",
+  "detectingExactAddress": "ఖచ్చితమైన చిరునామాను గుర్తిస్తోంది...",
+  "pinnedMapLocation": "పిన్ చేసిన మ్యాప్ స్థానం",
+  "dragMapOrSearchHint": "పైన మీ ప్రాంతాన్ని శోధించండి లేదా మ్యాప్‌ను లాగండి",
+  "adjustImage": "చిత్రాన్ని సర్దుబాటు చేయండి",
+  "adjustImageSub": "ఫ్రేమ్ లోపల చిత్రాన్ని అమర్చండి. లోపల కనిపించేది స్పష్టంగా క్రాప్ అవుతుంది.",
+  "adjustLogoCircle": "వృత్తంలో లోగోను సర్దుబాటు చేయండి",
+  "adjustLogoCircleSub": "వృత్తం లోపల మీ లోగోను ఉంచండి. మీ దుకాణం ప్రొఫైల్ కోసం వృత్తాకార భాగం శుభ్రంగా కట్ అవుతుంది.",
+  "adjustShopBanner": "దుకాణం బ్యానర్‌ను సర్దుబాటు చేయండి (16:9)",
+  "adjustShopBannerSub": "అన్ని స్క్రీన్‌లలో స్పష్టంగా కనిపించడానికి మీ బ్యానర్‌ను 16:9 ఫ్రేమ్‌లో ఉంచండి.",
+  "adjustReelCover": "రీల్ కవర్‌ను సర్దుబాటు చేయండి (9:16)",
+  "adjustReelCoverSub": "రీల్ ప్రివ్యూ కోసం మీ నిలువు కవర్‌ను 9:16 ఫ్రేమ్‌లో ఉంచండి.",
+  "adjustSquare": "చతురస్రంలో సర్దుబాటు చేయండి (1:1)",
+  "adjustSquareSub": "చతురస్రాకార బాక్స్‌లో చిత్రాన్ని ఉంచండి. మీరు చూసేదే కట్ అయి అప్‌లోడ్ అవుతుంది.",
+  "croppingProgress": "క్రాప్ అవుతోంది...",
+  "cropAndConfirm": "క్రాప్ & నిర్ధారించండి",
+  "selectDiscoveryLocation": "శోధన స్థానాన్ని ఎంచుకోండి",
+  "searchAroundThisPin": "ఈ పిన్ చుట్టూ శోధించండి",
+  "pinAreaPincodeOnMap": "మ్యాప్‌లో ప్రాంతం / పిన్‌కోడ్ పిన్ చేయండి",
+  "close": "మూసివేయండి",
+  "pleaseLoginToContinue": "కొనసాగడానికి దయచేసి లాగిన్ చేయండి",
+  "cameraNotAccessible": "కెమెరా పరికరం అందుబాటులో లేదు",
+  "cameraPermissionDeniedBrowser": "కెమెరా అనుమతి నిరాకరించబడింది. దయచేసి బ్రౌజర్ సెట్టింగ్‌లలో కెమెరా యాక్సెస్‌ను అనుమతించండి.",
+  "couldNotConnectCamera": "కెమెరాకు కనెక్ట్ చేయలేకపోయాము: {error}",
+  "tryAgain": "మళ్లీ ప్రయత్నించండి",
+  "orDivider": "లేదా",
+  "continueWithGoogle": "Google తో కొనసాగండి",
+  "accountVerifiedSuccess": "ఖాతా విజయవంతంగా ధృవీకరించబడింది! దయచేసి లాగిన్ చేయండి.",
+  "deploymentSystemVersion": "డిప్లాయ్‌మెంట్ & సిస్టమ్ వెర్షన్",
+  "checkForUpdates": "అప్‌డేట్‌ల కోసం తనిఖీ చేయండి",
+  "developerOptions": "డెవలపర్ ఎంపికలు",
+  "updateAvailableTitle": "అప్‌డేట్ అందుబాటులో ఉంది 🚀",
+  "updateAvailableBody": "కొత్త వెర్షన్ సిద్ధంగా ఉంది. తాజా ఫీచర్లు మరియు మెరుగుదలల కోసం ఇప్పుడే అప్‌డేట్ చేయండి.",
+  "later": "తరువాత",
+  "updateNow": "ఇప్పుడే అప్‌డేట్ చేయండి",
+  "runningLatestVersion": "మీరు తాజా వెర్షన్‌ను ఉపయోగిస్తున్నారు!",
+  "newDeploymentAvailable": "కొత్త డిప్లాయ్‌మెంట్ అందుబాటులో ఉంది",
+  "latestDeploymentActive": "తాజా డిప్లాయ్‌మెంట్ యాక్టివ్‌గా ఉంది",
+  "runningCommitLabel": "ప్రస్తుత కమిట్: {commit}",
+  "checkDeploymentUpdatesTooltip": "డిప్లాయ్‌మెంట్ అప్‌డేట్‌లను తనిఖీ చేయండి",
+  "olderCommitBuildNotice": "మీరు పాత బిల్డ్ వెర్షన్‌ను ఉపయోగిస్తున్నారు.",
+  "commitComparisonLines": "ప్రస్తుత కమిట్: {current}\nతాజా కమిట్: {latest}",
+  "latestCommitActiveDesc": "మీ యాప్/వెబ్‌సైట్ తాజా వెర్షన్‌లో నడుస్తోంది.",
+  "versionBuildLabel": "వెర్షన్ {version} ({build})",
+  "commitHashLabel": "కమిట్: {commit}",
+  "latestServerCommitLabel": "తాజా సర్వర్ కమిట్: {commit}",
+  "buildDateLabel": "బిల్డ్ తేదీ: {date}",
+  "environmentLabel": "పర్యావరణం: {env}",
+  "detectingGpsLanguage": "GPS స్థానాన్ని గుర్తించి ప్రాంతీయ భాషను అప్‌డేట్ చేస్తోంది... 🌐",
+  "exactDeliveryGpsCaptured": "ఖచ్చితమైన డెలివరీ GPS క్యాప్చర్ చేయబడింది (±{accuracy}m) 📍",
+  "gpsWeakTapPin": "GPS బలహీనంగా/ఆఫ్‌లో ఉంది. మీ ఖచ్చితమైన డెలివరీ స్థానాన్ని ఎంచుకోవడానికి మ్యాప్ పిన్ చిహ్నంపై నొక్కండి.",
+  "backToExplore": "అన్వేషణకు తిరిగి వెళ్లండి",
+  "shopSubtotal": "దుకాణం ఉప-మొత్తం:",
+  "homeDeliveryChip": "హోమ్ డెలివరీ 🚗💨",
+  "selfPickupChip": "సెల్ఫ్-పికప్ 🏪",
+  "itemsSubtotalLabel": "వస్తువుల ఉప-మొత్తం:",
+  "deliveryChargeLabel": "డెలివరీ ఛార్జీ",
+  "addedByShopkeeper": "దుకాణదారుడు జోడించారు",
+  "deliveryChargeConfirmNotice": "డెలివరీ ఛార్జీ దుకాణదారుడి ద్వారా జోడించబడుతుంది. చెల్లించే ముందు నిర్ధారించండి.",
+  "itemsTotal": "మొత్తం వస్తువులు",
+  "pinDeliveryLocationOnMap": "మ్యాప్‌లో డెలివరీ స్థానాన్ని పిన్ చేయండి",
+  "useCurrentGpsLocation": "ప్రస్తుత GPS స్థానాన్ని ఉపయోగించండి",
+  "selfPickupSelectedNotice": "సెల్ఫ్-పికప్ ఎంచుకోబడింది: ఆర్డర్ తీసుకోవడానికి నేరుగా దుకాణానికి వెళ్లండి. డెలివరీ ఫీజు లేదు! 🏪",
+  "confirmAndPlaceOrderBtn": "నిర్ధారించి ఆర్డర్ చేయండి 🚗💨",
+  "placePickupOrderBtn": "పికప్ ఆర్డర్ చేయండి 🏪",
+  "gpsPrefixCoords": "GPS: {lat}, {lng}",
+  "removeAttachment": "జోడింపును తీసివేయండి",
+  "unblockedUser": "{name} ని అన్‌బ్లాక్ చేశారు",
+  "blockedUser": "{name} ని బ్లాక్ చేశారు",
+  "blockUserQuestion": "{name} ని బ్లాక్ చేయాలా?",
+  "blockedContactsNotice": "బ్లాక్ చేసిన పరిచయాలు ఇకపై మీకు కాల్ చేయలేవు లేదా సందేశాలు పంపలేవు.",
+  "clearChatConfirm": "ఈ సంభాషణలోని అన్ని సందేశాలను మీరు ఖచ్చితంగా క్లియర్ చేయాలనుకుంటున్నారా?",
+  "unblockUser": "{name} ని అన్‌బ్లాక్ చేయండి",
+  "copiedPhoneClipboard": "{phone} క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది",
+  "copyPhone": "ఫోన్ కాపీ చేయండి",
+  "muteNotificationsOn": "{label} (ఆన్)",
+  "muteNotificationsEnabled": "{label} ప్రారంభించబడింది",
+  "muteNotificationsDisabled": "{label} నిలిపివేయబడింది",
+  "deleteChatConfirm": "మీరు ఈ సంభాషణను ఖచ్చితంగా తొలగించాలనుకుంటున్నారా? మీ చాట్ జాబితా నుండి సందేశాలు తొలగించబడతాయి.",
+  "analyticsBetaNotice": "అనలిటిక్స్ ప్రస్తుతం బీటా వెర్షన్‌లో ఉంది 🚀",
+  "createReceipt": "రసీదు సృష్టించండి",
+  "feedSubtitleTagline": "స్థానిక షాపింగ్ & రీల్స్ అన్వేషణ",
+  "updateGpsLocationTooltip": "GPS స్థానాన్ని అప్‌డేట్ చేయండి",
+  "yourLocation": "మీ స్థానం",
+  "nearbyWithArea": "సమీపంలో ({area})",
+  "noShopsNearbyRadius": "మీ స్థానం నుండి {radius}km లోపు దుకాణాలు ఏవీ కనుగొనబడలేదు",
+  "expandSearchRadiusHint": "శోధనను విస్తరించడానికి పైన ఉన్న దూర ఫిల్టర్‌ను పెంచడానికి ప్రయత్నించండి.",
+  "checkBackLaterHint": "తర్వాత తనిఖీ చేయండి లేదా వేరే ప్రాంతాన్ని అన్వేషించండి.",
+  "noItemsFound": "వస్తువులు ఏవీ కనుగొనబడలేదు",
+  "tryAdjustingSearchOrCategory": "మీ శోధన లేదా వర్గాన్ని మార్చి ప్రయత్నించండి",
+  "verifyYourBusiness": "మీ వ్యాపారాన్ని ధృవీకరించండి",
+  "loadingApplicationStatus": "దరఖాస్తు స్థితి లోడ్ అవుతోంది...",
+  "getVerifiedBadgeDesc": "Dhondoo To లో ధృవీకరించబడిన బ్యాడ్జ్, వీడియో రుజువు & నమ్మకాన్ని పొందండి",
+  "applicationSubmitted": "దరఖాస్తు సమర్పించబడింది",
+  "applicationSubmittedDesc": "కొనసాగడానికి వ్యాపార నమోదు లేదా గుర్తింపు పత్రాలను అప్‌లోడ్ చేయండి",
+  "documentsUnderReview": "పత్రాలు సమీక్షలో ఉన్నాయి",
+  "documentsUnderReviewDesc": "మా బృందం మీ పత్రాలను సమీక్షిస్తోంది (1–2 గంటలు)",
+  "recordPremisesVideo": "ప్రాంగణ వీడియోను రికార్డ్ చేయండి",
+  "recordPremisesVideoDesc": "పత్రాలు ఆమోదించబడ్డాయి! తుది ఆమోదం కోసం 30 సెకన్ల దుకాణం/కార్యాలయ వీడియోను రికార్డ్ చేయండి",
+  "videoUnderFinalReview": "వీడియో తుది సమీక్షలో ఉంది",
+  "videoUnderFinalReviewDesc": "మా బృందం మీ ప్రాంగణ వీడియోను తనిఖీ చేస్తోంది",
+  "verifiedBusinessStatus": "ధృవీకరించబడిన వ్యాపారం",
+  "verifiedBusinessStatusDesc": "అధికారిక Dhondoo To ధృవీకరణ బ్యాడ్జ్ & వీడియో రుజువు యాక్టివ్!",
+  "reuploadRequired": "తిరిగి అప్‌లోడ్ అవసరం",
+  "reuploadRequiredDesc": "చర్య అవసరం: దయచేసి అభ్యర్థించిన పత్రాలు లేదా వీడియోను మళ్లీ అప్‌లోడ్ చేయండి",
+  "verificationRejected": "ధృవీకరణ తిరస్కరించబడింది",
+  "verificationRejectedDesc": "అభిప్రాయాన్ని సమీక్షించి వ్యాపార ధృవీకరణ కోసం మళ్లీ దరఖాస్తు చేయండి",
+  "subscriptionExpired": "సభ్యత్వం గడువు ముగిసింది",
+  "subscriptionExpiredDesc": "మీ ధృవీకరణ బ్యాడ్జ్‌ను తిరిగి యాక్టివేట్ చేయడానికి ప్లాన్‌ను పునరుద్ధరించండి",
+  "resumePrefix": "కొనసాగించండి: ",
+  "verificationLabel": "ధృవీకరణ",
+  "reuploadBadge": "తిరిగి అప్‌లోడ్",
+  "uploadDocsBadge": "పత్రాలు అప్‌లోడ్",
+  "recordVideoBadge": "వీడియో రికార్డ్",
+  "inReviewBadge": "సమీక్షలో",
+  "viewStatusBadge": "స్థితిని చూడండి",
+  "verifyNowBadge": "ఇప్పుడే ధృవీకరించండి",
+  "businessStatusUpdated": "వ్యాపార స్థితి {status} కు అప్‌డేట్ చేయబడింది",
+  "failedToUpdateStatus": "స్థితిని అప్‌డేట్ చేయడం విఫలమైంది: {error}",
+  "errorWithColon": "లోపం: {error}",
+  "editBusinessInfo": "వ్యాపార సమాచారాన్ని సవరించండి",
+  "switchOrAddBusiness": "వ్యాపారాన్ని మార్చండి లేదా జోడించండి",
+  "noBusinessRegistered": "వ్యాపారం ఏదీ నమోదు కాలేదు",
+  "createShopPrompt": "Dhondoo To లో అమ్మకం ప్రారంభించడానికి దుకాణం లేదా సేవా ప్రొఫైల్‌ను సృష్టించండి",
+  "createBusinessNow": "ఇప్పుడే వ్యాపారాన్ని సృష్టించండి",
+  "shopOperatingStatus": "దుకాణం నిర్వహణ స్థితి",
+  "autoBasedOnTimings": "ఆటో (సమయాల ఆధారంగా)",
+  "openManuallyOpened": "తెరిచి ఉంది (మాన్యువల్‌గా తెరవబడింది)",
+  "closedManuallyClosed": "మూసివేయబడింది (మాన్యువల్‌గా మూసివేయబడింది)",
+  "manualOverrideLabel": "మాన్యువల్ ఓవర్‌రైడ్",
+  "openLabel": "తెరిచి ఉంది",
+  "closedLabel": "మూసివేయబడింది",
+  "autoScheduleLabel": "ఆటో షెడ్యూల్",
+  "acceptingOrdersStatus": "ఆర్డర్లను స్వీకరిస్తోంది ({status})",
+  "autoTimingsValue": "ఆటో ({open} - {close})",
+  "noPaymentQrNoteAdded": "చెల్లింపు QR లేదా గమనిక జోడించబడలేదు",
+  "socialMediaLinks": "సోషల్ మీడియా లింక్‌లు",
+  "socialLinksCount": "{count} లింక్‌లు జోడించబడ్డాయి",
+  "noSocialLinksAdded": "సోషల్ లింక్‌లు ఏవీ జోడించబడలేదు",
+  "createBillingReceipt": "బిల్లింగ్ & రసీదు సృష్టించండి",
+  "createReceiptSubtitle": "అధికారిక బిల్లులను రూపొందించండి, మొత్తాలను లెక్కించండి & ఆర్డర్లను ట్రాక్ చేయండి",
+  "viewDashboardAndOrders": "డాష్‌బోర్డ్ & ఆర్డర్లను చూడండి",
+  "manageProductsAndServices": "ఉత్పత్తులు, సేవలు & ఆర్డర్లను నిర్వహించండి",
+  "businessInfoSaved": "వ్యాపార సమాచారం",
+  "businessNameLabel": "వ్యాపార పేరు",
+  "typeLabel": "రకం",
+  "slugLabel": "స్లగ్",
+  "statusLabel": "స్థితి",
+  "changeProfileLogo": "ప్రొఫైల్ లోగోను మార్చండి",
+  "changeShopBanner": "దుకాణం బ్యానర్‌ను మార్చండి (16:9)",
+  "deleteBusiness": "వ్యాపారాన్ని తొలగించండి",
+  "areYouSure": "మీరు ఖచ్చితంగా ఉన్నారా?",
+  "deleteBusinessWarning": "ఇది \"{name}\" మరియు దానికి సంబంధించిన అన్ని ఉత్పత్తులు, సేవలు మరియు రీల్స్‌ను శాశ్వతంగా తొలగిస్తుంది. దీన్ని రద్దు చేయలేము.",
+  "businessDeletedSuccess": "వ్యాపారం విజయవంతంగా తొలగించబడింది",
+  "failedToDelete": "తొలగించడం విఫలమైంది: {error}",
+  "primaryUpiRequiredForLink": "లింక్ నుండి QR కోడ్‌ను రూపొందించడానికి దయచేసి ముందుగా మీ ప్రాథమిక UPI ID ని నమోదు చేయండి.",
+  "qrGeneratedFromUpi": "మీ UPI ID నుండి QR కోడ్ రూపొందించబడింది! అప్‌లోడ్ చేయడానికి సేవ్‌పై నొక్కండి.",
+  "failedToGenerateQr": "QR రూపొందించడం విఫలమైంది: {error}",
+  "qr1Uploaded": "QR 1 విజయవంతంగా అప్‌లోడ్ చేయబడింది!",
+  "qr2Uploaded": "QR 2 విజయవంతంగా అప్‌లోడ్ చేయబడింది!",
+  "failedToUploadQr": "QR అప్‌లోడ్ విఫలమైంది: {error}",
+  "paymentDetailsSaved": "చెల్లింపు వివరాలు విజయవంతంగా సేవ్ చేయబడ్డాయి! 💰",
+  "failedToSavePayment": "చెల్లింపు వివరాలను సేవ్ చేయడం విఫలమైంది: {error}",
+  "primaryQrLabel": "ప్రాథమిక QR కోడ్",
+  "primaryQrTitle": "ప్రాథమిక చెల్లింపు QR సర్దుబాటు చేయండి",
+  "secondaryQrTitle": "ద్వితీయ చెల్లింపు QR సర్దుబాటు చేయండి",
+  "upiIdInvalidAt": "దయచేసి \"@\" ఉన్న చెల్లుబాటు అయ్యే UPI ID ని నమోదు చేయండి (ఉదా. name@okaxis)",
+  "paymentSetupHeaderDesc": "ఆర్డర్లకు చెల్లించేటప్పుడు కస్టమర్లు మీ అప్‌లోడ్ చేసిన QR కోడ్‌లు & UPI ID లను చూస్తారు.",
+  "primaryUpiRequiredHint": "ఉదా. myshop@okicici లేదా 9876543210@ybl",
+  "secondaryUpiOptionalLabel": "ద్వితీయ UPI ID (ఐచ్ఛికం)",
+  "secondaryUpiHint": "ఉదా. backup@paytm",
+  "qrCodesSectionTitle": "చెల్లింపు QR కోడ్‌లు (గరిష్టంగా 2)",
+  "qr1Label": "QR కోడ్ 1 (ప్రాథమికం)",
+  "qr2Label": "QR కోడ్ 2 (బ్యాకప్ / ఐచ్ఛికం)",
+  "generateFromUpiBtn": "UPI నుండి రూపొందించండి",
+  "uploadQrBtn": "QR అప్‌లోడ్ చేయండి",
+  "paymentInstructionsHint": "ఉదా. చెల్లింపు తర్వాత చాట్‌లో స్క్రీన్‌షాట్ పంపండి, లేదా క్యాష్ ఆన్ డెలివరీ కోసం కాల్ చేయండి.",
+  "socialLinksUpdated": "సోషల్ లింక్‌లు అప్‌డేట్ చేయబడ్డాయి!",
+  "failedToSaveSocialLinks": "సేవ్ చేయడం విఫలమైంది: {error}",
+  "manageSocialLinks": "సోషల్ లింక్‌లను నిర్వహించండి",
+  "socialLinksHeaderDesc": "మీ దుకాణం పేజీ దిగువన నేరుగా లింక్‌లను చూపడానికి మీ సోషల్ ప్రొఫైల్‌లను జోడించండి.",
+  "instagramProfileUrl": "Instagram ప్రొఫైల్ URL",
+  "facebookPageUrl": "Facebook పేజీ URL",
+  "youtubeChannelUrl": "YouTube ఛానెల్ URL",
+  "whatsappNumberOrLink": "WhatsApp నంబర్ / లింక్",
+  "whatsappHint": "10-అంకెల నంబర్ లేదా https://wa.me/...",
+  "snapchatProfileUrl": "Snapchat ప్రొఫైల్ URL",
+  "linkedinProfileUrl": "LinkedIn ప్రొఫైల్ URL",
+  "emailAddress": "ఇమెయిల్ చిరునామా",
+  "emailHint": "contact@yourshop.com",
+  "saveSocialLinksBtn": "సోషల్ లింక్‌లను సేవ్ చేయండి",
+  "savingDots": "సేవ్ చేస్తోంది...",
+  "qrCodeDownloaded": "QR కోడ్ డౌన్‌లోడ్ చేయబడింది!",
+  "failedToSaveQr": "QR సేవ్ చేయడం విఫలమైంది: {error}",
+  "shareShopQrText": "Dhondoo To లో {name} ను చూడటానికి స్కాన్ చేయండి!\n{url}",
+  "copiedProfileUrl": "{url} కాపీ చేయబడింది",
+  "verifiedMerchant": "ధృవీకరించబడిన వ్యాపారి",
+  "scanQrToOpenShop": "దుకాణాన్ని నేరుగా తెరవడానికి QR స్కాన్ చేయండి",
+  "shareLink": "లింక్ షేర్ చేయండి",
+  "saveQr": "QR సేవ్ చేయండి",
+  "openShopUrl": "దుకాణం URL తెరవండి",
+  "selectYourRole": "మీ పాత్రను ఎంచుకోండి",
+  "roleCustomerTitle": "కస్టమర్",
+  "roleCustomerSubtitle": "సమీప దుకాణాలను అన్వేషించి ఉత్పత్తులను కొనుగోలు చేయండి",
+  "roleShopkeeperTitle": "దుకాణదారుడు / వ్యాపారం",
+  "roleShopkeeperSubtitle": "మీ డిజిటల్ దుకాణాన్ని సృష్టించి నిర్వహించండి",
+  "businessTypeRetail": "రిటైల్ స్టోర్",
+  "businessTypeGrocery": "కిరాణా / గ్రోసరీ",
+  "businessTypeRestaurant": "రెస్టారెంట్ / కేఫ్",
+  "businessTypePharmacy": "ఫార్మసీ / మెడికల్",
+  "businessTypeService": "సేవా ప్రదాత",
+  "businessTypeB2b": "B2B సరఫరాదారు / హోల్‌సేల్",
+  "businessTypeOther": "ఇతరం",
+  "failedToPickBanner": "బ్యానర్ ఎంచుకోవడం విఫలమైంది: {error}",
+  "gpsAcquiredHighAccuracy": "లైవ్ GPS పొందబడింది (ఖచ్చితత్వం: ±{accuracy}m)",
+  "gpsWeakIndoorNotice": "GPS బలహీనంగా/ఇండోర్‌లో ఉంది. శాటిలైట్ మ్యాప్‌లో ఖచ్చితమైన స్థానాన్ని ఎంచుకోవడానికి \"మ్యాప్‌లో దుకాణాన్ని పిన్ చేయండి\" పై నొక్కండి.",
+  "failedToGetGps": "GPS స్థానం పొందడం విఫలమైంది: {error}",
+  "failedToUploadBanner": "బ్యానర్ అప్‌లోడ్ విఫలమైంది: {error}",
+  "uploadShopBannerRequired": "దయచేసి దుకాణం బ్యానర్‌ను అప్‌లోడ్ చేయండి (16:9 ల్యాండ్‌స్కేప్)",
+  "selectLocationRequired": "దయచేసి మ్యాప్‌లో మీ దుకాణం స్థానాన్ని పిన్ చేయండి లేదా లైవ్ GPS ఉపయోగించండి",
+  "shopUpdateRequestSubmitted": "అడ్మిన్ సమీక్ష కోసం దుకాణం అప్‌డేట్ అభ్యర్థన సమర్పించబడింది!",
+  "failedToSaveShop": "దుకాణాన్ని సేవ్ చేయడం విఫలమైంది: {error}",
+  "locationAddressMismatch": "స్థానం & చిరునామా సరిపోలడం లేదు",
+  "locationMismatchDesc": "మీరు టైప్ చేసిన చిరునామా మీరు ఎంచుకున్న మ్యాప్ పిన్ / GPS కోఆర్డినేట్‌లతో సరిపోలడం లేదు.",
+  "editAddress": "చిరునామాను సవరించండి",
+  "movePinToAddress": "పిన్‌ను చిరునామాకు తరలించండి",
+  "autoFillFromGps": "GPS నుండి ఆటో-ఫిల్ చేయండి",
+  "noticeTitle": "గమనిక",
+  "reviewBtn": "సమీక్షించండి",
+  "proceedBtn": "కొనసాగండి",
+  "mismatchState": "రాష్ట్రం సరిపోలలేదు: మ్యాప్ పిన్ {expected} లో ఉంది, {entered} లో కాదు.",
+  "mismatchPincode": "పిన్‌కోడ్ సరిపోలలేదు: పిన్ స్థానం PIN {expected}, {entered} కాదు.",
+  "mismatchManualPinDrift": "పిన్ స్థానం ({expected}) మీరు టైప్ చేసిన చిరునామా ({entered}) తో సరిపోలడం లేదు. \"పిన్‌ను చిరునామాకు తరలించండి\" నొక్కండి లేదా మ్యాప్‌లో పిన్‌ను సర్దుబాటు చేయండి.",
+  "mismatchDistanceCritical": "చిరునామా మీ ప్రస్తుత GPS స్థానం నుండి {distance} km దూరంలో ఉంది.",
+  "mismatchDistanceMinor": "టైప్ చేసిన చిరునామా GPS పిన్ నుండి ~{distance} km దూరంలో ఉంది. మాన్యువల్ పిన్‌తో కొనసాగుతోంది.",
+  "mismatchDistrict": "జిల్లా సరిపోలలేదు: పిన్ {expected} జిల్లాలో ఉంది, {entered} లో కాదు.",
+  "uploadStorefrontBanner": "దుకాణం బ్యానర్ అప్‌లోడ్ చేయండి *",
+  "required16by9": "అవసరం (16:9 ల్యాండ్‌స్కేప్)",
+  "shopBanner16by9": "దుకాణం బ్యానర్ (16:9) *",
+  "shopNameMin3": "దుకాణం పేరు కనీసం 3 అక్షరాలు ఉండాలి",
+  "valid10DigitMobile": "చెల్లుబాటు అయ్యే 10-అంకెల మొబైల్ నంబర్ నమోదు చేయండి",
+  "businessTypeRequired": "వ్యాపార రకం *",
+  "shopLocationAndAddress": "దుకాణం స్థానం & చిరునామా",
+  "autoDetectingAddress": "చిరునామాను స్వయంచాలకంగా గుర్తిస్తోంది...",
+  "pincode6DigitsRequired": "6-అంకెల పిన్‌కోడ్ అవసరం",
+  "hideProductsWhenClosed": "మూసివేసినప్పుడు ఉత్పత్తులను దాచండి",
+  "hideProductsWhenClosedSub": "దుకాణం మూసివేసినప్పుడు శోధనలో ఉత్పత్తులు కనిపించవు",
+  "exactMapPin": "ఖచ్చితమైన మ్యాప్ పిన్",
+  "gpsReady": "GPS సిద్ధం",
+  "refreshLiveGps": "లైవ్ GPS రిఫ్రెష్ చేయండి",
+  "indoorGpsWarning": "ఇండోర్ GPS కొద్దిగా మారవచ్చు. దిగువన ఉన్న శాటిలైట్ మ్యాప్‌లో మీ దుకాణంపై ఖచ్చితమైన గుర్తును తనిఖీ చేయండి.",
+  "pinpointShopOnMap": "మ్యాప్‌లో దుకాణాన్ని పిన్ చేయండి (శాటిలైట్)",
+  "adjustExactPinOnMap": "మ్యాప్‌లో ఖచ్చితమైన పిన్‌ను సర్దుబాటు చేయండి (శాటిలైట్)",
+  "verifyingLocation": "స్థానాన్ని ధృవీకరిస్తోంది...",
+  "savingShop": "దుకాణాన్ని సేవ్ చేస్తోంది...",
+  "editModeReviewNotice": "వివరాలను అప్‌డేట్ చేయడం వల్ల అడ్మిన్‌కు సమీక్ష అభ్యర్థన పంపబడుతుంది.",
+  "uploadAtLeastOneProductImage": "దయచేసి కనీసం ఒక ఉత్పత్తి చిత్రాన్ని అప్‌లోడ్ చేయండి",
+  "businessIdMissingCreateFirst": "వ్యాపార ID లేదు. దయచేసి ముందుగా వ్యాపారాన్ని సృష్టించండి.",
+  "productUpdatedSuccess": "ఉత్పత్తి విజయవంతంగా అప్‌డేట్ చేయబడింది",
+  "productAddedSuccess": "ఉత్పత్తి విజయవంతంగా జోడించబడింది",
+  "photos1To4Required": "ఫోటోలు (1–4) *",
+  "addPhoto": "ఫోటో జోడించండి",
+  "productNameRequired": "ఉత్పత్తి పేరు *",
+  "productNameMin2": "ఉత్పత్తి పేరు కనీసం 2 అక్షరాలు ఉండాలి",
+  "priceRupeesRequired": "ధర (₹) *",
+  "validPriceRequired": "చెల్లుబాటు అయ్యే ధర అవసరం",
+  "validQuantityRequired": "చెల్లుబాటు అయ్యే పరిమాణం అవసరం",
+  "categoryRequiredStar": "వర్గం *",
+  "categoryRequired": "వర్గం అవసరం",
+  "visibilityRequired": "దృశ్యమానత *",
+  "qualityRequired": "నాణ్యత *",
+  "orderTypeRequired": "ఆర్డర్ రకం *",
+  "badgeRequired": "బ్యాడ్జ్ *",
+  "descriptionRequiredStar": "వివరణ *",
+  "descriptionRequired": "వివరణ అవసరం",
+  "updateProductBtn": "ఉత్పత్తిని అప్‌డేట్ చేయండి",
+  "uploadServiceThumbnailRequired": "దయచేసి సేవా థంబ్‌నెయిల్ ఫోటోను అప్‌లోడ్ చేయండి",
+  "serviceUpdatedSuccess": "సేవ విజయవంతంగా అప్‌డేట్ చేయబడింది",
+  "serviceAddedSuccess": "సేవ విజయవంతంగా జోడించబడింది",
+  "serviceThumbnailPhotoRequired": "సేవా థంబ్‌నెయిల్ (ఫోటో) *",
+  "uploadServicePhoto": "సేవా ఫోటోను అప్‌లోడ్ చేయండి",
+  "servicePromoVideoOptional": "సేవా ప్రోమో వీడియో (ఐచ్ఛికం)",
+  "videoUploaded": "వీడియో అప్‌లోడ్ చేయబడింది",
+  "addShortVideo": "చిన్న వీడియోను జోడించండి",
+  "serviceNameRequired": "సేవా పేరు *",
+  "serviceNameMin2": "సేవా పేరు కనీసం 2 అక్షరాలు ఉండాలి",
+  "startingPriceRupeesRequired": "ప్రారంభ ధర (₹) *",
+  "durationExampleRequired": "వ్యవధి * (ఉదా. 1 గంట)",
+  "durationRequired": "వ్యవధి అవసరం",
+  "suggestionRequired": "సూచన *",
+  "serviceDescriptionRequired": "సేవా వివరణ *",
+  "updateServiceBtn": "సేవను అప్‌డేట్ చేయండి",
+  "uploadReelVideoRequired": "దయచేసి రీల్ కోసం వీడియోను అప్‌లోడ్ చేయండి",
+  "uploadReelCoverRequired": "దయచేసి రీల్ కోసం కవర్ థంబ్‌నెయిల్ (9:16) అప్‌లోడ్ చేయండి",
+  "reelUpdatedSuccess": "రీల్ విజయవంతంగా అప్‌డేట్ చేయబడింది",
+  "reelPublishedSuccess": "రీల్ విజయవంతంగా ప్రచురించబడింది",
+  "failedToSaveReel": "రీల్ సేవ్ చేయడం విఫలమైంది: {error}",
+  "reelVideoRequired": "రీల్ వీడియో *",
+  "videoReady": "వీడియో సిద్ధంగా ఉంది",
+  "uploadVideoRequired": "వీడియో అప్‌లోడ్ చేయండి *",
+  "cover9by16Required": "కవర్ (9:16) *",
+  "uploadCoverRequired": "కవర్ అప్‌లోడ్ చేయండి *",
+  "reelTitleRequired": "రీల్ శీర్షిక *",
+  "reelTitleMin2": "రీల్ శీర్షిక కనీసం 2 అక్షరాలు ఉండాలి",
+  "descriptionCaptionRequired": "వివరణ / క్యాప్షన్ *",
+  "updateReelBtn": "రీల్‌ను అప్‌డేట్ చేయండి",
+  "publishReelBtn": "రీల్‌ను ప్రచురించండి",
+  "enumRefurbished": "రిఫర్బిష్డ్",
+  "enumUsed": "ఉపయోగించినది (సెకండ్-హ్యాండ్)",
+  "enumEconomy": "ఎకానమీ",
+  "enumCustom": "కస్టమ్",
+  "enumBulk": "బల్క్",
+  "enumRegular": "రెగ్యులర్",
+  "enumFeatured": "ఫీచర్డ్",
+  "enumBestseller": "బెస్ట్‌సెల్లర్",
+  "enumNewArrival": "కొత్త రాక",
+  "enumDiscount": "తగ్గింపు",
+  "enumBooking": "బుకింగ్",
+  "enumOnSite": "ఆన్-సైట్",
+  "enumRemote": "రిమోట్",
+  "enumDefault": "డిఫాల్ట్",
+  "enumPopular": "ప్రజాదరణ పొందినది",
+  "enumBestValue": "ఉత్తమ విలువ",
+  "enumTopRated": "అత్యధిక రేటింగ్",
+  "scanQrShort": "QR స్కాన్",
+  "yourBusiness": "మీ వ్యాపారం",
+  "businessAlreadyVerified": "ఈ వ్యాపారం ఇప్పటికే ధృవీకరించబడింది!",
+  "switchBusinessAccount": "వ్యాపార ఖాతాను మార్చండి",
+  "addBusiness": "వ్యాపారాన్ని జోడించండి",
+  "switchedActiveBusiness": "యాక్టివ్ వ్యాపారం {name} కు మార్చబడింది",
+  "errorLoadingBusinesses": "వ్యాపారాలను లోడ్ చేయడంలో లోపం: {error}",
+  "addAnotherBusiness": "మరొక వ్యాపారాన్ని జోడించండి",
+  "businessDocuments": "వ్యాపార పత్రాలు",
+  "businessDocsSubtitle": "వ్యాపార నమోదు & చిరునామా రుజువు",
+  "verifiedOnPlatform": "Dhondoo To ప్లాట్‌ఫారమ్‌లో ధృవీకరించబడింది",
+  "manageYourAccount": "మీ ఖాతాను నిర్వహించండి",
+  "updateInfo": "సమాచారాన్ని అప్‌డేట్ చేయండి",
+  "deleteAcc": "ఖాతాను తొలగించండి",
+  "verifyYourBusinessBeta": "మీ వ్యాపారాన్ని ధృవీకరించండి (బీటా)",
+  "viewSubscriptionBeta": "సభ్యత్వాన్ని చూడండి (బీటా)",
+  "viewYourDocument": "మీ పత్రాన్ని చూడండి",
+  "radiusLabel": "వ్యాసార్థం:",
+  "radiusMax": "100km (గరిష్టం)",
+  "previewLabel": "ప్రివ్యూ",
+  "closeShop": "దుకాణాన్ని మూసివేయండి",
+  "openShop": "దుకాణాన్ని తెరవండి",
+  "couldNotOpenLink": "లింక్ తెరవలేకపోయాము: {url}",
+  "connectWithName": "{name} తో కనెక్ట్ అవ్వండి",
+  "connectWithUs": "మాతో కనెక్ట్ అవ్వండి",
+  "officialVerifiedMerchant": "అధికారిక ధృవీకరించబడిన వ్యాపారి ✓",
+  "unavailableLabel": "అందుబాటులో లేదు",
+  "businessVerificationPending": "వ్యాపార ధృవీకరణ పెండింగ్‌లో ఉంది",
+  "officialPremisesVerificationVideo": "అధికారిక ప్రాంగణ ధృవీకరణ వీడియో",
+  "failedToPlayVerificationVideo": "ధృవీకరణ వీడియో ప్లే చేయడం విఫలమైంది",
+  "verifiedPremisesIdentity": "ధృవీకరించబడిన భౌతిక ప్రాంగణం & వ్యాపారి గుర్తింపు",
+  "createNewReceiptOrder": "కొత్త రసీదు & ఆర్డర్ సృష్టించండి",
+  "itemsCount": "{count} వస్తువులు",
+  "deliverToCustomer": "కస్టమర్‌కు డెలివరీ చేయండి:",
+  "deliveryAddressColon": "డెలివరీ చిరునామా:",
+  "mapsShort": "మ్యాప్స్",
+  "acceptOrderAction": "ఆర్డర్ అంగీకరించండి 🟢",
+  "rejectOrderAction": "ఆర్డర్ తిరస్కరించండి 🔴",
+  "confirmPaymentAction": "చెల్లింపును నిర్ధారించండి 🟢",
+  "cancelOrderAction": "ఆర్డర్ రద్దు చేయండి 🔴",
+  "markReadyAction": "సిద్ధంగా గుర్తించండి 🟢",
+  "handedOverAction": "అప్పగించబడింది 🟢",
+  "dispatchCourierAction": "కొరియర్ / డిస్పాచ్ చేయండి 🟢",
+  "trackOrderAction": "ఆర్డర్ ట్రాక్ చేయండి 🛵",
+  "cancelCourierAction": "కొరియర్ రద్దు చేయండి 🔴",
+  "bookingCourierProgress": "కొరియర్ బుక్ అవుతోంది / స్థితి అప్‌డేట్ అవుతోంది... ⏳",
+  "bookingCourierLabel": "కొరియర్ బుక్ అవుతోంది... ⏳",
+  "markDeliveredAction": "డెలివరీ అయినట్లు గుర్తించండి 🟢",
+  "createEditReceiptAction": "రసీదు సృష్టించండి / సవరించండి 📄",
+  "payShopViaUpiAction": "UPI (GPay/PhonePe/Paytm) ద్వారా దుకాణానికి చెల్లించండి ⚡",
+  "viewDownloadReceiptAction": "రసీదు చూడండి / డౌన్‌లోడ్ చేయండి 📄",
+  "liveTrackDeliveryAction": "డెలివరీని లైవ్ ట్రాక్ చేయండి 🛵",
+  "confirmParcelReceivedAction": "పార్శిల్ అందినట్లు నిర్ధారించండి / డెలివరీ అయినట్లు గుర్తించండి ✅",
+  "cancelCourierTitle": "కొరియర్ రద్దు చేయాలా?",
+  "cancelCourierConfirmBody": "మీరు ఖచ్చితంగా ఈ కొరియర్ బుకింగ్‌ను రద్దు చేయాలనుకుంటున్నారా? ఇది కస్టమర్‌కు తెలియజేస్తుంది మరియు ఆర్డర్‌ను తిరిగి సిద్ధంగా ఉన్న స్థితికి మారుస్తుంది.",
+  "noKeepBooking": "వద్దు, బుకింగ్ ఉంచండి",
+  "courierBookingCancelled": "కొరియర్ బుకింగ్ రద్దు చేయబడింది ❌",
+  "failedToCancelCourier": "కొరియర్ రద్దు చేయడం విఫలమైంది: {error}",
+  "yesCancelCourier": "అవును, కొరియర్ రద్దు చేయండి",
+  "couldNotOpenTrackingUrl": "ట్రాకింగ్ URL తెరవలేకపోయాము: {url}",
+  "liveTrackingUnavailable": "లైవ్ ట్రాకింగ్ లింక్ ఇంకా అందుబాటులో లేదు. విక్రేతను సంప్రదించండి లేదా కొరియర్ పికప్ కోసం వేచి ఉండండి.",
+  "statusPaymentConfirmed": "చెల్లింపు నిర్ధారించబడింది",
+  "statusDispatched": "డిస్పాచ్ చేయబడింది",
+  "statusOutForDelivery": "డెలివరీకి బయలుదేరింది",
+  "statusOrderCancelled": "ఆర్డర్ రద్దు చేయబడింది",
+  "statusOrderRejectedByShop": "దుకాణం ద్వారా ఆర్డర్ తిరస్కరించబడింది",
+  "stepPlaced": "ఇవ్వబడింది",
+  "stepAccepted": "అంగీకరించబడింది",
+  "stepPreparing": "సిద్ధమవుతోంది",
+  "stepOnWay": "మార్గంలో ఉంది",
+  "stepDelivered": "డెలివరీ అయింది",
+  "catalogEmptyNotice": "మీ దుకాణం కేటలాగ్‌లో ఇంకా ఉత్పత్తులు లేవు.",
+  "pickProductFromShop": "మీ దుకాణం నుండి ఉత్పత్తిని ఎంచుకోండి",
+  "couldNotLoadShopProducts": "దుకాణం ఉత్పత్తులను లోడ్ చేయలేకపోయాము: {error}",
+  "enterItemNameIndex": "దయచేసి వస్తువు #{index} పేరు నమోదు చేయండి",
+  "enterItemPricePositive": "దయచేసి \"{name}\" కోసం ధర (> 0) నమోదు చేయండి",
+  "failedToCreateReceiptOrder": "రసీదు & ఆర్డర్ సృష్టించడం విఫలమైంది: {error}",
+  "noShopToCreateReceipt": "రసీదు రూపొందించడానికి మీరు ముందుగా దుకాణాన్ని సృష్టించాలి.",
+  "createReceiptAndOrder": "రసీదు & ఆర్డర్ సృష్టించండి",
+  "customerDetails": "కస్టమర్ వివరాలు",
+  "customerNameRequired": "కస్టమర్ పేరు *",
+  "enterCustomerName": "కస్టమర్ పేరు నమోదు చేయండి",
+  "customerPhoneRequired": "కస్టమర్ ఫోన్ నంబర్ *",
+  "enterValidPhone": "చెల్లుబాటు అయ్యే ఫోన్ నంబర్ నమోదు చేయండి",
+  "counterPickup": "కౌంటర్ / పికప్",
+  "homeDelivery": "హోమ్ డెలివరీ",
+  "deliveryAddressRequired": "డెలివరీ చిరునామా *",
+  "deliveryChargeOptional": "డెలివరీ ఛార్జీ (₹) (ఐచ్ఛికం)",
+  "orderPaymentStatus": "ఆర్డర్ / చెల్లింపు స్థితి",
+  "deliveredPaid": "డెలివరీ / చెల్లింపు పూర్తయింది",
+  "acceptedPending": "అంగీకరించబడింది / పెండింగ్",
+  "noteOptional": "గమనిక (ఐచ్ఛికం)",
+  "itemsParticulars": "వస్తువులు / వివరాలు",
+  "catalogBtn": "కేటలాగ్",
+  "itemIndexNameRequired": "వస్తువు #{index} పేరు *",
+  "unitPriceRequired": "యూనిట్ ధర (₹) *",
+  "subtotalItemsCount": "ఉప-మొత్తం ({count} వస్తువులు)",
+  "grandTotal": "మొత్తం నగదు",
+  "creatingOrderAndReceipt": "ఆర్డర్ & రసీదు సృష్టించబడుతోంది...",
+  "createOrderAndGenerateReceipt": "ఆర్డర్ సృష్టించి రసీదు రూపొందించండి",
+  "orderReceiptUpdated": "ఆర్డర్ & రసీదు విజయవంతంగా అప్‌డేట్ చేయబడ్డాయి!",
+  "failedToUpdateReceipt": "రసీదు అప్‌డేట్ చేయడం విఫలమైంది: {error}",
+  "shareOrderReceiptFromShop": "{shop} నుండి ఆర్డర్ రసీదు #{id}",
+  "shareOrderReceiptId": "ఆర్డర్ రసీదు #{id}",
+  "couldNotShareReceipt": "రసీదు షేర్ చేయలేకపోయాము: {error}",
+  "editOrderAndReceipt": "ఆర్డర్ & రసీదు సవరించండి",
+  "orderReceiptPreview": "ఆర్డర్ రసీదు ప్రివ్యూ",
+  "orderReceipt": "ఆర్డర్ రసీదు",
+  "editItemsDetailsTooltip": "వస్తువులు / వివరాలు సవరించండి",
+  "shareDownloadReceiptTooltip": "రసీదు షేర్ / డౌన్‌లోడ్ చేయండి",
+  "shareDownloadReceiptBtn": "రసీదు షేర్ / డౌన్‌లోడ్ చేయండి",
+  "editOrderReceiptDetails": "ఆర్డర్ & రసీదు వివరాలు సవరించండి",
+  "deliveryAddressOptional": "డెలివరీ చిరునామా (ఐచ్ఛికం)",
+  "saveAndUpdateReceipt": "సేవ్ చేసి రసీదు అప్‌డేట్ చేయండి",
+  "officialOrderReceipt": "అధికారిక ఆర్డర్ రసీదు",
+  "phonePrefix": "ఫోన్: ",
+  "shopQr": "దుకాణం QR",
+  "orderIdPrefix": "ఆర్డర్ ID: ",
+  "counterPickupUpper": "కౌంటర్ / పికప్",
+  "homeDeliveryUpper": "హోమ్ డెలివరీ",
+  "customerNameUpper": "కస్టమర్ పేరు",
+  "customerPhoneUpper": "కస్టమర్ ఫోన్",
+  "addressUpper": "చిరునామా",
+  "particularsUpper": "వివరాలు",
+  "qtyUpper": "పరిమాణం",
+  "rateUpper": "రేటు",
+  "amountUpper": "మొత్తం",
+  "totalUpper": "మొత్తం",
+  "rupeesInWordsPrefix": "అక్షరాలలో రూపాయలు: ",
+  "notePrefix": "గమనిక: ",
+  "forShopUpper": "{shop} తరపున",
+  "authorizedSignature": "అధికారిక సంతకం",
+  "orderPaymentTitle": "ఆర్డర్ చెల్లింపు",
+  "orderShopSubtitle": "ఆర్డర్ #{id} • {shop}",
+  "shareQr": "QR షేర్ చేయండి",
+  "downloadQr": "QR డౌన్‌లోడ్ చేయండి",
+  "totalPayableUpper": "చెల్లించవలసిన మొత్తం",
+  "noQrUploadedNotice": "ఈ దుకాణదారుడు ఇంకా QR కోడ్‌ను అప్‌లోడ్ చేయలేదు.\nమీరు దిగువన ఉన్న వారి UPI ID ద్వారా చెల్లించవచ్చు.",
+  "scanAndPayAnyUpi": "ఏదైనా UPI యాప్ (GPay, PhonePe, Paytm, BHIM) ద్వారా స్కాన్ చేసి చెల్లించండి",
+  "payViaUpiAppTitle": "UPI యాప్ (GPay / PhonePe / Paytm) ద్వారా చెల్లించండి",
+  "payViaSecondaryUpiWithId": "ద్వితీయ UPI ({upi}) ద్వారా చెల్లించండి",
+  "payViaSecondaryUpi": "ద్వితీయ UPI ద్వారా చెల్లించండి",
+  "primaryUpiId": "ప్రాథమిక UPI ID",
+  "secondaryUpiId": "ద్వితీయ UPI ID",
+  "shopPaymentNote": "దుకాణం చెల్లింపు గమనిక",
+  "copied": "కాపీ చేయబడింది",
+  "copiedPasteUpi": "{label} కాపీ చేయబడింది! మీరు మీ UPI యాప్‌లో పేస్ట్ చేయవచ్చు.",
+  "couldNotOpenPaymentApp": "చెల్లింపు యాప్ స్వయంచాలకంగా తెరవబడలేదు. QR కోడ్‌ని ఉపయోగించండి లేదా UPI ID ని కాపీ చేయండి.",
+  "mainScannerQr": "ప్రధాన స్కానర్ QR",
+  "scannerQr1TapFlip": "స్కానర్ QR 1 (తిప్పడానికి నొక్కండి 🔄)",
+  "scannerQr2TapFlip": "స్కానర్ QR 2 (తిప్పడానికి నొక్కండి 🔄)",
+  "noAddressStringProvided": "చిరునామా ఏదీ అందించబడలేదు",
+  "gpsCoordinatesValue": "GPS కోఆర్డినేట్‌లు: {coords}",
+  "customTrackingLinkOptional": "కస్టమ్ ట్రాకింగ్ లింక్ / URL (ఐచ్ఛికం)",
+  "customTrackingHint": "ఉదా. Uber/Porter/Dunzo ట్రాకింగ్ లింక్...",
+  "driverPartnerName": "డ్రైవర్ / భాగస్వామి పేరు",
+  "driverNameExample": "ఉదా. రమేష్",
+  "driverPhoneNumber": "డ్రైవర్ ఫోన్ నంబర్",
+  "statusMessageDeliveryNote": "స్థితి సందేశం / డెలివరీ గమనిక",
+  "statusMessageExample": "ఉదా. మార్గంలో ఉంది! అంచనా డెలివరీ 20 నిమిషాలు.",
+  "updatingStatusDots": "స్థితి అప్‌డేట్ అవుతోంది...",
+  "liveDeliveryTrackingTitle": "లైవ్ డెలివరీ ట్రాకింగ్ 🛵",
+  "orderPartnerSubtitle": "ఆర్డర్: #{id} • భాగస్వామి: {partner}",
+  "statusWithColon": "స్థితి: {status}",
+  "trackingIdEtaSubtitle": "ట్రాకింగ్ ID: {id} • అంచనా సమయం: {eta}",
+  "storePickupLocation": "దుకాణం పికప్ స్థానం",
+  "customerDropoffDestination": "కస్టమర్ డెలివరీ గమ్యం",
+  "callAgent": "ఏజెంట్‌కు కాల్ చేయండి",
+  "liveGpsMapSimulationActive": "లైవ్ GPS మ్యాప్ సిమ్యులేషన్ యాక్టివ్ 📍",
+  "riderPositionBroadcast": "రైడర్ స్థానం: లైవ్ GPS ప్రసారం యాక్టివ్",
+  "openExternalTrackingWebsite": "బాహ్య డెలివరీ భాగస్వామి ట్రాకింగ్ వెబ్‌సైట్‌ను తెరవండి 🌐",
+  "defaultPartnerSelf": "దుకాణం / స్వీయ-డెలివరీ",
+  "defaultRiderAgent": "డెలివరీ ఏజెంట్",
+  "defaultDeliveryNote": "ఆర్డర్ డిస్పాచ్ చేయబడింది మరియు డెలివరీకి బయలుదేరింది! 🛵",
+  "guidelinesRequiredError": "కొనసాగే ముందు దయచేసి ధృవీకరణ మార్గదర్శకాలను అంగీకరించండి",
+  "paymentFailedCancelledError": "చెల్లింపు విఫలమైంది లేదా రద్దు చేయబడింది",
+  "paymentInitFailedError": "చెల్లింపు ప్రారంభించడం విఫలమైంది",
+  "documentUploadFailedError": "పత్రం అప్‌లోడ్ విఫలమైంది",
+  "videoSubmissionFailedError": "వీడియో సమర్పణ విఫలమైంది",
+  "tomorrowAt2Pm": "రేపు మధ్యాహ్నం 2:00 గంటలకు",
+  "requestEnterpriseAppointment": "ఎంటర్‌ప్రైజ్ అపాయింట్‌మెంట్ అభ్యర్థించండి",
+  "contactPersonNameRequired": "సంప్రదింపు వ్యక్తి పేరు *",
+  "mobilePhoneRequired": "మొబైల్ / ఫోన్ నంబర్ *",
+  "preferredMeetingDateTime": "ప్రాధాన్య సమావేశ తేదీ & సమయం",
+  "businessSizeSpecialReq": "వ్యాపార పరిమాణం & ప్రత్యేక అవసరాలు",
+  "enterpriseRequirementsHint": "ఉదా. 5 స్టోర్ చైన్ ఇంటిగ్రేషన్, ERP సెటప్",
+  "fillNameAndPhoneError": "దయచేసి మీ పేరు మరియు ఫోన్ నంబర్ నింపండి.",
+  "appointmentRequestedTitle": "అపాయింట్‌మెంట్ అభ్యర్థించబడింది!",
+  "appointmentRequestedBody": "మీ ఎంటర్‌ప్రైజ్ అపాయింట్‌మెంట్ అభ్యర్థన విజయవంతంగా సమర్పించబడింది. మా ఎంటర్‌ప్రైజ్ బృందం త్వరలో మిమ్మల్ని సంప్రదిస్తుంది.",
+  "submissionFailed": "సమర్పణ విఫలమైంది: {error}",
+  "submittingRequest": "అభ్యర్థన సమర్పిస్తోంది...",
+  "submitAppointmentRequest": "అపాయింట్‌మెంట్ అభ్యర్థనను సమర్పించండి",
+  "subscriptionPlans": "సభ్యత్వ ప్లాన్‌లు",
+  "businessVerificationRequired": "వ్యాపార ధృవీకరణ అవసరం 🛡️",
+  "verificationRequiredForSubDesc": "సభ్యత్వ ప్లాన్‌ను కొనుగోలు చేయడానికి లేదా యాక్టివేట్ చేయడానికి ముందు మీ వ్యాపార గుర్తింపు అధికారికంగా ధృవీకరించబడాలి.",
+  "goToBusinessVerification": "వ్యాపార ధృవీకరణకు వెళ్లండి",
+  "mostPopular": "అత్యంత ప్రజాదరణ పొందినది",
+  "premiumPlan": "ప్రీమియం ప్లాన్",
+  "perMonthSuffix": "/ నెల",
+  "planFeatureUnlimitedListings": "అపరిమిత ఉత్పత్తి, సేవ & రీల్ జాబితాలు",
+  "planFeaturePriorityGps": "ప్రాధాన్యత GPS శోధన & ధృవీకరించబడిన వ్యాపారి బ్యాడ్జ్",
+  "planFeatureAnalyticsOrders": "అధునాతన అనలిటిక్స్ & నేరుగా కస్టమర్ ఆర్డర్లు",
+  "planFeaturePrioritySupport": "24/7 ప్రాధాన్యత మద్దతు",
+  "subscribePremiumBtn": "₹299.00 / నెలకు సభ్యత్వం పొందండి",
+  "enterpriseUpper": "ఎంటర్‌ప్రైజ్",
+  "enterprisePlan": "ఎంటర్‌ప్రైజ్ ప్లాన్",
+  "customMultiStorePricing": "కస్టమ్ మల్టీ-స్టోర్ ధర",
+  "enterpriseFeatureMultiStore": "మల్టీ-స్టోర్ & చైన్ వ్యాపార నిర్వహణ",
+  "enterpriseFeatureAccountManager": "ప్రత్యేక ఖాతా మేనేజర్ & కస్టమ్ ఆన్‌బోర్డింగ్",
+  "enterpriseFeatureApiErp": "కస్టమ్ API, ERP & బిల్లింగ్ సిస్టమ్ ఇంటిగ్రేషన్లు",
+  "enterpriseFeatureMarketing": "అనుకూలీకరించిన మార్కెటింగ్ & స్థానిక ప్రచారాలు",
+  "businessVerificationTitle": "వ్యాపార ధృవీకరణ",
+  "businessIdPrefix": "వ్యాపార ID: {id}",
+  "unverifiedLabel": "ధృవీకరించబడలేదు",
+  "selectVerificationPlan": "ధృవీకరణ ప్లాన్‌ను ఎంచుకోండి",
+  "recommendedSave49": "సిఫార్సు చేయబడింది • ₹49 ఆదా చేయండి",
+  "verificationComboTitle": "ధృవీకరణ + 1-నెల సభ్యత్వ కాంబో",
+  "verificationComboBullets": "• అధికారిక ధృవీకరణ బ్యాడ్జ్ సమీక్ష\n• 1 నెల పూర్తి యాక్సెస్: అపరిమిత ఉత్పత్తులు, రీల్స్ & డెలివరీ\n• రీఫండ్ విధానం: రద్దు చేస్తే ₹250.00 వాపసు (₹149 ధృవీకరణ రుసుము ఉంచబడుతుంది)",
+  "verificationOnly": "ధృవీకరణ మాత్రమే",
+  "verificationOnlyBullets": "• ఒక-సారి ధృవీకరణ ప్రాసెసింగ్ రుసుము\n• ధృవీకరించబడిన బ్యాడ్జ్ కోసం అడ్మిన్ సమీక్ష\n• పూర్తిగా రీఫండ్ చేయబడదు",
+  "benefitsOfVerification": "ధృవీకరణ ప్రయోజనాలు",
+  "benefitVerifiedStatusDesc": "విజయవంతమైన అడ్మిన్ ఆమోదం తర్వాత అధికారిక ధృవీకరించబడిన వ్యాపారి హోదాను పొందండి.",
+  "benefitIdentityValidationTitle": "గుర్తింపు & రుజువు ధృవీకరణ",
+  "benefitIdentityValidationDesc": "మీ వ్యాపార నమోదు, చిరునామా రుజువు మరియు దుకాణం ప్రాంగణ వీడియోను ధృవీకరిస్తుంది.",
+  "benefitSubscriptionGrowthTitle": "సభ్యత్వం & వృద్ధి",
+  "benefitSubscriptionGrowthDesc": "అపరిమిత ఉత్పత్తులు, రీల్స్ మరియు డెలివరీ ఫీచర్లను అన్‌లాక్ చేయండి.",
+  "comboRefundPolicyTitle": "కాంబో ఆఫర్ రీఫండ్ విధానం",
+  "nonRefundablePolicyTitle": "రీఫండ్ చేయని విధానం",
+  "comboRefundPolicyDesc": "మీరు సభ్యత్వ ప్లాన్‌ను రద్దు చేస్తే, మీ అసలు చెల్లింపు పద్ధతికి ₹250.00 వాపసు ఇవ్వబడుతుంది. ₹149 ధృవీకరణ ప్రాసెసింగ్ రుసుము రీఫండ్ చేయబడదు మరియు ఉంచబడుతుంది.",
+  "nonRefundablePolicyDesc": "మీ ధృవీకరణ దరఖాస్తు తిరస్కరించబడినప్పటికీ ₹149 ధృవీకరణ రుసుము రీఫండ్ చేయబడదు. అడ్మిన్ సరిచేసిన రుజువును కోరితే, మీరు మళ్లీ చెల్లించకుండా తిరిగి సమర్పించవచ్చు.",
+  "verificationProcess": "ధృవీకరణ ప్రక్రియ",
+  "verifStep1": "మార్గదర్శకాలను చదివి మీ ప్లాన్‌ను ఎంచుకోండి.",
+  "verifStep2Combo": "Razorpay ద్వారా ₹399.00 (ధృవీకరణ + 1 నెల సభ్యత్వం) చెల్లించండి.",
+  "verifStep2Standard": "Razorpay ద్వారా ₹149.00 ధృవీకరణ రుసుము చెల్లించండి.",
+  "verifStep3": "వ్యాపార పత్రాలను (GST/నమోదు/గుర్తింపు రుజువు) సమర్పించండి.",
+  "verifStep4": "పత్రాలు ఆమోదించబడిన తర్వాత, 15-30 సెకన్ల దుకాణం ప్రాంగణ వీడియోను అప్‌లోడ్ చేయండి.",
+  "verifStep5": "అడ్మిన్ సమీక్ష & అధికారిక వ్యాపార ధృవీకరణ బ్యాడ్జ్!",
+  "guidelinesCheckboxCombo": "నేను మార్గదర్శకాలను చదివి అంగీకరిస్తున్నాను. సభ్యత్వాన్ని రద్దు చేస్తే ₹399 లో ₹250 వాపసు వస్తుందని, అయితే ₹149 ధృవీకరణ రుసుము రీఫండ్ కాదని నేను అర్థం చేసుకున్నాను.",
+  "guidelinesCheckboxStandard": "నేను ధృవీకరణ మార్గదర్శకాలను చదివి అర్థం చేసుకున్నాను. నా దరఖాస్తు ఆమోదించబడకపోయినా ₹149 ధృవీకరణ రుసుము రీఫండ్ కాదని నేను అర్థం చేసుకున్నాను.",
+  "processingBillingTransaction": "బిల్లింగ్ లావాదేవీ ప్రాసెస్ అవుతోంది...",
+  "pay399Continue": "₹399.00 చెల్లించి కొనసాగండి",
+  "pay149Continue": "₹149.00 చెల్లించి కొనసాగండి",
+  "paymentInitiationVerified": "చెల్లింపు ప్రారంభం ధృవీకరించబడింది",
+  "transactionIdLabel": "లావాదేవీ ID: {id}",
+  "createdStatus": "సృష్టించబడింది",
+  "gatewayOrderIdLabel": "గేట్‌వే ఆర్డర్ ID: {id}",
+  "paymentInitiatedNextPhaseDesc": "₹{amount} చెల్లింపు ప్రారంభించబడింది. తదుపరి ధృవీకరణ దశలో, మీరు అడ్మిన్ సమీక్ష కోసం మీ వ్యాపార పత్రాలు మరియు ప్రాంగణ వీడియో రుజువును సమర్పిస్తారు.",
+  "continueToVerificationDashboard": "ధృవీకరణ డాష్‌బోర్డ్‌కు కొనసాగండి",
+  "backToBusinessManagement": "వ్యాపార నిర్వహణకు తిరిగి వెళ్లండి",
+  "docTypeBusinessReg": "వ్యాపార నమోదు / లైసెన్స్",
+  "docTypeTaxCert": "పన్ను / GST సర్టిఫికేట్",
+  "docTypeIdentityProof": "ప్రభుత్వ గుర్తింపు రుజువు",
+  "docTypeAddressProof": "వ్యాపార చిరునామా రుజువు",
+  "docTypeTradeLicense": "ట్రేడ్ / FSSAI లైసెన్స్",
+  "docTypeOther": "ఇతర సహాయక పత్రం",
+  "addBusinessDocument": "వ్యాపార పత్రాన్ని జోడించండి",
+  "selectDocumentType": "పత్రం రకాన్ని ఎంచుకోండి:",
+  "documentNameOptional": "పత్రం పేరు (ఐచ్ఛికం)",
+  "documentNumberOptional": "పత్రం నంబర్ / ID (ఐచ్ఛికం)",
+  "selectFileAndUpload": "ఫైల్ ఎంచుకుని అప్‌లోడ్ చేయండి",
+  "verificationDashboard": "ధృవీకరణ డాష్‌బోర్డ్",
+  "refreshStatusTooltip": "స్థితిని రిఫ్రెష్ చేయండి",
+  "appIdPrefix": "దరఖాస్తు ID: {id}",
+  "step1VerificationFee": "దశ 1: ధృవీకరణ రుసుము",
+  "oneTimeFee149": "₹149.00 ఒక-సారి రుసుము",
+  "pay149UnlockDesc": "వ్యాపార పత్రాల అప్‌లోడ్ మరియు ప్రాంగణ వీడియో ధృవీకరణను అన్‌లాక్ చేయడానికి ₹149 ప్రాసెసింగ్ రుసుమును చెల్లించండి.",
+  "pay149ViaRazorpay": "Razorpay ద్వారా ₹149.00 చెల్లించండి",
+  "reviewerFeedback": "సమీక్షకుల అభిప్రాయం",
+  "uploadingVerificationVideo": "ధృవీకరణ వీడియో అప్‌లోడ్ అవుతోంది...",
+  "uploadingDocumentFile": "పత్రం ఫైల్ అప్‌లోడ్ అవుతోంది...",
+  "step2BusinessDocuments": "దశ 2: వ్యాపార పత్రాలు",
+  "addDocumentTooltip": "పత్రం జోడించండి",
+  "step2LockedDesc": "దశ 2 లాక్ చేయబడింది: పత్రాల అప్‌లోడ్‌లను అన్‌లాక్ చేయడానికి దశ 1 లో ₹149 ధృవీకరణ రుసుమును చెల్లించండి.",
+  "noDocumentsUploadedYet": "ఇంకా పత్రాలు ఏవీ అప్‌లోడ్ చేయబడలేదు.",
+  "uploadDocumentBtn": "పత్రం అప్‌లోడ్ చేయండి",
+  "step3VerificationVideo": "దశ 3: ప్రాంగణ వీడియో",
+  "verificationVideoUploaded": "ప్రాంగణ వీడియో అప్‌లోడ్ చేయబడింది",
+  "recordSelectShopVideo": "15-30 సెకన్ల దుకాణం వీడియోను రికార్డ్/ఎంచుకోండి",
+  "shopVideoInstructions": "వీడియోలో మీ భౌతిక దుకాణం ముందు భాగం, దుకాణం పేరు బోర్డు మరియు యజమాని/ప్రాంగణాన్ని స్పష్టంగా చూపించండి.",
+  "step3LockedFeeDesc": "దశ 3 లాక్ చేయబడింది: ముందుగా దశ 1 లో ₹149 ధృవీకరణ రుసుమును చెల్లించండి.",
+  "step3LockedDocsDesc": "దశ 3 లాక్ చేయబడింది: పైన ఉన్న దశ 2 లో అవసరమైన వ్యాపార పత్రాలను అప్‌లోడ్ చేసి, వీడియో ధృవీకరణను అన్‌లాక్ చేయడానికి అడ్మిన్ ఆమోదం కోసం వేచి ఉండండి.",
+  "verificationCompleteApprovedDesc": "ధృవీకరణ పూర్తయింది & ఆమోదించబడింది 🛡️ అదనపు వీడియో లేదా పత్రాల అప్‌లోడ్‌లు అవసరం లేదు.",
+  "videoSubmittedUnderReviewDesc": "వీడియో సమర్పించబడింది మరియు అడ్మిన్ సమీక్షలో ఉంది. ధృవీకరించబడిన తర్వాత మీకు తెలియజేయబడుతుంది.",
+  "rerecordLiveShopVideo": "లైవ్ దుకాణం వీడియోను మళ్లీ రికార్డ్ చేసి సమర్పించండి",
+  "record15to30sShopVideo": "🎥 15-30 సెకన్ల లైవ్ దుకాణం వీడియోను రికార్డ్ చేయండి",
+  "verifStatusApprovedDesc": "అభినందనలు! మీ వ్యాపార గుర్తింపు అధికారికంగా ధృవీకరించబడింది.",
+  "verifStatusRejectedDesc": "మీ ధృవీకరణ అభ్యర్థన తిరస్కరించబడింది. దయచేసి దిగువన అభిప్రాయాన్ని చూడండి.",
+  "videoReuploadRequired": "వీడియో తిరిగి అప్‌లోడ్ అవసరం",
+  "videoReuploadRequiredDesc": "సమీక్షకుడు కొత్త ప్రాంగణ ధృవీకరణ వీడియోను అభ్యర్థించారు.",
+  "videoUnderAdminReview": "వీడియో అడ్మిన్ సమీక్షలో ఉంది",
+  "videoUnderAdminReviewDesc": "మీరు సమర్పించిన వీడియోను ప్రస్తుతం అడ్మిన్ ధృవీకరిస్తున్నారు.",
+  "videoSubmitted": "వీడియో సమర్పించబడింది",
+  "videoSubmittedDesc": "ప్రాంగణ వీడియో విజయవంతంగా సమర్పించబడింది. అడ్మిన్ సమీక్ష కోసం వేచి ఉంది.",
+  "uploadVerificationVideoTitle": "ధృవీకరణ వీడియోను అప్‌లోడ్ చేయండి",
+  "uploadVerificationVideoDesc": "దయచేసి దిగువన 15-30 సెకన్ల దుకాణం ప్రాంగణ వీడియోను రికార్డ్ చేసి సమర్పించండి.",
+  "verificationExpiredTitle": "ధృవీకరణ గడువు ముగిసింది",
+  "verificationExpiredDesc": "మీ ధృవీకరణ సెషన్ గడువు ముగిసింది. మళ్లీ ప్రారంభించడానికి దయచేసి రిఫ్రెష్ చేయండి.",
+  "verificationStarted": "ధృవీకరణ ప్రారంభమైంది",
+  "verificationStartedDesc": "ధృవీకరణ ప్రారంభమైంది. దిగువన మీ దుకాణం వీడియోను రికార్డ్ చేసి సమర్పించండి.",
+  "typePrefix": "రకం: {type}",
+  "rejectionReasonPrefix": "తిరస్కరణ కారణం: {reason}",
+  "paymentInitiated": "చెల్లింపు ప్రారంభించబడింది",
+  "paymentCompleted": "చెల్లింపు పూర్తయింది",
+  "documentUploadRequired": "పత్రం అప్‌లోడ్ అవసరం",
+  "documentUploaded": "పత్రం అప్‌లోడ్ చేయబడింది",
+  "adminUnderReview": "అడ్మిన్ సమీక్షలో",
+  "documentApproved": "పత్రం ఆమోదించబడింది",
+  "trackerStep1Title": "1. ధృవీకరణ ప్రారంభమైంది",
+  "trackerStep1Sub": "వ్యాపార గుర్తింపు ప్రక్రియ ప్రారంభించబడింది.",
+  "trackerStep2Title": "2. రుసుము చెల్లించబడింది - పత్రాలు అప్‌లోడ్ చేయండి",
+  "trackerStep2Sub": "₹149.00 చెల్లింపు పూర్తయింది. దశ 2 (పత్రాలు) అన్‌లాక్ అయింది.",
+  "trackerStep3Title": "3. పత్రాలు సమర్పించబడ్డాయి",
+  "trackerStep3Sub": "పత్రాలు అప్‌లోడ్ చేయబడ్డాయి, అడ్మిన్ సమీక్ష & ఆమోదం కోసం వేచి ఉంది.",
+  "trackerStep4Title": "4. పత్రాలు ఆమోదించబడ్డాయి",
+  "trackerStep4Sub": "పత్రాలు ఆమోదించబడ్డాయి! దశ 3 (వీడియో) అన్‌లాక్ అయింది.",
+  "trackerStep5Title": "5. వీడియో సమర్పించబడింది",
+  "trackerStep5Sub": "దుకాణం ప్రాంగణ వీడియో సమర్పించబడింది, తుది అడ్మిన్ సమీక్షలో ఉంది.",
+  "trackerStep6Title": "6. వ్యాపారం ధృవీకరించబడింది",
+  "trackerStep6Sub": "అధికారిక ధృవీకరించబడిన వ్యాపారి బ్యాడ్జ్ యాక్టివ్.",
+  "verificationProgress": "ధృవీకరణ పురోగతి",
+  "rejectedFallbackDesc": "అడ్మిన్ సమీక్ష ద్వారా ధృవీకరణ తిరస్కరించబడింది. దయచేసి మద్దతును సంప్రదించండి.",
+  "reuploadFallbackDesc": "తిరిగి అప్‌లోడ్ అవసరం: దయచేసి కొత్త ప్రాంగణ వీడియోను రికార్డ్ చేసి సమర్పించండి.",
+  "expiredFallbackDesc": "ధృవీకరణ సెషన్ గడువు ముగిసింది. ధృవీకరణను మళ్లీ ప్రారంభించడానికి దయచేసి రిఫ్రెష్ చేయండి.",
+  "youAreHere": "మీరు ఇక్కడ ఉన్నారు",
+  "businessIdMissing": "Business ID is missing. Please create or select a shop first.",
+  "gpsWeakIndoors": "Could not lock sharp GPS indoors. Tap \"Pin on Map\" & switch to Satellite view to pinpoint.",
+  "addressAutoDetectedGps": "Address auto-detected from physical GPS location.",
+  "tapGpsButtonToDetect": "Please tap the GPS button to detect your physical shop coordinates.",
+  "businessVerificationBetaNotice": "Business Verification is currently in Beta version 🔒🚀",
+  "subscriptionPlansBetaNotice": "Subscription plans are currently in Beta version 🔒🚀",
+  "storeOpenClosed": "Store Open / Closed",
+  "autoModeDesc": "Automate opening and closing based on store schedule",
+  "openingTimeLabel": "Opening: {time}",
+  "@openingTimeLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "closingTimeLabel": "Closing: {time}",
+  "@closingTimeLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "requestChange": "Request Change",
+  "regionState": "Region / State",
+  "retryConnection": "Retry Connection",
+  "idLabelPrefix": "ID: {id}",
+  "@idLabelPrefix": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "croppedQrUploadedSuccess": "Cropped QR code uploaded successfully! ✅",
+  "paymentDetailsUpdatedSuccess": "Payment details updated successfully! ✅",
+  "maxSocialLinksAllowed": "Maximum 5 social media links allowed.",
+  "socialLinksSavedSuccess": "Social media links saved successfully! ✅",
+  "errorSharingQr": "Error sharing QR code: {error}",
+  "@errorSharingQr": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSavingQr": "Error saving QR code: {error}",
+  "@errorSavingQr": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "courierBookingInProgress": "Courier booking in progress. Tracking link will appear shortly 🚗💨",
+  "pleaseEnterCustomerName": "Please enter Customer Name",
+  "pleaseEnterCustomerPhone": "Please enter Customer Phone Number",
+  "pleaseAddAtLeastOneItem": "Please add at least one item",
+  "noDeliveryAddressOrGps": "No delivery address or GPS coordinates available for this order.",
+  "deliveryLocationCopied": "Customer delivery location copied to clipboard! 📋",
+  "orderMarkedDispatched": "Order marked Dispatched & tracking details updated! 🛵",
+  "failedToUpdateDispatchStatus": "Failed to update dispatch status: {error}",
+  "@failedToUpdateDispatchStatus": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "callAgentBtn": "Call Agent",
+  "openExternalTrackingBtn": "Open External Delivery Partner Tracking Website 🌐",
+  "couldNotOpenPaymentAppError": "Could not open payment app: {error}. You can copy the UPI ID below.",
+  "@couldNotOpenPaymentAppError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "labelCopiedUpiHint": "{label} copied! You can paste in your UPI app.",
+  "@labelCopiedUpiHint": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentQrDownloadedSuccess": "Payment QR code downloaded successfully! 📥",
+  "paymentQrSavedPath": "Payment QR code saved to {path} 📥",
+  "@paymentQrSavedPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "pleaseFillNameAndPhone": "Please fill in Name and Phone Number.",
+  "appointmentRequested": "Appointment Requested!",
+  "noProductsInCatalogYet": "No products found in your shop catalog yet. Type item details manually.",
+  "pleaseEnterItemNamePrefix": "Please enter name for item #{index}",
+  "@pleaseEnterItemNamePrefix": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogLabel": "Catalog",
+  "stateMismatchError": "State mismatch: Selected pin is in \"{detectedState}\", but you entered state \"{enteredState}\".",
+  "@stateMismatchError": {
+    "placeholders": {
+      "detectedState": {
+        "type": "String"
+      },
+      "enteredState": {
+        "type": "String"
+      }
+    }
+  },
+  "pincodeMismatchError": "Pincode mismatch: Pincode \"{enteredPin}\" belongs to a different postal region than the pinned location ({detectedPin}).",
+  "@pincodeMismatchError": {
+    "placeholders": {
+      "enteredPin": {
+        "type": "String"
+      },
+      "detectedPin": {
+        "type": "String"
+      }
+    }
+  },
+  "manualPinDriftWarning": "You placed the shop pin {distance} km away from your current GPS location. Please confirm this pin is your exact physical shop.",
+  "@manualPinDriftWarning": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "locationMismatchError": "Location mismatch: Entered address is ~{distance} km from detected GPS. Please use \"Pin on Map\" to verify your exact shop location.",
+  "@locationMismatchError": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "locationDistanceNotice": "Notice: Entered address is {distance} km from your GPS pin. Use Satellite Map Pin to fine-tune if needed.",
+  "@locationDistanceNotice": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "districtMismatchNotice": "Notice: Detected district is \"{detectedDistrict}\", but you entered \"{enteredDistrict}\". Please verify on map.",
+  "@districtMismatchNotice": {
+    "placeholders": {
+      "detectedDistrict": {
+        "type": "String"
+      },
+      "enteredDistrict": {
+        "type": "String"
+      }
+    }
+  }
 }

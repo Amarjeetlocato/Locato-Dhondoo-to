@@ -147,7 +147,7 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
 
     if (_imageUrls.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please upload at least one product image')),
+        SnackBar(content: Text(context.l10n.uploadAtLeastOneProductImage)),
       );
       return;
     }
@@ -161,7 +161,7 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
 
     if (currentBusinessId == null || currentBusinessId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Business ID is missing. Please create or select a shop first.')),
+        SnackBar(content: Text(context.l10n.businessIdMissing)),
       );
       return;
     }
@@ -219,7 +219,7 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to save product: ${ErrorTranslator.translate(context, e.toString())}')),
+          SnackBar(content: Text('${context.l10n.failedToSaveProduct}: ${ErrorTranslator.translate(context, e.toString())}')),
         );
       }
     } finally {

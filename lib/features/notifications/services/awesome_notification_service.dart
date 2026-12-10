@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:locato/l10n/app_localizations.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/notifications/data/repository/notification_repository_impl.dart';
 import 'package:locato/features/notifications/presentation/providers/notifications_provider.dart';
@@ -27,11 +29,11 @@ class AwesomeNotificationService {
 
   AwesomeNotificationService(this._ref);
 
-  static List<NotificationChannel> get _channels => [
+  static List<NotificationChannel> _getChannels(AppLocalizations l10n) => [
         NotificationChannel(
           channelKey: 'chat_messages',
-          channelName: 'Chat Messages',
-          channelDescription: 'Notification channel for chat messages',
+          channelName: l10n.channelChatName,
+          channelDescription: l10n.channelChatDesc,
           defaultColor: const Color(0xFF1A237E),
           ledColor: Colors.white,
           importance: NotificationImportance.Max,
@@ -43,8 +45,8 @@ class AwesomeNotificationService {
         ),
         NotificationChannel(
           channelKey: 'orders',
-          channelName: 'Orders',
-          channelDescription: 'Notification channel for order status updates',
+          channelName: l10n.channelOrdersName,
+          channelDescription: l10n.channelOrdersDesc,
           defaultColor: const Color(0xFF1A237E),
           ledColor: Colors.white,
           importance: NotificationImportance.Max,
@@ -54,9 +56,8 @@ class AwesomeNotificationService {
         ),
         NotificationChannel(
           channelKey: 'shop_updates',
-          channelName: 'Shop Updates',
-          channelDescription:
-              'Notification channel for shop and verification activities',
+          channelName: l10n.channelShopUpdatesName,
+          channelDescription: l10n.channelShopUpdatesDesc,
           defaultColor: const Color(0xFF1A237E),
           ledColor: Colors.white,
           importance: NotificationImportance.Max,
@@ -66,8 +67,8 @@ class AwesomeNotificationService {
         ),
         NotificationChannel(
           channelKey: 'product_updates',
-          channelName: 'Product Updates',
-          channelDescription: 'Notification channel for product updates',
+          channelName: l10n.channelProductUpdatesName,
+          channelDescription: l10n.channelProductUpdatesDesc,
           defaultColor: const Color(0xFF1A237E),
           ledColor: Colors.white,
           importance: NotificationImportance.Max,
@@ -76,8 +77,8 @@ class AwesomeNotificationService {
         ),
         NotificationChannel(
           channelKey: 'service_updates',
-          channelName: 'Service Updates',
-          channelDescription: 'Notification channel for service updates',
+          channelName: l10n.channelServiceUpdatesName,
+          channelDescription: l10n.channelServiceUpdatesDesc,
           defaultColor: const Color(0xFF1A237E),
           ledColor: Colors.white,
           importance: NotificationImportance.Max,
@@ -86,8 +87,8 @@ class AwesomeNotificationService {
         ),
         NotificationChannel(
           channelKey: 'reel_updates',
-          channelName: 'Reel Updates',
-          channelDescription: 'Notification channel for new reels',
+          channelName: l10n.channelReelUpdatesName,
+          channelDescription: l10n.channelReelUpdatesDesc,
           defaultColor: const Color(0xFF1A237E),
           ledColor: Colors.white,
           importance: NotificationImportance.High,
@@ -96,8 +97,8 @@ class AwesomeNotificationService {
         ),
         NotificationChannel(
           channelKey: 'follow_updates',
-          channelName: 'Follow Updates',
-          channelDescription: 'Notification channel for shop followers',
+          channelName: l10n.channelFollowUpdatesName,
+          channelDescription: l10n.channelFollowUpdatesDesc,
           defaultColor: const Color(0xFF1A237E),
           ledColor: Colors.white,
           importance: NotificationImportance.High,
@@ -106,9 +107,8 @@ class AwesomeNotificationService {
         ),
         NotificationChannel(
           channelKey: 'general_updates',
-          channelName: 'General Updates',
-          channelDescription:
-              'Notification channel for promotions and system announcements',
+          channelName: l10n.channelGeneralUpdatesName,
+          channelDescription: l10n.channelGeneralUpdatesDesc,
           defaultColor: const Color(0xFF1A237E),
           ledColor: Colors.white,
           importance: NotificationImportance.High,
@@ -117,12 +117,19 @@ class AwesomeNotificationService {
         ),
       ];
 
+  static Future<AppLocalizations> _getL10n() async {
+    final prefs = await SharedPreferences.getInstance();
+    final lang = prefs.getString('language_code') ?? 'en';
+    return lookupAppLocalizations(Locale(lang));
+  }
+
   /// Ensures AwesomeNotifications core & channels exist even in a background isolate.
   static Future<void> ensureInitializedForBackground() async {
     if (kIsWeb) return;
+    final l10n = await _getL10n();
     await AwesomeNotifications().initialize(
       'resource://mipmap/ic_launcher',
-      _channels,
+      _getChannels(l10n),
       debug: kDebugMode,
     );
   }
@@ -140,9 +147,11 @@ class AwesomeNotificationService {
       return;
     }
 
+    final l10n = await _getL10n();
+
     await AwesomeNotifications().initialize(
       'resource://mipmap/ic_launcher',
-      _channels,
+      _getChannels(l10n),
       debug: kDebugMode,
     );
 

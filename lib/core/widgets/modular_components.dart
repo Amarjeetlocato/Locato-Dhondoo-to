@@ -668,8 +668,8 @@ class _NearbyIconWithLocationMenu extends ConsumerWidget {
             gpsLat: currentPos?.latitude,
             gpsLng: currentPos?.longitude,
             gpsAccuracyMeters: currentMeta?.accuracyMeters ?? currentPos?.accuracy,
-            title: 'Select Discovery Location',
-            confirmLabel: 'Search Around This Pin',
+            title: context.l10n.selectDiscoveryLocation,
+            confirmLabel: context.l10n.searchAroundThisPin,
             showUseLiveGpsButton: true,
           );
           if (picked != null && context.mounted) {
@@ -708,13 +708,13 @@ class _NearbyIconWithLocationMenu extends ConsumerWidget {
             ],
           ),
         ),
-        const PopupMenuItem(
+        PopupMenuItem(
           value: 'pick_map',
           child: Row(
             children: [
-              Icon(Icons.pin_drop_outlined, size: 20, color: Colors.deepOrange),
-              SizedBox(width: 10),
-              Text('Pin Area / Pincode on Map'),
+              const Icon(Icons.pin_drop_outlined, size: 20, color: Colors.deepOrange),
+              const SizedBox(width: 10),
+              Text(context.l10n.pinAreaPincodeOnMap),
             ],
           ),
         ),
@@ -999,7 +999,7 @@ class ModularLogic {
               icon: const Icon(Icons.close, color: Colors.white70, size: 18),
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
-              tooltip: 'Close',
+              tooltip: context.l10n.close,
               onPressed: () {
                 ScaffoldMessenger.of(context).hideCurrentSnackBar();
               },
@@ -1017,7 +1017,7 @@ class ModularLogic {
       final l10n = context.l10n;
       showCustomSnackBar(
         context: context,
-        message: message ?? 'Please login to continue',
+        message: message ?? l10n.pleaseLoginToContinue,
         icon: Icons.lock_outline,
         iconColor: Colors.amber,
         actionLabel: l10n.login,

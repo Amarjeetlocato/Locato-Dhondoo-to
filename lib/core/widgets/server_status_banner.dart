@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/services/connectivity_service.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 
 class ServerStatusBanner extends ConsumerWidget {
   final Widget child;
@@ -27,10 +28,10 @@ class ServerStatusBanner extends ConsumerWidget {
                   children: [
                     const Icon(Icons.cloud_off, color: Colors.white, size: 20),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Server is currently unreachable. Retrying...',
-                        style: TextStyle(
+                        context.l10n.serverUnreachableRetrying,
+                        style: const TextStyle(
                           color: Colors.white, 
                           fontSize: 13, 
                           fontWeight: FontWeight.bold,
@@ -40,9 +41,9 @@ class ServerStatusBanner extends ConsumerWidget {
                     ),
                     TextButton(
                       onPressed: () => ref.read(serverStatusProvider.notifier).checkHealth(),
-                      child: const Text(
-                        'RETRY NOW', 
-                        style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                      child: Text(
+                        context.l10n.retryNow.toUpperCase(), 
+                        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],

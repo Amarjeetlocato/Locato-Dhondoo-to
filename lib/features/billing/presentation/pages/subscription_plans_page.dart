@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/router/route_names.dart';
@@ -171,7 +173,7 @@ class _SubscriptionPlansModalState extends ConsumerState<SubscriptionPlansModal>
                       : () async {
                           if (nameCtrl.text.isEmpty || phoneCtrl.text.isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Please fill in Name and Phone Number.')),
+                              SnackBar(content: Text(context.l10n.pleaseFillNameAndPhone)),
                             );
                             return;
                           }
@@ -200,11 +202,11 @@ class _SubscriptionPlansModalState extends ConsumerState<SubscriptionPlansModal>
                               showDialog(
                                 context: context,
                                 builder: (context) => AlertDialog(
-                                  title: const Row(
+                                  title: Row(
                                     children: [
                                       Icon(Icons.check_circle, color: Colors.green),
-                                      SizedBox(width: 8),
-                                      Text('Appointment Requested!'),
+                                      const SizedBox(width: 8),
+                                      Text(context.l10n.appointmentRequested),
                                     ],
                                   ),
                                   content: const Text(
@@ -214,7 +216,7 @@ class _SubscriptionPlansModalState extends ConsumerState<SubscriptionPlansModal>
                                   actions: [
                                     TextButton(
                                       onPressed: () => Navigator.pop(context),
-                                      child: const Text('OK'),
+                                      child: Text(context.l10n.ok),
                                     ),
                                   ],
                                 ),
@@ -224,7 +226,7 @@ class _SubscriptionPlansModalState extends ConsumerState<SubscriptionPlansModal>
                             if (mounted) {
                               setFormState(() => isSubmitting = false);
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Submission failed: $e')),
+                                SnackBar(content: Text(context.l10n.submissionFailed(e.toString()))),
                               );
                             }
                           }

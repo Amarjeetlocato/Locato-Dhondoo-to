@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/core/api/api_client.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/router/route_names.dart';
 import 'package:locato/core/theme/app_theme.dart';
 import 'package:locato/features/business_verification/presentation/controllers/verification_controller.dart';
@@ -463,7 +464,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                           const SizedBox(height: 20),
                           ElevatedButton.icon(
                             icon: const Icon(Icons.refresh_rounded),
-                            label: const Text('Retry Connection'),
+                            label: Text(context.l10n.retryConnection),
                             onPressed: () => ref.invalidate(shopkeeperDashboardControllerProvider),
                           ),
                         ],
@@ -601,9 +602,9 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                           child: InkWell(
                             onTap: () {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Business Verification is currently in Beta version 🔒🚀'),
-                                  duration: Duration(seconds: 2),
+                                SnackBar(
+                                  content: Text(context.l10n.businessVerificationBetaNotice),
+                                  duration: const Duration(seconds: 2),
                                 ),
                               );
                             },
@@ -648,9 +649,9 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                           child: InkWell(
                             onTap: () {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Subscription plans are currently in Beta version 🔒🚀'),
-                                  duration: Duration(seconds: 2),
+                                SnackBar(
+                                  content: Text(context.l10n.subscriptionPlansBetaNotice),
+                                  duration: const Duration(seconds: 2),
                                 ),
                               );
                             },
@@ -709,7 +710,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                         ),
                         const SizedBox(height: 12),
                         SwitchListTile(
-                          title: const Text('Store Open / Closed'),
+                          title: Text(context.l10n.storeOpenClosed),
                           subtitle: Text(statusStr == 'OPEN' ? 'Store is currently OPEN' : 'Store is currently CLOSED'),
                           value: statusStr == 'OPEN',
                           activeThumbColor: AppTheme.successColor,
@@ -729,7 +730,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                         ),
                         const Divider(height: 1),
                         SwitchListTile(
-                          title: const Text('Hide Products When Closed'),
+                          title: Text(context.l10n.hideProductsWhenClosed),
                           subtitle: const Text('Automatically hide products from public view when shop is closed'),
                           value: hideProductsWhenClosed,
                           activeThumbColor: AppTheme.primaryColor,
@@ -740,7 +741,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                         const Divider(height: 1),
                         SwitchListTile(
                           title: const Text('Auto Mode'),
-                          subtitle: const Text('Automate opening and closing based on store schedule'),
+                          subtitle: Text(context.l10n.autoModeDesc),
                           value: autoMode,
                           activeThumbColor: AppTheme.primaryColor,
                           onChanged: _isLoading
@@ -901,7 +902,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                             Expanded(
                               child: OutlinedButton.icon(
                                 icon: const Icon(Icons.access_time),
-                                label: Text('Opening: $openingTime'),
+                                label: Text(context.l10n.openingTimeLabel(openingTime)),
                                 onPressed: _isLoading
                                     ? null
                                     : () => _selectTime(context, businessId, 'openingTime', openingTime),
@@ -911,7 +912,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                             Expanded(
                               child: OutlinedButton.icon(
                                 icon: const Icon(Icons.access_time_filled),
-                                label: Text('Closing: $closingTime'),
+                                label: Text(context.l10n.closingTimeLabel(closingTime)),
                                 onPressed: _isLoading
                                     ? null
                                     : () => _selectTime(context, businessId, 'closingTime', closingTime),
@@ -942,7 +943,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                             ),
                             TextButton.icon(
                               icon: const Icon(Icons.edit_document, size: 16),
-                              label: const Text('Request Change'),
+                              label: Text(context.l10n.requestChange),
                               onPressed: () => _showChangeRequestBottomSheet(context, businessId, data),
                             ),
                           ],
@@ -975,7 +976,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                               dense: true,
                               contentPadding: EdgeInsets.zero,
                               leading: const Icon(Icons.map, color: AppTheme.primaryColor),
-                              title: const Text('Region / State'),
+                              title: Text(context.l10n.regionState),
                               subtitle: Text('${data['district'] ?? ''}, ${data['state'] ?? ''} ${data['pincode'] ?? ''}'),
                             ),
                           ),

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 
 enum CropShape {
   square, // 1:1 Square (Products, Services, QR Codes)
@@ -12,15 +13,15 @@ enum CropShape {
 
 class InteractiveSquareCropperDialog extends StatefulWidget {
   final Uint8List imageBytes;
-  final String title;
-  final String subtitle;
+  final String? title;
+  final String? subtitle;
   final CropShape shape;
 
   const InteractiveSquareCropperDialog({
     super.key,
     required this.imageBytes,
-    this.title = 'Adjust Image',
-    this.subtitle = 'Adjust & position image within the frame. Exactly what is shown gets cropped with high clarity.',
+    this.title,
+    this.subtitle,
     this.shape = CropShape.square,
   });
 
@@ -32,27 +33,27 @@ class InteractiveSquareCropperDialog extends StatefulWidget {
     String? subtitle,
     CropShape shape = CropShape.square,
   }) {
-    String resolvedTitle = title ?? 'Adjust Image';
-    String resolvedSubtitle = subtitle ??
-        'Adjust & position image within the frame. Exactly what is shown gets cropped with high clarity.';
+    final l10n = context.l10n;
+    String resolvedTitle = title ?? l10n.adjustImage;
+    String resolvedSubtitle = subtitle ?? l10n.adjustImageSub;
 
     if (title == null) {
       switch (shape) {
         case CropShape.circle:
-          resolvedTitle = 'Adjust Logo in Circle';
-          resolvedSubtitle = 'Position logo inside the circle. The round area gets cut cleanly for your shop profile.';
+          resolvedTitle = l10n.adjustLogoCircle;
+          resolvedSubtitle = l10n.adjustLogoCircleSub;
           break;
         case CropShape.banner:
-          resolvedTitle = 'Adjust Shop Banner (16:9)';
-          resolvedSubtitle = 'Position your banner inside the 16:9 frame for maximum crispness across all screens.';
+          resolvedTitle = l10n.adjustShopBanner;
+          resolvedSubtitle = l10n.adjustShopBannerSub;
           break;
         case CropShape.reelCover:
-          resolvedTitle = 'Adjust Reel Cover (9:16)';
-          resolvedSubtitle = 'Position vertical cover inside the 9:16 frame for reel preview.';
+          resolvedTitle = l10n.adjustReelCover;
+          resolvedSubtitle = l10n.adjustReelCoverSub;
           break;
         case CropShape.square:
-          resolvedTitle = 'Adjust in Square (1:1)';
-          resolvedSubtitle = 'Position image inside the square box. What you see is exactly what gets cut and uploaded.';
+          resolvedTitle = l10n.adjustSquare;
+          resolvedSubtitle = l10n.adjustSquareSub;
           break;
       }
     }
@@ -161,30 +162,36 @@ class _InteractiveSquareCropperDialogState extends State<InteractiveSquareCroppe
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: Colors.blue.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(8),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: Colors.blue.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Icon(
+                            isCircle ? Icons.account_circle_outlined : Icons.crop_rounded,
+                            color: Colors.blueAccent,
+                            size: 20,
+                          ),
                         ),
-                        child: Icon(
-                          isCircle ? Icons.account_circle_outlined : Icons.crop_rounded,
-                          color: Colors.blueAccent,
-                          size: 20,
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            widget.title ?? context.l10n.adjustImage,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Text(
-                        widget.title,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close, color: Colors.white70),
@@ -197,7 +204,7 @@ class _InteractiveSquareCropperDialogState extends State<InteractiveSquareCroppe
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Text(
-                widget.subtitle,
+                widget.subtitle ?? context.l10n.adjustImageSub,
                 style: const TextStyle(color: Colors.white70, fontSize: 12),
                 textAlign: TextAlign.center,
               ),
@@ -347,7 +354,7 @@ class _InteractiveSquareCropperDialogState extends State<InteractiveSquareCroppe
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
-                      child: const Text('Cancel'),
+                      child: Text(context.l10n.cancel),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -358,7 +365,7 @@ class _InteractiveSquareCropperDialogState extends State<InteractiveSquareCroppe
                       icon: _isProcessing
                           ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                           : const Icon(Icons.check_rounded),
-                      label: Text(_isProcessing ? 'Cropping...' : 'Crop & Confirm'),
+                      label: Text(_isProcessing ? context.l10n.croppingProgress : context.l10n.cropAndConfirm),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.blueAccent,
                         foregroundColor: Colors.white,

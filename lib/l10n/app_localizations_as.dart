@@ -1967,4 +1967,2656 @@ class AppLocalizationsAs extends AppLocalizations {
   @override
   String get allRightsReservedFooter =>
       '© ২০২৬ Dhondoo To। সৰ্বস্বত্ব সংৰক্ষিত।';
+
+  @override
+  String get channelChatName => 'চেট বাৰ্তা';
+
+  @override
+  String get channelChatDesc => 'ৰিয়েল-টাইম পোনপটীয়া চেট বাৰ্তা';
+
+  @override
+  String get channelOrdersName => 'অৰ্ডাৰসমূহ';
+
+  @override
+  String get channelOrdersDesc => 'অৰ্ডাৰৰ অৱস্থা আৰু আপডেট';
+
+  @override
+  String get channelShopUpdatesName => 'দোকান আপডেট';
+
+  @override
+  String get channelShopUpdatesDesc => 'দোকানৰ অৱস্থা আৰু ঘোষণা';
+
+  @override
+  String get channelProductUpdatesName => 'সামগ্ৰী আপডেট';
+
+  @override
+  String get channelProductUpdatesDesc => 'নতুন সামগ্ৰী, ষ্টক আপডেট আৰু অফাৰ';
+
+  @override
+  String get channelServiceUpdatesName => 'সেৱা আপডেট';
+
+  @override
+  String get channelServiceUpdatesDesc => 'নতুন সেৱা আৰু উপলব্ধতা আপডেট';
+
+  @override
+  String get channelReelUpdatesName => 'ৰীল আপডেট';
+
+  @override
+  String get channelReelUpdatesDesc =>
+      'নতুন ৰীল আৰু বৈশিষ্ট্যপূৰ্ণ ভিডিঅ\' আপডেট';
+
+  @override
+  String get channelFollowUpdatesName => 'ফল\' আপডেট';
+
+  @override
+  String get channelFollowUpdatesDesc => 'নতুন ফল\'ৱাৰ আৰু ছ\'চিয়েল কাৰ্যকলাপ';
+
+  @override
+  String get channelGeneralUpdatesName => 'সাধাৰণ আপডেট';
+
+  @override
+  String get channelGeneralUpdatesDesc => 'এপৰ জাননী আৰু ঘোষণা';
+
+  @override
+  String brandBulletTime(String time) {
+    return 'Dhondoo To • $time';
+  }
+
+  @override
+  String get userNotLoggedIn => 'ব্যৱহাৰকাৰী লগ ইন কৰা নাই';
+
+  @override
+  String get shopIdRequiredUpdateOrder =>
+      'অৰ্ডাৰৰ অৱস্থা আপডেট কৰিবলৈ দোকান ID প্ৰয়োজনীয়';
+
+  @override
+  String get invalidResponseFormat => 'অবৈধ সঁহাৰি ফৰ্মেট';
+
+  @override
+  String get otpVerificationFailed => 'OTP সত্যাপন বিফল';
+
+  @override
+  String get failedToSendOtp => 'OTP পঠিয়াবলৈ বিফল';
+
+  @override
+  String get passwordResetFailed => 'পাছৱৰ্ড ৰিছেট বিফল';
+
+  @override
+  String get googleUserDetailsFailed =>
+      'Google ৰ পৰা ব্যৱহাৰকাৰীৰ বিৱৰণ লাভ কৰিবলৈ বিফল';
+
+  @override
+  String get firebaseIdTokenFailed => 'Firebase ID টোকেন লাভ কৰিবলৈ বিফল';
+
+  @override
+  String get googleAuthFailed => 'Google প্ৰমাণীকৰণ বিফল';
+
+  @override
+  String get failedToChangeEmail => 'ইমেইল সলনি কৰিবলৈ বিফল';
+
+  @override
+  String get failedToDeleteAccount => 'একাউণ্ট মচি পেলাবলৈ বিফল';
+
+  @override
+  String get startupCheckingInternet => 'ইণ্টাৰনেট পৰীক্ষা কৰি থকা হৈছে...';
+
+  @override
+  String get startupNoInternet => 'ইণ্টাৰনেট সংযোগ নাই';
+
+  @override
+  String get startupAuthenticating => 'প্ৰমাণীকৰণ চলি আছে...';
+
+  @override
+  String get startupCheckingPermissions => 'অনুমতিসমূহ পৰীক্ষা কৰি থকা হৈছে...';
+
+  @override
+  String get startupLoadingSystem => 'ছিষ্টেম ডাটা ল\'ড হৈ আছে...';
+
+  @override
+  String get startupPreparingMarketplace => 'বজাৰ প্ৰস্তুত কৰা হৈ আছে...';
+
+  @override
+  String get startupLoadingProfile => 'প্ৰ\'ফাইল ল\'ড হৈ আছে...';
+
+  @override
+  String get startupAlmostReady => 'প্ৰায় সাজু...';
+
+  @override
+  String get installPwaTitle => 'Dhondoo To ৱেব এপ ইনষ্টল কৰক';
+
+  @override
+  String get installPwaSubtitle =>
+      'দ্ৰুত, ফুলস্ক্ৰীণ এক্সেছৰ বাবে হ\'ম স্ক্ৰীণত যোগ দিয়ক';
+
+  @override
+  String get installBtn => 'ইনষ্টল কৰক';
+
+  @override
+  String get serverUnreachableRetrying =>
+      'ছাৰ্ভাৰ বৰ্তমান উপলব্ধ নহয়। পুনৰ চেষ্টা কৰি থকা হৈছে...';
+
+  @override
+  String get newWebsiteDeploymentTitle => 'নতুন ৱেবছাইট আপডেট উপলব্ধ!';
+
+  @override
+  String deploymentCommitsCompare(String current, String latest) {
+    return 'বৰ্তমান: $current → শেহতীয়া: $latest';
+  }
+
+  @override
+  String get moveToLatestDeployment => 'শেহতীয়া সংস্কৰণলৈ যাওক';
+
+  @override
+  String get selectLocation => 'স্থান নিৰ্বাচন কৰক';
+
+  @override
+  String get confirmLocation => 'স্থান নিশ্চিত কৰক';
+
+  @override
+  String pincodeLabel(String pincode) {
+    return 'পিনক\'ড $pincode';
+  }
+
+  @override
+  String get currentGpsLocation => 'বৰ্তমান GPS স্থান';
+
+  @override
+  String get changeBtn => 'সলনি কৰক';
+
+  @override
+  String get pinpointExactLocation => 'সঠিক স্থান চিহ্নিত কৰক';
+
+  @override
+  String get confirmExactPin => 'সঠিক পিন নিশ্চিত কৰক';
+
+  @override
+  String get gpsSignalUnavailable => 'GPS সংকেত উপলব্ধ নহয়';
+
+  @override
+  String get gpsHardwareDisabledMsg =>
+      'ডিভাইচৰ GPS বন্ধ বা অৱৰোধ কৰা আছে। অনুগ্ৰহ কৰি ছেটিংছত লোকেচন সেৱা অন কৰক, বা ওপৰৰ সন্ধান বাৰত আপোনাৰ পিনক\'ড / চহৰ টাইপ কৰক।';
+
+  @override
+  String get searchAreaExample => 'যেনে 781001 বা গুৱাহাটী';
+
+  @override
+  String get searchArea => 'অঞ্চল বিচাৰক';
+
+  @override
+  String get closeLocationMap => 'স্থান মেপ বন্ধ কৰক';
+
+  @override
+  String get satelliteOn => 'চেটেলাইট অন';
+
+  @override
+  String get satellite => 'চেটেলাইট';
+
+  @override
+  String get moveMapToPlacePin => 'পিন ৰাখিবলৈ মেপ লৰচৰ কৰক';
+
+  @override
+  String get exactShopAreaPin => 'দোকান / অঞ্চলৰ সঠিক পিন';
+
+  @override
+  String get searchLocationHint =>
+      '৬-অংকৰ পিনক\'ড, চহৰ বা লেণ্ডমাৰ্ক টাইপ কৰক...';
+
+  @override
+  String get liveGpsChip => '📍 লাইভ GPS';
+
+  @override
+  String get enterPincodeChip => '📮 পিনক\'ড দিয়ক';
+
+  @override
+  String get cityDelhiNcr => 'দিল্লী NCR';
+
+  @override
+  String get cityMumbai => 'মুম্বাই';
+
+  @override
+  String get cityBengaluru => 'বেংগালুৰু';
+
+  @override
+  String get cityKolkata => 'কলকাতা';
+
+  @override
+  String get cityChennai => 'চেন্নাই';
+
+  @override
+  String get cityHyderabad => 'হায়দৰাবাদ';
+
+  @override
+  String get cityPune => 'পুনে';
+
+  @override
+  String get cityJaipur => 'জয়পুৰ';
+
+  @override
+  String get mapDragGuidance =>
+      'আপোনাৰ অঞ্চল বা দোকানত ৰঙা পিন ৰাখিবলৈ মেপ টানি আনক। অট্টালিকাসমূহ চাবলৈ চেটেলাইট ভিউ ব্যৱহাৰ কৰক।';
+
+  @override
+  String get mapTileSlowWarning =>
+      'নেটৱৰ্ক লেহেম — চেটেলাইট মেপ ল\'ড হৈ আছে। আপুনি পিনটো মুক্তভাৱে লৰচৰ কৰিব পাৰে!';
+
+  @override
+  String get zoomIn => 'জুম ইন';
+
+  @override
+  String get zoomOut => 'জুম আউট';
+
+  @override
+  String get recenterToLiveGps => 'লাইভ GPS ত কেন্দ্ৰীভূত কৰক';
+
+  @override
+  String get useAutoGps => 'অট\' GPS ব্যৱহাৰ কৰক';
+
+  @override
+  String get detectingExactAddress => 'সঠিক ঠিকনা চিনাক্ত কৰা হৈছে...';
+
+  @override
+  String get pinnedMapLocation => 'পিন কৰা মেপ স্থান';
+
+  @override
+  String get dragMapOrSearchHint => 'ওপৰত আপোনাৰ অঞ্চল বিচাৰক বা মেপ টানক';
+
+  @override
+  String get adjustImage => 'ছবি মিলাওক';
+
+  @override
+  String get adjustImageSub =>
+      'ফ্ৰেমৰ ভিতৰত ছবিখন মিলাই লওক। ভিতৰত যি দেখা যায় সেয়াই স্পষ্টকৈ ক্ৰপ হ\'ব।';
+
+  @override
+  String get adjustLogoCircle => 'বৃত্তত ল\'গ\' মিলাওক';
+
+  @override
+  String get adjustLogoCircleSub =>
+      'বৃত্তৰ ভিতৰত আপোনাৰ ল\'গ\' ৰাখক। আপোনাৰ দোকানৰ প্ৰ\'ফাইলৰ বাবে বৃত্তাকাৰ অংশটো পৰিষ্কাৰকৈ কটা হ\'ব।';
+
+  @override
+  String get adjustShopBanner => 'দোকানৰ বেনাৰ মিলাওক (16:9)';
+
+  @override
+  String get adjustShopBannerSub =>
+      'সকলো স্ক্ৰীণত স্পষ্ট দেখিবলৈ আপোনাৰ বেনাৰ 16:9 ফ্ৰেমত ৰাখক।';
+
+  @override
+  String get adjustReelCover => 'ৰীল কভাৰ মিলাওক (9:16)';
+
+  @override
+  String get adjustReelCoverSub =>
+      'ৰীল পূৰ্বদৰ্শনৰ বাবে উলম্ব কভাৰ 9:16 ফ্ৰেমত ৰাখক।';
+
+  @override
+  String get adjustSquare => 'বৰ্গত মিলাওক (1:1)';
+
+  @override
+  String get adjustSquareSub =>
+      'বৰ্গাকাৰ বাকচত ছবি ৰাখক। আপুনি যি দেখে সেয়াই কটা হৈ আপল\'ড হ\'ব।';
+
+  @override
+  String get croppingProgress => 'ক্ৰপ হৈ আছে...';
+
+  @override
+  String get cropAndConfirm => 'ক্ৰপ আৰু নিশ্চিত কৰক';
+
+  @override
+  String get selectDiscoveryLocation => 'সন্ধান স্থান নিৰ্বাচন কৰক';
+
+  @override
+  String get searchAroundThisPin => 'এই পিনৰ চাৰিওফালে বিচাৰক';
+
+  @override
+  String get pinAreaPincodeOnMap => 'মেপত অঞ্চল / পিনক\'ড পিন কৰক';
+
+  @override
+  String get close => 'বন্ধ কৰক';
+
+  @override
+  String get pleaseLoginToContinue => 'আগবাঢ়িবলৈ অনুগ্ৰহ কৰি লগিন কৰক';
+
+  @override
+  String get cameraNotAccessible => 'কেমেৰা ডিভাইচ উপলব্ধ নহয়';
+
+  @override
+  String get cameraPermissionDeniedBrowser =>
+      'কেমেৰা অনুমতি অস্বীকাৰ কৰা হৈছিল। অনুগ্ৰহ কৰি ব্ৰাউজাৰ ছেটিংছত কেমেৰা এক্সেছৰ অনুমতি দিয়ক।';
+
+  @override
+  String couldNotConnectCamera(String error) {
+    return 'কেমেৰাৰ সৈতে সংযোগ কৰিব পৰা নগ\'ল: $error';
+  }
+
+  @override
+  String get tryAgain => 'পুনৰ চেষ্টা কৰক';
+
+  @override
+  String get orDivider => 'বা';
+
+  @override
+  String get continueWithGoogle => 'Google ৰ সৈতে আগবাঢ়ক';
+
+  @override
+  String get accountVerifiedSuccess =>
+      'একাউণ্ট সফলতাৰে সত্যাপন হ\'ল! অনুগ্ৰহ কৰি লগিন কৰক।';
+
+  @override
+  String get deploymentSystemVersion => 'ডিপ্লয়মেণ্ট আৰু ছিষ্টেম সংস্কৰণ';
+
+  @override
+  String get checkForUpdates => 'আপডেট পৰীক্ষা কৰক';
+
+  @override
+  String get developerOptions => 'ডেভেলপাৰ বিকল্প';
+
+  @override
+  String get updateAvailableTitle => 'আপডেট উপলব্ধ 🚀';
+
+  @override
+  String get updateAvailableBody =>
+      'নতুন সংস্কৰণ সাজু হৈছে। শেহতীয়া বৈশিষ্ট্য আৰু উন্নতিৰ বাবে এতিয়াই আপডেট কৰক।';
+
+  @override
+  String get later => 'পিছত';
+
+  @override
+  String get updateNow => 'এতিয়াই আপডেট কৰক';
+
+  @override
+  String get runningLatestVersion => 'আপুনি শেহতীয়া সংস্কৰণ ব্যৱহাৰ কৰি আছে!';
+
+  @override
+  String get newDeploymentAvailable => 'নতুন ডিপ্লয়মেণ্ট উপলব্ধ';
+
+  @override
+  String get latestDeploymentActive => 'শেহতীয়া ডিপ্লয়মেণ্ট সক্ৰিয়';
+
+  @override
+  String runningCommitLabel(String commit) {
+    return 'বৰ্তমান কমিট: $commit';
+  }
+
+  @override
+  String get checkDeploymentUpdatesTooltip => 'ডিপ্লয়মেণ্ট আপডেট পৰীক্ষা কৰক';
+
+  @override
+  String get olderCommitBuildNotice =>
+      'আপুনি পুৰণি বিল্ড সংস্কৰণ ব্যৱহাৰ কৰি আছে।';
+
+  @override
+  String commitComparisonLines(String current, String latest) {
+    return 'বৰ্তমান কমিট: $current\nশেহতীয়া কমিট: $latest';
+  }
+
+  @override
+  String get latestCommitActiveDesc =>
+      'আপোনাৰ এপ/ৱেবছাইট শেহতীয়া সংস্কৰণত চলি আছে।';
+
+  @override
+  String versionBuildLabel(String version, String build) {
+    return 'সংস্কৰণ $version ($build)';
+  }
+
+  @override
+  String commitHashLabel(String commit) {
+    return 'কমিট: $commit';
+  }
+
+  @override
+  String latestServerCommitLabel(String commit) {
+    return 'শেহতীয়া ছাৰ্ভাৰ কমিট: $commit';
+  }
+
+  @override
+  String buildDateLabel(String date) {
+    return 'বিল্ড তাৰিখ: $date';
+  }
+
+  @override
+  String environmentLabel(String env) {
+    return 'পৰিৱেশ: $env';
+  }
+
+  @override
+  String get detectingGpsLanguage =>
+      'GPS স্থান চিনাক্ত কৰি আঞ্চলিক ভাষা আপডেট কৰা হৈছে... 🌐';
+
+  @override
+  String exactDeliveryGpsCaptured(int accuracy) {
+    return 'সঠিক ডেলিভাৰী GPS কেপচাৰ হ\'ল (±${accuracy}m) 📍';
+  }
+
+  @override
+  String get gpsWeakTapPin =>
+      'GPS দুৰ্বল/বন্ধ। আপোনাৰ সঠিক ডেলিভাৰী স্থান বাছনি কৰিবলৈ মেপ পিন আইকনত টেপ কৰক।';
+
+  @override
+  String get backToExplore => 'অন্বেষণলৈ উভতি যাওক';
+
+  @override
+  String get shopSubtotal => 'দোকান উপ-মুঠ:';
+
+  @override
+  String get homeDeliveryChip => 'হ\'ম ডেলিভাৰী 🚗💨';
+
+  @override
+  String get selfPickupChip => 'ছেল্ফ-পিকআপ 🏪';
+
+  @override
+  String get itemsSubtotalLabel => 'সামগ্ৰী উপ-মুঠ:';
+
+  @override
+  String get deliveryChargeLabel => 'ডেলিভাৰী মাচুল';
+
+  @override
+  String get addedByShopkeeper => 'দোকানীৰ দ্বাৰা যোগ কৰা';
+
+  @override
+  String get deliveryChargeConfirmNotice =>
+      'ডেলিভাৰী মাচুল দোকানীয়ে যোগ কৰিব। পৰিশোধ কৰাৰ আগতে অনুগ্ৰহ কৰি নিশ্চিত কৰক।';
+
+  @override
+  String get itemsTotal => 'মুঠ সামগ্ৰী';
+
+  @override
+  String get pinDeliveryLocationOnMap => 'মেপত ডেলিভাৰী স্থান পিন কৰক';
+
+  @override
+  String get useCurrentGpsLocation => 'বৰ্তমান GPS স্থান ব্যৱহাৰ কৰক';
+
+  @override
+  String get selfPickupSelectedNotice =>
+      'ছেল্ফ-পিকআপ নিৰ্বাচিত: অৰ্ডাৰ ল\'বলৈ পোনপটীয়াকৈ দোকানলৈ যাওক। কোনো ডেলিভাৰী মাচুল নাই! 🏪';
+
+  @override
+  String get confirmAndPlaceOrderBtn => 'নিশ্চিত কৰক আৰু অৰ্ডাৰ দিয়ক 🚗💨';
+
+  @override
+  String get placePickupOrderBtn => 'পিকআপ অৰ্ডাৰ দিয়ক 🏪';
+
+  @override
+  String gpsPrefixCoords(String lat, String lng) {
+    return 'GPS: $lat, $lng';
+  }
+
+  @override
+  String get removeAttachment => 'সংলগ্নক আঁতৰাওক';
+
+  @override
+  String unblockedUser(String name) {
+    return '$name ক আনব্লক কৰা হ\'ল';
+  }
+
+  @override
+  String blockedUser(String name) {
+    return '$name ক ব্লক কৰা হ\'ল';
+  }
+
+  @override
+  String blockUserQuestion(String name) {
+    return '$name ক ব্লক কৰিবনে?';
+  }
+
+  @override
+  String get blockedContactsNotice =>
+      'ব্লক কৰা যোগাযোগসমূহে আপোনাক আৰু কল বা বাৰ্তা পঠিয়াব নোৱাৰিব।';
+
+  @override
+  String get clearChatConfirm =>
+      'আপুনি নিশ্চিতনে যে এই কথোপকথনৰ সকলো বাৰ্তা মচিব বিচাৰে?';
+
+  @override
+  String unblockUser(String name) {
+    return '$name ক আনব্লক কৰক';
+  }
+
+  @override
+  String copiedPhoneClipboard(String phone) {
+    return '$phone ক্লিপব\'ৰ্ডত কপি হ\'ল';
+  }
+
+  @override
+  String get copyPhone => 'ফোন কপি কৰক';
+
+  @override
+  String muteNotificationsOn(String label) {
+    return '$label (অন)';
+  }
+
+  @override
+  String muteNotificationsEnabled(String label) {
+    return '$label সক্ষম কৰা হ\'ল';
+  }
+
+  @override
+  String muteNotificationsDisabled(String label) {
+    return '$label অক্ষম কৰা হ\'ল';
+  }
+
+  @override
+  String get deleteChatConfirm =>
+      'আপুনি নিশ্চিতনে যে এই কথোপকথন মচিব বিচাৰে? আপোনাৰ চেট তালিকাৰ পৰা বাৰ্তাসমূহ আঁতৰোৱা হ\'ব।';
+
+  @override
+  String get analyticsBetaNotice => 'এনালিটিক্স বৰ্তমান বিটা সংস্কৰণত আছে 🚀';
+
+  @override
+  String get createReceipt => 'ৰচিদ বনাওক';
+
+  @override
+  String get feedSubtitleTagline => 'স্থানীয় বজাৰ আৰু ৰীলছ আৱিষ্কাৰ';
+
+  @override
+  String get updateGpsLocationTooltip => 'GPS স্থান আপডেট কৰক';
+
+  @override
+  String get yourLocation => 'আপোনাৰ স্থান';
+
+  @override
+  String nearbyWithArea(String area) {
+    return 'ওচৰ-পাঁজৰ ($area)';
+  }
+
+  @override
+  String noShopsNearbyRadius(int radius) {
+    return 'আপোনাৰ স্থানৰ ${radius}km ৰ ভিতৰত কোনো দোকান পোৱা নগ\'ল';
+  }
+
+  @override
+  String get expandSearchRadiusHint =>
+      'সন্ধান বঢ়াবলৈ ওপৰৰ দূৰত্ব ফিল্টাৰ বঢ়াই চাওক।';
+
+  @override
+  String get checkBackLaterHint => 'পিছত চাওক বা আন অঞ্চল বিচাৰক।';
+
+  @override
+  String get noItemsFound => 'কোনো সামগ্ৰী পোৱা নগ\'ল';
+
+  @override
+  String get tryAdjustingSearchOrCategory =>
+      'আপোনাৰ সন্ধান বা শ্ৰেণী সলনি কৰি চাওক';
+
+  @override
+  String get verifyYourBusiness => 'আপোনাৰ ব্যৱসায় সত্যাপন কৰক';
+
+  @override
+  String get loadingApplicationStatus => 'আবেদনৰ অৱস্থা ল\'ড হৈ আছে...';
+
+  @override
+  String get getVerifiedBadgeDesc =>
+      'Dhondoo To ত সত্যাপিত বেজ, ভিডিঅ\' প্ৰমাণ আৰু বিশ্বাস লাভ কৰক';
+
+  @override
+  String get applicationSubmitted => 'আবেদন দাখিল হ\'ল';
+
+  @override
+  String get applicationSubmittedDesc =>
+      'আগবাঢ়িবলৈ ব্যৱসায় পঞ্জীয়ন বা পৰিচয় নথিপত্ৰ আপল\'ড কৰক';
+
+  @override
+  String get documentsUnderReview => 'নথিপত্ৰ পৰ্যালোচনাধীন হৈ আছে';
+
+  @override
+  String get documentsUnderReviewDesc =>
+      'আমাৰ দলে আপোনাৰ নথিপত্ৰ পৰীক্ষা কৰি আছে (১–২ ঘণ্টা)';
+
+  @override
+  String get recordPremisesVideo => 'দোকান/কাৰ্যালয়ৰ ভিডিঅ\' ৰেকৰ্ড কৰক';
+
+  @override
+  String get recordPremisesVideoDesc =>
+      'নথিপত্ৰ অনুমোদিত! চূড়ান্ত অনুমোদনৰ বাবে ৩০ ছেকেণ্ডৰ দোকান/কাৰ্যক্ষেত্ৰৰ ভিডিঅ\' ৰেকৰ্ড কৰক';
+
+  @override
+  String get videoUnderFinalReview => 'ভিডিঅ\' চূড়ান্ত পৰ্যালোচনাধীন';
+
+  @override
+  String get videoUnderFinalReviewDesc =>
+      'আমাৰ দলে আপোনাৰ চৌহদৰ ভিডিঅ\' পৰীক্ষা কৰি আছে';
+
+  @override
+  String get verifiedBusinessStatus => 'সত্যাপিত ব্যৱসায়';
+
+  @override
+  String get verifiedBusinessStatusDesc =>
+      'অফিচিয়েল Dhondoo To সত্যাপন বেজ আৰু ভিডিঅ\' প্ৰমাণ সক্ৰিয়!';
+
+  @override
+  String get reuploadRequired => 'পুনৰ আপল\'ড প্ৰয়োজনীয়';
+
+  @override
+  String get reuploadRequiredDesc =>
+      'কাৰ্যব্যৱস্থা প্ৰয়োজনীয়: অনুগ্ৰহ কৰি অনুৰোধ কৰা নথিপত্ৰ বা ভিডিঅ\' পুনৰ আপল\'ড কৰক';
+
+  @override
+  String get verificationRejected => 'সত্যাপন নাকচ হ\'ল';
+
+  @override
+  String get verificationRejectedDesc =>
+      'মতামত চাওক আৰু ব্যৱসায় সত্যাপনৰ বাবে পুনৰ আবেদন কৰক';
+
+  @override
+  String get subscriptionExpired => 'চাবস্ক্ৰিপচন ম্যাদ উকলিল';
+
+  @override
+  String get subscriptionExpiredDesc =>
+      'আপোনাৰ সত্যাপন বেজ পুনৰ সক্ৰিয় কৰিবলৈ প্লেল নবীকৰণ কৰক';
+
+  @override
+  String get resumePrefix => 'আগবঢ়াওক: ';
+
+  @override
+  String get verificationLabel => 'সত্যাপন';
+
+  @override
+  String get reuploadBadge => 'পুনৰ আপল\'ড';
+
+  @override
+  String get uploadDocsBadge => 'নথি আপল\'ড';
+
+  @override
+  String get recordVideoBadge => 'ভিডিঅ\' ৰেকৰ্ড';
+
+  @override
+  String get inReviewBadge => 'পৰ্যালোচনাধীন';
+
+  @override
+  String get viewStatusBadge => 'অৱস্থা চাওক';
+
+  @override
+  String get verifyNowBadge => 'এতিয়াই সত্যাপন কৰক';
+
+  @override
+  String businessStatusUpdated(String status) {
+    return 'ব্যৱসায়ৰ অৱস্থা $status লৈ আপডেট কৰা হ\'ল';
+  }
+
+  @override
+  String failedToUpdateStatus(String error) {
+    return 'অৱস্থা আপডেট কৰিবলৈ বিফল: $error';
+  }
+
+  @override
+  String errorWithColon(String error) {
+    return 'ত্ৰুটি: $error';
+  }
+
+  @override
+  String get editBusinessInfo => 'ব্যৱসায়ৰ তথ্য সম্পাদনা কৰক';
+
+  @override
+  String get switchOrAddBusiness => 'ব্যৱসায় সলনি বা যোগ কৰক';
+
+  @override
+  String get noBusinessRegistered => 'কোনো ব্যৱসায় পঞ্জীয়ন কৰা হোৱা নাই';
+
+  @override
+  String get createShopPrompt =>
+      'Dhondoo To ত বিক্ৰী আৰম্ভ কৰিবলৈ দোকান বা সেৱা প্ৰ\'ফাইল বনাওক';
+
+  @override
+  String get createBusinessNow => 'এতিয়াই ব্যৱসায় বনাওক';
+
+  @override
+  String get shopOperatingStatus => 'দোকান চলাচলৰ অৱস্থা';
+
+  @override
+  String get autoBasedOnTimings => 'অট\' (সময় অনুসৰি)';
+
+  @override
+  String get openManuallyOpened => 'খোলা (মেনুৱেলভাৱে খোলা)';
+
+  @override
+  String get closedManuallyClosed => 'বন্ধ (মেনুৱেলভাৱে বন্ধ)';
+
+  @override
+  String get manualOverrideLabel => 'মেনুৱেল অভাৰৰাইড';
+
+  @override
+  String get openLabel => 'খোলা';
+
+  @override
+  String get closedLabel => 'বন্ধ';
+
+  @override
+  String get autoScheduleLabel => 'অট\' সময়সূচী';
+
+  @override
+  String acceptingOrdersStatus(String status) {
+    return 'অৰ্ডাৰ গ্ৰহণ কৰি আছে ($status)';
+  }
+
+  @override
+  String autoTimingsValue(String open, String close) {
+    return 'অট\' ($open - $close)';
+  }
+
+  @override
+  String get noPaymentQrNoteAdded => 'কোনো পেমেণ্ট QR বা টোকা যোগ কৰা হোৱা নাই';
+
+  @override
+  String get socialMediaLinks => 'ছ\'চিয়েল মিডিয়া লিংকসমূহ';
+
+  @override
+  String socialLinksCount(int count) {
+    return '$count টা লিংক যোগ কৰা হ\'ল';
+  }
+
+  @override
+  String get noSocialLinksAdded => 'কোনো ছ\'চিয়েল লিংক যোগ কৰা হোৱা নাই';
+
+  @override
+  String get createBillingReceipt => 'বিলিং আৰু ৰচিদ বনাওক';
+
+  @override
+  String get createReceiptSubtitle =>
+      'অফিচিয়েল বিল বনাওক, মুঠ গণনা কৰক আৰু অৰ্ডাৰ ট্ৰেক কৰক';
+
+  @override
+  String get viewDashboardAndOrders => 'ডেশ্বব\'ৰ্ড আৰু অৰ্ডাৰ চাওক';
+
+  @override
+  String get manageProductsAndServices =>
+      'সামগ্ৰী, সেৱা আৰু অৰ্ডাৰ পৰিচালনা কৰক';
+
+  @override
+  String get businessInfoSaved => 'ব্যৱসায়ৰ তথ্য';
+
+  @override
+  String get businessNameLabel => 'ব্যৱসায়ৰ নাম';
+
+  @override
+  String get typeLabel => 'প্ৰকাৰ';
+
+  @override
+  String get slugLabel => 'শ্লাগ';
+
+  @override
+  String get statusLabel => 'অৱস্থা';
+
+  @override
+  String get changeProfileLogo => 'প্ৰ\'ফাইল ল\'গ\' সলনি কৰক';
+
+  @override
+  String get changeShopBanner => 'দোকানৰ বেনাৰ সলনি কৰক (16:9)';
+
+  @override
+  String get deleteBusiness => 'ব্যৱসায় মচি পেলাওক';
+
+  @override
+  String get areYouSure => 'আপুনি নিশ্চিতনে?';
+
+  @override
+  String deleteBusinessWarning(String name) {
+    return 'ই \"$name\" আৰু ইয়াৰ সৈতে জড়িত সকলো সামগ্ৰী, সেৱা আৰু ৰীল স্থায়ীভাৱে মচি পেলাব। ইয়াক পূৰ্বৱৎ কৰিব নোৱাৰি।';
+  }
+
+  @override
+  String get businessDeletedSuccess => 'ব্যৱসায় সফলতাৰে মচি পেলোৱা হ\'ল';
+
+  @override
+  String failedToDelete(String error) {
+    return 'মচি পেলাবলৈ বিফল: $error';
+  }
+
+  @override
+  String get primaryUpiRequiredForLink =>
+      'লিংকৰ পৰা QR ক\'ড বনাবলৈ অনুগ্ৰহ কৰি প্ৰথমে আপোনাৰ প্ৰাথমিক UPI ID দিয়ক।';
+
+  @override
+  String get qrGeneratedFromUpi =>
+      'আপোনাৰ UPI ID ৰ পৰা QR ক\'ড তৈয়াৰ হ\'ল! আপল\'ড কৰিবলৈ সাঁচকত টেপ কৰক।';
+
+  @override
+  String failedToGenerateQr(String error) {
+    return 'QR বনাবলৈ বিফল: $error';
+  }
+
+  @override
+  String get qr1Uploaded => 'QR 1 সফলতাৰে আপল\'ড হ\'ল!';
+
+  @override
+  String get qr2Uploaded => 'QR 2 সফলতাৰে আপল\'ড হ\'ল!';
+
+  @override
+  String failedToUploadQr(String error) {
+    return 'QR আপল\'ড কৰিবলৈ বিফল: $error';
+  }
+
+  @override
+  String get paymentDetailsSaved => 'পেমেণ্ট বিৱৰণ সফলতাৰে সাঁচি থোৱা হ\'ল! 💰';
+
+  @override
+  String failedToSavePayment(String error) {
+    return 'পেমেণ্ট বিৱৰণ সাঁচিবলৈ বিফল: $error';
+  }
+
+  @override
+  String get primaryQrLabel => 'প্ৰাথমিক QR ক\'ড';
+
+  @override
+  String get primaryQrTitle => 'প্ৰাথমিক পেমেণ্ট QR মিলাওক';
+
+  @override
+  String get secondaryQrTitle => 'দ্বিতীয় পেমেণ্ট QR মিলাওক';
+
+  @override
+  String get upiIdInvalidAt =>
+      'অনুগ্ৰহ কৰি \"@\" থকা বৈধ UPI ID দিয়ক (যেনে name@okaxis)';
+
+  @override
+  String get paymentSetupHeaderDesc =>
+      'অৰ্ডাৰৰ ধন পৰিশোধ কৰোঁতে গ্ৰাহকসকলে আপোনাৰ আপল\'ড কৰা QR ক\'ড আৰু UPI ID দেখিব।';
+
+  @override
+  String get primaryUpiRequiredHint => 'যেনে myshop@okicici বা 9876543210@ybl';
+
+  @override
+  String get secondaryUpiOptionalLabel => 'দ্বিতীয় UPI ID (বৈকল্পিক)';
+
+  @override
+  String get secondaryUpiHint => 'যেনে backup@paytm';
+
+  @override
+  String get qrCodesSectionTitle => 'পেমেণ্ট QR ক\'ড (সৰ্বাধিক ২)';
+
+  @override
+  String get qr1Label => 'QR ক\'ড 1 (প্ৰাথমিক)';
+
+  @override
+  String get qr2Label => 'QR ক\'ড 2 (বেকআপ / বৈকল্পিক)';
+
+  @override
+  String get generateFromUpiBtn => 'UPI ৰ পৰা বনাওক';
+
+  @override
+  String get uploadQrBtn => 'QR আপল\'ড কৰক';
+
+  @override
+  String get paymentInstructionsHint =>
+      'যেনে পেমেণ্টৰ পিছত চেটত স্ক্ৰীণশ্বট পঠিয়াওক, বা কেছ অন ডেলিভাৰীৰ বাবে কল কৰক।';
+
+  @override
+  String get socialLinksUpdated => 'ছ\'চিয়েল লিংক আপডেট হ\'ল!';
+
+  @override
+  String failedToSaveSocialLinks(String error) {
+    return 'সাঁচিবলৈ বিফল: $error';
+  }
+
+  @override
+  String get manageSocialLinks => 'ছ\'চিয়েল লিংক পৰিচালনা কৰক';
+
+  @override
+  String get socialLinksHeaderDesc =>
+      'আপোনাৰ দোকানৰ পৃষ্ঠাৰ তলত পোনপটীয়া লিংক দেখুৱাবলৈ আপোনাৰ ছ\'চিয়েল প্ৰ\'ফাইল যোগ দিয়ক।';
+
+  @override
+  String get instagramProfileUrl => 'Instagram প্ৰ\'ফাইল URL';
+
+  @override
+  String get facebookPageUrl => 'Facebook পেজ URL';
+
+  @override
+  String get youtubeChannelUrl => 'YouTube চেনেল URL';
+
+  @override
+  String get whatsappNumberOrLink => 'WhatsApp নম্বৰ / লিংক';
+
+  @override
+  String get whatsappHint => '১০-অংকৰ নম্বৰ বা https://wa.me/...';
+
+  @override
+  String get snapchatProfileUrl => 'Snapchat প্ৰ\'ফাইল URL';
+
+  @override
+  String get linkedinProfileUrl => 'LinkedIn প্ৰ\'ফাইল URL';
+
+  @override
+  String get emailAddress => 'ইমেইল ঠিকনা';
+
+  @override
+  String get emailHint => 'contact@yourshop.com';
+
+  @override
+  String get saveSocialLinksBtn => 'ছ\'চিয়েল লিংক সাঁচক';
+
+  @override
+  String get savingDots => 'সাঁচি আছে...';
+
+  @override
+  String get qrCodeDownloaded => 'QR ক\'ড ডাউনল\'ড হ\'ল!';
+
+  @override
+  String failedToSaveQr(String error) {
+    return 'QR সাঁচিবলৈ বিফল: $error';
+  }
+
+  @override
+  String shareShopQrText(String name, String url) {
+    return 'Dhondoo To ত $name চাবলৈ স্কেন কৰক!\n$url';
+  }
+
+  @override
+  String copiedProfileUrl(String url) {
+    return '$url কপি হ\'ল';
+  }
+
+  @override
+  String get verifiedMerchant => 'সত্যাপিত ব্যৱসায়ী';
+
+  @override
+  String get scanQrToOpenShop => 'দোকান পোনপটীয়াকৈ খুলিবলৈ QR স্কেন কৰক';
+
+  @override
+  String get shareLink => 'লিংক শ্বেয়াৰ কৰক';
+
+  @override
+  String get saveQr => 'QR সাঁচক';
+
+  @override
+  String get openShopUrl => 'দোকান URL খোলক';
+
+  @override
+  String get selectYourRole => 'আপোনাৰ ভূমিকা নিৰ্বাচন কৰক';
+
+  @override
+  String get roleCustomerTitle => 'গ্ৰাহক';
+
+  @override
+  String get roleCustomerSubtitle => 'ওচৰৰ দোকানসমূহ চাওক আৰু সামগ্ৰী কিনক';
+
+  @override
+  String get roleShopkeeperTitle => 'দোকানী / ব্যৱসায়';
+
+  @override
+  String get roleShopkeeperSubtitle =>
+      'আপোনাৰ ডিজিটেল দোকান বনাওক আৰু পৰিচালনা কৰক';
+
+  @override
+  String get businessTypeRetail => 'খুচুৰা দোকান';
+
+  @override
+  String get businessTypeGrocery => 'গেলামাল / গ্ৰ\'চাৰী';
+
+  @override
+  String get businessTypeRestaurant => 'ৰেষ্টুৰেণ্ট / কেফে';
+
+  @override
+  String get businessTypePharmacy => 'ফাৰ্মাচী / মেডিকেল';
+
+  @override
+  String get businessTypeService => 'সেৱা প্ৰদানকাৰী';
+
+  @override
+  String get businessTypeB2b => 'B2B যোগানকাৰী / পাইকাৰী';
+
+  @override
+  String get businessTypeOther => 'অন্যান্য';
+
+  @override
+  String failedToPickBanner(String error) {
+    return 'বেনাৰ বাছনি কৰিবলৈ বিফল: $error';
+  }
+
+  @override
+  String gpsAcquiredHighAccuracy(int accuracy) {
+    return 'লাইভ GPS পোৱা গ\'ল (সঠিকতা: ±${accuracy}m)';
+  }
+
+  @override
+  String get gpsWeakIndoorNotice =>
+      'GPS দুৰ্বল/ইনড\'ৰ। চেটেলাইট মেপত সঠিক স্থান বাছনি কৰিবলৈ \"মেপত দোকান পিন কৰক\" ত টেপ কৰক।';
+
+  @override
+  String failedToGetGps(String error) {
+    return 'GPS স্থান লাভ কৰিবলৈ বিফল: $error';
+  }
+
+  @override
+  String failedToUploadBanner(String error) {
+    return 'বেনাৰ আপল\'ড কৰিবলৈ বিফল: $error';
+  }
+
+  @override
+  String get uploadShopBannerRequired =>
+      'অনুগ্ৰহ কৰি দোকানৰ বেনাৰ আপল\'ড কৰক (16:9 লেণ্ডস্কেপ)';
+
+  @override
+  String get selectLocationRequired =>
+      'অনুগ্ৰহ কৰি মেপত আপোনাৰ দোকানৰ স্থান পিন কৰক বা লাইভ GPS ব্যৱহাৰ কৰক';
+
+  @override
+  String get shopUpdateRequestSubmitted =>
+      'এডমিন পৰ্যালোচনাৰ বাবে দোকান আপডেট অনুৰোধ দাখিল হ\'ল!';
+
+  @override
+  String failedToSaveShop(String error) {
+    return 'দোকান সাঁচিবলৈ বিফল: $error';
+  }
+
+  @override
+  String get locationAddressMismatch => 'স্থান আৰু ঠিকনা অমিল';
+
+  @override
+  String get locationMismatchDesc =>
+      'আপুনি টাইপ কৰা ঠিকনা আপোনাৰ নিৰ্বাচিত মেপ পিন/GPS স্থানাংকৰ সৈতে নিমিলে।';
+
+  @override
+  String get editAddress => 'ঠিকনা সম্পাদনা কৰক';
+
+  @override
+  String get movePinToAddress => 'পিন ঠিকনালৈ নিওক';
+
+  @override
+  String get autoFillFromGps => 'GPS ৰ পৰা অট\'-পূৰণ কৰক';
+
+  @override
+  String get noticeTitle => 'জাননী';
+
+  @override
+  String get reviewBtn => 'পৰ্যালোচনা কৰক';
+
+  @override
+  String get proceedBtn => 'আগবাঢ়ক';
+
+  @override
+  String mismatchState(String expected, String entered) {
+    return 'ৰাজ্য অমিল: মেপ পিন $expected ত আছে, $entered ত নহয়।';
+  }
+
+  @override
+  String mismatchPincode(String expected, String entered) {
+    return 'পিনক\'ড অমিল: পিন স্থান PIN $expected, $entered নহয়।';
+  }
+
+  @override
+  String mismatchManualPinDrift(String expected, String entered) {
+    return 'পিন স্থান ($expected) আপোনাৰ টাইপ কৰা ঠিকনা ($entered) ৰ সৈতে নিমিলে। \"পিন ঠিকনালৈ নিওক\" ত টেপ কৰক বা মেপত পিন মিলাওক।';
+  }
+
+  @override
+  String mismatchDistanceCritical(String distance) {
+    return 'ঠিকনা আপোনাৰ বৰ্তমান GPS স্থানৰ পৰা $distance km দূৰত আছে।';
+  }
+
+  @override
+  String mismatchDistanceMinor(String distance) {
+    return 'টাইপ কৰা ঠিকনা GPS পিনৰ পৰা ~$distance km দূৰত। মেনুৱেল পিনৰ সৈতে আগবাঢ়িছে।';
+  }
+
+  @override
+  String mismatchDistrict(String expected, String entered) {
+    return 'জিলা অমিল: পিন $expected জিলাত আছে, $entered ত নহয়।';
+  }
+
+  @override
+  String get uploadStorefrontBanner => 'দোকানৰ বেনাৰ আপল\'ড কৰক *';
+
+  @override
+  String get required16by9 => 'প্ৰয়োজনীয় (16:9 লেণ্ডস্কেপ)';
+
+  @override
+  String get shopBanner16by9 => 'দোকান বেনাৰ (16:9) *';
+
+  @override
+  String get shopNameMin3 => 'দোকানৰ নাম কমেও ৩ টা আখৰৰ হ\'ব লাগিব';
+
+  @override
+  String get valid10DigitMobile => 'বৈধ ১০-অংকৰ ম\'বাইল নম্বৰ দিয়ক';
+
+  @override
+  String get businessTypeRequired => 'ব্যৱসায়ৰ প্ৰকাৰ *';
+
+  @override
+  String get shopLocationAndAddress => 'দোকানৰ স্থান আৰু ঠিকনা';
+
+  @override
+  String get autoDetectingAddress =>
+      'স্বয়ংক্ৰিয়ভাৱে ঠিকনা চিনাক্ত কৰি আছে...';
+
+  @override
+  String get pincode6DigitsRequired => '৬-অংকৰ পিনক\'ড প্ৰয়োজনীয়';
+
+  @override
+  String get hideProductsWhenClosed => 'বন্ধ থাকিলে সামগ্ৰী লুকুৱাওক';
+
+  @override
+  String get hideProductsWhenClosedSub =>
+      'দোকান বন্ধ থাকিলে সন্ধানত সামগ্ৰী দেখা নাযাব';
+
+  @override
+  String get exactMapPin => 'সঠিক মেপ পিন';
+
+  @override
+  String get gpsReady => 'GPS সাজু';
+
+  @override
+  String get refreshLiveGps => 'লাইভ GPS ৰিফ্ৰেছ কৰক';
+
+  @override
+  String get indoorGpsWarning =>
+      'ইনড\'ৰ GPS অলপ লৰচৰ হ\'ব পাৰে। তলৰ চেটেলাইট মেপত আপোনাৰ দোকানৰ সঠিক চিহ্ন পৰীক্ষা কৰক।';
+
+  @override
+  String get pinpointShopOnMap => 'মেপত দোকান পিন কৰক (চেটেলাইট)';
+
+  @override
+  String get adjustExactPinOnMap => 'মেপত সঠিক পিন মিলাওক (চেটেলাইট)';
+
+  @override
+  String get verifyingLocation => 'স্থান সত্যাপন হৈ আছে...';
+
+  @override
+  String get savingShop => 'দোকান সাঁচি আছে...';
+
+  @override
+  String get editModeReviewNotice =>
+      'বিৱৰণ আপডেট কৰিলে এডমিনলৈ পৰ্যালোচনা অনুৰোধ পঠোৱা হয়।';
+
+  @override
+  String get uploadAtLeastOneProductImage =>
+      'অনুগ্ৰহ কৰি কমেও এখন সামগ্ৰীৰ ছবি আপল\'ড কৰক';
+
+  @override
+  String get businessIdMissingCreateFirst =>
+      'ব্যৱসায় ID নাইকিয়া হৈছে। অনুগ্ৰহ কৰি প্ৰথমে ব্যৱসায় বনাওক।';
+
+  @override
+  String get productUpdatedSuccess => 'সামগ্ৰী সফলতাৰে আপডেট হ\'ল';
+
+  @override
+  String get productAddedSuccess => 'সামগ্ৰী সফলতাৰে যোগ হ\'ল';
+
+  @override
+  String get photos1To4Required => 'ফটো (১–৪) *';
+
+  @override
+  String get addPhoto => 'ফটো যোগ কৰক';
+
+  @override
+  String get productNameRequired => 'সামগ্ৰীৰ নাম *';
+
+  @override
+  String get productNameMin2 => 'সামগ্ৰীৰ নাম কমেও ২ টা আখৰৰ হ\'ব লাগিব';
+
+  @override
+  String get priceRupeesRequired => 'মূল্য (₹) *';
+
+  @override
+  String get validPriceRequired => 'বৈধ মূল্য প্ৰয়োজনীয়';
+
+  @override
+  String get validQuantityRequired => 'বৈধ পৰিমাণ প্ৰয়োজনীয়';
+
+  @override
+  String get categoryRequiredStar => 'শ্ৰেণী *';
+
+  @override
+  String get categoryRequired => 'শ্ৰেণী প্ৰয়োজনীয়';
+
+  @override
+  String get visibilityRequired => 'দৃশ্যমানতা *';
+
+  @override
+  String get qualityRequired => 'গুণমান *';
+
+  @override
+  String get orderTypeRequired => 'অৰ্ডাৰ প্ৰকাৰ *';
+
+  @override
+  String get badgeRequired => 'বেজ *';
+
+  @override
+  String get descriptionRequiredStar => 'বিৱৰণ *';
+
+  @override
+  String get descriptionRequired => 'বিৱৰণ প্ৰয়োজনীয়';
+
+  @override
+  String get updateProductBtn => 'সামগ্ৰী আপডেট কৰক';
+
+  @override
+  String get uploadServiceThumbnailRequired =>
+      'অনুগ্ৰহ কৰি সেৱাৰ থাম্বনেইল ফটো আপল\'ড কৰক';
+
+  @override
+  String get serviceUpdatedSuccess => 'সেৱা সফলতাৰে আপডেট হ\'ল';
+
+  @override
+  String get serviceAddedSuccess => 'সেৱা সফলতাৰে যোগ হ\'ল';
+
+  @override
+  String get serviceThumbnailPhotoRequired => 'সেৱা থাম্বনেইল (ফটো) *';
+
+  @override
+  String get uploadServicePhoto => 'সেৱা ফটো আপল\'ড কৰক';
+
+  @override
+  String get servicePromoVideoOptional => 'সেৱা প্ৰ\'ম\' ভিডিঅ\' (বৈকল্পিক)';
+
+  @override
+  String get videoUploaded => 'ভিডিঅ\' আপল\'ড হ\'ল';
+
+  @override
+  String get addShortVideo => 'চুটি ভিডিঅ\' যোগ কৰক';
+
+  @override
+  String get serviceNameRequired => 'সেৱাৰ নাম *';
+
+  @override
+  String get serviceNameMin2 => 'সেৱাৰ নাম কমেও ২ টা আখৰৰ হ\'ব লাগিব';
+
+  @override
+  String get startingPriceRupeesRequired => 'আৰম্ভণি মূল্য (₹) *';
+
+  @override
+  String get durationExampleRequired => 'সময়সীমা * (যেনে ১ ঘণ্টা)';
+
+  @override
+  String get durationRequired => 'সময়সীমা প্ৰয়োজনীয়';
+
+  @override
+  String get suggestionRequired => 'পৰামৰ্শ *';
+
+  @override
+  String get serviceDescriptionRequired => 'সেৱাৰ বিৱৰণ *';
+
+  @override
+  String get updateServiceBtn => 'সেৱা আপডেট কৰক';
+
+  @override
+  String get uploadReelVideoRequired =>
+      'অনুগ্ৰহ কৰি ৰীলৰ বাবে ভিডিঅ\' আপল\'ড কৰক';
+
+  @override
+  String get uploadReelCoverRequired =>
+      'অনুগ্ৰহ কৰি ৰীলৰ বাবে কভাৰ থাম্বনেইল (9:16) আপল\'ড কৰক';
+
+  @override
+  String get businessIdMissing =>
+      'Business ID is missing. Please create or select a shop first.';
+
+  @override
+  String get gpsWeakIndoors =>
+      'Could not lock sharp GPS indoors. Tap \"Pin on Map\" & switch to Satellite view to pinpoint.';
+
+  @override
+  String get addressAutoDetectedGps =>
+      'Address auto-detected from physical GPS location.';
+
+  @override
+  String get tapGpsButtonToDetect =>
+      'Please tap the GPS button to detect your physical shop coordinates.';
+
+  @override
+  String get businessVerificationBetaNotice =>
+      'Business Verification is currently in Beta version 🔒🚀';
+
+  @override
+  String get subscriptionPlansBetaNotice =>
+      'Subscription plans are currently in Beta version 🔒🚀';
+
+  @override
+  String get storeOpenClosed => 'Store Open / Closed';
+
+  @override
+  String get autoModeDesc =>
+      'Automate opening and closing based on store schedule';
+
+  @override
+  String openingTimeLabel(String time) {
+    return 'Opening: $time';
+  }
+
+  @override
+  String closingTimeLabel(String time) {
+    return 'Closing: $time';
+  }
+
+  @override
+  String get requestChange => 'Request Change';
+
+  @override
+  String get regionState => 'Region / State';
+
+  @override
+  String get retryConnection => 'Retry Connection';
+
+  @override
+  String get verifiedOnPlatform => 'Dhondoo To প্লেটফৰ্মত সত্যাপিত';
+
+  @override
+  String idLabelPrefix(String id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String get croppedQrUploadedSuccess =>
+      'Cropped QR code uploaded successfully! ✅';
+
+  @override
+  String get paymentDetailsUpdatedSuccess =>
+      'Payment details updated successfully! ✅';
+
+  @override
+  String get maxSocialLinksAllowed => 'Maximum 5 social media links allowed.';
+
+  @override
+  String get socialLinksSavedSuccess =>
+      'Social media links saved successfully! ✅';
+
+  @override
+  String errorSharingQr(String error) {
+    return 'Error sharing QR code: $error';
+  }
+
+  @override
+  String errorSavingQr(String error) {
+    return 'Error saving QR code: $error';
+  }
+
+  @override
+  String get courierBookingInProgress =>
+      'Courier booking in progress. Tracking link will appear shortly 🚗💨';
+
+  @override
+  String get pleaseEnterCustomerName => 'Please enter Customer Name';
+
+  @override
+  String get pleaseEnterCustomerPhone => 'Please enter Customer Phone Number';
+
+  @override
+  String get pleaseAddAtLeastOneItem => 'Please add at least one item';
+
+  @override
+  String get noDeliveryAddressOrGps =>
+      'No delivery address or GPS coordinates available for this order.';
+
+  @override
+  String get deliveryLocationCopied =>
+      'Customer delivery location copied to clipboard! 📋';
+
+  @override
+  String get orderMarkedDispatched =>
+      'Order marked Dispatched & tracking details updated! 🛵';
+
+  @override
+  String failedToUpdateDispatchStatus(String error) {
+    return 'Failed to update dispatch status: $error';
+  }
+
+  @override
+  String get callAgentBtn => 'Call Agent';
+
+  @override
+  String get openExternalTrackingBtn =>
+      'Open External Delivery Partner Tracking Website 🌐';
+
+  @override
+  String couldNotOpenPaymentAppError(String error) {
+    return 'Could not open payment app: $error. You can copy the UPI ID below.';
+  }
+
+  @override
+  String labelCopiedUpiHint(String label) {
+    return '$label copied! You can paste in your UPI app.';
+  }
+
+  @override
+  String get paymentQrDownloadedSuccess =>
+      'Payment QR code downloaded successfully! 📥';
+
+  @override
+  String paymentQrSavedPath(String path) {
+    return 'Payment QR code saved to $path 📥';
+  }
+
+  @override
+  String get pleaseFillNameAndPhone => 'Please fill in Name and Phone Number.';
+
+  @override
+  String get appointmentRequested => 'Appointment Requested!';
+
+  @override
+  String submissionFailed(String error) {
+    return 'দাখিল বিফল: $error';
+  }
+
+  @override
+  String get selectFileAndUpload => 'ফাইল বাছক আৰু আপল\'ড কৰক';
+
+  @override
+  String get uploadDocumentBtn => 'নথিপত্ৰ আপল\'ড কৰক';
+
+  @override
+  String get reelUpdatedSuccess => 'ৰীল সফলতাৰে আপডেট হ\'ল';
+
+  @override
+  String get reelPublishedSuccess => 'ৰীল সফলতাৰে প্ৰকাশ হ\'ল';
+
+  @override
+  String failedToSaveReel(String error) {
+    return 'ৰীল সাঁচিবলৈ বিফল: $error';
+  }
+
+  @override
+  String get reelVideoRequired => 'ৰীল ভিডিঅ\' *';
+
+  @override
+  String get videoReady => 'ভিডিঅ\' সাজু';
+
+  @override
+  String get uploadVideoRequired => 'ভিডিঅ\' আপল\'ড কৰক *';
+
+  @override
+  String get cover9by16Required => 'কভাৰ (9:16) *';
+
+  @override
+  String get uploadCoverRequired => 'কভাৰ আপল\'ড কৰক *';
+
+  @override
+  String get reelTitleRequired => 'ৰীল শিৰোনাম *';
+
+  @override
+  String get reelTitleMin2 => 'ৰীল শিৰোনাম কমেও ২ টা আখৰৰ হ\'ব লাগিব';
+
+  @override
+  String get descriptionCaptionRequired => 'বিৱৰণ / কেপচন *';
+
+  @override
+  String get updateReelBtn => 'ৰীল আপডেট কৰক';
+
+  @override
+  String get publishReelBtn => 'ৰীল প্ৰকাশ কৰক';
+
+  @override
+  String get enumRefurbished => 'ৰিফাৰ্বিছড';
+
+  @override
+  String get enumUsed => 'ব্যৱহৃত (ছেকেণ্ড-হেণ্ড)';
+
+  @override
+  String get enumEconomy => 'ইক\'নমি';
+
+  @override
+  String get enumCustom => 'কাষ্টম';
+
+  @override
+  String get enumBulk => 'পাইকাৰী';
+
+  @override
+  String get enumRegular => 'নিয়মীয়া';
+
+  @override
+  String get enumFeatured => 'বৈশিষ্ট্যপূৰ্ণ';
+
+  @override
+  String get enumBestseller => 'বেষ্টচেলাৰ';
+
+  @override
+  String get enumNewArrival => 'নতুন আগমন';
+
+  @override
+  String get enumDiscount => 'ৰেহাই';
+
+  @override
+  String get enumBooking => 'বুকিং';
+
+  @override
+  String get enumOnSite => 'অন-ছাইট';
+
+  @override
+  String get enumRemote => 'ৰিম\'ট';
+
+  @override
+  String get enumDefault => 'ডিফল্ট';
+
+  @override
+  String get enumPopular => 'জনপ্ৰিয়';
+
+  @override
+  String get enumBestValue => 'শ্ৰেষ্ঠ মূল্য';
+
+  @override
+  String get enumTopRated => 'শীৰ্ষ ৰেটেড';
+
+  @override
+  String get scanQrShort => 'QR স্কেন';
+
+  @override
+  String get yourBusiness => 'আপোনাৰ ব্যৱসায়';
+
+  @override
+  String get businessAlreadyVerified => 'এই ব্যৱসায়টো ইতিমধ্যে সত্যাপিত!';
+
+  @override
+  String get switchBusinessAccount => 'ব্যৱসায় একাউণ্ট সলনি কৰক';
+
+  @override
+  String get addBusiness => 'ব্যৱসায় যোগ কৰক';
+
+  @override
+  String switchedActiveBusiness(String name) {
+    return 'সক্ৰিয় ব্যৱসায় $name লৈ সলনি কৰা হ\'ল';
+  }
+
+  @override
+  String errorLoadingBusinesses(String error) {
+    return 'ব্যৱসায় ল\'ড কৰোঁতে ত্ৰুটি: $error';
+  }
+
+  @override
+  String get addAnotherBusiness => 'আন এটা ব্যৱসায় যোগ কৰক';
+
+  @override
+  String get businessDocuments => 'ব্যৱসায়ৰ নথিপত্ৰ';
+
+  @override
+  String get businessDocsSubtitle => 'ব্যৱসায় পঞ্জীয়ন আৰু ঠিকনাৰ প্ৰমাণ';
+
+  @override
+  String get manageYourAccount => 'আপোনাৰ একাউণ্ট পৰিচালনা কৰক';
+
+  @override
+  String get updateInfo => 'তথ্য আপডেট কৰক';
+
+  @override
+  String get deleteAcc => 'একাউণ্ট মচক';
+
+  @override
+  String get verifyYourBusinessBeta => 'আপোনাৰ ব্যৱসায় সত্যাপন কৰক (বিটা)';
+
+  @override
+  String get viewSubscriptionBeta => 'চাবস্ক্ৰিপচন চাওক (বিটা)';
+
+  @override
+  String get viewYourDocument => 'আপোনাৰ নথিপত্ৰ চাওক';
+
+  @override
+  String get radiusLabel => 'ব্যাসাৰ্ধ:';
+
+  @override
+  String get radiusMax => '100km (সৰ্বাধিক)';
+
+  @override
+  String get previewLabel => 'পূৰ্বদৰ্শন';
+
+  @override
+  String get closeShop => 'দোকান বন্ধ কৰক';
+
+  @override
+  String get openShop => 'দোকান খোলক';
+
+  @override
+  String couldNotOpenLink(String url) {
+    return 'লিংক খুলিব পৰা নগ\'ল: $url';
+  }
+
+  @override
+  String connectWithName(String name) {
+    return '$name ৰ সৈতে সংযুক্ত হওক';
+  }
+
+  @override
+  String get connectWithUs => 'আমাৰ সৈতে সংযুক্ত হওক';
+
+  @override
+  String get officialVerifiedMerchant => 'অফিচিয়েল সত্যাপিত ব্যৱসায়ী ✓';
+
+  @override
+  String get unavailableLabel => 'অনুপলব্ধ';
+
+  @override
+  String get businessVerificationPending => 'ব্যৱসায় সত্যাপন বাকী আছে';
+
+  @override
+  String get officialPremisesVerificationVideo =>
+      'অফিচিয়েল চৌহদ সত্যাপন ভিডিঅ\'';
+
+  @override
+  String get failedToPlayVerificationVideo => 'সত্যাপন ভিডিঅ\' চলাবলৈ বিফল';
+
+  @override
+  String get verifiedPremisesIdentity =>
+      'সত্যাপিত ভৌতিক চৌহদ আৰু ব্যৱসায়ী পৰিচয়';
+
+  @override
+  String get createNewReceiptOrder => 'নতুন ৰচিদ আৰু অৰ্ডাৰ বনাওক';
+
+  @override
+  String itemsCount(int count) {
+    return '$count টা সামগ্ৰী';
+  }
+
+  @override
+  String get deliverToCustomer => 'গ্ৰাহকক ডেলিভাৰ কৰক:';
+
+  @override
+  String get deliveryAddressColon => 'ডেলিভাৰী ঠিকনা:';
+
+  @override
+  String get mapsShort => 'মেপ';
+
+  @override
+  String get acceptOrderAction => 'অৰ্ডাৰ গ্ৰহণ কৰক 🟢';
+
+  @override
+  String get rejectOrderAction => 'অৰ্ডাৰ নাকচ কৰক 🔴';
+
+  @override
+  String get confirmPaymentAction => 'পেমেণ্ট নিশ্চিত কৰক 🟢';
+
+  @override
+  String get cancelOrderAction => 'অৰ্ডাৰ বাতিল কৰক 🔴';
+
+  @override
+  String get markReadyAction => 'সাজু চিহ্নিত কৰক 🟢';
+
+  @override
+  String get handedOverAction => 'হস্তান্তৰ কৰা হ\'ল 🟢';
+
+  @override
+  String get dispatchCourierAction => 'কুৰিয়াৰ / ডিস্পেচ কৰক 🟢';
+
+  @override
+  String get trackOrderAction => 'অৰ্ডাৰ ট্ৰেক কৰক 🛵';
+
+  @override
+  String get cancelCourierAction => 'কুৰিয়াৰ বাতিল কৰক 🔴';
+
+  @override
+  String get bookingCourierProgress =>
+      'কুৰিয়াৰ বুক হৈ আছে / অৱস্থা আপডেট হৈ আছে... ⏳';
+
+  @override
+  String get bookingCourierLabel => 'কুৰিয়াৰ বুক হৈ আছে... ⏳';
+
+  @override
+  String get markDeliveredAction => 'ডেলিভাৰ চিহ্নিত কৰক 🟢';
+
+  @override
+  String get createEditReceiptAction => 'ৰচিদ বনাওক / সম্পাদনা কৰক 📄';
+
+  @override
+  String get payShopViaUpiAction =>
+      'UPI (GPay/PhonePe/Paytm) ৰে দোকানক পৰিশোধ কৰক ⚡';
+
+  @override
+  String get viewDownloadReceiptAction => 'ৰচিদ চাওক / ডাউনল\'ড কৰক 📄';
+
+  @override
+  String get liveTrackDeliveryAction => 'ডেলিভাৰী লাইভ ট্ৰেক কৰক 🛵';
+
+  @override
+  String get confirmParcelReceivedAction =>
+      'পাৰ্চেল পোৱাটো নিশ্চিত কৰক / ডেলিভাৰ চিহ্নিত কৰক ✅';
+
+  @override
+  String get cancelCourierTitle => 'কুৰিয়াৰ বাতিল কৰিবনে?';
+
+  @override
+  String get cancelCourierConfirmBody =>
+      'আপুনি নিশ্চিতনে যে এই কুৰিয়াৰ বুকিং বাতিল কৰিব বিচাৰে? ই গ্ৰাহকক জনাব আৰু অৰ্ডাৰটো পুনৰ সাজু অৱস্থালৈ উভতাই নিব।';
+
+  @override
+  String get noKeepBooking => 'নহয়, বুকিং ৰাখক';
+
+  @override
+  String get courierBookingCancelled => 'কুৰিয়াৰ বুকিং বাতিল হ\'ল ❌';
+
+  @override
+  String failedToCancelCourier(String error) {
+    return 'কুৰিয়াৰ বাতিল কৰিবলৈ বিফল: $error';
+  }
+
+  @override
+  String get yesCancelCourier => 'হয়, কুৰিয়াৰ বাতিল কৰক';
+
+  @override
+  String couldNotOpenTrackingUrl(String url) {
+    return 'ট্ৰেকিং URL খুলিব পৰা নগ\'ল: $url';
+  }
+
+  @override
+  String get liveTrackingUnavailable =>
+      'লাইভ ট্ৰেকিং লিংক এতিয়াও উপলব্ধ নহয়। বিক্ৰেতাৰ সৈতে যোগাযোগ কৰক বা কুৰিয়াৰ পিকআপৰ বাবে অপেক্ষা কৰক।';
+
+  @override
+  String get statusPaymentConfirmed => 'পেমেণ্ট নিশ্চিত হ\'ল';
+
+  @override
+  String get statusDispatched => 'ডিস্পেচ হ\'ল';
+
+  @override
+  String get statusOutForDelivery => 'ডেলিভাৰীৰ বাবে ওলাইছে';
+
+  @override
+  String get statusOrderCancelled => 'অৰ্ডাৰ বাতিল হ\'ল';
+
+  @override
+  String get statusOrderRejectedByShop => 'দোকানৰ দ্বাৰা অৰ্ডাৰ নাকচ';
+
+  @override
+  String get stepPlaced => 'দিয়া হ\'ল';
+
+  @override
+  String get stepAccepted => 'গৃহীত';
+
+  @override
+  String get stepPreparing => 'প্ৰস্তুত হৈছে';
+
+  @override
+  String get stepOnWay => 'বাটত';
+
+  @override
+  String get stepDelivered => 'ডেলিভাৰ';
+
+  @override
+  String get catalogEmptyNotice =>
+      'আপোনাৰ দোকানৰ কেটালগত এতিয়াও কোনো সামগ্ৰী নাই।';
+
+  @override
+  String get pickProductFromShop => 'আপোনাৰ দোকানৰ পৰা সামগ্ৰী বাছক';
+
+  @override
+  String couldNotLoadShopProducts(String error) {
+    return 'দোকানৰ সামগ্ৰী ল\'ড কৰিব পৰা নগ\'ল: $error';
+  }
+
+  @override
+  String enterItemNameIndex(int index) {
+    return 'অনুগ্ৰহ কৰি সামগ্ৰী #$index ৰ নাম দিয়ক';
+  }
+
+  @override
+  String enterItemPricePositive(String name) {
+    return 'অনুগ্ৰহ কৰি \"$name\" ৰ বাবে মূল্য (> 0) দিয়ক';
+  }
+
+  @override
+  String failedToCreateReceiptOrder(String error) {
+    return 'ৰচিদ আৰু অৰ্ডাৰ বনাবলৈ বিফল: $error';
+  }
+
+  @override
+  String get noShopToCreateReceipt =>
+      'ৰচিদ বনাবলৈ আপুনি প্ৰথমে এখন দোকান বনাব লাগিব।';
+
+  @override
+  String get createReceiptAndOrder => 'ৰচিদ আৰু অৰ্ডাৰ বনাওক';
+
+  @override
+  String get customerDetails => 'গ্ৰাহকৰ বিৱৰণ';
+
+  @override
+  String get customerNameRequired => 'গ্ৰাহকৰ নাম *';
+
+  @override
+  String get enterCustomerName => 'গ্ৰাহকৰ নাম লিখক';
+
+  @override
+  String get customerPhoneRequired => 'গ্ৰাহকৰ ফোন নম্বৰ *';
+
+  @override
+  String get enterValidPhone => 'বৈধ ফোন নম্বৰ লিখক';
+
+  @override
+  String get counterPickup => 'কাউণ্টাৰ / পিকআপ';
+
+  @override
+  String get homeDelivery => 'হ\'ম ডেলিভাৰী';
+
+  @override
+  String get deliveryAddressRequired => 'ডেলিভাৰী ঠিকনা *';
+
+  @override
+  String get deliveryChargeOptional => 'ডেলিভাৰী মাচুল (₹) (বৈকল্পিক)';
+
+  @override
+  String get orderPaymentStatus => 'অৰ্ডাৰ / পেমেণ্ট অৱস্থা';
+
+  @override
+  String get deliveredPaid => 'ডেলিভাৰ / পৰিশোধিত';
+
+  @override
+  String get acceptedPending => 'গৃহীত / বাকী';
+
+  @override
+  String get noteOptional => 'টোকা (বৈকল্পিক)';
+
+  @override
+  String get itemsParticulars => 'সামগ্ৰী / বিৱৰণ';
+
+  @override
+  String get catalogBtn => 'কেটালগ';
+
+  @override
+  String itemIndexNameRequired(int index) {
+    return 'সামগ্ৰী #$index নাম *';
+  }
+
+  @override
+  String get unitPriceRequired => 'একক মূল্য (₹) *';
+
+  @override
+  String subtotalItemsCount(int count) {
+    return 'উপ-মুঠ ($count টা সামগ্ৰী)';
+  }
+
+  @override
+  String get noProductsInCatalogYet =>
+      'No products found in your shop catalog yet. Type item details manually.';
+
+  @override
+  String pleaseEnterItemNamePrefix(int index) {
+    return 'Please enter name for item #$index';
+  }
+
+  @override
+  String get catalogLabel => 'Catalog';
+
+  @override
+  String get grandTotal => 'সৰ্বমুঠ';
+
+  @override
+  String get creatingOrderAndReceipt => 'অৰ্ডাৰ আৰু ৰচিদ বনোৱা হৈছে...';
+
+  @override
+  String get createOrderAndGenerateReceipt =>
+      'অৰ্ডাৰ বনাওক আৰু ৰচিদ জেনেৰেট কৰক';
+
+  @override
+  String get orderReceiptUpdated => 'অৰ্ডাৰ আৰু ৰচিদ সফলতাৰে আপডেট হ\'ল!';
+
+  @override
+  String failedToUpdateReceipt(String error) {
+    return 'ৰচিদ আপডেট কৰিবলৈ বিফল: $error';
+  }
+
+  @override
+  String shareOrderReceiptFromShop(String id, String shop) {
+    return '$shop ৰ পৰা অৰ্ডাৰ ৰচিদ #$id';
+  }
+
+  @override
+  String shareOrderReceiptId(String id) {
+    return 'অৰ্ডাৰ ৰচিদ #$id';
+  }
+
+  @override
+  String couldNotShareReceipt(String error) {
+    return 'ৰচিদ শ্বেয়াৰ কৰিব পৰা নগ\'ল: $error';
+  }
+
+  @override
+  String get editOrderAndReceipt => 'অৰ্ডাৰ আৰু ৰচিদ সম্পাদনা কৰক';
+
+  @override
+  String get orderReceiptPreview => 'অৰ্ডাৰ ৰচিদ পূৰ্বদৰ্শন';
+
+  @override
+  String get orderReceipt => 'অৰ্ডাৰ ৰচিদ';
+
+  @override
+  String get editItemsDetailsTooltip => 'সামগ্ৰী / বিৱৰণ সম্পাদনা কৰক';
+
+  @override
+  String get shareDownloadReceiptTooltip => 'ৰচিদ শ্বেয়াৰ / ডাউনল\'ড কৰক';
+
+  @override
+  String get shareDownloadReceiptBtn => 'ৰচিদ শ্বেয়াৰ / ডাউনল\'ড কৰক';
+
+  @override
+  String get editOrderReceiptDetails => 'অৰ্ডাৰ আৰু ৰচিদ বিৱৰণ সম্পাদনা কৰক';
+
+  @override
+  String get deliveryAddressOptional => 'ডেলিভাৰী ঠিকনা (বৈকল্পিক)';
+
+  @override
+  String get saveAndUpdateReceipt => 'সাঁচক আৰু ৰচিদ আপডেট কৰক';
+
+  @override
+  String get officialOrderReceipt => 'অফিচিয়েল অৰ্ডাৰ ৰচিদ';
+
+  @override
+  String get phonePrefix => 'ফোন: ';
+
+  @override
+  String get shopQr => 'দোকান QR';
+
+  @override
+  String get orderIdPrefix => 'অৰ্ডাৰ ID: ';
+
+  @override
+  String get counterPickupUpper => 'কাউণ্টাৰ / পিকআপ';
+
+  @override
+  String get homeDeliveryUpper => 'হ\'ম ডেলিভাৰী';
+
+  @override
+  String get customerNameUpper => 'গ্ৰাহকৰ নাম';
+
+  @override
+  String get customerPhoneUpper => 'গ্ৰাহকৰ ফোন';
+
+  @override
+  String get addressUpper => 'ঠিকনা';
+
+  @override
+  String get particularsUpper => 'বিৱৰণ';
+
+  @override
+  String get qtyUpper => 'পৰিমাণ';
+
+  @override
+  String get rateUpper => 'দৰ';
+
+  @override
+  String get amountUpper => 'ৰাশি';
+
+  @override
+  String get totalUpper => 'মুঠ';
+
+  @override
+  String get rupeesInWordsPrefix => 'আখৰেৰে টকা: ';
+
+  @override
+  String get notePrefix => 'টোকা: ';
+
+  @override
+  String forShopUpper(String shop) {
+    return 'বাবে $shop';
+  }
+
+  @override
+  String get authorizedSignature => 'কৰ্তৃত্বপ্ৰাপ্ত স্বাক্ষৰ';
+
+  @override
+  String get orderPaymentTitle => 'অৰ্ডাৰ পেমেণ্ট';
+
+  @override
+  String orderShopSubtitle(String id, String shop) {
+    return 'অৰ্ডাৰ #$id • $shop';
+  }
+
+  @override
+  String get shareQr => 'QR শ্বেয়াৰ কৰক';
+
+  @override
+  String get downloadQr => 'QR ডাউনল\'ড কৰক';
+
+  @override
+  String get totalPayableUpper => 'মুঠ পৰিশোধযোগ্য';
+
+  @override
+  String get noQrUploadedNotice =>
+      'এই দোকানীয়ে এতিয়াও কোনো QR ক\'ড আপল\'ড কৰা নাই।\nআপুনি তলত দিয়া তেওঁলোকৰ UPI ID ৰে পৰিশোধ কৰিব পাৰে।';
+
+  @override
+  String get scanAndPayAnyUpi =>
+      'যিকোনো UPI এপ (GPay, PhonePe, Paytm, BHIM) ৰে স্কেন কৰি পৰিশোধ কৰক';
+
+  @override
+  String get payViaUpiAppTitle =>
+      'UPI এপ (GPay / PhonePe / Paytm) ৰে পৰিশোধ কৰক';
+
+  @override
+  String payViaSecondaryUpiWithId(String upi) {
+    return 'দ্বিতীয় UPI ($upi) ৰে পৰিশোধ কৰক';
+  }
+
+  @override
+  String get payViaSecondaryUpi => 'দ্বিতীয় UPI ৰে পৰিশোধ কৰক';
+
+  @override
+  String get primaryUpiId => 'প্ৰাথমিক UPI ID';
+
+  @override
+  String get secondaryUpiId => 'দ্বিতীয় UPI ID';
+
+  @override
+  String get shopPaymentNote => 'দোকান পেমেণ্ট টোকা';
+
+  @override
+  String get copied => 'কপি হ\'ল';
+
+  @override
+  String copiedPasteUpi(String label) {
+    return '$label কপি হ\'ল! আপুনি আপোনাৰ UPI এপত পেষ্ট কৰিব পাৰে।';
+  }
+
+  @override
+  String get couldNotOpenPaymentApp =>
+      'পেমেণ্ট এপ স্বয়ংক্ৰিয়ভাৱে খুলিব পৰা নগ\'ল। QR ক\'ড ব্যৱহাৰ কৰক বা UPI ID কপি কৰক।';
+
+  @override
+  String get mainScannerQr => 'মুখ্য স্কেনাৰ QR';
+
+  @override
+  String get scannerQr1TapFlip => 'স্কেনাৰ QR 1 (ওলোটা কৰিবলৈ টেপ কৰক 🔄)';
+
+  @override
+  String get scannerQr2TapFlip => 'স্কেনাৰ QR 2 (ওলোটা কৰিবলৈ টেপ কৰক 🔄)';
+
+  @override
+  String get noAddressStringProvided => 'কোনো ঠিকনা দিয়া হোৱা নাই';
+
+  @override
+  String gpsCoordinatesValue(String coords) {
+    return 'GPS স্থানাংক: $coords';
+  }
+
+  @override
+  String get customTrackingLinkOptional =>
+      'কাষ্টম ট্ৰেকিং লিংক / URL (বৈকল্পিক)';
+
+  @override
+  String get customTrackingHint => 'যেনে Uber/Porter/Dunzo ট্ৰেকিং লিংক...';
+
+  @override
+  String get driverPartnerName => 'ড্ৰাইভাৰ / পাৰ্টনাৰৰ নাম';
+
+  @override
+  String get driverNameExample => 'যেনে ৰমেশ';
+
+  @override
+  String get driverPhoneNumber => 'ড্ৰাইভাৰ ফোন নম্বৰ';
+
+  @override
+  String get statusMessageDeliveryNote => 'অৱস্থা বাৰ্তা / ডেলিভাৰী টোকা';
+
+  @override
+  String get statusMessageExample =>
+      'যেনে বাটত আছে! আনুমানিক ডেলিভাৰী ২০ মিনিট।';
+
+  @override
+  String get updatingStatusDots => 'অৱস্থা আপডেট হৈ আছে...';
+
+  @override
+  String get liveDeliveryTrackingTitle => 'লাইভ ডেলিভাৰী ট্ৰেকিং 🛵';
+
+  @override
+  String orderPartnerSubtitle(String id, String partner) {
+    return 'অৰ্ডাৰ: #$id • পাৰ্টনাৰ: $partner';
+  }
+
+  @override
+  String statusWithColon(String status) {
+    return 'অৱস্থা: $status';
+  }
+
+  @override
+  String trackingIdEtaSubtitle(String id, String eta) {
+    return 'ট্ৰেকিং ID: $id • আনুমানিক সময়: $eta';
+  }
+
+  @override
+  String get storePickupLocation => 'দোকান পিকআপ স্থান';
+
+  @override
+  String get customerDropoffDestination => 'গ্ৰাহক ডেলিভাৰী গন্তব্যস্থান';
+
+  @override
+  String get callAgent => 'এজেণ্টক কল কৰক';
+
+  @override
+  String get liveGpsMapSimulationActive => 'লাইভ GPS মেপ চিমুলেচন সক্ৰিয় 📍';
+
+  @override
+  String get riderPositionBroadcast =>
+      'ৰাইডাৰৰ অৱস্থান: লাইভ GPS সম্প্ৰচাৰ সক্ৰিয়';
+
+  @override
+  String get openExternalTrackingWebsite =>
+      'বাহ্যিক ডেলিভাৰী পাৰ্টনাৰ ট্ৰেকিং ৱেবছাইট খোলক 🌐';
+
+  @override
+  String get defaultPartnerSelf => 'দোকান / স্ব-ডেলিভাৰী';
+
+  @override
+  String get defaultRiderAgent => 'ডেলিভাৰী এজেণ্ট';
+
+  @override
+  String get defaultDeliveryNote =>
+      'অৰ্ডাৰ ডিস্পেচ কৰা হৈছে আৰু ডেলিভাৰীৰ বাবে ওলাইছে! 🛵';
+
+  @override
+  String get guidelinesRequiredError =>
+      'আগবঢ়াৰ আগতে অনুগ্ৰহ কৰি সত্যাপন নিৰ্দেশনাৱলী গ্ৰহণ কৰক';
+
+  @override
+  String get paymentFailedCancelledError =>
+      'পেমেণ্ট বিফল হ\'ল বা বাতিল কৰা হ\'ল';
+
+  @override
+  String get paymentInitFailedError => 'পেমেণ্ট আৰম্ভ কৰিবলৈ বিফল';
+
+  @override
+  String get documentUploadFailedError => 'নথিপত্ৰ আপল\'ড বিফল';
+
+  @override
+  String get videoSubmissionFailedError => 'ভিডিঅ\' দাখিল বিফল';
+
+  @override
+  String get tomorrowAt2Pm => 'কাইলৈ আবেলি ২:০০ বজাত';
+
+  @override
+  String get requestEnterpriseAppointment =>
+      'এণ্টাৰপ্ৰাইজ এপইণ্টমেণ্ট অনুৰোধ কৰক';
+
+  @override
+  String get contactPersonNameRequired => 'যোগাযোগ ব্যক্তিৰ নাম *';
+
+  @override
+  String get mobilePhoneRequired => 'ম\'বাইল / ফোন নম্বৰ *';
+
+  @override
+  String get preferredMeetingDateTime => 'পছন্দৰ মিটিঙৰ তাৰিখ আৰু সময়';
+
+  @override
+  String get businessSizeSpecialReq => 'ব্যৱসায়ৰ আকাৰ আৰু বিশেষ প্ৰয়োজনীয়তা';
+
+  @override
+  String get enterpriseRequirementsHint => 'যেনে ৫ দোকান চেইন সংযোগ, ERP ছেটআপ';
+
+  @override
+  String get fillNameAndPhoneError => 'অনুগ্ৰহ কৰি নাম আৰু ফোন নম্বৰ লিখক।';
+
+  @override
+  String get appointmentRequestedTitle => 'এপইণ্টমেণ্ট অনুৰোধ কৰা হ\'ল!';
+
+  @override
+  String get appointmentRequestedBody =>
+      'আপোনাৰ এণ্টাৰপ্ৰাইজ এপইণ্টমেণ্ট অনুৰোধ সফলতাৰে দাখিল হ\'ল। আমাৰ এণ্টাৰপ্ৰাইজ দলে শীঘ্ৰে আপোনাৰ সৈতে যোগাযোগ কৰিব।';
+
+  @override
+  String get submittingRequest => 'অনুৰোধ দাখিল হৈ আছে...';
+
+  @override
+  String get submitAppointmentRequest => 'এপইণ্টমেণ্ট অনুৰোধ দাখিল কৰক';
+
+  @override
+  String get subscriptionPlans => 'চাবস্ক্ৰিপচন প্লেলসমূহ';
+
+  @override
+  String get businessVerificationRequired => 'ব্যৱসায় সত্যাপন প্ৰয়োজনীয় 🛡️';
+
+  @override
+  String get verificationRequiredForSubDesc =>
+      'চাবস্ক্ৰিপচন প্লেল কিনিবলৈ বা সক্ৰিয় কৰিবলৈ আগতে আপোনাৰ ব্যৱসায়ৰ পৰিচয় অফিচিয়েলভাৱে সত্যাপিত হ\'ব লাগিব।';
+
+  @override
+  String get goToBusinessVerification => 'ব্যৱসায় সত্যাপনলৈ যাওক';
+
+  @override
+  String get mostPopular => 'সৰ্বাধিক জনপ্ৰিয়';
+
+  @override
+  String get premiumPlan => 'প্ৰিমিয়াম প্লেল';
+
+  @override
+  String get perMonthSuffix => '/ মাহ';
+
+  @override
+  String get planFeatureUnlimitedListings =>
+      'অসীমিত সামগ্ৰী, সেৱা আৰু ৰীল তালিকা';
+
+  @override
+  String get planFeaturePriorityGps =>
+      'অগ্ৰাধিকাৰ GPS সন্ধান আৰু সত্যাপিত ব্যৱসায়ী বেজ';
+
+  @override
+  String get planFeatureAnalyticsOrders =>
+      'উন্নত এনালিটিক্স আৰু পোনপটীয়া গ্ৰাহক অৰ্ডাৰ';
+
+  @override
+  String get planFeaturePrioritySupport => '২৪/৭ অগ্ৰাধিকাৰ সহায়';
+
+  @override
+  String get subscribePremiumBtn => '₹299.00 / মাহত চাবস্ক্ৰাইব কৰক';
+
+  @override
+  String get enterpriseUpper => 'এণ্টাৰপ্ৰাইজ';
+
+  @override
+  String get enterprisePlan => 'এণ্টাৰপ্ৰাইজ প্লেল';
+
+  @override
+  String get customMultiStorePricing => 'কাষ্টম মাল্টি-ষ্ট\'ৰ মূল্য';
+
+  @override
+  String get enterpriseFeatureMultiStore =>
+      'মাল্টি-ষ্ট\'ৰ আৰু চেইন ব্যৱসায় পৰিচালনা';
+
+  @override
+  String get enterpriseFeatureAccountManager =>
+      'নিয়োজিত একাউণ্ট মেনেজাৰ আৰু কাষ্টম অনব\'ৰ্ডিং';
+
+  @override
+  String get enterpriseFeatureApiErp =>
+      'কাষ্টম API, ERP আৰু বিলিং ছিষ্টেম সংযোগ';
+
+  @override
+  String get enterpriseFeatureMarketing =>
+      'অনুকূলিত মাৰ্কেটিং আৰু স্থানীয় অভিযান';
+
+  @override
+  String get businessVerificationTitle => 'ব্যৱসায় সত্যাপন';
+
+  @override
+  String businessIdPrefix(String id) {
+    return 'ব্যৱসায় ID: $id';
+  }
+
+  @override
+  String get unverifiedLabel => 'অসত্যাপিত';
+
+  @override
+  String get selectVerificationPlan => 'সত্যাপন প্লেল নিৰ্বাচন কৰক';
+
+  @override
+  String get recommendedSave49 => 'পৰামৰ্শিত • ₹49 ৰাহি কৰক';
+
+  @override
+  String get verificationComboTitle => 'সত্যাপন + ১-মহীয়া চাবস্ক্ৰিপচন কম্ব\'';
+
+  @override
+  String get verificationComboBullets =>
+      '• অফিচিয়েল সত্যাপন বেজ পৰ্যালোচনা\n• ১ মাহ সম্পূৰ্ণ এক্সেছ: অসীমিত সামগ্ৰী, ৰীল আৰু ডেলিভাৰী\n• ৰিফাণ্ড নীতি: বাতিল কৰিলে ₹250.00 ঘূৰাই পাব (₹149 সত্যাপন মাচুল ৰখা হ\'ব)';
+
+  @override
+  String get verificationOnly => 'কেৱল সত্যাপন';
+
+  @override
+  String get verificationOnlyBullets =>
+      '• এবাৰ দিয়া সত্যাপন প্ৰক্ৰিয়া মাচুল\n• সত্যাপিত বেজৰ বাবে এডমিন পৰ্যালোচনা\n• সম্পূৰ্ণৰূপে নন-ৰিফাণ্ডেবল';
+
+  @override
+  String get benefitsOfVerification => 'সত্যাপনৰ সুবিধাসমূহ';
+
+  @override
+  String get benefitVerifiedStatusDesc =>
+      'সফল এডমিন অনুমোদনৰ পিছত অফিচিয়েল সত্যাপিত ব্যৱসায়ীৰ মৰ্যাদা লাভ কৰক।';
+
+  @override
+  String get benefitIdentityValidationTitle => 'পৰিচয় আৰু প্ৰমাণ সত্যাপন';
+
+  @override
+  String get benefitIdentityValidationDesc =>
+      'আপোনাৰ ব্যৱসায় পঞ্জীয়ন, ঠিকনাৰ প্ৰমাণ আৰু দোকানৰ ভিডিঅ\' প্ৰমাণিত কৰে।';
+
+  @override
+  String get benefitSubscriptionGrowthTitle => 'চাবস্ক্ৰিপচন আৰু বৃদ্ধি';
+
+  @override
+  String get benefitSubscriptionGrowthDesc =>
+      'অসীমিত সামগ্ৰী, ৰীল আৰু ডেলিভাৰী বৈশিষ্ট্য আনলক কৰক।';
+
+  @override
+  String get comboRefundPolicyTitle => 'কম্ব\' অফাৰ ৰিফাণ্ড নীতি';
+
+  @override
+  String get nonRefundablePolicyTitle => 'নন-ৰিফাণ্ডেবল নীতি';
+
+  @override
+  String get comboRefundPolicyDesc =>
+      'যদি আপুনি চাবস্ক্ৰিপচন প্লেল বাতিল কৰে, তেন্তে আপোনাৰ পেমেণ্ট মাধ্যমত ₹250.00 ঘূৰাই দিয়া হ\'ব। ₹149 সত্যাপন প্ৰক্ৰিয়া মাচুল নন-ৰিফাণ্ডেবল আৰু ৰখা হ\'ব।';
+
+  @override
+  String get nonRefundablePolicyDesc =>
+      'আপোনাৰ সত্যাপন আবেদন নাকচ হ\'লেও ₹149 সত্যাপন মাচুল নন-ৰিফাণ্ডেবল। যদি এডমিনে শুধৰণি কৰা প্ৰমাণ বিচাৰে, আপুনি অতিৰিক্ত মাচুল নোহোৱাকৈ পুনৰ দাখিল কৰিব পাৰে।';
+
+  @override
+  String get verificationProcess => 'সত্যাপন প্ৰক্ৰিয়া';
+
+  @override
+  String get verifStep1 => 'নিৰ্দেশনাৱলী পঢ়ক আৰু আপোনাৰ প্লেল বাছনি কৰক।';
+
+  @override
+  String get verifStep2Combo =>
+      'Razorpay ৰ জৰিয়তে ₹399.00 (সত্যাপন + ১ মাহ চাবস্ক্ৰিপচন) পৰিশোধ কৰক।';
+
+  @override
+  String get verifStep2Standard =>
+      'Razorpay ৰ জৰিয়তে ₹149.00 সত্যাপন মাচুল পৰিশোধ কৰক।';
+
+  @override
+  String get verifStep3 =>
+      'ব্যৱসায়ৰ নথিপত্ৰ (GST/পঞ্জীয়ন/পৰিচয় প্ৰমাণ) দাখিল কৰক।';
+
+  @override
+  String get verifStep4 =>
+      'নথিপত্ৰ অনুমোদিত হ\'লে, ১৫-৩০ ছেকেণ্ডৰ দোকানৰ ভিডিঅ\' আপল\'ড কৰক।';
+
+  @override
+  String get verifStep5 =>
+      'এডমিন পৰ্যালোচনা আৰু অফিচিয়েল ব্যৱসায় সত্যাপন বেজ!';
+
+  @override
+  String get guidelinesCheckboxCombo =>
+      'মই নিৰ্দেশনাৱলী পঢ়িছোঁ আৰু সন্মত হৈছোঁ। মই বুজি পাওঁ যে ₹399 ৰ ভিতৰত চাবস্ক্ৰিপচন বাতিল কৰিলে ₹250 ঘূৰাই পোৱা যায়, আনহাতে ₹149 সত্যাপন মাচুল নন-ৰিফাণ্ডেবল।';
+
+  @override
+  String get guidelinesCheckboxStandard =>
+      'মই সত্যাপন নিৰ্দেশনাৱলী পঢ়িছোঁ আৰু বুজি পাইছোঁ। মই বুজি পাওঁ যে মোৰ আবেদন অনুমোদিত নহ\'লেও ₹149 সত্যাপন মাচুল নন-ৰিফাণ্ডেবল।';
+
+  @override
+  String get processingBillingTransaction =>
+      'বিলিং লেনদেন প্ৰক্ৰিয়া চলি আছে...';
+
+  @override
+  String get pay399Continue => '₹399.00 পৰিশোধ কৰক আৰু আগবাঢ়ক';
+
+  @override
+  String get pay149Continue => '₹149.00 পৰিশোধ কৰক আৰু আগবাঢ়ক';
+
+  @override
+  String get paymentInitiationVerified => 'পেমেণ্ট আৰম্ভণি সত্যাপিত';
+
+  @override
+  String transactionIdLabel(String id) {
+    return 'লেনদেন ID: $id';
+  }
+
+  @override
+  String get createdStatus => 'সৃষ্ট';
+
+  @override
+  String gatewayOrderIdLabel(String id) {
+    return 'গেটৱে অৰ্ডাৰ ID: $id';
+  }
+
+  @override
+  String paymentInitiatedNextPhaseDesc(String amount) {
+    return '₹$amount পেমেণ্ট আৰম্ভ হ\'ল। পৰৱৰ্তী সত্যাপন পৰ্যায়ত, আপুনি এডমিন পৰ্যালোচনাৰ বাবে আপোনাৰ ব্যৱসায়ৰ নথিপত্ৰ আৰু ভিডিঅ\' প্ৰমাণ দাখিল কৰিব।';
+  }
+
+  @override
+  String get continueToVerificationDashboard => 'সত্যাপন ডেশ্বব\'ৰ্ডলৈ আগবাঢ়ক';
+
+  @override
+  String get backToBusinessManagement => 'ব্যৱসায় পৰিচালনালৈ উভতি যাওক';
+
+  @override
+  String get docTypeBusinessReg => 'ব্যৱসায় পঞ্জীয়ন / অনুজ্ঞাপত্ৰ';
+
+  @override
+  String get docTypeTaxCert => 'কৰ / GST প্ৰমাণপত্ৰ';
+
+  @override
+  String get docTypeIdentityProof => 'চৰকাৰী পৰিচয় প্ৰমাণ';
+
+  @override
+  String get docTypeAddressProof => 'ব্যৱসায় ঠিকনাৰ প্ৰমাণ';
+
+  @override
+  String get docTypeTradeLicense => 'ট্ৰেড / FSSAI অনুজ্ঞাপত্ৰ';
+
+  @override
+  String get docTypeOther => 'অন্যান্য সহায়ক নথিপত্ৰ';
+
+  @override
+  String get addBusinessDocument => 'ব্যৱসায় নথিপত্ৰ যোগ কৰক';
+
+  @override
+  String get selectDocumentType => 'নথিপত্ৰৰ প্ৰকাৰ বাছক:';
+
+  @override
+  String get documentNameOptional => 'নথিপত্ৰৰ নাম (বৈকল্পিক)';
+
+  @override
+  String get documentNumberOptional => 'নথিপত্ৰ নম্বৰ / ID (বৈকল্পিক)';
+
+  @override
+  String get verificationDashboard => 'সত্যাপন ডেশ্বব\'ৰ্ড';
+
+  @override
+  String get refreshStatusTooltip => 'অৱস্থা ৰিফ্ৰেছ কৰক';
+
+  @override
+  String appIdPrefix(String id) {
+    return 'আবেদন ID: $id';
+  }
+
+  @override
+  String get step1VerificationFee => 'পৰ্যায় ১: সত্যাপন মাচুল';
+
+  @override
+  String get oneTimeFee149 => '₹149.00 এবাৰৰ মাচুল';
+
+  @override
+  String get pay149UnlockDesc =>
+      'ব্যৱসায় নথিপত্ৰ আপল\'ড আৰু ভিডিঅ\' সত্যাপন আনলক কৰিবলৈ ₹149 প্ৰক্ৰিয়া মাচুল পৰিশোধ কৰক।';
+
+  @override
+  String get pay149ViaRazorpay => 'Razorpay ৰে ₹149.00 পৰিশোধ কৰক';
+
+  @override
+  String get reviewerFeedback => 'পৰ্যালোচকৰ মতামত';
+
+  @override
+  String get uploadingVerificationVideo => 'সত্যাপন ভিডিঅ\' আপল\'ড হৈ আছে...';
+
+  @override
+  String get uploadingDocumentFile => 'নথিপত্ৰ ফাইল আপল\'ড হৈ আছে...';
+
+  @override
+  String get step2BusinessDocuments => 'পৰ্যায় ২: ব্যৱসায়ৰ নথিপত্ৰ';
+
+  @override
+  String get addDocumentTooltip => 'নথিপত্ৰ যোগ কৰক';
+
+  @override
+  String get step2LockedDesc =>
+      'পৰ্যায় ২ লক আছে: নথিপত্ৰ আপল\'ড আনলক কৰিবলৈ পৰ্যায় ১ ত ₹149 সত্যাপন মাচুল পৰিশোধ কৰক।';
+
+  @override
+  String get noDocumentsUploadedYet =>
+      'এতিয়ালৈকে কোনো নথিপত্ৰ আপল\'ড কৰা হোৱা নাই।';
+
+  @override
+  String get step3VerificationVideo => 'পৰ্যায় ৩: সত্যাপন ভিডিঅ\'';
+
+  @override
+  String get verificationVideoUploaded => 'সত্যাপন ভিডিঅ\' আপল\'ড হ\'ল';
+
+  @override
+  String get recordSelectShopVideo =>
+      '১৫-৩০ ছেকেণ্ডৰ দোকানৰ ভিডিঅ\' ৰেকৰ্ড/বাছক';
+
+  @override
+  String get shopVideoInstructions =>
+      'ভিডিঅ\'ত আপোনাৰ প্ৰকৃত দোকানৰ সন্মুখভাগ, দোকানৰ নামৰ ব\'ৰ্ড আৰু মালিক/চৌহদ স্পষ্টকৈ দেখুৱাওক।';
+
+  @override
+  String get step3LockedFeeDesc =>
+      'পৰ্যায় ৩ লক আছে: প্ৰথমে পৰ্যায় ১ ত ₹149 সত্যাপন মাচুল পৰিশোধ কৰক।';
+
+  @override
+  String get step3LockedDocsDesc =>
+      'পৰ্যায় ৩ লক আছে: ওপৰৰ পৰ্যায় ২ ত প্ৰয়োজনীয় ব্যৱসায় নথিপত্ৰ আপল\'ড কৰক আৰু ভিডিঅ\' সত্যাপন আনলক কৰিবলৈ এডমিন অনুমোদনৰ বাবে অপেক্ষা কৰক।';
+
+  @override
+  String get verificationCompleteApprovedDesc =>
+      'সত্যাপন সম্পূৰ্ণ আৰু অনুমোদিত 🛡️ এতিয়া কোনো অতিৰিক্ত ভিডিঅ\' বা নথিপত্ৰ আপল\'ডৰ প্ৰয়োজন নাই।';
+
+  @override
+  String get videoSubmittedUnderReviewDesc =>
+      'ভিডিঅ\' দাখিল হ\'ল আৰু এডমিনৰ পৰ্যালোচনাধীন। সত্যাপিত হ\'লে আপোনাক জনোৱা হ\'ব।';
+
+  @override
+  String get rerecordLiveShopVideo =>
+      'লাইভ দোকান ভিডিঅ\' পুনৰ ৰেকৰ্ড কৰি দাখিল কৰক';
+
+  @override
+  String get record15to30sShopVideo =>
+      '🎥 ১৫-৩০ ছেকেণ্ডৰ লাইভ দোকান ভিডিঅ\' ৰেকৰ্ড কৰক';
+
+  @override
+  String get verifStatusApprovedDesc =>
+      'অভিনন্দন! আপোনাৰ ব্যৱসায়ৰ পৰিচয় অফিচিয়েলভাৱে সত্যাপিত হ\'ল।';
+
+  @override
+  String get verifStatusRejectedDesc =>
+      'আপোনাৰ সত্যাপন অনুৰোধ নাকচ কৰা হ\'ল। অনুগ্ৰহ কৰি তলত মতামত চাওক।';
+
+  @override
+  String get videoReuploadRequired => 'ভিডিঅ\' পুনৰ আপল\'ড প্ৰয়োজনীয়';
+
+  @override
+  String get videoReuploadRequiredDesc =>
+      'পৰ্যালোচকে নতুন সত্যাপন ভিডিঅ\' বিচাৰিছে।';
+
+  @override
+  String get videoUnderAdminReview => 'ভিডিঅ\' এডমিন পৰ্যালোচনাধীন';
+
+  @override
+  String get videoUnderAdminReviewDesc =>
+      'আপোনাৰ দাখিল কৰা ভিডিঅ\' বৰ্তমান এডমিনে পৰীক্ষা কৰি আছে।';
+
+  @override
+  String get videoSubmitted => 'ভিডিঅ\' দাখিল হ\'ল';
+
+  @override
+  String get videoSubmittedDesc =>
+      'সত্যাপন ভিডিঅ\' সফলতাৰে দাখিল হ\'ল। এডমিন পৰ্যালোচনাৰ বাবে অপেক্ষাৰত।';
+
+  @override
+  String get uploadVerificationVideoTitle => 'সত্যাপন ভিডিঅ\' আপল\'ড কৰক';
+
+  @override
+  String get uploadVerificationVideoDesc =>
+      'অনুগ্ৰহ কৰি তলত ১৫-৩০ ছেকেণ্ডৰ দোকান ভিডিঅ\' ৰেকৰ্ড কৰি দাখিল কৰক।';
+
+  @override
+  String get verificationExpiredTitle => 'সত্যাপন ম্যাদ উকলিল';
+
+  @override
+  String get verificationExpiredDesc =>
+      'আপোনাৰ সত্যাপন ছেচন ম্যাদ উকলিল। পুনৰ আৰম্ভ কৰিবলৈ অনুগ্ৰহ কৰি ৰিফ্ৰেছ কৰক।';
+
+  @override
+  String get verificationStarted => 'সত্যাপন আৰম্ভ হ\'ল';
+
+  @override
+  String get verificationStartedDesc =>
+      'সত্যাপন আৰম্ভ হ\'ল। তলত আপোনাৰ দোকান ভিডিঅ\' ৰেকৰ্ড কৰি দাখিল কৰক।';
+
+  @override
+  String typePrefix(String type) {
+    return 'প্ৰকাৰ: $type';
+  }
+
+  @override
+  String rejectionReasonPrefix(String reason) {
+    return 'নাকচৰ কাৰণ: $reason';
+  }
+
+  @override
+  String get paymentInitiated => 'পেমেণ্ট আৰম্ভ';
+
+  @override
+  String get paymentCompleted => 'পেমেণ্ট সম্পূৰ্ণ';
+
+  @override
+  String get documentUploadRequired => 'নথিপত্ৰ আপল\'ড প্ৰয়োজনীয়';
+
+  @override
+  String get documentUploaded => 'নথিপত্ৰ আপল\'ড হ\'ল';
+
+  @override
+  String get adminUnderReview => 'এডমিন পৰ্যালোচনাধীন';
+
+  @override
+  String get documentApproved => 'নথিপত্ৰ অনুমোদিত';
+
+  @override
+  String get trackerStep1Title => '১. সত্যাপন আৰম্ভ হ\'ল';
+
+  @override
+  String get trackerStep1Sub => 'ব্যৱসায় পৰিচয় প্ৰক্ৰিয়া আৰম্ভ হ\'ল।';
+
+  @override
+  String get trackerStep2Title => '২. মাচুল পৰিশোধ - নথি আপল\'ড কৰক';
+
+  @override
+  String get trackerStep2Sub =>
+      '₹149.00 পেমেণ্ট সম্পূৰ্ণ। পৰ্যায় ২ (নথিপত্ৰ) আনলক।';
+
+  @override
+  String get trackerStep3Title => '৩. নথিপত্ৰ দাখিল কৰা হ\'ল';
+
+  @override
+  String get trackerStep3Sub =>
+      'নথিপত্ৰ আপল\'ড হ\'ল, এডমিন পৰ্যালোচনা আৰু অনুমোদনৰ বাবে অপেক্ষাৰত।';
+
+  @override
+  String get trackerStep4Title => '৪. নথিপত্ৰ অনুমোদিত';
+
+  @override
+  String get trackerStep4Sub => 'নথিপত্ৰ অনুমোদিত! পৰ্যায় ৩ (ভিডিঅ\') আনলক।';
+
+  @override
+  String get trackerStep5Title => '৫. ভিডিঅ\' দাখিল হ\'ল';
+
+  @override
+  String get trackerStep5Sub =>
+      'দোকান ভিডিঅ\' দাখিল হ\'ল, চূড়ান্ত এডমিন পৰ্যালোচনাত।';
+
+  @override
+  String get trackerStep6Title => '৬. ব্যৱসায় সত্যাপিত';
+
+  @override
+  String get trackerStep6Sub => 'অফিচিয়েল সত্যাপিত ব্যৱসায়ী বেজ সক্ৰিয়।';
+
+  @override
+  String get verificationProgress => 'সত্যাপন অগ্ৰগতি';
+
+  @override
+  String get rejectedFallbackDesc =>
+      'এডমিন পৰ্যালোচনাৰ দ্বাৰা সত্যাপন নাকচ হ\'ল। অনুগ্ৰহ কৰি সহায়ৰ সৈতে যোগাযোগ কৰক।';
+
+  @override
+  String get reuploadFallbackDesc =>
+      'পুনৰ আপল\'ড প্ৰয়োজনীয়: অনুগ্ৰহ কৰি নতুন সত্যাপন ভিডিঅ\' ৰেকৰ্ড কৰি দাখিল কৰক।';
+
+  @override
+  String get expiredFallbackDesc =>
+      'সত্যাপন ছেচন ম্যাদ উকলিল। সত্যাপন পুনৰ আৰম্ভ কৰিবলৈ অনুগ্ৰহ কৰি ৰিফ্ৰেছ কৰক।';
+
+  @override
+  String get youAreHere => 'আপুনি ইয়াত আছে';
+
+  @override
+  String stateMismatchError(String detectedState, String enteredState) {
+    return 'State mismatch: Selected pin is in \"$detectedState\", but you entered state \"$enteredState\".';
+  }
+
+  @override
+  String pincodeMismatchError(String enteredPin, String detectedPin) {
+    return 'Pincode mismatch: Pincode \"$enteredPin\" belongs to a different postal region than the pinned location ($detectedPin).';
+  }
+
+  @override
+  String manualPinDriftWarning(String distance) {
+    return 'You placed the shop pin $distance km away from your current GPS location. Please confirm this pin is your exact physical shop.';
+  }
+
+  @override
+  String locationMismatchError(String distance) {
+    return 'Location mismatch: Entered address is ~$distance km from detected GPS. Please use \"Pin on Map\" to verify your exact shop location.';
+  }
+
+  @override
+  String locationDistanceNotice(String distance) {
+    return 'Notice: Entered address is $distance km from your GPS pin. Use Satellite Map Pin to fine-tune if needed.';
+  }
+
+  @override
+  String districtMismatchNotice(
+      String detectedDistrict, String enteredDistrict) {
+    return 'Notice: Detected district is \"$detectedDistrict\", but you entered \"$enteredDistrict\". Please verify on map.';
+  }
 }

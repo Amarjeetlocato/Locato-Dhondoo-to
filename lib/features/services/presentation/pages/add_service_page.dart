@@ -206,7 +206,7 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
 
     if (_thumbnailUrl == null || _thumbnailUrl!.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please upload a service thumbnail photo')),
+        SnackBar(content: Text(context.l10n.uploadServiceThumbnailRequired)),
       );
       return;
     }
@@ -220,7 +220,7 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
 
     if (currentBusinessId == null || currentBusinessId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Business ID is missing. Please create or select a shop first.')),
+        SnackBar(content: Text(context.l10n.businessIdMissing)),
       );
       return;
     }
@@ -279,7 +279,7 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to save service: ${ErrorTranslator.translate(context, e.toString())}')),
+          SnackBar(content: Text('${context.l10n.failedToSaveService}: ${ErrorTranslator.translate(context, e.toString())}')),
         );
       }
     } finally {

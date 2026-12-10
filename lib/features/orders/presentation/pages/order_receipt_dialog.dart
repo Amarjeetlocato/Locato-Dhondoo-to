@@ -1,6 +1,8 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:screenshot/screenshot.dart';
@@ -258,19 +260,19 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
 
     if (customerName.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter Customer Name')),
+        SnackBar(content: Text(context.l10n.pleaseEnterCustomerName)),
       );
       return;
     }
     if (customerPhone.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter Customer Phone Number')),
+        SnackBar(content: Text(context.l10n.pleaseEnterCustomerPhone)),
       );
       return;
     }
     if (_editableItems.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please add at least one item')),
+        SnackBar(content: Text(context.l10n.pleaseAddAtLeastOneItem)),
       );
       return;
     }
@@ -278,7 +280,7 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
       final row = _editableItems[i];
       if (row.nameCtrl.text.trim().isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Please enter a name for item #${i + 1}')),
+          SnackBar(content: Text(context.l10n.pleaseEnterItemNamePrefix(i + 1))),
         );
         return;
       }
@@ -331,8 +333,8 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
         widget.onReceiptSaved?.call();
         ref.read(shopOrdersProvider.notifier).fetchOrders(isBackground: true);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Order & Receipt updated successfully!'),
+          SnackBar(
+            content: Text(context.l10n.orderReceiptUpdated),
             backgroundColor: Colors.green,
           ),
         );
@@ -341,7 +343,7 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
       if (mounted) {
         setState(() => _isSaving = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to update receipt: $e')),
+          SnackBar(content: Text(context.l10n.failedToUpdateReceipt(e.toString()))),
         );
       }
     }
@@ -372,7 +374,7 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not share receipt: $e')),
+          SnackBar(content: Text(context.l10n.couldNotShareReceipt(e.toString()))),
         );
       }
     }
@@ -554,7 +556,7 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
                 ElevatedButton.icon(
                   onPressed: _addNewItem,
                   icon: const Icon(Icons.add, size: 16),
-                  label: const Text('Add Item'),
+                  label: Text(context.l10n.addItem),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.blue.shade50,
                     foregroundColor: Colors.blue.shade900,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/features/orders/presentation/controllers/order_controller.dart';
 import 'package:locato/features/orders/presentation/pages/order_receipt_dialog.dart';
 import 'package:locato/features/shop/data/repositories/shop_repository_impl.dart';
@@ -130,8 +132,8 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
 
       if (products.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No products found in your shop catalog yet. Type item details manually.'),
+          SnackBar(
+            content: Text(context.l10n.noProductsInCatalogYet),
           ),
         );
         return;
@@ -231,7 +233,7 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not load shop products: $e')),
+          SnackBar(content: Text(context.l10n.couldNotLoadShopProducts(e.toString()))),
         );
       }
     }
@@ -251,7 +253,7 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
       final item = _items[i];
       if (item.nameCtrl.text.trim().isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Please enter name for item #${i + 1}')),
+          SnackBar(content: Text(context.l10n.pleaseEnterItemNamePrefix(i + 1))),
         );
         return;
       }
@@ -301,7 +303,7 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
       if (mounted) {
         setState(() => _isSubmitting = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to create receipt & order: $e')),
+          SnackBar(content: Text(context.l10n.failedToCreateReceiptOrder(e.toString()))),
         );
       }
     }
@@ -360,7 +362,7 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
 
     if (businessId.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Create Receipt')),
+        appBar: AppBar(title: Text(context.l10n.createReceipt)),
         body: const Center(
           child: Padding(
             padding: EdgeInsets.all(24.0),
@@ -557,19 +559,19 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
               spacing: 8,
               children: [
                 ChoiceChip(
-                  label: const Text('Delivered / Paid'),
+                  label: Text(context.l10n.deliveredPaid),
                   selected: _selectedStatus == 'DELIVERED',
                   onSelected: (_) =>
                       setState(() => _selectedStatus = 'DELIVERED'),
                 ),
                 ChoiceChip(
-                  label: const Text('Payment Confirmed'),
+                  label: Text(context.l10n.statusPaymentConfirmed),
                   selected: _selectedStatus == 'PAYMENT_CONFIRMED',
                   onSelected: (_) =>
                       setState(() => _selectedStatus = 'PAYMENT_CONFIRMED'),
                 ),
                 ChoiceChip(
-                  label: const Text('Accepted / Pending'),
+                  label: Text(context.l10n.acceptedPending),
                   selected: _selectedStatus == 'ACCEPTED',
                   onSelected: (_) =>
                       setState(() => _selectedStatus = 'ACCEPTED'),
@@ -606,7 +608,7 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
                       TextButton.icon(
                         onPressed: () => _pickFromShopCatalog(businessId),
                         icon: const Icon(Icons.inventory_2_outlined, size: 16),
-                        label: const Text('Catalog'),
+                        label: Text(context.l10n.catalogLabel),
                         style: TextButton.styleFrom(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
@@ -620,7 +622,7 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
                       ElevatedButton.icon(
                         onPressed: _addBlankItem,
                         icon: const Icon(Icons.add, size: 16),
-                        label: const Text('Add Item'),
+                        label: Text(context.l10n.addItem),
                         style: ElevatedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
@@ -761,7 +763,7 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Subtotal ($_totalQuantity items)'),
+                      Text(context.l10n.subtotalItemsCount(_totalQuantity)),
                       Text(
                         '₹${_subtotal.toStringAsFixed(2)}',
                         style: const TextStyle(fontWeight: FontWeight.w600),
@@ -773,7 +775,7 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Delivery Charge'),
+                        Text(context.l10n.deliveryChargeLabel),
                         Text(
                           '₹${_deliveryFee.toStringAsFixed(2)}',
                           style: const TextStyle(fontWeight: FontWeight.w600),

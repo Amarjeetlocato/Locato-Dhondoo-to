@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'pwa_install_helper.dart';
 
 class PlatformBanner extends StatefulWidget {
@@ -100,24 +101,24 @@ class _PlatformBannerState extends State<PlatformBanner> {
                 child: const Icon(Icons.install_mobile_rounded, color: Colors.white, size: 20),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Install Dhondoo To Web App',
-                      style: TextStyle(
+                      context.l10n.installPwaTitle,
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.2,
                       ),
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
-                      'Add to Home Screen for fast, fullscreen access',
-                      style: TextStyle(
+                      context.l10n.installPwaSubtitle,
+                      style: const TextStyle(
                         color: Colors.white70,
                         fontSize: 11,
                       ),
@@ -135,9 +136,9 @@ class _PlatformBannerState extends State<PlatformBanner> {
                   elevation: 0,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                 ),
-                child: const Text(
-                  'INSTALL',
-                  style: TextStyle(
+                child: Text(
+                  context.l10n.installBtn,
+                  style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 1,
@@ -148,7 +149,7 @@ class _PlatformBannerState extends State<PlatformBanner> {
               IconButton(
                 icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 20),
                 onPressed: _dismissBanner,
-                tooltip: 'Dismiss',
+                tooltip: context.l10n.dismiss,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
               ),

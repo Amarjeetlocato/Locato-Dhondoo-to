@@ -205,7 +205,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                 Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 12),
                                   child: Text(
-                                    'OR',
+                                    l10n.orDivider,
                                     style: TextStyle(
                                       color: Colors.white.withValues(alpha: 0.6),
                                       fontSize: 10,

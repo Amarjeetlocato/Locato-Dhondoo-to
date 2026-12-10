@@ -1,12 +1,15 @@
 import 'dart:async';
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:locato/core/services/geocoding_service.dart';
 import 'package:locato/core/services/location_service.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 
 class PickedLocationResult {
   final double latitude;
@@ -30,8 +33,8 @@ class ExactLocationPickerSheet extends ConsumerStatefulWidget {
   final double? gpsLat;
   final double? gpsLng;
   final double? gpsAccuracyMeters;
-  final String title;
-  final String confirmLabel;
+  final String? title;
+  final String? confirmLabel;
   final bool defaultSatellite;
   final bool showUseLiveGpsButton;
 
@@ -42,8 +45,8 @@ class ExactLocationPickerSheet extends ConsumerStatefulWidget {
     this.gpsLat,
     this.gpsLng,
     this.gpsAccuracyMeters,
-    this.title = 'Pinpoint Exact Location',
-    this.confirmLabel = 'Confirm Exact Pin',
+    this.title,
+    this.confirmLabel,
     this.defaultSatellite = false,
     this.showUseLiveGpsButton = false,
   });
@@ -55,8 +58,8 @@ class ExactLocationPickerSheet extends ConsumerStatefulWidget {
     double? gpsLat,
     double? gpsLng,
     double? gpsAccuracyMeters,
-    String title = 'Pinpoint Exact Location',
-    String confirmLabel = 'Confirm Exact Pin',
+    String? title,
+    String? confirmLabel,
     bool defaultSatellite = false,
     bool showUseLiveGpsButton = false,
   }) {
@@ -107,16 +110,19 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
   Timer? _reverseDebounce;
   Timer? _searchDebounce;
 
-  static const List<Map<String, String>> _popularCities = [
-    {'name': 'Delhi NCR', 'query': '110001'},
-    {'name': 'Mumbai', 'query': '400001'},
-    {'name': 'Bengaluru', 'query': '560001'},
-    {'name': 'Kolkata', 'query': '700001'},
-    {'name': 'Chennai', 'query': '600001'},
-    {'name': 'Hyderabad', 'query': '500001'},
-    {'name': 'Pune', 'query': '411001'},
-    {'name': 'Jaipur', 'query': '302001'},
-  ];
+  List<Map<String, String>> _getPopularCities(BuildContext context) {
+    final l10n = context.l10n;
+    return [
+      {'name': l10n.cityDelhiNcr, 'query': '110001'},
+      {'name': l10n.cityMumbai, 'query': '400001'},
+      {'name': l10n.cityBengaluru, 'query': '560001'},
+      {'name': l10n.cityKolkata, 'query': '700001'},
+      {'name': l10n.cityChennai, 'query': '600001'},
+      {'name': l10n.cityHyderabad, 'query': '500001'},
+      {'name': l10n.cityPune, 'query': '411001'},
+      {'name': l10n.cityJaipur, 'query': '302001'},
+    ];
+  }
 
   @override
   void initState() {
@@ -217,19 +223,23 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
 
       if (!mounted) return;
 
-      // Background Network Geo-IP / CDN Edge fallback if hardware GPS is off or delayed
+      // Background Network Geo-IP fallback if hardware GPS is off or delayed
       if (pos == null) {
         try {
-          final geocoder = ref.read(geocodingServiceProvider);
-          final list = await geocoder.searchLocations('Delhi, India');
-          if (list.isNotEmpty && list.first.latitude != null && list.first.longitude != null) {
-            pos = Position(
-              latitude: list.first.latitude!,
-              longitude: list.first.longitude!,
-              timestamp: DateTime.now(),
-              accuracy: 100.0,
-              altitude: 0, heading: 0, speed: 0, speedAccuracy: 0, altitudeAccuracy: 0, headingAccuracy: 0,
-            );
+          final dio = Dio(BaseOptions(connectTimeout: const Duration(seconds: 3)));
+          final res = await dio.get('https://ipapi.co/json/');
+          if (res.statusCode == 200 && res.data is Map) {
+            final lat = double.tryParse(res.data['latitude']?.toString() ?? '');
+            final lon = double.tryParse(res.data['longitude']?.toString() ?? '');
+            if (LocationService.isValidCoordinate(lat, lon)) {
+              pos = Position(
+                latitude: lat!,
+                longitude: lon!,
+                timestamp: DateTime.now(),
+                accuracy: 100.0,
+                altitude: 0, heading: 0, speed: 0, speedAccuracy: 0, altitudeAccuracy: 0, headingAccuracy: 0,
+              );
+            }
           }
         } catch (_) {}
       }
@@ -240,7 +250,7 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
         final target = LatLng(pos.latitude, pos.longitude);
         setState(() {
           _liveGpsCenter = target;
-          _liveGpsAccuracy = pos.accuracy;
+          _liveGpsAccuracy = pos!.accuracy;
           _center = target;
           _searchResults = [];
         });
@@ -254,24 +264,25 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
 
   void _showPincodePromptDialog() {
     final pincodeController = TextEditingController();
+    final l10n = context.l10n;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.location_off_rounded, color: Colors.orange),
-            SizedBox(width: 8),
-            Expanded(child: Text('GPS Signal Unavailable', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
+            const Icon(Icons.location_off_rounded, color: Colors.orange),
+            const SizedBox(width: 8),
+            Expanded(child: Text(l10n.gpsSignalUnavailable, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Hardware GPS is disabled or unavailable on this device.\n\nEnter your 6-digit Pincode or City name below to locate your area:',
-              style: TextStyle(fontSize: 13),
+            Text(
+              l10n.gpsHardwareDisabledMsg,
+              style: const TextStyle(fontSize: 13),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -279,7 +290,7 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
               autofocus: true,
               keyboardType: TextInputType.text,
               decoration: InputDecoration(
-                hintText: 'e.g. 110001 or Jaipur',
+                hintText: l10n.searchAreaExample,
                 prefixIcon: const Icon(Icons.pin_drop_outlined),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
@@ -296,7 +307,7 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton.icon(
             onPressed: () {
@@ -308,7 +319,7 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
               }
             },
             icon: const Icon(Icons.search, size: 18),
-            label: const Text('Search Area'),
+            label: Text(l10n.searchArea),
           ),
         ],
       ),
@@ -409,6 +420,8 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final l10n = context.l10n;
+    final popularCities = _getPopularCities(context);
 
     return PopScope(
       canPop: true,
@@ -423,7 +436,7 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
           appBar: AppBar(
             leading: IconButton(
               icon: const Icon(Icons.keyboard_arrow_down, size: 28),
-              tooltip: 'Close Location Map',
+              tooltip: l10n.closeLocationMap,
               onPressed: () {
                 if (Navigator.canPop(context)) {
                   Navigator.pop(context);
@@ -432,7 +445,7 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
                 }
               },
             ),
-            title: Text(widget.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            title: Text(widget.title ?? l10n.pinpointExactLocation, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             actions: [
               Padding(
                 padding: const EdgeInsets.only(right: 8),
@@ -443,7 +456,7 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
                     color: _isSatellite ? Colors.white : theme.colorScheme.primary,
                   ),
                   label: Text(
-                    _isSatellite ? 'Satellite ON' : 'Satellite',
+                    _isSatellite ? l10n.satelliteOn : l10n.satellite,
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -495,8 +508,8 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
                   circles: [
                     CircleMarker(
                       point: _liveGpsCenter!,
-                      radius: _liveGpsAccuracy!.clamp(8.0, 2000.0),
-                      useRadiusInMeter: true,
+                      radius: (_liveGpsAccuracy! / 8).clamp(12.0, 36.0),
+                      useRadiusInMeter: false, // Prevents flutter_map infinite loop assertion across zoom levels
                       color: Colors.blue.withValues(alpha: 0.14),
                       borderColor: Colors.blue.withValues(alpha: 0.65),
                       borderStrokeWidth: 1.5,
@@ -542,7 +555,7 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
-                        _isDragging ? 'Move map to place pin' : 'Exact Shop / Area Pin',
+                        _isDragging ? l10n.moveMapToPlacePin : l10n.exactShopAreaPin,
                         style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600),
                       ),
                     ),
@@ -587,7 +600,7 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
                     onSubmitted: _performSearch,
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
-                      hintText: 'Type 6-digit Pincode, City, or Landmark...',
+                      hintText: l10n.searchLocationHint,
                       hintStyle: const TextStyle(fontSize: 13),
                       prefixIcon: const Icon(Icons.search, color: Colors.red),
                       suffixIcon: _isSearching
@@ -618,19 +631,19 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
                     children: [
                       ActionChip(
                         avatar: const Icon(Icons.my_location, size: 14, color: Colors.blue),
-                        label: const Text('📍 Live GPS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                        label: Text(l10n.liveGpsChip, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
                         backgroundColor: isDark ? Colors.grey[850] : Colors.white,
                         onPressed: () => _recenterToLiveGps(),
                       ),
                       const SizedBox(width: 6),
                       ActionChip(
                         avatar: const Icon(Icons.pin_drop, size: 14, color: Colors.orange),
-                        label: const Text('📮 Enter Pincode', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                        label: Text(l10n.enterPincodeChip, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
                         backgroundColor: isDark ? Colors.grey[850] : Colors.white,
                         onPressed: _showPincodePromptDialog,
                       ),
                       const SizedBox(width: 6),
-                      ..._popularCities.map((city) => Padding(
+                      ...popularCities.map((city) => Padding(
                             padding: const EdgeInsets.only(right: 6),
                             child: ActionChip(
                               label: Text(city['name']!, style: const TextStyle(fontSize: 11)),
@@ -665,7 +678,7 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
                           dense: true,
                           leading: const Icon(Icons.place_outlined, color: Colors.red, size: 20),
                           title: Text(
-                            item.shortLabel.isNotEmpty ? item.shortLabel : (item.displayName ?? 'Location'),
+                            item.shortLabel.isNotEmpty ? item.shortLabel : (item.displayName ?? l10n.location),
                             style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -698,10 +711,10 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
                       children: [
                         const Icon(Icons.info_outline, size: 16, color: Colors.blue),
                         const SizedBox(width: 8),
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            '💡 Type your Pincode/Area above or drag map to pinpoint exact location.',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
+                            l10n.mapDragGuidance,
+                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
                           ),
                         ),
                         InkWell(
@@ -724,10 +737,10 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
                       children: [
                         const Icon(Icons.wifi_off_rounded, size: 15, color: Colors.brown),
                         const SizedBox(width: 6),
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Slow network: map tiles loading slowly. Search & Coordinates work accurately.',
-                            style: TextStyle(fontSize: 11, color: Colors.brown),
+                            l10n.mapTileSlowWarning,
+                            style: const TextStyle(fontSize: 11, color: Colors.brown),
                           ),
                         ),
                         InkWell(
@@ -749,14 +762,14 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
               children: [
                 _mapControlBtn(
                   icon: Icons.add,
-                  tooltip: 'Zoom In',
+                  tooltip: l10n.zoomIn,
                   onTap: () => _zoomBy(1.2),
                   isDark: isDark,
                 ),
                 const SizedBox(height: 8),
                 _mapControlBtn(
                   icon: Icons.remove,
-                  tooltip: 'Zoom Out',
+                  tooltip: l10n.zoomOut,
                   onTap: () => _zoomBy(-1.2),
                   isDark: isDark,
                 ),
@@ -766,7 +779,7 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
                   onPressed: _isFetchingGps ? null : () => _recenterToLiveGps(),
                   backgroundColor: isDark ? Colors.grey[850] : Colors.white,
                   foregroundColor: theme.colorScheme.primary,
-                  tooltip: 'Recenter to Live GPS',
+                  tooltip: l10n.recenterToLiveGps,
                   child: _isFetchingGps
                       ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.my_location),
@@ -824,7 +837,7 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
                         TextButton.icon(
                           onPressed: _isFetchingGps ? null : _switchBackToLiveGpsAndPop,
                           icon: const Icon(Icons.gps_fixed, size: 15),
-                          label: const Text('Use Auto GPS', style: TextStyle(fontSize: 12)),
+                          label: Text(l10n.useAutoGps, style: const TextStyle(fontSize: 12)),
                         ),
                     ],
                   ),
@@ -836,11 +849,11 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
                       const SizedBox(width: 8),
                       Expanded(
                         child: _isReverseGeocoding
-                            ? const Row(
+                            ? Row(
                                 children: [
-                                  SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
-                                  SizedBox(width: 8),
-                                  Text('Detecting exact address...', style: TextStyle(fontSize: 13, color: Colors.grey)),
+                                  const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
+                                  const SizedBox(width: 8),
+                                  Text(l10n.detectingExactAddress, style: const TextStyle(fontSize: 13, color: Colors.grey)),
                                 ],
                               )
                             : Column(
@@ -849,7 +862,7 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
                                   Text(
                                     _resolvedAddress?.shortLabel.isNotEmpty == true
                                         ? _resolvedAddress!.shortLabel
-                                        : 'Pinned Map Location',
+                                        : l10n.pinnedMapLocation,
                                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -858,7 +871,7 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
                                   Text(
                                     _resolvedAddress?.formattedAddress.isNotEmpty == true
                                         ? _resolvedAddress!.formattedAddress
-                                        : (_resolvedAddress?.displayName ?? 'Drag map or search your area above'),
+                                        : (_resolvedAddress?.displayName ?? l10n.dragMapOrSearchHint),
                                     style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
@@ -874,7 +887,7 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
                     child: ElevatedButton.icon(
                       onPressed: _confirm,
                       icon: const Icon(Icons.check_circle_outline, size: 20),
-                      label: Text(widget.confirmLabel, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                      label: Text(widget.confirmLabel ?? l10n.confirmExactPin, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                       style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         backgroundColor: theme.colorScheme.primary,
