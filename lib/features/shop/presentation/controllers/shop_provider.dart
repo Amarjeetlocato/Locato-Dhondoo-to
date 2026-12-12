@@ -396,26 +396,42 @@ class CustomerProfileController extends AsyncNotifier<CustomerProfile?> {
     return null;
   }
 
-  Future<void> updateProfile({String? email, String? logoUrl, String? bannerUrl}) async {
-    final profile = state.value;
-    debugPrint('👤 [PROFILE CTRL] Updating profile for: ${profile?.customerId}');
-    debugPrint('👤 [PROFILE CTRL] Data: logo=$logoUrl, banner=$bannerUrl, email=$email');
+  Future<void> updateProfile({
+    String? fullName,
+    String? email,
+    String? logoUrl,
+    String? bannerUrl,
+  }) async {
+    final authUser = ref.read(authControllerProvider).value;
+    final current = state.value;
+    final effectiveId = current?.customerId ?? authUser?.userId;
+    debugPrint('👤 [PROFILE CTRL] Updating profile for: $effectiveId');
+    debugPrint('👤 [PROFILE CTRL] Data: fullName=$fullName, email=$email, logo=$logoUrl, banner=$bannerUrl');
 
-    if (profile == null || profile.customerId == null) {
-      debugPrint('👤 [PROFILE CTRL] Aborting: Profile or customerId is null');
+    if (effectiveId == null || effectiveId.isEmpty) {
+      debugPrint('👤 [PROFILE CTRL] Aborting: No customerId or userId available');
       return;
     }
 
-    final updatedProfile = profile.copyWith(
-      email: email,
-      logoUrl: logoUrl,
+    final baseProfile = current ??
+        CustomerProfile(
+          customerId: effectiveId,
+          userId: authUser?.userId,
+          fullName: authUser?.fullName,
+          email: authUser?.email,
+        );
+
+    final updatedProfile = baseProfile.copyWith(
+      fullName: (fullName != null && fullName.trim().isNotEmpty) ? fullName.trim() : null,
+      email: (email != null && email.trim().isNotEmpty) ? email.trim() : null,
+      logoUrl: (logoUrl != null && logoUrl.trim().isNotEmpty) ? logoUrl.trim() : null,
     );
 
     try {
-      CustomerProfile? result = profile;
-      if (email != null || logoUrl != null) {
+      CustomerProfile? result = updatedProfile;
+      if (fullName != null || email != null || logoUrl != null) {
         result = await ref.read(shopRepositoryProvider).updateCustomerProfile(
-          profile.customerId!,
+          effectiveId,
           updatedProfile,
         );
       }
@@ -426,20 +442,27 @@ class CustomerProfileController extends AsyncNotifier<CustomerProfile?> {
         await ref.read(shopRepositoryProvider).patchShop(bId, {'bannerUrl': bannerUrl});
       }
 
+      final storage = ref.read(storageServiceProvider);
+      if (fullName != null && fullName.trim().isNotEmpty) {
+        await storage.setUserName(fullName.trim());
+      }
+      if (email != null && email.trim().isNotEmpty) {
+        await storage.setUserEmail(email.trim());
+      }
+
       if (result != null) {
-        debugPrint('👤 [PROFILE CTRL] Update successful: ${result.logoUrl}');
+        debugPrint('👤 [PROFILE CTRL] Update successful: name=${result.fullName}, logo=${result.logoUrl}');
         state = AsyncValue.data(result);
         ref.invalidate(shopkeeperDashboardControllerProvider);
-        final user = ref.read(authControllerProvider).value;
-        if (user?.userId != null) {
-          ref.invalidate(resolvedShopProfileProvider(user!.userId!));
+        if (authUser?.userId != null) {
+          ref.invalidate(resolvedShopProfileProvider(authUser!.userId!));
         }
         if (bId != null && bId.isNotEmpty) {
           ShopRepositoryImpl.invalidateShopCache(bId);
           ref.invalidate(resolvedShopProfileProvider(bId));
           ref.invalidate(shopDetailControllerProvider(bId));
         }
-        if (email != null) {
+        if (email != null || fullName != null) {
           ref.invalidate(authControllerProvider);
         }
       } else {
@@ -724,6 +747,25 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
       ref.invalidate(userBusinessesProvider);
       ref.invalidate(shopControllerProvider);
       ref.invalidate(shopDetailControllerProvider(shopId));
+    });
+  }
+
+  Future<void> deleteShop(String shopId) async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() async {
+      await ref.read(shopRepositoryProvider).deleteShop(shopId);
+      ShopRepositoryImpl.invalidateShopCache(shopId);
+      if (ref.read(selectedBusinessIdProvider) == shopId) {
+        ref.read(selectedBusinessIdProvider.notifier).select(null);
+      }
+      ref.invalidate(shopDetailControllerProvider(shopId));
+      ref.invalidate(shopkeeperDashboardControllerProvider);
+      ref.invalidate(userChannelControllerProvider);
+      ref.invalidate(userBusinessesProvider);
+      ref.invalidate(shopControllerProvider);
+      ref.invalidate(nearbyProductsControllerProvider);
+      ref.invalidate(nearbyServicesControllerProvider);
+      ref.invalidate(nearbyReelsControllerProvider);
     });
   }
 

@@ -3,10 +3,12 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/media/widgets/media_source_bottom_sheet.dart';
+import 'package:locato/core/router/route_names.dart';
 import 'package:locato/core/services/geocoding_service.dart';
 import 'package:locato/core/services/location_service.dart';
 import 'package:locato/core/services/media_service.dart';
@@ -88,6 +90,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
   bool _isLoadingAddress = false;
   bool _isCheckingMismatch = false;
   bool _isUploadingBanner = false;
+  bool _isDeletingShop = false;
   GeocodedAddress? _detectedAddress;
   bool _isAddressAutoFilled = false;
   bool _userEditedAddressFields = false;
@@ -615,6 +618,60 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
           SnackBar(content: Text('${l10n.somethingWentWrong}: ${state.error}')),
         );
       }
+    }
+  }
+
+  Future<void> _confirmAndDeleteShop() async {
+    if (!_isEditMode || _shopId == null) return;
+    final shopName = _nameController.text.trim().isNotEmpty
+        ? _nameController.text.trim()
+        : 'this shop';
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete Shop', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+        content: Text(
+          'Are you sure you want to permanently delete "$shopName"? '
+          'All products, services, and reels linked to this shop will also be removed.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(context.l10n.cancel),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            child: Text(context.l10n.delete),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isDeletingShop = true);
+    try {
+      await ref.read(shopManagementControllerProvider.notifier).deleteShop(_shopId!);
+      final state = ref.read(shopManagementControllerProvider);
+      if (state.hasError) {
+        throw state.error!;
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Shop deleted successfully')),
+        );
+        context.go(AppRoutes.account);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to delete shop: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isDeletingShop = false);
     }
   }
 
@@ -1164,7 +1221,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
               ),
               const SizedBox(height: 40),
               ElevatedButton(
-                onPressed: (authState.isLoading || _isCheckingMismatch || _isUploadingBanner) ? null : _submit,
+                onPressed: (authState.isLoading || _isCheckingMismatch || _isUploadingBanner || _isDeletingShop) ? null : _submit,
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 18),
                   backgroundColor: theme.colorScheme.onSurface,
@@ -1186,6 +1243,24 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                       )
                     : Text(_isEditMode ? l10n.updateShop : l10n.createShop, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               ),
+              if (_isEditMode) ...[
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: (_isDeletingShop || authState.isLoading) ? null : _confirmAndDeleteShop,
+                  icon: _isDeletingShop
+                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.red))
+                      : const Icon(Icons.delete_forever_outlined, color: Colors.red),
+                  label: Text(
+                    _isDeletingShop ? 'Deleting Shop...' : 'Delete Shop',
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.red),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    side: const BorderSide(color: Colors.red, width: 1.5),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+              ],
               const SizedBox(height: 40),
             ],
           ),

@@ -1,0 +1,143 @@
+name: UI E2E Playwright Tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_mode:
+        description: 'Target Mode (local-build or cloudflare-dev)'
+        required: true
+        default: 'local-build'
+        type: choice
+        options:
+          - local-build
+          - cloudflare-dev
+      stage:
+        description: 'Test Stage / Flow'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - flow1
+          - flow2
+          - auth
+          - shop
+          - orders-chat
+          - settings
+      custom_web_url:
+        description: 'Optional Custom Web URL Override'
+        required: false
+        default: ''
+        type: string
+  push:
+    branches:
+      - development
+
+jobs:
+  run-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Strict Production Safety Check
+        run: |
+          WEB_URL="${{ github.event.inputs.custom_web_url }}"
+          if [ -z "$WEB_URL" ]; then
+            if [ "${{ github.event.inputs.target_mode }}" = "cloudflare-dev" ]; then
+              WEB_URL="https://development.locato-web.pages.dev"
+            else
+              WEB_URL="http://localhost:8090"
+            fi
+          fi
+          echo "Target Web URL: $WEB_URL"
+          if [[ "$WEB_URL" =~ "dhondooto.com" ]] && [[ ! "$WEB_URL" =~ "dev" ]]; then
+            echo "❌ PRODUCTION SAFETY GATE BLOCKED: Attempting to run UI E2E tests against Production URL ($WEB_URL)!"
+            exit 1
+          fi
+          echo "SAFETY_CHECK_PASSED=true" >> $GITHUB_ENV
+          echo "RESOLVED_WEB_URL=$WEB_URL" >> $GITHUB_ENV
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: Locato-Dhondoo-to/e2e/package-lock.json
+
+      - name: Install Playwright & Dependencies
+        working-directory: Locato-Dhondoo-to/e2e
+        run: |
+          npm ci || npm install
+          npx playwright install --with-deps chromium
+
+      - name: Setup Java 17 (For Local Build)
+        if: github.event.inputs.target_mode == 'local-build' || github.event_name == 'push'
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter Stable (For Local Build)
+        if: github.event.inputs.target_mode == 'local-build' || github.event_name == 'push'
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.19.x'
+          channel: 'stable'
+          cache: true
+          cache-key: "flutter-:os:-:channel:-:version:-:arch:-:hash:"
+
+      - name: Build Flutter Web (Local Build)
+        if: github.event.inputs.target_mode == 'local-build' || github.event_name == 'push'
+        working-directory: Locato-Dhondoo-to
+        run: |
+          flutter pub get
+          flutter build web --release --pwa-strategy=none \
+            --dart-define=ENV=development \
+            --dart-define=API_URL=https://dev-api.dhondooto.com \
+            --dart-define=WS_URL=wss://dev-api.dhondooto.com/ws
+
+      - name: Start Local SPA Static Server
+        if: github.event.inputs.target_mode == 'local-build' || github.event_name == 'push'
+        working-directory: Locato-Dhondoo-to
+        run: |
+          npm install -g serve
+          npx serve build/web -p 8090 --single &
+          echo "Waiting for local web server on port 8090..."
+          for i in {1..30}; do
+            if curl -s http://localhost:8090 > /dev/null; then
+              echo "Local web server is up!"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Timeout waiting for local server"
+          exit 1
+
+      - name: Run Playwright E2E Suite
+        working-directory: Locato-Dhondoo-to/e2e
+        env:
+          WEB_URL: ${{ env.RESOLVED_WEB_URL }}
+          STAGE: ${{ github.event.inputs.stage || 'all' }}
+          TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
+          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+          TEST_CUSTOMER_EMAIL: ${{ secrets.TEST_CUSTOMER_EMAIL }}
+          TEST_CUSTOMER_PASSWORD: ${{ secrets.TEST_CUSTOMER_PASSWORD }}
+          ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          API_BASE_URL: https://dev-api.dhondooto.com
+        run: |
+          node runner.js
+
+      - name: Upload Test Artifacts & Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-e2e-report-${{ github.event.inputs.stage || 'all' }}-${{ github.run_number }}
+          path: |
+            Locato-Dhondoo-to/e2e/reports/
+            Locato-Dhondoo-to/e2e/screenshots/
+            Locato-Dhondoo-to/e2e/traces/
+          retention-days: 14

@@ -1,0 +1,13 @@
+{
+  "name": "locato-dhondoo-e2e",
+  "version": "1.0.0",
+  "description": "Playwright UI E2E test suite for Locato Dhondoo",
+  "main": "runner.js",
+  "scripts": {
+    "test": "node runner.js"
+  },
+  "dependencies": {
+    "playwright": "^1.42.0",
+    "axios": "^1.6.8"
+  }
+}

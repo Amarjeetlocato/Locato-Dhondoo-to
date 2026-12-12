@@ -37,6 +37,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             children: [
               _buildSectionHeader(l10n.account),
               ListTile(
+                leading: const Icon(Icons.person_outline),
+                title: const Text('Edit Profile Name'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _showEditNameDialog(context),
+              ),
+              ListTile(
                 leading: const Icon(Icons.email_outlined),
                 title: Text(l10n.changeEmail),
                 trailing: const Icon(Icons.chevron_right),
@@ -391,9 +397,58 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     );
   }
 
+  void _showEditNameDialog(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final currentName = ref.read(customerProfileControllerProvider).value?.fullName ??
+        ref.read(authControllerProvider).value?.fullName ??
+        '';
+    final controller = TextEditingController(text: currentName);
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Edit Profile Name'),
+        content: TextField(
+          controller: controller,
+          decoration: InputDecoration(labelText: l10n.fullName),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+          ElevatedButton(
+            onPressed: () async {
+              final val = controller.text.trim();
+              if (val.length < 2) return;
+              setState(() => _isLoading = true);
+              try {
+                await ref.read(customerProfileControllerProvider.notifier).updateProfile(fullName: val);
+                if (context.mounted) {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(l10n.successfullyUpdated)),
+                  );
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('${l10n.somethingWentWrong}: $e')),
+                  );
+                }
+              } finally {
+                if (mounted) setState(() => _isLoading = false);
+              }
+            },
+            child: Text(l10n.save),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _showChangeEmailDialog(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final controller = TextEditingController();
+    final currentEmail = ref.read(customerProfileControllerProvider).value?.email ??
+        ref.read(authControllerProvider).value?.email ??
+        '';
+    final controller = TextEditingController(text: currentEmail);
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -409,7 +464,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             onPressed: () async {
               setState(() => _isLoading = true);
               try {
-                await ref.read(customerProfileControllerProvider.notifier).updateProfile(email: controller.text);
+                await ref.read(customerProfileControllerProvider.notifier).updateProfile(email: controller.text.trim());
                 if (context.mounted) {
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(

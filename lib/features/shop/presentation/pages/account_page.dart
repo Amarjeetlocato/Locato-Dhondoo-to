@@ -201,6 +201,105 @@ class _AccountPageState extends ConsumerState<AccountPage> {
     );
   }
 
+  Future<void> _showEditProfileDialog(
+    BuildContext context,
+    User? user,
+    CustomerProfile? customerProfile,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final nameCtrl = TextEditingController(
+      text: (customerProfile?.fullName?.trim().isNotEmpty == true)
+          ? customerProfile!.fullName!
+          : (user?.fullName ?? ''),
+    );
+    final emailCtrl = TextEditingController(
+      text: (customerProfile?.email?.trim().isNotEmpty == true)
+          ? customerProfile!.email!
+          : (user?.email ?? ''),
+    );
+
+    await showDialog(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        title: const Text('Edit Customer Profile', style: TextStyle(fontWeight: FontWeight.bold)),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nameCtrl,
+                decoration: InputDecoration(
+                  labelText: l10n.fullName,
+                  prefixIcon: const Icon(Icons.person_outline),
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: emailCtrl,
+                decoration: InputDecoration(
+                  labelText: l10n.email,
+                  prefixIcon: const Icon(Icons.email_outlined),
+                  border: const OutlineInputBorder(),
+                ),
+                keyboardType: TextInputType.emailAddress,
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.pop(dialogCtx);
+                        _updateLogo();
+                      },
+                      icon: const Icon(Icons.account_circle_outlined, size: 18),
+                      label: Text(l10n.changeLogo),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx),
+            child: Text(l10n.cancel),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final newName = nameCtrl.text.trim();
+              final newEmail = emailCtrl.text.trim();
+              Navigator.pop(dialogCtx);
+              setState(() => _isUpdating = true);
+              try {
+                await ref.read(customerProfileControllerProvider.notifier).updateProfile(
+                      fullName: newName.isNotEmpty ? newName : null,
+                      email: newEmail.isNotEmpty ? newEmail : null,
+                    );
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(l10n.successfullyUpdated)),
+                  );
+                }
+              } catch (e) {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('${l10n.somethingWentWrong}: $e')),
+                  );
+                }
+              } finally {
+                if (mounted) setState(() => _isUpdating = false);
+              }
+            },
+            child: Text(l10n.save),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -217,6 +316,11 @@ class _AccountPageState extends ConsumerState<AccountPage> {
         elevation: 0,
         title: Text(l10n.profile, style: const TextStyle(fontWeight: FontWeight.bold)),
         actions: [
+          IconButton(
+            icon: Icon(Icons.edit_outlined, color: theme.colorScheme.onSurface),
+            tooltip: 'Edit Profile',
+            onPressed: () => _showEditProfileDialog(context, userAsync.value, customerProfile),
+          ),
           IconButton(
             icon: Icon(Icons.notifications_none_outlined, color: theme.colorScheme.onSurface),
             onPressed: () => context.push(AppRoutes.activityFeed),

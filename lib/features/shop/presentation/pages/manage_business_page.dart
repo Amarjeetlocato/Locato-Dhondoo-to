@@ -7,6 +7,7 @@ import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/router/route_names.dart';
 import 'package:locato/core/theme/app_theme.dart';
 import 'package:locato/features/business_verification/presentation/controllers/verification_controller.dart';
+import 'package:locato/features/billing/presentation/pages/subscription_plans_page.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/shop/presentation/pages/manage_payment_methods_page.dart';
 import 'package:locato/features/shop/presentation/pages/manage_social_links_page.dart';
@@ -189,6 +190,55 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Failed to update status: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _confirmAndDeleteBusiness(String businessId, String businessName) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete Shop', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+        content: Text(
+          'Are you sure you want to permanently delete "$businessName"? '
+          'All products, services, and reels under this shop will also be deleted.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(context.l10n.cancel),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            child: Text(context.l10n.delete),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+    setState(() => _isLoading = true);
+    try {
+      await ref.read(shopManagementControllerProvider.notifier).deleteShop(businessId);
+      final state = ref.read(shopManagementControllerProvider);
+      if (state.hasError) throw state.error!;
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Shop deleted successfully'),
+            backgroundColor: AppTheme.successColor,
+          ),
+        );
+        context.go(AppRoutes.account);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to delete shop: $e')),
         );
       }
     } finally {
@@ -541,7 +591,10 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
             cachedShop?['bannerUrl'],
           ]);
           final slug = (data['slug'] ?? data['shopId'] ?? data['businessId'] ?? '').toString();
-          final isVerified = data['isVerified'] == true || data['verified'] == true;
+          final isVerified = data['isVerified'] == true ||
+              data['verified'] == true ||
+              data['verificationStatus']?.toString().toUpperCase() == 'VERIFICATION_APPROVED' ||
+              data['verificationStatus']?.toString().toUpperCase() == 'APPROVED';
           final subscriptionActive = data['subscriptionActive'] == true;
           final statusStr = (data['businessStatus'] ?? 'OPEN').toString().toUpperCase();
           final acceptingOrders = data['acceptingOrders'] != false;
@@ -591,49 +644,44 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
 
                 const SizedBox(height: 16),
 
-                // Status Badges Row
+                // Status Badges Row (Verification & Subscription)
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(12),
                     child: Row(
                       children: [
-                        // Verification Status Badge (Locked in Beta)
+                        // Verification Status Badge
                         Expanded(
                           child: InkWell(
-                            onTap: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(context.l10n.businessVerificationBetaNotice),
-                                  duration: const Duration(seconds: 2),
-                                ),
-                              );
-                            },
+                            onTap: () => _navigateToVerification(context, businessId, businessName, data),
                             borderRadius: BorderRadius.circular(10),
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                               decoration: BoxDecoration(
-                                color: Colors.grey.withValues(alpha: 0.12),
+                                color: isVerified
+                                    ? Colors.green.withValues(alpha: 0.12)
+                                    : Colors.amber.withValues(alpha: 0.14),
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: Colors.grey.shade400,
+                                  color: isVerified ? Colors.green.shade600 : Colors.amber.shade700,
                                 ),
                               ),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(
-                                    Icons.lock_outline,
+                                    isVerified ? Icons.verified : Icons.verified_user_outlined,
                                     size: 16,
-                                    color: Colors.grey.shade700,
+                                    color: isVerified ? Colors.green.shade700 : Colors.amber.shade900,
                                   ),
                                   const SizedBox(width: 6),
                                   Flexible(
                                     child: Text(
-                                      isVerified ? 'VERIFIED (BETA)' : 'UNVERIFIED (BETA)',
+                                      isVerified ? 'VERIFIED' : 'VERIFY BUSINESS',
                                       style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.bold,
-                                        color: Colors.grey.shade700,
+                                        color: isVerified ? Colors.green.shade800 : Colors.amber.shade900,
                                       ),
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -644,43 +692,38 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                           ),
                         ),
                         const SizedBox(width: 12),
-                        // Subscription Status Badge (Locked in Beta)
+                        // Subscription Status Badge
                         Expanded(
                           child: InkWell(
-                            onTap: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(context.l10n.subscriptionPlansBetaNotice),
-                                  duration: const Duration(seconds: 2),
-                                ),
-                              );
-                            },
+                            onTap: () => SubscriptionPlansModal.show(context, dashboard: data),
                             borderRadius: BorderRadius.circular(10),
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                               decoration: BoxDecoration(
-                                color: Colors.grey.withValues(alpha: 0.12),
+                                color: subscriptionActive
+                                    ? Colors.green.withValues(alpha: 0.12)
+                                    : Colors.blue.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: Colors.grey.shade400,
+                                  color: subscriptionActive ? Colors.green.shade600 : Colors.blue.shade600,
                                 ),
                               ),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(
-                                    Icons.lock_outline,
+                                    subscriptionActive ? Icons.workspace_premium : Icons.card_membership_outlined,
                                     size: 16,
-                                    color: Colors.grey.shade700,
+                                    color: subscriptionActive ? Colors.green.shade700 : Colors.blue.shade700,
                                   ),
                                   const SizedBox(width: 6),
                                   Flexible(
                                     child: Text(
-                                      subscriptionActive ? 'SUBSCRIPTION (BETA)' : 'SUBSCRIPTION (BETA)',
+                                      subscriptionActive ? 'SUBSCRIPTION ACTIVE' : 'SUBSCRIPTION',
                                       style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.bold,
-                                        color: Colors.grey.shade700,
+                                        color: subscriptionActive ? Colors.green.shade800 : Colors.blue.shade800,
                                       ),
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -980,6 +1023,47 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                               subtitle: Text('${data['district'] ?? ''}, ${data['state'] ?? ''} ${data['pincode'] ?? ''}'),
                             ),
                           ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                // 6. Danger Zone: Delete Shop
+                Card(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: BorderSide(color: Colors.red.shade200),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          'Danger Zone',
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.red),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Permanently delete this shop and its catalog.',
+                          style: TextStyle(fontSize: 12, color: Colors.grey),
+                        ),
+                        const SizedBox(height: 12),
+                        OutlinedButton.icon(
+                          onPressed: _isLoading ? null : () => _confirmAndDeleteBusiness(businessId, businessName),
+                          icon: const Icon(Icons.delete_forever_outlined, color: Colors.red),
+                          label: const Text(
+                            'Delete Shop',
+                            style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            side: const BorderSide(color: Colors.red),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          ),
+                        ),
                       ],
                     ),
                   ),
