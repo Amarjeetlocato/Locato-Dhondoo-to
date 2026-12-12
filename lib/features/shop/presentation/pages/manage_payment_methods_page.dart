@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:locato/core/utils/auto_semantics.dart';
 import 'package:locato/core/media/widgets/media_source_bottom_sheet.dart';
 import 'package:locato/core/services/media_provider.dart';
 import 'package:locato/core/theme/app_theme.dart';
@@ -315,27 +316,35 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
               style: TextStyle(fontSize: 12, color: Colors.grey),
             ),
             const SizedBox(height: 10),
-            TextField(
-              controller: _upiIdController,
-              decoration: InputDecoration(
-                labelText: 'Primary UPI ID',
-                hintText: 'e.g. yourshopname@ybl or 9876543210@paytm',
-                prefixIcon: const Icon(Icons.account_balance_wallet_outlined, color: Colors.blue),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                filled: true,
-                fillColor: Colors.grey.shade50,
+            AutoSemantics(
+              label: 'primary_upi_id',
+              isTextField: true,
+              child: TextField(
+                controller: _upiIdController,
+                decoration: InputDecoration(
+                  labelText: 'Primary UPI ID',
+                  hintText: 'e.g. yourshopname@ybl or 9876543210@paytm',
+                  prefixIcon: const Icon(Icons.account_balance_wallet_outlined, color: Colors.blue),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  filled: true,
+                  fillColor: Colors.grey.shade50,
+                ),
               ),
             ),
             const SizedBox(height: 12),
-            TextField(
-              controller: _upiId2Controller,
-              decoration: InputDecoration(
-                labelText: 'Secondary UPI ID (Optional)',
-                hintText: 'e.g. backup@upi or 9876543210@gpay',
-                prefixIcon: const Icon(Icons.account_balance_wallet_rounded, color: Colors.indigo),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                filled: true,
-                fillColor: Colors.grey.shade50,
+            AutoSemantics(
+              label: 'secondary_upi_id',
+              isTextField: true,
+              child: TextField(
+                controller: _upiId2Controller,
+                decoration: InputDecoration(
+                  labelText: 'Secondary UPI ID (Optional)',
+                  hintText: 'e.g. backup@upi or 9876543210@gpay',
+                  prefixIcon: const Icon(Icons.account_balance_wallet_rounded, color: Colors.indigo),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  filled: true,
+                  fillColor: Colors.grey.shade50,
+                ),
               ),
             ),
             const SizedBox(height: 28),
@@ -385,18 +394,22 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
               style: TextStyle(fontSize: 12, color: Colors.grey),
             ),
             const SizedBox(height: 10),
-            TextField(
-              controller: _notesController,
-              maxLines: 3,
-              decoration: InputDecoration(
-                hintText: 'e.g. Please share the payment screenshot in chat after completing the payment.',
-                prefixIcon: const Padding(
-                  padding: EdgeInsets.only(bottom: 40),
-                  child: Icon(Icons.note_alt_outlined, color: Colors.blue),
+            AutoSemantics(
+              label: 'payment_instructions_notes',
+              isTextField: true,
+              child: TextField(
+                controller: _notesController,
+                maxLines: 3,
+                decoration: InputDecoration(
+                  hintText: 'e.g. Please share the payment screenshot in chat after completing the payment.',
+                  prefixIcon: const Padding(
+                    padding: EdgeInsets.only(bottom: 40),
+                    child: Icon(Icons.note_alt_outlined, color: Colors.blue),
+                  ),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  filled: true,
+                  fillColor: Colors.grey.shade50,
                 ),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                filled: true,
-                fillColor: Colors.grey.shade50,
               ),
             ),
             const SizedBox(height: 32),
@@ -404,24 +417,28 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
             // 5. Save Button
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: _isSaving ? null : _savePaymentSettings,
-                icon: _isSaving
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                      )
-                    : const Icon(Icons.check_circle_outline),
-                label: Text(
-                  _isSaving ? 'Saving Changes...' : l10n.savePaymentDetails,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primaryColor,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              child: AutoSemantics(
+                label: 'save_payment_details_button',
+                isButton: true,
+                child: ElevatedButton.icon(
+                  onPressed: _isSaving ? null : _savePaymentSettings,
+                  icon: _isSaving
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        )
+                      : const Icon(Icons.check_circle_outline),
+                  label: Text(
+                    _isSaving ? 'Saving Changes...' : l10n.savePaymentDetails,
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.primaryColor,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
                 ),
               ),
             ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/core/router/route_names.dart';
+import 'package:locato/core/utils/auto_semantics.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/auth/domain/entities/user.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
@@ -534,24 +535,28 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                   Row(
                     children: [
                       Expanded(
-                        child: OutlinedButton(
-                          onPressed: () {
-                            context.pushNamed(AppRoutes.manageBusiness);
-                          },
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-                            side: BorderSide(color: theme.colorScheme.onSurface.withValues(alpha: 0.1)),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                          ),
-                          child: Text(
-                            l10n.manageBusiness,
-                            style: TextStyle(
-                              color: theme.colorScheme.onSurface,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 11,
+                        child: AutoSemantics(
+                          label: 'manage_business_button',
+                          isButton: true,
+                          child: OutlinedButton(
+                            onPressed: () {
+                              context.pushNamed(AppRoutes.manageBusiness);
+                            },
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                              side: BorderSide(color: theme.colorScheme.onSurface.withValues(alpha: 0.1)),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            child: Text(
+                              l10n.manageBusiness,
+                              style: TextStyle(
+                                color: theme.colorScheme.onSurface,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 11,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ),
                       ),

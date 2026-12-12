@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/router/route_names.dart';
+import 'package:locato/core/utils/auto_semantics.dart';
 import 'package:locato/core/theme/app_theme.dart';
 import 'package:locato/features/business_verification/presentation/controllers/verification_controller.dart';
 import 'package:locato/features/billing/presentation/pages/subscription_plans_page.dart';

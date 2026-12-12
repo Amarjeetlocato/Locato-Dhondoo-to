@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:locato/core/utils/auto_semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/features/cart/presentation/controllers/cart_provider.dart';
@@ -577,20 +578,24 @@ class _CartPageState extends ConsumerState<CartPage> {
               ),
             ),
             const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: _isPlacingOrder ? null : _handlePlaceOrder,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.black,
-                foregroundColor: Colors.white,
-                minimumSize: const Size(double.infinity, 56),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            AutoSemantics(
+              label: 'place_order_button',
+              isButton: true,
+              child: ElevatedButton(
+                onPressed: _isPlacingOrder ? null : _handlePlaceOrder,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.black,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size(double.infinity, 56),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                ),
+                child: _isPlacingOrder 
+                  ? const CircularProgressIndicator(color: Colors.white)
+                  : Text(
+                      isHomeDelivery ? 'CONFIRM & PLACE ORDER 🚗💨' : 'PLACE PICKUP ORDER 🏪',
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
               ),
-              child: _isPlacingOrder 
-                ? const CircularProgressIndicator(color: Colors.white)
-                : Text(
-                    isHomeDelivery ? 'CONFIRM & PLACE ORDER 🚗💨' : 'PLACE PICKUP ORDER 🏪',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
             ),
           ],
         ),

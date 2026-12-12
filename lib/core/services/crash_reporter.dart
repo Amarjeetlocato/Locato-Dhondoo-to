@@ -57,17 +57,34 @@ class CrashReporter {
         if (token == null) print('⚠️ [CRASH REPORTER] No token found in storage!');
       }
 
-      final response = await _dio.post(
-        _crashReportUrl,
-        data: payload,
-        options: Options(
-          headers: token != null ? {'Authorization': 'Bearer $token'} : null,
-          sendTimeout: const Duration(seconds: 10),
-          receiveTimeout: const Duration(seconds: 10),
-        ),
-      );
-      
-      if (kDebugMode) print('✅ [CRASH REPORTER] Server responded with: ${response.statusCode}');
+      try {
+        final response = await _dio.post(
+          _crashReportUrl,
+          data: payload,
+          options: Options(
+            headers: token != null ? {'Authorization': 'Bearer $token'} : null,
+            sendTimeout: const Duration(seconds: 10),
+            receiveTimeout: const Duration(seconds: 10),
+          ),
+        );
+        if (kDebugMode) print('✅ [CRASH REPORTER] Server responded with: ${response.statusCode}');
+      } on DioException catch (dioErr) {
+        if (dioErr.response?.statusCode == 401 && token != null) {
+          if (kDebugMode) print('⚠️ [CRASH REPORTER] 401 Unauthorized with token. Retrying unauthenticated...');
+          final retryResponse = await _dio.post(
+            _crashReportUrl,
+            data: payload,
+            options: Options(
+              headers: null,
+              sendTimeout: const Duration(seconds: 10),
+              receiveTimeout: const Duration(seconds: 10),
+            ),
+          );
+          if (kDebugMode) print('✅ [CRASH REPORTER] Retry responded with: ${retryResponse.statusCode}');
+        } else {
+          rethrow;
+        }
+      }
 
       // Only save crash flag for actual app/widget crashes, not network errors
       if (errorType == "APP_CRASH" || errorType == "WIDGET_CRASH") {

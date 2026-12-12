@@ -251,6 +251,21 @@ class FirebaseNotificationService {
     }
 
     try {
+      if (kIsWeb) {
+        try {
+          final supported = await _fcm.isSupported();
+          if (!supported) {
+            debugPrint('ℹ️ [FCM Web] Browser does not support FCM Push Notifications. Skipping FCM init.');
+            _initialized = true;
+            return;
+          }
+        } catch (e) {
+          debugPrint('ℹ️ [FCM Web] Browser notification check exception: $e. Skipping FCM init.');
+          _initialized = true;
+          return;
+        }
+      }
+
       NotificationSettings settings = await _fcm.requestPermission(
         alert: true,
         badge: true,
@@ -272,9 +287,13 @@ class FirebaseNotificationService {
 
       final isLoggedIn = _ref.read(isLoggedInProvider);
       if (isLoggedIn) {
-        String? token = await _fcm.getToken();
-        if (token != null) {
-          _saveToken(token);
+        try {
+          String? token = await _fcm.getToken();
+          if (token != null) {
+            _saveToken(token);
+          }
+        } catch (e) {
+          debugPrint('ℹ️ [FCM Web] Token fetch skipped: $e');
         }
       }
 
@@ -286,9 +305,13 @@ class FirebaseNotificationService {
       _onMessageOpenedAppSubscription =
           FirebaseMessaging.onMessageOpenedApp.listen(_onMessageOpenedApp);
 
-      RemoteMessage? initialMessage = await _fcm.getInitialMessage();
-      if (initialMessage != null) {
-        _onMessageOpenedApp(initialMessage);
+      try {
+        RemoteMessage? initialMessage = await _fcm.getInitialMessage();
+        if (initialMessage != null) {
+          _onMessageOpenedApp(initialMessage);
+        }
+      } catch (e) {
+        debugPrint('ℹ️ [FCM] Initial message check skipped: $e');
       }
     } catch (e) {
       debugPrint('⚠️ [FCM] Initialization skipped or failed: $e');
@@ -299,10 +322,18 @@ class FirebaseNotificationService {
 
   /// Manually trigger registration (Call this after successful login)
   Future<void> registerAfterLogin() async {
-    String? token = await _fcm.getToken();
-    if (token != null) {
-      debugPrint('Registering token after login: $token');
-      await _saveToken(token);
+    try {
+      if (kIsWeb) {
+        final supported = await _fcm.isSupported();
+        if (!supported) return;
+      }
+      String? token = await _fcm.getToken();
+      if (token != null) {
+        debugPrint('Registering token after login: $token');
+        await _saveToken(token);
+      }
+    } catch (e) {
+      debugPrint('ℹ️ [FCM] Token registration skipped/failed: $e');
     }
   }
 

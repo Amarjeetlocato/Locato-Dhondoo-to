@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:locato/core/error/error_translator.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:locato/core/utils/auto_semantics.dart';
 import 'package:locato/core/media/widgets/media_source_bottom_sheet.dart';
 import 'package:locato/core/services/media_service.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
@@ -486,22 +487,26 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Description is required' : null,
               ),
               const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: (_isSaving || _isUploading) ? null : _submit,
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              AutoSemantics(
+                label: 'submit_product_button',
+                isButton: true,
+                child: ElevatedButton(
+                  onPressed: (_isSaving || _isUploading) ? null : _submit,
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  child: _isSaving
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(
+                          _isEditMode ? 'Update Product' : l10n.addProduct,
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                        ),
                 ),
-                child: _isSaving
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(
-                        _isEditMode ? 'Update Product' : l10n.addProduct,
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                      ),
               ),
             ],
           ),

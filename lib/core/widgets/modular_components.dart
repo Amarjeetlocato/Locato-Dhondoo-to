@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:locato/core/config/environment_config.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:locato/core/widgets/common_circle_avatar.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
+import 'package:locato/core/utils/auto_semantics.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
@@ -16,7 +18,6 @@ import 'package:locato/features/notifications/presentation/providers/notificatio
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/shopping_list/presentation/widgets/list_scanner_bottom_sheet.dart';
-import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/core/services/location_service.dart';
 import 'package:locato/core/widgets/exact_location_picker_sheet.dart';
 export 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
@@ -49,35 +50,39 @@ class ModularActionButton extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: backgroundColor ?? (isDark ? Colors.grey[900] : Colors.grey[100]),
-        borderRadius: BorderRadius.circular(isStadium ? 20 : 8),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(isStadium ? 20 : 8),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: showLabel ? 16 : 10, 
-            vertical: 10
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: iconSize, color: foregroundColor ?? theme.colorScheme.onSurface),
-              if (showLabel) ...[
-                const SizedBox(width: 8),
-                Text(
-                  label, 
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold, 
-                    fontSize: 13, 
-                    color: foregroundColor ?? theme.colorScheme.onSurface
-                  )
-                ),
+    return AutoSemantics(
+      label: label,
+      isButton: true,
+      child: Container(
+        decoration: BoxDecoration(
+          color: backgroundColor ?? (isDark ? Colors.grey[900] : Colors.grey[100]),
+          borderRadius: BorderRadius.circular(isStadium ? 20 : 8),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(isStadium ? 20 : 8),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: showLabel ? 16 : 10, 
+              vertical: 10
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: iconSize, color: foregroundColor ?? theme.colorScheme.onSurface),
+                if (showLabel) ...[
+                  const SizedBox(width: 8),
+                  Text(
+                    label, 
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold, 
+                      fontSize: 13, 
+                      color: foregroundColor ?? theme.colorScheme.onSurface
+                    )
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -105,24 +110,28 @@ class ModularTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      onChanged: onChanged,
-      style: const TextStyle(fontSize: 14),
-      decoration: InputDecoration(
-        hintText: hintText,
-        hintStyle: const TextStyle(color: Colors.grey),
-        prefixIcon: prefixIcon != null ? Icon(prefixIcon, size: 20, color: Colors.grey) : null,
-        border: isUnderline 
-            ? const UnderlineInputBorder(borderSide: BorderSide(color: Colors.grey))
-            : OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: Colors.grey[300]!)),
-        focusedBorder: isUnderline
-            ? const UnderlineInputBorder(borderSide: BorderSide(color: Colors.black, width: 2))
-            : OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: Colors.black, width: 1.5)),
-        isDense: isDense,
-        filled: !isUnderline,
-        fillColor: !isUnderline ? Colors.grey[100] : null,
-        contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+    return AutoSemantics(
+      hint: hintText,
+      isTextField: true,
+      child: TextField(
+        controller: controller,
+        onChanged: onChanged,
+        style: const TextStyle(fontSize: 14),
+        decoration: InputDecoration(
+          hintText: hintText,
+          hintStyle: const TextStyle(color: Colors.grey),
+          prefixIcon: prefixIcon != null ? Icon(prefixIcon, size: 20, color: Colors.grey) : null,
+          border: isUnderline 
+              ? const UnderlineInputBorder(borderSide: BorderSide(color: Colors.grey))
+              : OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: Colors.grey[300]!)),
+          focusedBorder: isUnderline
+              ? const UnderlineInputBorder(borderSide: BorderSide(color: Colors.black, width: 2))
+              : OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: Colors.black, width: 1.5)),
+          isDense: isDense,
+          filled: !isUnderline,
+          fillColor: !isUnderline ? Colors.grey[100] : null,
+          contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+        ),
       ),
     );
   }
@@ -151,26 +160,30 @@ class ModularSearchBar extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return Container(
-      height: 40,
-      decoration: BoxDecoration(
-        color: backgroundColor ?? (isDark ? Colors.grey[900] : Colors.grey[100]), 
-        borderRadius: BorderRadius.circular(20), 
-        border: backgroundColor == null ? Border.all(color: isDark ? Colors.grey[800]! : Colors.grey[300]!) : null
-      ),
-      child: TextField(
-        controller: controller,
-        onChanged: onChanged,
-        onSubmitted: onSubmitted,
-        style: TextStyle(color: textColor ?? theme.colorScheme.onSurface, fontSize: 14),
-        decoration: InputDecoration(
-          hintText: hintText, 
-          hintStyle: TextStyle(color: (textColor ?? Colors.grey).withOpacity(0.7), fontSize: 14),
-          prefixIcon: Icon(Icons.search, color: textColor ?? Colors.grey, size: 20), 
-          border: InputBorder.none, 
+    return AutoSemantics(
+      hint: hintText.isNotEmpty ? hintText : 'search_bar',
+      isTextField: true,
+      child: Container(
+        height: 40,
+        decoration: BoxDecoration(
+          color: backgroundColor ?? (isDark ? Colors.grey[900] : Colors.grey[100]), 
+          borderRadius: BorderRadius.circular(20), 
+          border: backgroundColor == null ? Border.all(color: isDark ? Colors.grey[800]! : Colors.grey[300]!) : null
+        ),
+        child: TextField(
+          controller: controller,
+          onChanged: onChanged,
+          onSubmitted: onSubmitted,
+          style: TextStyle(color: textColor ?? theme.colorScheme.onSurface, fontSize: 14),
+          decoration: InputDecoration(
+            hintText: hintText, 
+            hintStyle: TextStyle(color: (textColor ?? Colors.grey).withOpacity(0.7), fontSize: 14),
+            prefixIcon: Icon(Icons.search, color: textColor ?? Colors.grey, size: 20), 
+            border: InputBorder.none, 
           contentPadding: const EdgeInsets.symmetric(vertical: 10)
         ),
       ),
+    )
     );
   }
 }

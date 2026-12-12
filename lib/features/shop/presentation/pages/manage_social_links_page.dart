@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/api/api_client.dart';
+import 'package:locato/core/utils/auto_semantics.dart';
 import 'package:locato/core/theme/app_theme.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/shop/presentation/widgets/shop_social_footer.dart';
@@ -319,17 +320,21 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        TextFormField(
-                          initialValue: link['url'],
-                          onChanged: (val) {
-                            _links[index]['url'] = val.trim();
-                          },
-                          decoration: InputDecoration(
-                            hintText: platformInfo['hint'] as String,
-                            hintStyle: TextStyle(fontSize: 12, color: Colors.grey.shade400),
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                            isDense: true,
+                        AutoSemantics(
+                          hint: platformInfo['hint'] as String,
+                          isTextField: true,
+                          child: TextFormField(
+                            initialValue: link['url'],
+                            onChanged: (val) {
+                              _links[index]['url'] = val.trim();
+                            },
+                            decoration: InputDecoration(
+                              hintText: platformInfo['hint'] as String,
+                              hintStyle: TextStyle(fontSize: 12, color: Colors.grey.shade400),
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                              isDense: true,
+                            ),
                           ),
                         ),
                       ],
@@ -343,13 +348,17 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
             if (_links.length < 5)
               SizedBox(
                 width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: _addLink,
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text('+ Add Social Link', style: TextStyle(fontWeight: FontWeight.bold)),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                child: AutoSemantics(
+                  label: 'add_social_link_button',
+                  isButton: true,
+                  child: OutlinedButton.icon(
+                    onPressed: _addLink,
+                    icon: const Icon(Icons.add_rounded),
+                    label: const Text('+ Add Social Link', style: TextStyle(fontWeight: FontWeight.bold)),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
                   ),
                 ),
               ),
@@ -359,24 +368,28 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
             // Save Button
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: _isSaving ? null : _saveLinks,
-                icon: _isSaving
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                      )
-                    : const Icon(Icons.check_circle_outline),
-                label: Text(
-                  _isSaving ? 'Saving Changes...' : 'SAVE SOCIAL LINKS',
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primaryColor,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              child: AutoSemantics(
+                label: 'save_social_links_button',
+                isButton: true,
+                child: ElevatedButton.icon(
+                  onPressed: _isSaving ? null : _saveLinks,
+                  icon: _isSaving
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        )
+                      : const Icon(Icons.check_circle_outline),
+                  label: Text(
+                    _isSaving ? 'Saving Changes...' : 'SAVE SOCIAL LINKS',
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.primaryColor,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
                 ),
               ),
             ),

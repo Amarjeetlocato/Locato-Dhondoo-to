@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/core/router/route_names.dart';
+import 'package:locato/core/utils/auto_semantics.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/billing/presentation/controllers/billing_controller.dart';
 
@@ -704,24 +705,28 @@ class _BusinessVerificationInfoPageState
             style: const TextStyle(fontSize: 12, color: Colors.black87),
           ),
           const SizedBox(height: 16),
-          ElevatedButton.icon(
-            onPressed: () {
-              context.pushNamed(
-                AppRoutes.verificationDashboard,
-                extra: {
-                  'businessId': widget.businessId,
-                  'businessName': widget.businessName,
-                  'dashboard': widget.dashboard,
-                },
-              );
-            },
-            icon: const Icon(Icons.verified_user),
-            label: const Text('Continue to Verification Dashboard', style: TextStyle(fontWeight: FontWeight.bold)),
-            style: ElevatedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              backgroundColor: Colors.green.shade800,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          AutoSemantics(
+            label: 'continue_to_verification_dashboard_button',
+            isButton: true,
+            child: ElevatedButton.icon(
+              onPressed: () {
+                context.pushNamed(
+                  AppRoutes.verificationDashboard,
+                  extra: {
+                    'businessId': widget.businessId,
+                    'businessName': widget.businessName,
+                    'dashboard': widget.dashboard,
+                  },
+                );
+              },
+              icon: const Icon(Icons.verified_user),
+              label: const Text('Continue to Verification Dashboard', style: TextStyle(fontWeight: FontWeight.bold)),
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                backgroundColor: Colors.green.shade800,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
             ),
           ),
           const SizedBox(height: 8),

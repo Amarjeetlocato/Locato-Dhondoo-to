@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:locato/core/utils/auto_semantics.dart';
 
 class FormErrorBanner extends StatelessWidget {
   final String? message;
@@ -55,40 +56,44 @@ class FormMediaPicker extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey)),
-        const SizedBox(height: 8),
-        GestureDetector(
-          onTap: isUploading ? null : onTap,
-          child: Container(
-            height: isCircle ? 120 : 150,
-            width: isCircle ? 120 : double.infinity,
-            decoration: BoxDecoration(
-              color: isDark ? Colors.grey[900] : Colors.grey[50],
-              shape: isCircle ? BoxShape.circle : BoxShape.rectangle,
-              borderRadius: isCircle ? null : BorderRadius.circular(15),
-              border: Border.all(color: isDark ? Colors.grey[800]! : Colors.grey[300]!, width: 1),
-              image: (url != null && !isVideo && url!.trim().isNotEmpty && (url!.startsWith('http') || url!.startsWith('blob:') || url!.startsWith('data:') || url!.startsWith('file:') || url!.contains('assets/'))) 
-                  ? DecorationImage(
-                      image: (url!.contains('assets/') ? AssetImage(url!) : NetworkImage(url!)) as ImageProvider,
-                      fit: BoxFit.cover,
-                      onError: (_, __) {},
-                    )
-                  : null,
-            ),
-            child: ClipRRect(
-              borderRadius: isCircle ? BorderRadius.circular(60) : BorderRadius.circular(15),
-              child: isUploading 
-                ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
-                : (url == null || url!.isEmpty 
-                    ? Center(child: Icon(icon, color: Colors.grey[400], size: 30))
-                    : (isVideo ? const Center(child: Icon(Icons.play_circle_outline, color: Colors.blue, size: 40)) : null)),
+    return AutoSemantics(
+      label: label,
+      isButton: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey)),
+          const SizedBox(height: 8),
+          GestureDetector(
+            onTap: isUploading ? null : onTap,
+            child: Container(
+              height: isCircle ? 120 : 150,
+              width: isCircle ? 120 : double.infinity,
+              decoration: BoxDecoration(
+                color: isDark ? Colors.grey[900] : Colors.grey[50],
+                shape: isCircle ? BoxShape.circle : BoxShape.rectangle,
+                borderRadius: isCircle ? null : BorderRadius.circular(15),
+                border: Border.all(color: isDark ? Colors.grey[800]! : Colors.grey[300]!, width: 1),
+                image: (url != null && !isVideo && url!.trim().isNotEmpty && (url!.startsWith('http') || url!.startsWith('blob:') || url!.startsWith('data:') || url!.startsWith('file:') || url!.contains('assets/'))) 
+                    ? DecorationImage(
+                        image: (url!.contains('assets/') ? AssetImage(url!) : NetworkImage(url!)) as ImageProvider,
+                        fit: BoxFit.cover,
+                        onError: (_, __) {},
+                      )
+                    : null,
+              ),
+              child: ClipRRect(
+                borderRadius: isCircle ? BorderRadius.circular(60) : BorderRadius.circular(15),
+                child: isUploading 
+                  ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
+                  : (url == null || url!.isEmpty 
+                      ? Center(child: Icon(icon, color: Colors.grey[400], size: 30))
+                      : (isVideo ? const Center(child: Icon(Icons.play_circle_outline, color: Colors.blue, size: 40)) : null)),
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -120,35 +125,39 @@ class FormInputField extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return TextField(
-      controller: controller,
-      keyboardType: keyboardType,
-      maxLines: maxLines,
-      obscureText: obscureText,
-      style: TextStyle(color: theme.colorScheme.onSurface),
-      decoration: InputDecoration(
-        prefixIcon: Icon(icon, color: isDark ? Colors.grey[400] : Colors.black54),
-        suffixIcon: suffixIcon,
-        hintText: hint,
-        hintStyle: TextStyle(color: isDark ? Colors.grey[600] : Colors.grey[400]),
-        errorText: errorText,
-        filled: true,
-        fillColor: isDark ? Colors.grey[900] : Colors.grey[50],
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15), 
-          borderSide: isDark ? BorderSide(color: Colors.grey[800]!) : BorderSide.none
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15), 
-          borderSide: BorderSide(color: isDark ? Colors.grey[800]! : Colors.grey[200]!)
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15), 
-          borderSide: BorderSide(color: theme.colorScheme.primary, width: 2)
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15), 
-          borderSide: const BorderSide(color: Colors.red)
+    return AutoSemantics(
+      hint: hint,
+      isTextField: true,
+      child: TextField(
+        controller: controller,
+        keyboardType: keyboardType,
+        maxLines: maxLines,
+        obscureText: obscureText,
+        style: TextStyle(color: theme.colorScheme.onSurface),
+        decoration: InputDecoration(
+          prefixIcon: Icon(icon, color: isDark ? Colors.grey[400] : Colors.black54),
+          suffixIcon: suffixIcon,
+          hintText: hint,
+          hintStyle: TextStyle(color: isDark ? Colors.grey[600] : Colors.grey[400]),
+          errorText: errorText,
+          filled: true,
+          fillColor: isDark ? Colors.grey[900] : Colors.grey[50],
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(15), 
+            borderSide: isDark ? BorderSide(color: Colors.grey[800]!) : BorderSide.none
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(15), 
+            borderSide: BorderSide(color: isDark ? Colors.grey[800]! : Colors.grey[200]!)
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(15), 
+            borderSide: BorderSide(color: theme.colorScheme.primary, width: 2)
+          ),
+          errorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(15), 
+            borderSide: const BorderSide(color: Colors.red)
+          ),
         ),
       ),
     );

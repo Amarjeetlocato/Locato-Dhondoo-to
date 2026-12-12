@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:locato/core/utils/auto_semantics.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/router/route_names.dart';
@@ -459,29 +459,33 @@ class _SubscriptionPlansModalState extends ConsumerState<SubscriptionPlansModal>
                       const SizedBox(height: 16),
                       SizedBox(
                         width: double.infinity,
-                        child: ElevatedButton.icon(
-                          onPressed: () {
-                            Navigator.pop(context);
-                            ref
-                                .read(businessVerificationControllerProvider(_businessId).notifier)
-                                .toggleGuidelinesAcceptance(true);
+                        child: AutoSemantics(
+                          label: 'subscribe_299_button',
+                          isButton: true,
+                          child: ElevatedButton.icon(
+                            onPressed: () {
+                              Navigator.pop(context);
+                              ref
+                                  .read(businessVerificationControllerProvider(_businessId).notifier)
+                                  .toggleGuidelinesAcceptance(true);
 
-                            ref
-                                .read(businessVerificationControllerProvider(_businessId).notifier)
-                                .initiateVerificationPayment(
-                                  businessId: _businessId,
-                                  dashboard: widget.dashboard,
-                                );
-                          },
-                          icon: const Icon(Icons.payment, color: Colors.black87),
-                          label: const Text(
-                            'Subscribe for ₹299.00 / month',
-                            style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.amber,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              ref
+                                  .read(businessVerificationControllerProvider(_businessId).notifier)
+                                  .initiateVerificationPayment(
+                                    businessId: _businessId,
+                                    dashboard: widget.dashboard,
+                                  );
+                            },
+                            icon: const Icon(Icons.payment, color: Colors.black87),
+                            label: const Text(
+                              'Subscribe for ₹299.00 / month',
+                              style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.amber,
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            ),
                           ),
                         ),
                       ),
@@ -540,17 +544,21 @@ class _SubscriptionPlansModalState extends ConsumerState<SubscriptionPlansModal>
                       const SizedBox(height: 16),
                       SizedBox(
                         width: double.infinity,
-                        child: OutlinedButton.icon(
-                          onPressed: () => _showEnterpriseAppointmentForm(context),
-                          icon: const Icon(Icons.calendar_month),
-                          label: const Text(
-                            'Request Enterprise Appointment',
-                            style: TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            side: const BorderSide(color: Colors.indigo, width: 2),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        child: AutoSemantics(
+                          label: 'request_enterprise_appointment_button',
+                          isButton: true,
+                          child: OutlinedButton.icon(
+                            onPressed: () => _showEnterpriseAppointmentForm(context),
+                            icon: const Icon(Icons.calendar_month),
+                            label: const Text(
+                              'Request Enterprise Appointment',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              side: const BorderSide(color: Colors.indigo, width: 2),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            ),
                           ),
                         ),
                       ),

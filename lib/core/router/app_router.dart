@@ -40,6 +40,7 @@ import 'package:locato/features/settings/presentation/pages/language_selection_s
 import 'package:locato/features/settings/presentation/pages/settings_page.dart';
 import 'package:locato/features/legal/presentation/pages/terms_of_service_page.dart';
 import 'package:locato/features/legal/presentation/pages/privacy_policy_page.dart';
+import 'package:locato/location_test.dart';
 import 'package:locato/features/developer/presentation/pages/developer_tools_page.dart';
 import 'package:locato/features/developer/presentation/pages/camera_test_screen.dart';
 import 'package:locato/features/developer/presentation/pages/video_test_screen.dart';
@@ -637,6 +638,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.shoppingListResults,
         name: 'shopping-list-results',
         builder: (context, state) => const ListSearchResultsPage(),
+      ),
+      GoRoute(
+        path: '/location-test',
+        name: 'location-test',
+        builder: (context, state) => const LocationTestScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.devLocationTest,
+        name: 'dev-location-test',
+        builder: (context, state) => const LocationTestScreen(),
       ),
     ],
   );
