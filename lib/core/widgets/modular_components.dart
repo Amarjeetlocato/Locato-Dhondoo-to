@@ -664,91 +664,50 @@ class _NearbyIconWithLocationMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    return PopupMenuButton<String>(
-      tooltip: context.l10n.nearbyLocation,
-      color: theme.colorScheme.surface,
-      surfaceTintColor: Colors.transparent,
-      onSelected: (value) async {
-        if (value == 'refresh') {
-          _refreshAll(context, ref);
-        } else if (value == 'pick_map') {
-          final currentMeta = ref.read(activeLocationMetaProvider);
-          final currentPos = ref.read(locationServiceProvider).value;
-          final picked = await ExactLocationPickerSheet.show(
-            context,
-            initialLat: currentMeta?.latitude ?? currentPos?.latitude,
-            initialLng: currentMeta?.longitude ?? currentPos?.longitude,
-            gpsLat: currentPos?.latitude,
-            gpsLng: currentPos?.longitude,
-            gpsAccuracyMeters: currentMeta?.accuracyMeters ?? currentPos?.accuracy,
-            title: context.l10n.selectDiscoveryLocation,
-            confirmLabel: context.l10n.searchAroundThisPin,
-            showUseLiveGpsButton: true,
+    return AutoSemantics(
+      label: 'nearby_location_button',
+      isButton: true,
+      child: InkWell(
+        onTap: () async {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Row(
+                children: [
+                  SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
+                  SizedBox(width: 12),
+                  Text('Fetching precision location & updating feed...'),
+                ],
+              ),
+              duration: Duration(seconds: 2),
+            ),
           );
-          if (picked != null && context.mounted) {
-            if (picked.isManualPin) {
-              await ref.read(locationServiceProvider.notifier).setManualLocation(
-                latitude: picked.latitude,
-                longitude: picked.longitude,
-                areaLabel: picked.address?.shortLabel,
-                pincode: picked.address?.pincode,
-              );
-            }
-            if (context.mounted) {
-              _refreshAll(context, ref);
-            }
+
+          final pos = await ref.read(locationServiceProvider.notifier).switchToLiveGps();
+          if (!context.mounted) return;
+
+          if (pos != null) {
+            final meta = ref.read(activeLocationMetaProvider);
+            final label = meta?.areaLabel ?? '${pos.latitude.toStringAsFixed(4)}, ${pos.longitude.toStringAsFixed(4)}';
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('Location updated ($label) & feed refreshed! 🎯'),
+                backgroundColor: Colors.green.shade800,
+                duration: const Duration(seconds: 3),
+              ),
+            );
           }
-        } else if (value == 'update_location') {
-          final error = await ref.read(shopManagementControllerProvider.notifier).updateCustomerLocation();
-          if (context.mounted) {
-            if (error != null && error != 'CONNECTION_ERROR' && error != 'NETWORK_ERROR' && error != 'SERVER_OFFLINE') {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ErrorTranslator.translate(context, error))));
-            } else {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.locationUpdated)));
-              _refreshAll(context, ref);
-            }
-          }
-        }
-      },
-      itemBuilder: (context) => [
-        PopupMenuItem(
-          value: 'refresh',
-          child: Row(
+
+          _refreshAll(context, ref);
+        },
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Column(
             children: [
-              const Icon(Icons.refresh, size: 20, color: Colors.blue),
-              const SizedBox(width: 10),
-              Text(context.l10n.refreshFeed),
+              Icon(Icons.my_location, size: 22, color: theme.colorScheme.onSurface),
+              Text(context.l10n.nearby, style: const TextStyle(fontSize: 8, color: Colors.grey)),
             ],
           ),
-        ),
-        PopupMenuItem(
-          value: 'pick_map',
-          child: Row(
-            children: [
-              const Icon(Icons.pin_drop_outlined, size: 20, color: Colors.deepOrange),
-              const SizedBox(width: 10),
-              Text(context.l10n.pinAreaPincodeOnMap),
-            ],
-          ),
-        ),
-        PopupMenuItem(
-          value: 'update_location',
-          child: Row(
-            children: [
-              const Icon(Icons.my_location, size: 20, color: Colors.green),
-              const SizedBox(width: 10),
-              Text(context.l10n.updateGpsLocation),
-            ],
-          ),
-        ),
-      ],
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Column(
-          children: [
-            Icon(Icons.my_location, size: 22, color: theme.colorScheme.onSurface),
-            Text(context.l10n.nearby, style: const TextStyle(fontSize: 8, color: Colors.grey)),
-          ],
         ),
       ),
     );

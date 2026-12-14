@@ -1,10 +1,8 @@
 allprojects {
     repositories {
         google()
+        maven { url = uri("https://maven.google.com") }
         mavenCentral()
-    }
-    tasks.matching { it.name.contains("AarMetadata") }.configureEach {
-        enabled = false
     }
 }
 

@@ -19,6 +19,7 @@ import 'core/localization/locale_provider.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/platform_banner.dart';
 import 'core/widgets/version_check_listener.dart';
+import 'core/widgets/smart_app_install_banner.dart';
 
 void main() async {
   runZonedGuarded(() async {
@@ -68,12 +69,14 @@ class LocatoApp extends ConsumerWidget {
       theme: AppTheme.lightTheme,
       builder: (context, child) {
         if (child == null) return const SizedBox.shrink();
-        return PlatformBanner(
-          child: VersionCheckListener(
-            child: ServerStatusBanner(
-              child: AuthExpirationListener(
-                child: CrashRecoveryWrapper(
-                  child: NotificationInitializer(child: child),
+        return SmartAppInstallBanner(
+          child: PlatformBanner(
+            child: VersionCheckListener(
+              child: ServerStatusBanner(
+                child: AuthExpirationListener(
+                  child: CrashRecoveryWrapper(
+                    child: NotificationInitializer(child: child),
+                  ),
                 ),
               ),
             ),

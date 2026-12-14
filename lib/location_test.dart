@@ -148,6 +148,77 @@ class SmartLocationService {
     return kIsWeb ? 'Web Browser' : 'Mobile/Desktop App';
   }
 
+  static Future<ResolvedLocation> getExactLocation({
+    void Function(String status)? onStatusUpdate,
+  }) async {
+    double? lat;
+    double? lng;
+    String methodUsed = '';
+    String accuracyNote = '';
+
+    onStatusUpdate?.call('Detecting current live hardware & platform details...');
+    final devicePlatform = await getRealDeviceInfo();
+
+    try {
+      const timeout = Duration(seconds: 15);
+      final LocationSettings settings = kIsWeb
+          ? WebSettings(
+              accuracy: LocationAccuracy.high,
+              maximumAge: Duration.zero,
+              timeLimit: timeout,
+            )
+          : const LocationSettings(
+              accuracy: LocationAccuracy.high,
+              timeLimit: timeout,
+            );
+
+      final pos = await Geolocator.getCurrentPosition(locationSettings: settings);
+      lat = pos.latitude;
+      lng = pos.longitude;
+      final isHighPrecision = pos.accuracy <= 35;
+      methodUsed = isHighPrecision
+          ? 'Layer 1: High-Accuracy Lock'
+          : 'Layer 2: Approximate Area Fix';
+      accuracyNote = '±${pos.accuracy.toStringAsFixed(0)}m';
+    } catch (e) {
+      onStatusUpdate?.call('Primary location timed out or failed: $e');
+    }
+
+    if (lat == null || lng == null) {
+      try {
+        final lastPos = await Geolocator.getLastKnownPosition();
+        if (lastPos != null) {
+          lat = lastPos.latitude;
+          lng = lastPos.longitude;
+          methodUsed = 'Layer 3: Cached OS Location';
+          accuracyNote = 'Cached (±${lastPos.accuracy.toStringAsFixed(0)}m)';
+        }
+      } catch (_) {}
+    }
+
+    if (lat == null || lng == null) {
+      lat = 20.5937;
+      lng = 78.9629;
+      methodUsed = 'Layer 3: Default Location';
+      accuracyNote = 'Default Center';
+    }
+
+    final addressData = await reverseGeocode(lat, lng);
+
+    return ResolvedLocation(
+      latitude: lat,
+      longitude: lng,
+      methodUsed: methodUsed,
+      accuracyNote: accuracyNote,
+      fullAddress: (addressData['display_name'] as String?) ??
+          'Lat: ${lat.toStringAsFixed(6)}, Lng: ${lng.toStringAsFixed(6)}',
+      devicePlatformInfo: devicePlatform,
+      addressDetails: addressData['address'] is Map<String, dynamic>
+          ? addressData['address'] as Map<String, dynamic>
+          : const <String, dynamic>{},
+    );
+  }
+
   static Future<GeoAddressMap> reverseGeocode(
       double lat,
       double lng,

@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
@@ -12,6 +12,7 @@ import 'package:locato/core/router/route_names.dart';
 import 'package:locato/core/services/geocoding_service.dart';
 import 'package:locato/core/services/location_service.dart';
 import 'package:locato/core/services/media_service.dart';
+import 'package:locato/core/utils/auto_semantics.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
 import 'package:locato/core/widgets/exact_location_picker_sheet.dart';
 import 'package:locato/core/widgets/interactive_square_cropper_dialog.dart';
@@ -225,12 +226,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
   Future<void> _fetchCurrentLocation({bool autoFill = true}) async {
     setState(() => _isLoadingLocation = true);
     try {
-      final pos = await ref.read(locationServiceProvider.notifier).getCurrentLocation(
-        fallbackToDefault: false,
-        accuracy: LocationAccuracy.bestForNavigation,
-        targetAccuracyMeters: 15.0,
-        forceGps: true,
-      );
+      final pos = await ref.read(locationServiceProvider.notifier).switchToLiveGps();
       if (pos != null &&
           LocationService.isValidCoordinate(pos.latitude, pos.longitude) &&
           !LocationService.isDefaultLocation(pos.latitude, pos.longitude)) {
@@ -691,6 +687,47 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
     }
   }
 
+  Widget _buildDesktopLocationNotice(BuildContext context) {
+    final isDesktopOrWeb = kIsWeb || defaultTargetPlatform == TargetPlatform.windows || defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.linux;
+    final isCoarseOrNoGps = !_isManualPin && (_locationAccuracyMeters == null || _locationAccuracyMeters! > 35);
+
+    if (!isDesktopOrWeb && !isCoarseOrNoGps) return const SizedBox.shrink();
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.amber.shade50,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.amber.shade300, width: 1.5),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.warning_amber_rounded, color: Colors.amber.shade900, size: 22),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Location Accuracy Notice / स्थान सटीकता सूचना',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.amber.shade900),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'For the most accurate shop location, create your shop on a mobile phone with GPS enabled, or manually adjust your pin on the map / enter exact coordinates below.\n'
+                  'सबसे सटीक दुकान स्थान के लिए, GPS सक्षम मोबाइल फोन पर दुकान बनाएं, या नीचे नक्शे पर अपनी पिन को मैन्युअल रूप से समायोजित करें।',
+                  style: TextStyle(fontSize: 11, height: 1.4, color: Colors.black87),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -736,6 +773,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              _buildDesktopLocationNotice(context),
               if (_isEditMode)
                 Container(
                   margin: const EdgeInsets.only(bottom: 16),
@@ -832,29 +870,37 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
               const SizedBox(height: 28),
               Text(l10n.shopDetails, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
               const SizedBox(height: 16),
-              TextFormField(
-                controller: _nameController,
-                style: TextStyle(color: theme.colorScheme.onSurface),
-                decoration: inputDecoration('${l10n.shop} *', Icons.store),
-                maxLength: 150,
-                validator: (v) {
-                  if (v == null || v.trim().isEmpty) return l10n.required;
-                  if (v.trim().length < 3) return 'Shop name must be at least 3 characters';
-                  return null;
-                },
+              AutoSemantics(
+                label: 'shop_name_input',
+                isTextField: true,
+                child: TextFormField(
+                  controller: _nameController,
+                  style: TextStyle(color: theme.colorScheme.onSurface),
+                  decoration: inputDecoration('${l10n.shop} *', Icons.store),
+                  maxLength: 150,
+                  validator: (v) {
+                    if (v == null || v.trim().isEmpty) return l10n.required;
+                    if (v.trim().length < 3) return 'Shop name must be at least 3 characters';
+                    return null;
+                  },
+                ),
               ),
               const SizedBox(height: 12),
-              TextFormField(
-                controller: _phoneController,
-                style: TextStyle(color: theme.colorScheme.onSurface),
-                decoration: inputDecoration('${l10n.mobileNumber} *', Icons.phone),
-                keyboardType: TextInputType.phone,
-                validator: (v) {
-                  if (v == null || v.trim().isEmpty) return l10n.required;
-                  final phone = _normalizePhone(v);
-                  if (phone.length != 10) return 'Enter a valid 10-digit mobile number';
-                  return null;
-                },
+              AutoSemantics(
+                label: 'shop_phone_input',
+                isTextField: true,
+                child: TextFormField(
+                  controller: _phoneController,
+                  style: TextStyle(color: theme.colorScheme.onSurface),
+                  decoration: inputDecoration('${l10n.mobileNumber} *', Icons.phone),
+                  keyboardType: TextInputType.phone,
+                  validator: (v) {
+                    if (v == null || v.trim().isEmpty) return l10n.required;
+                    final phone = _normalizePhone(v);
+                    if (phone.length != 10) return 'Enter a valid 10-digit mobile number';
+                    return null;
+                  },
+                ),
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
@@ -1220,44 +1266,52 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                 ),
               ),
               const SizedBox(height: 40),
-              ElevatedButton(
-                onPressed: (authState.isLoading || _isCheckingMismatch || _isUploadingBanner || _isDeletingShop) ? null : _submit,
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 18),
-                  backgroundColor: theme.colorScheme.onSurface,
-                  foregroundColor: theme.colorScheme.surface,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  elevation: 0,
+              AutoSemantics(
+                label: 'create_shop_submit_button',
+                isButton: true,
+                child: ElevatedButton(
+                  onPressed: (authState.isLoading || _isCheckingMismatch || _isUploadingBanner || _isDeletingShop) ? null : _submit,
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 18),
+                    backgroundColor: theme.colorScheme.onSurface,
+                    foregroundColor: theme.colorScheme.surface,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    elevation: 0,
+                  ),
+                  child: (authState.isLoading || _isCheckingMismatch)
+                      ? Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
+                            const SizedBox(width: 12),
+                            Text(
+                              _isCheckingMismatch ? 'Verifying location...' : 'Saving shop...',
+                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
+                            ),
+                          ],
+                        )
+                      : Text(_isEditMode ? l10n.updateShop : l10n.createShop, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
-                child: (authState.isLoading || _isCheckingMismatch)
-                    ? Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
-                          const SizedBox(width: 12),
-                          Text(
-                            _isCheckingMismatch ? 'Verifying location...' : 'Saving shop...',
-                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
-                          ),
-                        ],
-                      )
-                    : Text(_isEditMode ? l10n.updateShop : l10n.createShop, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               ),
               if (_isEditMode) ...[
                 const SizedBox(height: 16),
-                OutlinedButton.icon(
-                  onPressed: (_isDeletingShop || authState.isLoading) ? null : _confirmAndDeleteShop,
-                  icon: _isDeletingShop
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.red))
-                      : const Icon(Icons.delete_forever_outlined, color: Colors.red),
-                  label: Text(
-                    _isDeletingShop ? 'Deleting Shop...' : 'Delete Shop',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.red),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    side: const BorderSide(color: Colors.red, width: 1.5),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                AutoSemantics(
+                  label: 'delete_shop_button',
+                  isButton: true,
+                  child: OutlinedButton.icon(
+                    onPressed: (_isDeletingShop || authState.isLoading) ? null : _confirmAndDeleteShop,
+                    icon: _isDeletingShop
+                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.red))
+                        : const Icon(Icons.delete_forever_outlined, color: Colors.red),
+                    label: Text(
+                      _isDeletingShop ? 'Deleting Shop...' : 'Delete Shop',
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.red),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      side: const BorderSide(color: Colors.red, width: 1.5),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
                   ),
                 ),
               ],

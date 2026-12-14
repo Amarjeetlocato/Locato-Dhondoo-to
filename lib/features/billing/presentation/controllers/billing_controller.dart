@@ -131,8 +131,23 @@ class BusinessVerificationController
     );
 
     final billingRepo = ref.read(billingRepositoryProvider);
+    final verificationRepo = ref.read(verificationRepositoryProvider);
 
     try {
+      // Pre-ensure BusinessVerification record exists in backend before creating payment transaction
+      try {
+        var verif = await verificationRepo.getVerification(businessId);
+        if (verif == null) {
+          final resolvedAppId = (dashboard['applicationId'] ?? 'APP_$businessId').toString();
+          await verificationRepo.createVerification(
+            businessId: businessId,
+            applicationId: resolvedAppId,
+          );
+        }
+      } catch (verifErr) {
+        debugPrint('⚠️ [BILLING CTRL] Pre-verification check note: $verifErr');
+      }
+
       final customerId = (dashboard['ownerUserId'] ??
               dashboard['customerId'] ??
               dashboard['userId'] ??
@@ -261,7 +276,13 @@ class BusinessVerificationController
             );
 
             // Update BusinessVerification status to PAYMENT_COMPLETED in BusinessOperationService!
-            await ref.read(verificationRepositoryProvider).markPaymentCompleted(businessId);
+            final verifRepo = ref.read(verificationRepositoryProvider);
+            var updatedVerif = await verifRepo.markPaymentCompleted(businessId);
+            if (updatedVerif == null) {
+              final resolvedAppId = (dashboard['applicationId'] ?? 'APP_$businessId').toString();
+              await verifRepo.createVerification(businessId: businessId, applicationId: resolvedAppId);
+              await verifRepo.markPaymentCompleted(businessId);
+            }
 
             // Immediately refresh the dashboard controller!
             try {

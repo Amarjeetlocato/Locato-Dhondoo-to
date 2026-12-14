@@ -61,6 +61,29 @@
                 <data android:pathPrefix="/orders" />
                 <data android:pathPrefix="/chat" />
             </intent-filter>
+
+            <!-- Firebase Auth Email Link & OAuth Hosting Deep Link Filter (Custom Domain + FDL Migration) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="dhondooto.com"
+                    android:pathPrefix="/__/auth/links" />
+                <data
+                    android:scheme="https"
+                    android:host="dhondoto.com"
+                    android:pathPrefix="/__/auth/links" />
+                <data
+                    android:scheme="https"
+                    android:host="locato-c7a7a.firebaseapp.com"
+                    android:pathPrefix="/__/auth/links" />
+                <data
+                    android:scheme="https"
+                    android:host="locato-c7a7a.web.app"
+                    android:pathPrefix="/__/auth/links" />
+            </intent-filter>
         </activity>
 
         <!-- FCM default notification icon & color -->

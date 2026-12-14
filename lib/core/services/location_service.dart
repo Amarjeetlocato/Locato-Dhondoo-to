@@ -8,6 +8,7 @@ import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/localization/locale_provider.dart';
 import 'package:locato/core/services/geocoding_service.dart';
 import 'package:locato/core/storage/storage_service.dart';
+import 'package:locato/location_test.dart';
 
 enum LocationSource {
   gpsHighPrecision,
@@ -333,17 +334,52 @@ class LocationService extends AsyncNotifier<Position?> {
     return pos;
   }
 
-  /// Clears manual pin override and switches back to live weighted GPS
+  /// Clears manual pin override and switches back to live 3-layer precision GPS
   Future<Position?> switchToLiveGps() async {
     final prefs = await SharedPreferences.getInstance();
     if (prefs.getString(_kSource) == LocationSource.manualPin.name) {
       await prefs.setString(_kSource, LocationSource.verifiedCache.name);
     }
-    return await getCurrentLocation(
-      forceGps: true,
-      fallbackToDefault: false,
-      targetAccuracyMeters: 20.0,
-    );
+    try {
+      final resolved = await SmartLocationService.getExactLocation();
+      final pos = _makePosition(resolved.latitude, resolved.longitude, 15.0);
+
+      await _commitLocation(
+        latitude: resolved.latitude,
+        longitude: resolved.longitude,
+        accuracyMeters: 15.0,
+        source: LocationSource.gpsHighPrecision,
+        areaLabel: resolved.fullAddress,
+        resolveLabel: false,
+      );
+
+      // Persist to backend server API
+      try {
+        final userId = await ref.read(storageServiceProvider).getUserId();
+        if (userId != null && userId.isNotEmpty) {
+          ref.read(dioProvider).post('/api/locations/user/$userId', data: {
+            'latitude': resolved.latitude,
+            'longitude': resolved.longitude,
+            'address': resolved.fullAddress,
+            'source': resolved.methodUsed,
+          });
+        }
+      } catch (e) {
+        debugPrint('⚠️ [LOCATION] Background server sync error: $e');
+      }
+
+      if (ref.mounted) {
+        state = AsyncData(pos);
+      }
+      return pos;
+    } catch (e) {
+      debugPrint('⚠️ [LOCATION] SmartLocationService error: $e');
+      return await getCurrentLocation(
+        forceGps: true,
+        fallbackToDefault: false,
+        targetAccuracyMeters: 20.0,
+      );
+    }
   }
 
   /// Core Weighted GPS Acquisition Algorithm:

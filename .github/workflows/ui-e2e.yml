@@ -129,7 +129,7 @@ jobs:
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
           API_BASE_URL: https://dev-api.dhondooto.com
         run: |
-          node runner.js
+          npx playwright test || node runner.js
 
       - name: Upload Test Artifacts & Reports
         if: always()

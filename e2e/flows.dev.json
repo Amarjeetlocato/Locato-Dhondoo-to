@@ -1,5 +1,9 @@
 {
   "description": "Comprehensive E2E flows for Locato Dhondoo Development Environment",
+  "targetCoordinates": {
+    "latitude": 25.5341275,
+    "longitude": 87.2537972
+  },
   "flows": [
     {
       "id": "flow1_merchant_lifecycle",

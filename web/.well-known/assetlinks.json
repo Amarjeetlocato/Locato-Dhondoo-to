@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.whoami.locato",
+      "sha256_cert_fingerprints": [
+        "63:97:63:73:14:CA:2E:B1:CE:FA:3D:A2:38:05:97:41:38:08:45:16:B4:AA:5B:BB:B3:7B:EB:CE:8A:E0:8D:D0"
+      ]
+    }
+  }
+]

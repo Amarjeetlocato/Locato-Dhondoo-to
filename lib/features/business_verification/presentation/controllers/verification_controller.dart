@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:locato/core/api/api_client.dart';
+import 'package:locato/core/media/models/media_file.dart';
+import 'package:locato/core/media/widgets/media_source_bottom_sheet.dart';
 import 'package:locato/core/services/media_service.dart';
 import 'package:locato/features/business_verification/data/repositories/verification_repository_impl.dart';
 export 'package:locato/features/business_verification/data/repositories/verification_repository_impl.dart';
@@ -222,7 +224,7 @@ class VerificationDashboardController
         debugPrint('⚠️ [LIVE GPS] Could not fetch GPS position: $locErr');
       }
 
-      // 2. Open Live Camera directly for max 30s video
+      // 2. Select / Record Video for Verification (Supports Web, Desktop & Mobile)
       if (videoUrl == null || videoUrl.isEmpty) {
         state = state.copyWith(
           isUploadingVideo: true,
@@ -230,12 +232,26 @@ class VerificationDashboardController
           errorMessage: null,
         );
 
-        final uploadedVideo = await mediaService.uploadMedia(
-          folder: 'verification_video',
-          isVideo: true,
-          source: ImageSource.camera, // Forces Live Camera Recording via CamerAwesome!
-          context: (context != null && context.mounted) ? context : null,
-        );
+        final isDesktopOrWeb = kIsWeb || defaultTargetPlatform == TargetPlatform.windows || defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.linux;
+
+        CloudinaryResponse? uploadedVideo;
+
+        if (context != null && context.mounted) {
+          final MediaFile? media = await MediaSourceBottomSheet.show(context, allowVideo: true);
+          if (media != null) {
+            uploadedVideo = await mediaService.uploadXFile(
+              XFile(media.path),
+              folder: 'verification_video',
+            );
+          }
+        } else {
+          uploadedVideo = await mediaService.uploadMedia(
+            folder: 'verification_video',
+            isVideo: true,
+            source: isDesktopOrWeb ? ImageSource.gallery : ImageSource.camera,
+            context: (context != null && context.mounted) ? context : null,
+          );
+        }
 
         if (uploadedVideo == null || uploadedVideo.url.isEmpty) {
           state = state.copyWith(isUploadingVideo: false);
@@ -259,7 +275,7 @@ class VerificationDashboardController
       final updatedVerification = await repo.submitVerificationVideo(
         businessId: businessId,
         applicationId: applicationId,
-        videoUrl: videoUrl,
+        videoUrl: videoUrl!,
         videoPublicId: videoPublicId ?? '',
         latitude: liveLat,
         longitude: liveLng,

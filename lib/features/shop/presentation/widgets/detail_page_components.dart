@@ -14,6 +14,8 @@ import 'package:locato/features/social/presentation/widgets/review_components.da
 
 import 'package:locato/core/l10n/l10n_extension.dart';
 
+import 'package:locato/core/widgets/safe_back_button.dart';
+
 class DetailAppBar extends ConsumerWidget implements PreferredSizeWidget {
   final NotificationType notificationType;
   final String? title;
@@ -36,13 +38,8 @@ class DetailAppBar extends ConsumerWidget implements PreferredSizeWidget {
       backgroundColor: Colors.white,
       foregroundColor: Colors.black,
       elevation: 0,
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_back), 
-        onPressed: () {
-          if (Navigator.of(context).canPop()) {
-            context.pop();
-          }
-        }
+      leading: const SafeBackButton(
+        fallbackRoute: '/explore',
       ),
       title: title != null && title!.isNotEmpty 
           ? Text(title!, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black))
