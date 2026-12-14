@@ -3,7 +3,7 @@ import 'dart:html' as html;
 import 'dart:js' as js;
 
 void reloadPage() {
-  html.window.location.reload(true);
+  html.window.location.reload();
 }
 
 String getDetectedWebPlatform() {

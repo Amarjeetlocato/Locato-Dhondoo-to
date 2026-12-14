@@ -112,7 +112,6 @@ jobs:
           echo "========================================================="
           
           flutter build web --release \
-            --pwa-strategy=none \
             --dart-define=API_URL="$API_URL" \
             --dart-define=WS_URL="$WS_URL" \
             --dart-define=ENV="$TARGET_ENV" \
