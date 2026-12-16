@@ -160,11 +160,12 @@ jobs:
             --dart-define=ENV="$TARGET_ENV" \
             --dart-define=BUILD_NUMBER="${{ github.run_number }}"
 
-          if [ -f "build/app/outputs/flutter-apk/app-release.apk" ]; then
-            echo "Copying app-release.apk into Cloudflare web build folder..."
-            cp build/app/outputs/flutter-apk/app-release.apk build/web/app-release.apk
-            echo "✅ Android APK successfully bundled for direct Cloudflare download at /app-release.apk"
-          fi
+      - name: 📦 Upload Android Release APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release-apk-v${{ github.run_number }}
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
 
       - name: 🔍 Verify Cloudflare Credentials & Configuration
         env:
