@@ -126,6 +126,36 @@ jobs:
           cp web/_headers build/web/_headers 2>/dev/null || true
           cp web/_redirects build/web/_redirects 2>/dev/null || true
 
+      - name: 📱 Build Android Release APK Artifact
+        env:
+          SECRET_API_URL: ${{ secrets.PROD_API_URL }}
+          SECRET_WS_URL: ${{ secrets.PROD_WS_URL }}
+        run: |
+          TARGET_ENV="${{ env.TARGET_ENV }}"
+          if [ "$TARGET_ENV" = "production" ]; then
+            API_URL="${SECRET_API_URL:-https://api.dhondooto.com}"
+            WS_URL="${SECRET_WS_URL:-wss://api.dhondooto.com/ws}"
+          else
+            API_URL="https://dev-api.dhondooto.com"
+            WS_URL="wss://dev-api.dhondooto.com/ws"
+          fi
+          
+          echo "========================================================="
+          echo "Building Android Release APK for Cloudflare CDN Hosting"
+          echo "========================================================="
+          
+          flutter build apk --release \
+            --dart-define=API_URL="$API_URL" \
+            --dart-define=WS_URL="$WS_URL" \
+            --dart-define=ENV="$TARGET_ENV" \
+            --dart-define=BUILD_NUMBER="${{ github.run_number }}"
+
+          if [ -f "build/app/outputs/flutter-apk/app-release.apk" ]; then
+            echo "Copying app-release.apk into Cloudflare web build folder..."
+            cp build/app/outputs/flutter-apk/app-release.apk build/web/app-release.apk
+            echo "✅ Android APK successfully bundled for direct Cloudflare download at /app-release.apk"
+          fi
+
       - name: 🔍 Verify Cloudflare Credentials & Configuration
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

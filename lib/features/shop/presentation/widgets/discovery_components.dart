@@ -316,20 +316,37 @@ class DiscoveryShopCard extends ConsumerWidget {
                 Positioned(
                   bottom: 0,
                   right: 0,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: isDark ? Colors.deepPurple : Colors.black,
-                      borderRadius: const BorderRadius.only(topLeft: Radius.circular(8)),
-                    ),
-                    child: const Text(
-                      'Shop',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 10,
-                      ),
-                    ),
+                  child: Builder(
+                    builder: (context) {
+                      final bType = (shop['businessType'] ?? shop['type'] ?? '').toString().toUpperCase();
+                      final isStreetVendor = bType == 'STREET_VENDOR';
+                      return Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: isStreetVendor
+                              ? Colors.orange[900]
+                              : (isDark ? Colors.deepPurple : Colors.black),
+                          borderRadius: const BorderRadius.only(topLeft: Radius.circular(8)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (isStreetVendor) ...[
+                              const Icon(Icons.directions_walk_rounded, size: 10, color: Colors.white),
+                              const SizedBox(width: 3),
+                            ],
+                            Text(
+                              isStreetVendor ? 'Tehla / Cart' : 'Shop',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 10,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
                   ),
                 ),
               ],

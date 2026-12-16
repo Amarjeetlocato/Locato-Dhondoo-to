@@ -258,6 +258,74 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
     }
   }
 
+  void _showDailyStatusModal(BuildContext context, String businessId, String currentStatus) {
+    final statusCtrl = TextEditingController(text: currentStatus);
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(
+          left: 20, right: 20, top: 20,
+          bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.bolt, color: Colors.orange, size: 24),
+                const SizedBox(width: 8),
+                const Text('Daily Status / Location Update', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                const Spacer(),
+                IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(ctx)),
+              ],
+            ),
+            const Text(
+              'Share a daily morning offer or location update for nearby customers. '
+              'An animated breathing status ring will appear around your shop logo to draw attention!',
+              style: TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: statusCtrl,
+              maxLines: 2,
+              decoration: const InputDecoration(
+                hintText: 'e.g. Fresh Samosas available at Sector 62 Gate 2!',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                if (currentStatus.isNotEmpty)
+                  OutlinedButton(
+                    onPressed: () async {
+                      Navigator.pop(ctx);
+                      await _updateBusinessField(businessId, {'dailyStatus': ''});
+                    },
+                    child: const Text('Clear Status', style: TextStyle(color: Colors.red)),
+                  ),
+                const Spacer(),
+                ElevatedButton(
+                  onPressed: () async {
+                    final text = statusCtrl.text.trim();
+                    Navigator.pop(ctx);
+                    await _updateBusinessField(businessId, {'dailyStatus': text});
+                  },
+                  child: const Text('Publish Daily Status'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _showChangeRequestBottomSheet(BuildContext context, String businessId, Map<String, dynamic> data) {
     final nameCtrl = TextEditingController(text: data['businessName'] ?? data['shopName'] ?? '');
     final phoneCtrl = TextEditingController(text: data['mobileNumber'] ?? data['phone'] ?? '');
@@ -791,6 +859,33 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                           onChanged: _isLoading
                               ? null
                               : (val) => _updateBusinessField(businessId, {'autoMode': val}),
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                          leading: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.orange.shade50,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Icon(Icons.bolt_rounded, color: Colors.orange, size: 20),
+                          ),
+                          title: const Text('Daily Status / Location Update', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                          subtitle: Text(
+                            (data['dailyStatus'] ?? data['statusText'] ?? '').toString().isNotEmpty
+                                ? 'Status: "${data['dailyStatus'] ?? data['statusText']}"'
+                                : 'Post today\'s morning offer or location update to show an animated ring around your logo',
+                            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => _showDailyStatusModal(
+                            context,
+                            businessId,
+                            (data['dailyStatus'] ?? data['statusText'] ?? '').toString(),
+                          ),
                         ),
                       ],
                     ),

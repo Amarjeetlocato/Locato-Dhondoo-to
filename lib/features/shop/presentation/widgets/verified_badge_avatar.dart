@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/widgets/common_circle_avatar.dart';
@@ -15,6 +16,8 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
   final VoidCallback? onLogoTap;
   final String? shopId;
   final bool showBadge;
+  final bool hasActiveStatus;
+  final String? dailyStatus;
 
   const VerifiedBadgeAvatar({
     super.key,
@@ -26,6 +29,8 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
     this.onLogoTap,
     this.shopId,
     this.showBadge = true,
+    this.hasActiveStatus = false,
+    this.dailyStatus,
   });
 
   Future<void> _showVerificationVideoDialog(
@@ -72,30 +77,106 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
     }
   }
 
+  void _showDailyStatusBottomSheet(BuildContext context, String name, String statusText, String? logo) {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 16),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade400,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              Row(
+                children: [
+                  CommonCircleAvatar(logo, radius: 24),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                        const Row(
+                          children: [
+                            Icon(Icons.bolt, color: Colors.orange, size: 14),
+                            SizedBox(width: 4),
+                            Text('Active Daily Status / Location Update', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)),
+                ),
+                child: Text(
+                  statusText,
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                onPressed: () => Navigator.pop(ctx),
+                icon: const Icon(Icons.check),
+                label: const Text('Got it'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     bool verified = isVerified ?? false;
     String? resolvedVideo = verificationVideoUrl;
     String? resolvedLogo = logoUrl;
     String resolvedName = shopName ?? 'Verified Business';
+    bool activeStatus = hasActiveStatus;
+    String? statusText = dailyStatus;
 
     if (shopId != null && shopId!.isNotEmpty) {
-      if (isVerified == null || !verified) {
-        final shopAsync = ref.watch(shopDetailControllerProvider(shopId!));
-        if (shopAsync.hasValue && shopAsync.value != null) {
-          final data = shopAsync.value!;
-          if (data['isVerified'] == true ||
-              data['verified'] == true ||
-              data['verificationStatus']?.toString().toUpperCase() == 'VERIFICATION_APPROVED' ||
-              data['verificationStatus']?.toString().toUpperCase() == 'APPROVED') {
-            verified = true;
-          }
-          resolvedVideo ??= data['verificationVideoUrl']?.toString();
-          if (resolvedLogo == null || resolvedLogo.isEmpty) {
-            resolvedLogo = data['logoUrl']?.toString() ?? data['imageUrl']?.toString();
-          }
-          if (shopName == null || shopName!.isEmpty) {
-            resolvedName = (data['shopName'] ?? data['name'] ?? 'Verified Business').toString();
+      final shopAsync = ref.watch(shopDetailControllerProvider(shopId!));
+      if (shopAsync.hasValue && shopAsync.value != null) {
+        final data = shopAsync.value!;
+        if (!verified && (data['isVerified'] == true ||
+            data['verified'] == true ||
+            data['verificationStatus']?.toString().toUpperCase() == 'VERIFICATION_APPROVED' ||
+            data['verificationStatus']?.toString().toUpperCase() == 'APPROVED')) {
+          verified = true;
+        }
+        resolvedVideo ??= data['verificationVideoUrl']?.toString();
+        if (resolvedLogo == null || resolvedLogo.isEmpty) {
+          resolvedLogo = data['logoUrl']?.toString() ?? data['imageUrl']?.toString();
+        }
+        if (shopName == null || shopName!.isEmpty) {
+          resolvedName = (data['shopName'] ?? data['name'] ?? 'Verified Business').toString();
+        }
+        if (!activeStatus) {
+          final sText = data['dailyStatus']?.toString() ?? data['statusText']?.toString();
+          if (sText != null && sText.trim().isNotEmpty) {
+            activeStatus = true;
+            statusText = sText;
           }
         }
       }
@@ -111,13 +192,32 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
     final badgeSize = (radius * 0.55).clamp(11.0, 26.0);
     final badgeOffset = radius < 20 ? -1.0 : -2.0;
 
+    Widget avatarWidget = CommonCircleAvatar(resolvedLogo, radius: radius);
+
+    if (activeStatus) {
+      avatarWidget = AnimatedStatusRing(
+        radius: radius,
+        hasActiveStatus: true,
+        onTap: () {
+          if (statusText != null && statusText!.isNotEmpty) {
+            _showDailyStatusBottomSheet(context, resolvedName, statusText!, resolvedLogo);
+          } else if (onLogoTap != null) {
+            onLogoTap!();
+          }
+        },
+        child: avatarWidget,
+      );
+    } else {
+      avatarWidget = GestureDetector(
+        onTap: onLogoTap,
+        child: avatarWidget,
+      );
+    }
+
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        GestureDetector(
-          onTap: onLogoTap,
-          child: CommonCircleAvatar(resolvedLogo, radius: radius),
-        ),
+        avatarWidget,
         if (showBadge && verified)
           Positioned(
             right: badgeOffset,
@@ -147,6 +247,126 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
           ),
       ],
     );
+  }
+}
+
+class AnimatedStatusRing extends StatefulWidget {
+  final Widget child;
+  final double radius;
+  final bool hasActiveStatus;
+  final VoidCallback? onTap;
+
+  const AnimatedStatusRing({
+    super.key,
+    required this.child,
+    required this.radius,
+    this.hasActiveStatus = false,
+    this.onTap,
+  });
+
+  @override
+  State<AnimatedStatusRing> createState() => _AnimatedStatusRingState();
+}
+
+class _AnimatedStatusRingState extends State<AnimatedStatusRing> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    );
+    if (widget.hasActiveStatus) {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant AnimatedStatusRing oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.hasActiveStatus && !_controller.isAnimating) {
+      _controller.repeat();
+    } else if (!widget.hasActiveStatus && _controller.isAnimating) {
+      _controller.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.hasActiveStatus) {
+      return GestureDetector(onTap: widget.onTap, child: widget.child);
+    }
+
+    final theme = Theme.of(context);
+    final primaryColor = Colors.orange.shade700;
+    final secondaryColor = theme.colorScheme.primary;
+
+    return GestureDetector(
+      onTap: widget.onTap,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          return CustomPaint(
+            painter: AnimatedStatusRingPainter(
+              animationValue: _controller.value,
+              primaryColor: primaryColor,
+              secondaryColor: secondaryColor,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(3.0),
+              child: widget.child,
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class AnimatedStatusRingPainter extends CustomPainter {
+  final double animationValue;
+  final Color primaryColor;
+  final Color secondaryColor;
+
+  AnimatedStatusRingPainter({
+    required this.animationValue,
+    required this.primaryColor,
+    required this.secondaryColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (size.width / 2) - 1.5;
+
+    final sweepAngle = (math.pi * 0.7) + (math.pi * 0.6 * math.sin(animationValue * math.pi * 2));
+    final startAngle = (animationValue * math.pi * 2);
+
+    final rect = Rect.fromCircle(center: center, radius: radius);
+    final paint = Paint()
+      ..shader = SweepGradient(
+        colors: [primaryColor, secondaryColor, primaryColor],
+        stops: const [0.0, 0.5, 1.0],
+        transform: GradientRotation(startAngle),
+      ).createShader(rect)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawArc(rect, startAngle, sweepAngle, false, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant AnimatedStatusRingPainter oldDelegate) {
+    return oldDelegate.animationValue != animationValue;
   }
 }
 

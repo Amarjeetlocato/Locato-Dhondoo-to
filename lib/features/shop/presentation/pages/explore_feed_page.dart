@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/core/services/location_service.dart';
-import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/shop/presentation/widgets/discovery_components.dart';
 import 'package:locato/features/shop/presentation/widgets/distance_filter_bar.dart';
@@ -20,6 +19,7 @@ class ExploreFeedPage extends ConsumerStatefulWidget {
 
 class _ExploreFeedPageState extends ConsumerState<ExploreFeedPage> {
   String _selectedCategory = 'all';
+  bool _hasShownLocationWarning = false;
 
   void _openLocationPicker() {
     context.push('/location-test');
@@ -34,7 +34,90 @@ class _ExploreFeedPageState extends ConsumerState<ExploreFeedPage> {
     ]).catchError((_) => []);
   }
 
+  void _checkAndShowLocationWarning(bool hasCoords) {
+    if (hasCoords || _hasShownLocationWarning) return;
+    _hasShownLocationWarning = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Row(
+            children: [
+              Icon(Icons.location_off_rounded, color: Colors.white, size: 20),
+              SizedBox(width: 8),
+              Expanded(child: Text('Unable to fetch location. Please enter your pincode or map pin.')),
+            ],
+          ),
+          duration: const Duration(seconds: 4),
+          action: SnackBarAction(
+            label: 'Set Pin',
+            textColor: Colors.amber,
+            onPressed: _openLocationPicker,
+          ),
+        ),
+      );
+    });
+  }
 
+  Widget _buildLocationMissingBanner() {
+    final theme = Theme.of(context);
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.errorContainer.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: theme.colorScheme.error.withValues(alpha: 0.3),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.error.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(Icons.location_off_rounded, color: theme.colorScheme.error, size: 20),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Unable to fetch GPS Location',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    color: theme.colorScheme.onErrorContainer,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Please enter your pincode or set your map pin to discover nearby local shops.',
+                  style: TextStyle(fontSize: 11, color: theme.colorScheme.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 6),
+          ElevatedButton(
+            onPressed: _openLocationPicker,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: theme.colorScheme.primary,
+              foregroundColor: theme.colorScheme.onPrimary,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: const Text('Set Pin', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +126,12 @@ class _ExploreFeedPageState extends ConsumerState<ExploreFeedPage> {
       description: 'Discover nearby local businesses, products, bookable services, and promotional video reels on Dhondoo To.',
       canonicalPath: '/explore',
     );
+
+    final meta = ref.watch(activeLocationMetaProvider);
+    final pos = ref.watch(locationServiceProvider).value;
+    final hasCoords = (meta?.latitude != null && meta?.longitude != null) || (pos?.latitude != null && pos?.longitude != null);
+
+    _checkAndShowLocationWarning(hasCoords);
 
     final theme = Theme.of(context);
     return Scaffold(
@@ -62,6 +151,9 @@ class _ExploreFeedPageState extends ConsumerState<ExploreFeedPage> {
 
             // 2.1 Distance Radius Filter Bar
             const DistanceFilterBar(),
+
+            // Location Missing Warning Banner if lat/lon is null
+            if (!hasCoords) _buildLocationMissingBanner(),
 
             // 3. Main Mixed Feed
             Expanded(
@@ -118,8 +210,8 @@ class _ExploreFeedPageState extends ConsumerState<ExploreFeedPage> {
               skipLoadingOnRefresh: true,
               data: (data) {
                 if (data.isEmpty) {
-                  const tiers = [1.0, 2.0, 3.0, 5.0, 10.0, 100.0];
-                  double nextRadius = 100.0;
+                  const tiers = [1.0, 2.0, 3.0, 5.0, 9.0];
+                  double? nextRadius;
                   for (final t in tiers) {
                     if (t > currentRadius + 0.1) {
                       nextRadius = t;
@@ -128,38 +220,38 @@ class _ExploreFeedPageState extends ConsumerState<ExploreFeedPage> {
                   }
                   return Column(
                     children: [
-                      if (currentRadius < 100.0)
-                        Container(
-                          margin: const EdgeInsets.fromLTRB(16, 6, 16, 0),
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.25),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.radar_rounded, size: 18),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  'No shops within ${currentRadius < 1.0 ? "${(currentRadius * 1000).toInt()}m" : "${currentRadius.toInt()}km"} of this point.',
-                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-                                ),
-                              ),
-                              TextButton(
-                                onPressed: () => ref.read(nearbyRadiusProvider.notifier).setRadius(nextRadius),
-                                child: Text('Try ${nextRadius.toInt()}km', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                              ),
-                              TextButton(
-                                onPressed: _openLocationPicker,
-                                child: const Text('Change Pin', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                              ),
-                            ],
+                      Container(
+                        margin: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.25),
                           ),
                         ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.radar_rounded, size: 18),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'No shops within ${currentRadius < 1.0 ? "${(currentRadius * 1000).toInt()}m" : "${currentRadius.toInt()}km"} of this point.',
+                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                            if (nextRadius != null)
+                              TextButton(
+                                onPressed: () => ref.read(nearbyRadiusProvider.notifier).setRadius(nextRadius!),
+                                child: Text('Try ${nextRadius.toInt()}km', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                              ),
+                            TextButton(
+                              onPressed: _openLocationPicker,
+                              child: const Text('Change Pin', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                            ),
+                          ],
+                        ),
+                      ),
                       GrowthHookWidget(
                         text: l10n.beFirstInArea,
                         buttonLabel: l10n.createShopNow,

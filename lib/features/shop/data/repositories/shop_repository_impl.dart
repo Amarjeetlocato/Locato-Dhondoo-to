@@ -316,9 +316,15 @@ class ShopRepositoryImpl implements ShopRepository {
   Future<List<Shop>> getNearbyShops({double? lat, double? lon, double? radiusKm, String? query, String? userId}) async {
     final isSearching = query != null && query.isNotEmpty;
     final hasCoords = lat != null && lon != null;
+
+    if (!hasCoords && !isSearching) {
+      debugPrint('📍 [BUSINESS REPO] Coordinates null & no search query; returning [] without global fallback');
+      return [];
+    }
+
     final url = isSearching 
         ? '/api/businesses/search/query' 
-        : (hasCoords ? '/api/nearby/shops' : '/api/businesses');
+        : '/api/nearby/shops';
     
     debugPrint('🌐 [BUSINESS REPO] GET $url (lat: $lat, lon: $lon, radiusKm: $radiusKm, query: $query)');
     
@@ -326,51 +332,17 @@ class ShopRepositoryImpl implements ShopRepository {
       final initialRadius = radiusKm ?? 1.0;
       final queryParams = isSearching 
           ? {'query': query} 
-          : (hasCoords 
-              ? {
-                  'latitude': lat,
-                  'longitude': lon,
-                  'radiusKm': initialRadius,
-                  'limit': 50,
-                }
-              : {'limit': 50});
+          : {
+              'latitude': lat,
+              'longitude': lon,
+              'radiusKm': initialRadius,
+              'limit': 50,
+            };
 
       var res = await _dio.get(url, queryParameters: queryParams);
       
       dynamic rawData = res.data;
       List dataList = _extractDataList(rawData);
-
-      // Progressive Radius Fallback: 1km -> 2km -> 3km -> 5km -> 10km -> 100km
-      if (dataList.isEmpty && !isSearching && hasCoords && (radiusKm == null || radiusKm <= 1.0)) {
-        const tiers = [2.0, 3.0, 5.0, 10.0, 100.0];
-        for (final tier in tiers) {
-          try {
-            final tierRes = await _dio.get(url, queryParameters: {
-              'latitude': lat,
-              'longitude': lon,
-              'radiusKm': tier,
-              'limit': 50,
-            });
-            final tierList = _extractDataList(tierRes.data);
-            if (tierList.isNotEmpty) {
-              dataList = tierList;
-              lastMatchedShopRadius = tier;
-              debugPrint('📍 [SHOP PROGRESSIVE RADIUS] Found ${tierList.length} shops at ${tier}km');
-              break;
-            }
-          } catch (_) {}
-        }
-      } else if (dataList.isNotEmpty) {
-        lastMatchedShopRadius = initialRadius;
-      }
-      
-      // Fallback only if user explicitly searches or requests nationwide/unbounded (>50km)
-      if (dataList.isEmpty && !isSearching && (radiusKm != null && radiusKm >= 100.0)) {
-        try {
-          final fallbackRes = await _dio.get('/api/businesses');
-          dataList = _extractDataList(fallbackRes.data);
-        } catch (_) {}
-      }
       
       return dataList.map((j) {
         try {
@@ -465,52 +437,31 @@ class ShopRepositoryImpl implements ShopRepository {
   Future<List<dynamic>> getProducts({double? lat, double? lon, double? radiusKm, String? category, String? query, String? channelEmail, String? userId}) async {
     final isSearching = query != null && query.isNotEmpty;
     final hasCoords = lat != null && lon != null;
+    final hasChannel = channelEmail != null && channelEmail.isNotEmpty;
+
+    if (!hasCoords && !isSearching && !hasChannel) {
+      return [];
+    }
+
     final url = isSearching 
         ? '/api/products/search/query' 
-        : (channelEmail != null ? '/api/products/business/$channelEmail' : (hasCoords ? '/api/nearby/products' : '/api/products'));
+        : (hasChannel ? '/api/products/business/$channelEmail' : '/api/nearby/products');
     try {
       final initialRadius = radiusKm ?? 1.0;
       final res = await _dio.get(
         url, 
         queryParameters: isSearching 
             ? {'query': query} 
-            : (channelEmail != null ? null : (hasCoords ? {
+            : (hasChannel ? null : {
                 'latitude': lat,
                 'longitude': lon,
                 'radiusKm': initialRadius,
                 'limit': 20,
-              } : {'limit': 20}))
+              })
       );
       List data = _extractDataList(res.data);
 
-      // Progressive Radius Fallback: 1km -> 2km -> 3km -> 5km -> 10km -> 100km
-      if (data.isEmpty && !isSearching && channelEmail == null && hasCoords && (radiusKm == null || radiusKm <= 1.0)) {
-        const tiers = [2.0, 3.0, 5.0, 10.0, 100.0];
-        for (final tier in tiers) {
-          try {
-            final tierRes = await _dio.get(url, queryParameters: {
-              'latitude': lat,
-              'longitude': lon,
-              'radiusKm': tier,
-              'limit': 20,
-            });
-            final tierList = _extractDataList(tierRes.data);
-            if (tierList.isNotEmpty) {
-              data = tierList;
-              break;
-            }
-          } catch (_) {}
-        }
-      }
-      
-      if (data.isEmpty && !isSearching && channelEmail == null && (radiusKm != null && radiusKm >= 100.0)) {
-        try {
-          final fb = await _dio.get('/api/products');
-          data = _extractDataList(fb.data);
-        } catch (_) {}
-      }
-
-      if (channelEmail != null && channelEmail.isNotEmpty) {
+      if (hasChannel) {
         data = data.where((item) {
           final m = item is Map ? item : {};
           final bId = (m['businessId'] ?? m['shopId'] ?? '').toString();
@@ -528,52 +479,31 @@ class ShopRepositoryImpl implements ShopRepository {
   Future<List<dynamic>> getReels({double? lat, double? lon, double? radiusKm, String? category, String? query, String? channelEmail, String? userId}) async {
     final isSearching = query != null && query.isNotEmpty;
     final hasCoords = lat != null && lon != null;
+    final hasChannel = channelEmail != null && channelEmail.isNotEmpty;
+
+    if (!hasCoords && !isSearching && !hasChannel) {
+      return [];
+    }
+
     final url = isSearching 
         ? '/api/reels/search/query' 
-        : (channelEmail != null ? '/api/reels/business/$channelEmail' : (hasCoords ? '/api/nearby/reels' : '/api/reels'));
+        : (hasChannel ? '/api/reels/business/$channelEmail' : '/api/nearby/reels');
     try {
       final initialRadius = radiusKm ?? 1.0;
       final res = await _dio.get(
         url, 
         queryParameters: isSearching 
             ? {'query': query} 
-            : (channelEmail != null ? null : (hasCoords ? {
+            : (hasChannel ? null : {
                 'latitude': lat,
                 'longitude': lon,
                 'radiusKm': initialRadius,
                 'limit': 20,
-              } : {'limit': 20}))
+              })
       );
       List data = _extractDataList(res.data);
 
-      // Progressive Radius Fallback: 1km -> 2km -> 3km -> 5km -> 10km -> 100km
-      if (data.isEmpty && !isSearching && channelEmail == null && hasCoords && (radiusKm == null || radiusKm <= 1.0)) {
-        const tiers = [2.0, 3.0, 5.0, 10.0, 100.0];
-        for (final tier in tiers) {
-          try {
-            final tierRes = await _dio.get(url, queryParameters: {
-              'latitude': lat,
-              'longitude': lon,
-              'radiusKm': tier,
-              'limit': 20,
-            });
-            final tierList = _extractDataList(tierRes.data);
-            if (tierList.isNotEmpty) {
-              data = tierList;
-              break;
-            }
-          } catch (_) {}
-        }
-      }
-
-      if (data.isEmpty && !isSearching && channelEmail == null && (radiusKm != null && radiusKm >= 100.0)) {
-        try {
-          final fb = await _dio.get('/api/reels');
-          data = _extractDataList(fb.data);
-        } catch (_) {}
-      }
-
-      if (channelEmail != null && channelEmail.isNotEmpty) {
+      if (hasChannel) {
         data = data.where((item) {
           final m = item is Map ? item : {};
           final bId = (m['businessId'] ?? m['shopId'] ?? '').toString();
@@ -591,52 +521,31 @@ class ShopRepositoryImpl implements ShopRepository {
   Future<List<dynamic>> getServices({double? lat, double? lon, double? radiusKm, String? category, String? query, String? channelEmail, String? userId}) async {
     final isSearching = query != null && query.isNotEmpty;
     final hasCoords = lat != null && lon != null;
+    final hasChannel = channelEmail != null && channelEmail.isNotEmpty;
+
+    if (!hasCoords && !isSearching && !hasChannel) {
+      return [];
+    }
+
     final url = isSearching 
         ? '/api/services/search/query' 
-        : (channelEmail != null ? '/api/services/business/$channelEmail' : (hasCoords ? '/api/nearby/services' : '/api/services'));
+        : (hasChannel ? '/api/services/business/$channelEmail' : '/api/nearby/services');
     try {
       final initialRadius = radiusKm ?? 1.0;
       final res = await _dio.get(
         url, 
         queryParameters: isSearching 
             ? {'query': query} 
-            : (channelEmail != null ? null : (hasCoords ? {
+            : (hasChannel ? null : {
                 'latitude': lat,
                 'longitude': lon,
                 'radiusKm': initialRadius,
                 'limit': 20,
-              } : {'limit': 20}))
+              })
       );
       List data = _extractDataList(res.data);
 
-      // Progressive Radius Fallback: 1km -> 2km -> 3km -> 5km -> 10km -> 100km
-      if (data.isEmpty && !isSearching && channelEmail == null && hasCoords && (radiusKm == null || radiusKm <= 1.0)) {
-        const tiers = [2.0, 3.0, 5.0, 10.0, 100.0];
-        for (final tier in tiers) {
-          try {
-            final tierRes = await _dio.get(url, queryParameters: {
-              'latitude': lat,
-              'longitude': lon,
-              'radiusKm': tier,
-              'limit': 20,
-            });
-            final tierList = _extractDataList(tierRes.data);
-            if (tierList.isNotEmpty) {
-              data = tierList;
-              break;
-            }
-          } catch (_) {}
-        }
-      }
-
-      if (data.isEmpty && !isSearching && channelEmail == null && (radiusKm != null && radiusKm >= 100.0)) {
-        try {
-          final fb = await _dio.get('/api/services');
-          data = _extractDataList(fb.data);
-        } catch (_) {}
-      }
-
-      if (channelEmail != null && channelEmail.isNotEmpty) {
+      if (hasChannel) {
         data = data.where((item) {
           final m = item is Map ? item : {};
           final bId = (m['businessId'] ?? m['shopId'] ?? '').toString();
@@ -908,6 +817,7 @@ class ShopRepositoryImpl implements ShopRepository {
         if (d['paymentQrCode2Url'] != null) 'paymentQrCode2Url': d['paymentQrCode2Url'],
         if (d['paymentNotes'] != null) 'paymentNotes': d['paymentNotes'],
         if (d['socialLinks'] != null) 'socialLinks': d['socialLinks'],
+        if (d['dailyStatus'] != null) 'dailyStatus': d['dailyStatus'],
       };
       try {
         await _dio.patch('/api/businesses/$bid', data: updatePayload);

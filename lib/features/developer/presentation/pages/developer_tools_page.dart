@@ -60,6 +60,13 @@ class DeveloperToolsPage extends StatelessWidget {
           ),
           _buildTile(
             context,
+            icon: Icons.auto_awesome_outlined,
+            title: 'Story & Poster Editor Test',
+            subtitle: 'Test image/video/text overlay editing (WhatsApp, Grounded & Frosted themes)',
+            route: AppRoutes.devStoryEditorTest,
+          ),
+          _buildTile(
+            context,
             icon: Icons.biotech_outlined,
             title: l10n.mediaDiagnostics,
             subtitle: l10n.checkPermissionsInfo,

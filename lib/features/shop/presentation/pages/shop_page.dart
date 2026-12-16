@@ -10,6 +10,7 @@ import 'package:locato/features/auth/presentation/controllers/auth_controller.da
 import 'package:locato/core/router/route_names.dart';
 import 'package:locato/features/shop/presentation/widgets/discovery_components.dart';
 import 'package:locato/features/shop/presentation/widgets/business_header.dart';
+import 'package:locato/features/shop/presentation/widgets/quick_status_composer_modal.dart';
 import 'package:locato/features/shop/presentation/widgets/shop_social_footer.dart';
 import 'package:locato/features/shop/presentation/widgets/profile_widgets.dart';
 import 'package:locato/features/shop/presentation/widgets/follow_button.dart';
@@ -541,6 +542,14 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
             ? () => context.push(
                   '${AppRoutes.account}/${AppRoutes.createShop}',
                   extra: data,
+                )
+            : null,
+        onAddStatusTap: isOwner
+            ? () => QuickStatusComposerModal.show(
+                  context,
+                  ref,
+                  shopId: shopId,
+                  currentText: (data['dailyStatus'] ?? data['statusText'] ?? '').toString(),
                 )
             : null,
         onQrTap: () {

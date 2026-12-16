@@ -80,16 +80,6 @@ class ShopController extends AsyncNotifier<List<Shop>> {
       query: query,
     );
 
-    // If auto-mode progressively matched a wider radius, sync the UI filter bar
-    if (!ref.read(nearbyRadiusProvider.notifier).isManualSelection) {
-      final matched = ShopRepositoryImpl.lastMatchedShopRadius;
-      if (matched != null && matched > radius) {
-        Future.microtask(() {
-          ref.read(nearbyRadiusProvider.notifier).setRadius(matched, isManual: false);
-        });
-      }
-    }
-
     return results;
   }
 

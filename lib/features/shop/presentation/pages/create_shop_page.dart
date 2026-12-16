@@ -37,6 +37,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
     {'value': 'RESTAURANT', 'label': 'Restaurant / Cafe'},
     {'value': 'PHARMACY', 'label': 'Pharmacy / Medical'},
     {'value': 'SERVICE', 'label': 'Service Provider'},
+    {'value': 'STREET_VENDOR', 'label': 'Street Vendor / Tehla (Mobile Cart)'},
     {'value': 'B2B_SUPPLIER', 'label': 'B2B Supplier / Wholesale'},
     {'value': 'OTHER', 'label': 'Other'},
   ];
@@ -501,9 +502,10 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
     }
 
     final coreChanged = _hasCoreDetailsChanged();
+    final isStreetVendor = _businessType == 'STREET_VENDOR';
 
-    // Validate address-GPS match when creating OR when core address/coordinates changed
-    if (!_isEditMode || coreChanged) {
+    // Validate address-GPS match when creating OR when core address/coordinates changed (skip for STREET_VENDOR)
+    if ((!_isEditMode || coreChanged) && !isStreetVendor) {
       setState(() => _isCheckingMismatch = true);
       LocationValidationResult validation;
       try {

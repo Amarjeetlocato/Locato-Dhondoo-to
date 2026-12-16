@@ -10,15 +10,12 @@ class DistanceFilterBar extends ConsumerWidget {
     2.0,
     3.0,
     5.0,
-    10.0,
-    100.0,
+    9.0,
   ];
 
   static String _labelForRadius(double radius) {
     if (radius < 1.0) {
       return '${(radius * 1000).round()}m';
-    } else if (radius >= 100.0) {
-      return '100km (Max)';
     } else {
       return '${radius.toInt()}km';
     }

@@ -1,19 +1,16 @@
 {
-  "name": "locato-dhondoo-e2e",
+  "name": "dhondoo-to-e2e",
   "version": "1.0.0",
-  "description": "Playwright UI E2E test suite for Locato Dhondoo",
-  "main": "runner.js",
+  "description": "Playwright End-to-End Test Suite for Dhondoo To Web App",
+  "private": true,
   "scripts": {
     "test": "playwright test",
-    "test:merchant": "playwright test tests/merchant_flow.spec.js",
-    "test:customer": "playwright test tests/customer_flow.spec.js",
-    "codegen": "playwright codegen --test-id-attribute=flt-semantics-identifier https://development.locato-web.pages.dev",
-    "record:real": "node record_real_device.js",
-    "runner": "node runner.js"
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "codegen": "playwright codegen https://dhondoto.com",
+    "report": "playwright show-report"
   },
-  "dependencies": {
-    "@playwright/test": "^1.42.0",
-    "playwright": "^1.42.0",
-    "axios": "^1.6.8"
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
   }
 }

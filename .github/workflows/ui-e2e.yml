@@ -4,26 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       target_mode:
-        description: 'Target Mode (local-build or cloudflare-dev)'
+        description: 'Target Mode (cloudflare-dev or local-build)'
         required: true
-        default: 'local-build'
+        default: 'cloudflare-dev'
         type: choice
         options:
-          - local-build
           - cloudflare-dev
-      stage:
-        description: 'Test Stage / Flow'
-        required: true
-        default: 'all'
-        type: choice
-        options:
-          - all
-          - flow1
-          - flow2
-          - auth
-          - shop
-          - orders-chat
-          - settings
+          - local-build
       custom_web_url:
         description: 'Optional Custom Web URL Override'
         required: false
@@ -64,80 +51,26 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
-          cache-dependency-path: Locato-Dhondoo-to/e2e/package-lock.json
 
       - name: Install Playwright & Dependencies
-        working-directory: Locato-Dhondoo-to/e2e
+        working-directory: e2e
         run: |
-          npm ci || npm install
+          npm install
           npx playwright install --with-deps chromium
 
-      - name: Setup Java 17 (For Local Build)
-        if: github.event.inputs.target_mode == 'local-build' || github.event_name == 'push'
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-
-      - name: Setup Flutter Stable (For Local Build)
-        if: github.event.inputs.target_mode == 'local-build' || github.event_name == 'push'
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.19.x'
-          channel: 'stable'
-          cache: true
-          cache-key: "flutter-:os:-:channel:-:version:-:arch:-:hash:"
-
-      - name: Build Flutter Web (Local Build)
-        if: github.event.inputs.target_mode == 'local-build' || github.event_name == 'push'
-        working-directory: Locato-Dhondoo-to
-        run: |
-          flutter pub get
-          flutter build web --release --pwa-strategy=none \
-            --dart-define=ENV=development \
-            --dart-define=API_URL=https://dev-api.dhondooto.com \
-            --dart-define=WS_URL=wss://dev-api.dhondooto.com/ws
-
-      - name: Start Local SPA Static Server
-        if: github.event.inputs.target_mode == 'local-build' || github.event_name == 'push'
-        working-directory: Locato-Dhondoo-to
-        run: |
-          npm install -g serve
-          npx serve build/web -p 8090 --single &
-          echo "Waiting for local web server on port 8090..."
-          for i in {1..30}; do
-            if curl -s http://localhost:8090 > /dev/null; then
-              echo "Local web server is up!"
-              exit 0
-            fi
-            sleep 2
-          done
-          echo "Timeout waiting for local server"
-          exit 1
-
       - name: Run Playwright E2E Suite
-        working-directory: Locato-Dhondoo-to/e2e
+        working-directory: e2e
         env:
-          WEB_URL: ${{ env.RESOLVED_WEB_URL }}
-          STAGE: ${{ github.event.inputs.stage || 'all' }}
-          TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
-          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
-          TEST_CUSTOMER_EMAIL: ${{ secrets.TEST_CUSTOMER_EMAIL }}
-          TEST_CUSTOMER_PASSWORD: ${{ secrets.TEST_CUSTOMER_PASSWORD }}
-          ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME }}
-          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
-          API_BASE_URL: https://dev-api.dhondooto.com
+          BASE_URL: ${{ env.RESOLVED_WEB_URL }}
         run: |
-          npx playwright test || node runner.js
+          npx playwright test
 
       - name: Upload Test Artifacts & Reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ui-e2e-report-${{ github.event.inputs.stage || 'all' }}-${{ github.run_number }}
+          name: ui-e2e-report-${{ github.run_number }}
           path: |
-            Locato-Dhondoo-to/e2e/reports/
-            Locato-Dhondoo-to/e2e/screenshots/
-            Locato-Dhondoo-to/e2e/traces/
+            e2e/reports/
+            e2e/screenshots/
           retention-days: 14

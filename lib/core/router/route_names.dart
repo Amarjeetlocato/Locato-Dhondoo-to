@@ -42,6 +42,7 @@ class AppRoutes {
   static const devCloudinaryTest = '/dev/cloudinary-test';
   static const devDiagnostics = '/dev/diagnostics';
   static const devLocationTest = '/dev/location-test';
+  static const devStoryEditorTest = '/dev/story-editor-test';
 
   // Global
   static const shop = '/shop';

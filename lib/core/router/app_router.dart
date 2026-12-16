@@ -47,6 +47,7 @@ import 'package:locato/features/developer/presentation/pages/video_test_screen.d
 import 'package:locato/features/developer/presentation/pages/gallery_test_screen.dart';
 import 'package:locato/features/developer/presentation/pages/cloudinary_test_screen.dart';
 import 'package:locato/features/developer/presentation/pages/diagnostics_screen.dart';
+import 'package:locato/features/developer/presentation/pages/story_editor_test_screen.dart';
 import 'package:locato/features/shopping_list/presentation/pages/list_manual_entry_page.dart';
 import 'package:locato/features/shopping_list/presentation/pages/list_review_page.dart';
 import 'package:locato/features/shopping_list/presentation/pages/list_search_results_page.dart';
@@ -623,6 +624,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.devDiagnostics,
         name: 'dev-diagnostics',
         builder: (context, state) => const DiagnosticsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.devStoryEditorTest,
+        name: 'dev-story-editor-test',
+        builder: (context, state) => const StoryEditorTestScreen(),
       ),
       GoRoute(
         path: AppRoutes.shoppingListManual,

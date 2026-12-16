@@ -24,6 +24,7 @@ class BusinessHeader extends StatelessWidget {
   final VoidCallback? onLogoTap;
   final VoidCallback? onBannerTap;
   final VoidCallback? onQrTap;
+  final VoidCallback? onAddStatusTap;
   final Widget? actionWidget;
 
   const BusinessHeader({
@@ -45,6 +46,7 @@ class BusinessHeader extends StatelessWidget {
     this.onLogoTap,
     this.onBannerTap,
     this.onQrTap,
+    this.onAddStatusTap,
     this.actionWidget,
   });
 
@@ -130,15 +132,51 @@ class BusinessHeader extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Logo Avatar with Verified Badge
-                VerifiedBadgeAvatar(
-                  logoUrl: logoUrl,
-                  radius: 36,
-                  isVerified: isVerified,
-                  verificationVideoUrl: verificationVideoUrl,
-                  shopName: name,
-                  onLogoTap: onLogoTap,
-                  shopId: shopId,
+                // Logo Avatar with Verified Badge & Quick + Status Shortcut
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    VerifiedBadgeAvatar(
+                      logoUrl: logoUrl,
+                      radius: 36,
+                      isVerified: isVerified,
+                      verificationVideoUrl: verificationVideoUrl,
+                      shopName: name,
+                      onLogoTap: onLogoTap,
+                      shopId: shopId,
+                    ),
+                    if (onAddStatusTap != null)
+                      Positioned(
+                        bottom: -4,
+                        right: -4,
+                        child: GestureDetector(
+                          onTap: onAddStatusTap,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: Colors.orange.shade800,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: Colors.white, width: 1.5),
+                              boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 4)],
+                            ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.add, size: 10, color: Colors.white),
+                                Text(
+                                  'Status',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
                 const SizedBox(width: 14),
 
