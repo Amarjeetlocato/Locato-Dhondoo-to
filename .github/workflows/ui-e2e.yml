@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       target_mode:
-        description: 'Target Mode (cloudflare-dev or local-build)'
+        description: 'Target Environment (development or production)'
         required: true
-        default: 'cloudflare-dev'
+        default: 'development'
         type: choice
         options:
-          - cloudflare-dev
-          - local-build
+          - development
+          - production
       custom_web_url:
         description: 'Optional Custom Web URL Override'
         required: false
@@ -19,6 +19,7 @@ on:
   push:
     branches:
       - development
+      - main
 
 jobs:
   run-e2e:
@@ -29,22 +30,17 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Strict Production Safety Check
+      - name: Resolve Web URL
         run: |
           WEB_URL="${{ github.event.inputs.custom_web_url }}"
           if [ -z "$WEB_URL" ]; then
-            if [ "${{ github.event.inputs.target_mode }}" = "cloudflare-dev" ]; then
-              WEB_URL="https://development.locato-web.pages.dev"
+            if [ "${{ github.event.inputs.target_mode }}" = "production" ] || [ "${{ github.ref_name }}" = "main" ]; then
+              WEB_URL="https://dhondoo.to"
             else
-              WEB_URL="http://localhost:8090"
+              WEB_URL="https://development.locato-web.pages.dev"
             fi
           fi
           echo "Target Web URL: $WEB_URL"
-          if [[ "$WEB_URL" =~ "dhondooto.com" ]] && [[ ! "$WEB_URL" =~ "dev" ]]; then
-            echo "❌ PRODUCTION SAFETY GATE BLOCKED: Attempting to run UI E2E tests against Production URL ($WEB_URL)!"
-            exit 1
-          fi
-          echo "SAFETY_CHECK_PASSED=true" >> $GITHUB_ENV
           echo "RESOLVED_WEB_URL=$WEB_URL" >> $GITHUB_ENV
 
       - name: Setup Node.js 20
