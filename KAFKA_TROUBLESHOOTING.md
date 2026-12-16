@@ -1,148 +1,141 @@
-# 📖 Kafka SASL/SCRAM Authentication, Environment Comparison & Pod Lifecycle Guide
+# 📖 Kafka SASL/SCRAM Authentication, ACL Authorization & GitOps Guide
 
-This guide provides step-by-step instructions to compare Development (`platform-dev`) vs Production/Platform (`platform`) Kubernetes environments, diagnose Kafka SASL authentication failures (`SaslAuthenticationException`), and manage pod lifecycles.
-
----
-
-## ⚔️ Environment Comparison: `platform-dev` vs `platform`
-
-| Microservice | Development Namespace (`platform-dev`) | Production Namespace (`platform`) | Status Comparison |
-| :--- | :--- | :--- | :--- |
-| **billing-service** | `billing-service-dev-billing-service-*` | `billing-service-billing-service-*` | 🟢 Dev Clean / Prod Clean |
-| **business-operation-service** | `business-operation-service-dev-*` | `business-operation-service-*` | 🟢 Dev Clean / Prod Clean |
-| **chat-service** | `chat-service-dev-chat-service-*` | `chat-service-chat-service-*` | 🟢 Dev Active WS / Prod Active WS |
-| **gateway** | `gateway-dev-gateway-*` | `gateway-gateway-*` | 🟢 Dev Routing / Prod Routing |
-| **notification-service** | `notification-service-dev-*` | `notification-service-notification-service-*` | 🟢 Dev Clean / ⚠️ Prod Kafka Stopped |
-| **order-service** | `order-service-dev-order-service-*` | `order-service-order-service-*` | 🟢 Dev Clean / ❌ **Prod SASL Auth Error** |
-| **service-registry** | `service-registry-dev-*` | `service-registry-service-registry-*` | 🟢 Dev UP / Prod UP |
-| **shop-service** | `shop-service-dev-shop-service-*` | `shop-service-shop-service-*` | 🟢 Dev Clean / ❌ **Prod SASL Auth Error** |
-| **superuser-service** | `superuser-service-dev-*` | `superuser-service-superuser-service-*` | 🟢 Dev Clean / ❌ **Prod SASL Auth Error** |
-| **user-service** | `user-service-dev-user-service-*` | `user-service-user-service-*` | 🟢 Dev Clean / Prod Clean |
-
-### 📌 Key Finding from Server Log Comparison:
-- **`platform-dev`**: All microservices have valid Kafka credentials mounted, with 0 authentication errors.
-- **`platform`**: `order-service`, `shop-service`, and `superuser-service` hit `SaslAuthenticationException` when attempting to authenticate with `dhondoo-kafka-kafka-bootstrap.messaging.svc.cluster.local:9092` using SASL mechanism `SCRAM-SHA-512`.
+This guide details how to diagnose, test, and resolve Kafka SASL authentication failures (`SaslAuthenticationException`) and Kafka ACL authorization failures (`TopicAuthorizationException`) across microservices in the Kubernetes cluster.
 
 ---
 
-## 🚨 Problem Summary: `SaslAuthenticationException` in `platform`
+## 🚨 Problem Analysis from Pod Logs
 
-### **Symptom in Logs:**
-```text
-org.apache.kafka.common.errors.SaslAuthenticationException: Authentication failed during authentication due to invalid credentials with SASL mechanism SCRAM-SHA-512
-Connection to node -1 (dhondoo-kafka-kafka-bootstrap.messaging.svc.cluster.local/10.43.199.193:9092) failed authentication
-Fatal consumer exception; stopping container -> order-group / shop-customer-group / superuser-group stopped
-```
+### 1. **SASL Authentication vs ACL Authorization Errors:**
 
-### **Impact:**
-In `platform`, Kafka consumers fail to authenticate with `dhondoo-kafka-kafka-bootstrap`, causing message listener containers to shut down and event-driven communication (order events, shop updates, notifications) to stop.
+| Log Error | Root Cause | Impact |
+| :--- | :--- | :--- |
+| `SaslAuthenticationException` | Invalid username/password or SCRAM-SHA-512 secret mismatch | Handshake fails; connection rejected |
+| `TopicAuthorizationException: Not authorized to access topics: [product-events]` | Kafka ACLs restrict the user from reading/writing to specific topics or consumer groups | SASL authentication succeeds, but consumer is rejected from partition & stops |
+
+### 2. **Affected Services in `platform`:**
+- **`order-service`**: `TopicAuthorizationException: Not authorized to access topics: [product-events]` (Consumer group: `order-group`)
+- **`shop-service`**: `TopicAuthorizationException: Not authorized to access topics: [customer-events]` (Consumer group: `shop-customer-group`)
+- **`superuser-service`**: `TopicAuthorizationException: Not authorized to access topics: [billing-events]` (Consumer group: `superuser-group`)
 
 ---
 
-## 🛠️ Step-by-Step Resolution Guide on Server
+## 🛠️ Step 1: Fix Kafka Topic & Consumer Group ACL Authorizations
 
-### **Step 1: Compare Kafka Secrets Between `platform-dev` and `platform`**
-Verify that the Kafka SASL credentials in `platform` match working credentials in `messaging` / `platform-dev`:
+Run this command on your server to grant full `Read`, `Write`, and `Describe` ACL permissions for all topics and consumer groups to `dhondoo-kafka-user`:
 
 ```bash
-# Decode Kafka User Credentials in Dev vs Prod
-echo "DEV Kafka User:" $(kubectl get secret dhondoo-kafka-user -n messaging -o jsonpath='{.data.user}' | base64 --decode)
-echo "DEV Kafka Password:" $(kubectl get secret dhondoo-kafka-user -n messaging -o jsonpath='{.data.password}' | base64 --decode)
-
-echo "PROD Kafka User:" $(kubectl get secret dhondoo-kafka-user -n platform -o jsonpath='{.data.user}' | base64 --decode 2>/dev/null || echo "Secret not found in platform")
-```
-
-### **Step 2: Sync Working Kafka Secret from `messaging` / `platform-dev` to `platform`**
-If the Kafka secret is missing or mismatched in `platform`:
-
-```bash
-kubectl get secret dhondoo-kafka-user -n messaging -o yaml | \
-  sed 's/namespace: messaging/namespace: platform/' | \
-  kubectl apply -f -
+# Grant Wildcard READ, WRITE, DESCRIBE ACLs for all topics and consumer groups
+kubectl exec -it -n messaging dhondoo-kafka-dhondoo-kafka-pool-0 -c kafka -- \
+  /opt/kafka/bin/kafka-acls.sh \
+  --bootstrap-server localhost:9092 \
+  --add \
+  --allow-principal User:dhondoo-kafka-user \
+  --operation Read --operation Write --operation Describe \
+  --topic '*' --group '*'
 ```
 
 ---
 
-### **Step 3: Verify Microservice Environment Variables**
-Inspect what environment variables the pod is actually using in `platform`:
+## 📄 Step 2: Strimzi GitOps `KafkaUser` Manifest Fix
 
-```bash
-# Check Order Service environment variables in platform namespace
-kubectl exec -it -n platform $(kubectl get pods -n platform -l app=order-service -o jsonpath='{.items[0].metadata.name}') -- env | grep -i KAFKA
-```
-
----
-
-### **Step 4: Correct Spring Boot `application.yml` / `application.properties` JAAS Config**
-Ensure Spring Boot Kafka configuration uses the exact required SASL SCRAM-SHA-512 format:
+If your cluster uses Strimzi Operator GitOps declarations, update your `KafkaUser` custom resource to allow wildcard topic & group operations:
 
 ```yaml
-spring:
-  kafka:
-    bootstrap-servers: dhondoo-kafka-kafka-bootstrap.messaging.svc.cluster.local:9092
-    properties:
-      security.protocol: SASL_PLAINTEXT # or SASL_SSL if TLS is enabled
-      sasl.mechanism: SCRAM-SHA-512
-      sasl.jaas.config: org.apache.kafka.common.security.scram.ScramLoginModule required username="${KAFKA_USER}" password="${KAFKA_PASSWORD}";
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaUser
+metadata:
+  name: dhondoo-kafka-user
+  namespace: messaging
+spec:
+  authentication:
+    type: scram-sha-512
+  authorization:
+    type: simple
+    acls:
+      # Allow Read/Write/Describe on ALL Topics
+      - resource:
+          type: topic
+          name: "*"
+          patternType: literal
+        operation: Read
+      - resource:
+          type: topic
+          name: "*"
+          patternType: literal
+        operation: Write
+      - resource:
+          type: topic
+          name: "*"
+          patternType: literal
+        operation: Describe
+      # Allow Read/Describe on ALL Consumer Groups
+      - resource:
+          type: group
+          name: "*"
+          patternType: literal
+        operation: Read
+      - resource:
+          type: group
+          name: "*"
+          patternType: literal
+        operation: Describe
 ```
-
-> ⚠️ **Note:** Pay attention to trailing semicolons `;` and proper quotation marks `username="..." password="..."` in `sasl.jaas.config`.
 
 ---
 
-### **Step 5: Sync Credentials & Restart Affected Deployments**
-After syncing secrets or updating properties, restart pods to reload environment variables into memory:
+## 🧪 Step 3: Run Automated Kafka Health & ACL Verification Test
+
+Execute this script on your root server to test Kafka SASL authentication, ACL authorization, pub/sub topic operations, and scan microservice pod logs for zero errors:
 
 ```bash
-# Restart all affected microservice deployments in platform
-kubectl rollout restart deployment order-service -n platform
-kubectl rollout restart deployment shop-service -n platform
-kubectl rollout restart deployment superuser-service -n platform
-kubectl rollout restart deployment notification-service -n platform
-kubectl rollout restart deployment billing-service -n platform
-```
+#!/bin/bash
+echo "=========================================================="
+echo "🧪 Running Automated Kafka SASL & ACL Health Verification"
+echo "=========================================================="
 
----
+# 1. Test SASL SCRAM-SHA-512 Handshake & Topic Access
+echo -e "\n1. Checking Kafka Topics List via SASL SCRAM..."
+kubectl exec -it -n messaging dhondoo-kafka-dhondoo-kafka-pool-0 -c kafka -- \
+  /opt/kafka/bin/kafka-topics.sh \
+  --bootstrap-server dhondoo-kafka-kafka-bootstrap.messaging.svc.cluster.local:9092 \
+  --list || echo "❌ Topic list failed"
 
-### **Step 6: Verify Live Consumer Recovery**
-Run the log audit one-liner to confirm Kafka consumers reconnect cleanly without authentication errors:
+# 2. Restart Pods to Re-trigger Consumer Handshake
+echo -e "\n2. Restarting Microservice Pods in 'platform'..."
+kubectl rollout restart deployment order-service shop-service superuser-service notification-service billing-service -n platform
 
-```bash
-for pod in $(kubectl get pods -n platform --field-selector=status.phase=Running -o jsonpath='{.items[*].metadata.name}'); do \
-  echo -e "\n🔍 POD: $pod"; \
-  kubectl logs -n platform $pod --tail=30 | grep -iE "kafka|sasl|scram|authenticated|stopped" || echo "✅ Clean logs"; \
+# 3. Wait for Rollout Completion
+echo -e "\n3. Waiting for rollout completion..."
+kubectl rollout status deployment order-service -n platform --timeout=60s
+
+# 4. Scan Pod Logs for Kafka Authentication / Authorization Errors
+echo -e "\n4. Auditing Pod Logs for Kafka Errors..."
+for pod in $(kubectl get pods -n platform --field-selector=status.phase=Running -o jsonpath='{.items[*].metadata.name}'); do
+  echo -e "\n🔍 POD: $pod"
+  ERRORS=$(kubectl logs -n platform $pod --tail=50 | grep -iE "SaslAuthenticationException|TopicAuthorizationException|Fatal consumer exception")
+  if [ -n "$ERRORS" ]; then
+    echo "❌ KAFKA ERROR FOUND in $pod:"
+    echo "$ERRORS"
+  else
+    echo "✅ Clean (0 Kafka Auth/ACL Errors)"
+  fi
 done
 ```
 
 ---
 
-## 🛡️ Zero-Downtime Deployment & Old Pod Safeguard
+## 🛡️ Zero-Downtime Rolling Update & Probe Protection
 
-To ensure Kubernetes **NEVER deletes old working pods** if a new deployment encounters a Kafka or application startup error:
+Ensure that if Kafka authentication fails on a newly deployed pod, Kubernetes **does NOT kill old healthy pods**:
 
-1. Configure `maxUnavailable: 0` in `Deployment` spec:
-   ```yaml
-   spec:
-     strategy:
-       type: RollingUpdate
-       rollingUpdate:
-         maxUnavailable: 0
-         maxSurge: 1
-   ```
-2. Enable `readinessProbe` targeting `/actuator/health/readiness`. If Kafka connection fails, readiness check fails, and Kubernetes retains the old healthy pod while marking the new pod as `Unready`.
-
----
-
-## 🧹 Old / Failed Pod Cleanup One-Liner
-
-To safely clean up stuck or failed pods (`CrashLoopBackOff` or `Terminating`):
-
-```bash
-# Delete Failed Pods
-kubectl delete pods -n platform --field-selector status.phase=Failed
-
-# Force Remove Stuck Terminating Pods
-for pod in $(kubectl get pods -n platform --no-headers | grep Terminating | awk '{print $1}'); do
-  kubectl delete pod $pod -n platform --force --grace-period=0
-done
+```yaml
+spec:
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
 ```
+
+If Kafka fails, `readinessProbe` fails, keeping traffic routed 100% to old running pods while keeping the deployment stable.
