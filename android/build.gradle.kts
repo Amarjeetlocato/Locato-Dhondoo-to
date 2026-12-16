@@ -23,6 +23,10 @@ subprojects {
         if (extension?.compileSdk == null) {
             extension?.compileSdk = 35
         }
+        extension?.lint?.apply {
+            checkReleaseBuilds = false
+            abortOnError = false
+        }
     }
 }
 

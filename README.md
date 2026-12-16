@@ -1,17 +1,52 @@
-# Locato
+# Dhondoo To / Locato
 
-A new Flutter project.
+Comprehensive multi-vendor hyper-local marketplace platform with automated Playwright E2E testing, Cloudflare Pages CDN deployment, and microservices architecture.
 
-## Getting Started
+---
 
-This project is a starting point for a Flutter application.
+## 📚 Project & Operations Documentation
 
-A few resources to get you started if this is your first Flutter project:
+- 🚀 **[Cloudflare Deployment Guide](CLOUDFLARE_DEPLOYMENT.md)** - Zero-Touch CI/CD pipeline, global edge caching, and Cloudflare Pages setup.
+- 📖 **[Kafka & Microservices Troubleshooting Guide](KAFKA_TROUBLESHOOTING.md)** - SASL/SCRAM authentication troubleshooting, live pod log streaming, and zero-downtime rolling update configuration.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+---
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## 🧪 Playwright End-to-End Test Suite (`e2e/`)
+
+Run complete E2E pre-flight tests across all application routes and user journeys:
+
+```bash
+# Navigate to e2e directory
+cd e2e
+
+# Install dependencies
+npm install
+
+# Run full preflight test suite
+npm run test:preflight
+
+# Launch live headed browser test mode
+npm run test:preflight:headed
+
+# Launch interactive codegen recorder
+npm run codegen
+```
+
+---
+
+## 🛠️ Getting Started (Flutter Web & Mobile)
+
+1. **Install Dependencies**:
+   ```bash
+   flutter pub get
+   ```
+
+2. **Run Application**:
+   ```bash
+   flutter run -d chrome
+   ```
+
+3. **Build Web Release**:
+   ```bash
+   flutter build web --release
+   ```
