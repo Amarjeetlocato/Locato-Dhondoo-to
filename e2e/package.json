@@ -7,7 +7,9 @@
     "test": "playwright test",
     "test:ui": "playwright test --ui",
     "test:headed": "playwright test --headed",
-    "codegen": "playwright codegen https://dhondoto.com",
+    "test:preflight": "playwright test tests/full_user_journey.spec.ts",
+    "test:preflight:headed": "playwright test tests/full_user_journey.spec.ts --headed",
+    "codegen": "playwright codegen https://development.locato-web.pages.dev",
     "report": "playwright show-report"
   },
   "devDependencies": {
