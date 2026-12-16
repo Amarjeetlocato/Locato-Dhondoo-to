@@ -289,6 +289,7 @@ if (kIsWeb) {
 } else {
   final GoogleSignIn googleSignIn = GoogleSignIn(
     scopes: ['email', 'profile'],
+    serverClientId: '1004247711648-dkobmd5ql79fb6vjhalmvsoba8f4eajq.apps.googleusercontent.com',
   );
   // Ensure previous cached account session is cleared so user always gets the Gmail account selection prompt
   try {
