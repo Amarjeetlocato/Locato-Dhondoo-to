@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
@@ -363,23 +364,33 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
     try {
       final imageBytes = await _screenshotController.capture(pixelRatio: 2.5);
       if (imageBytes != null) {
-        final tempDir = await getTemporaryDirectory();
-        final file =
-            await File('${tempDir.path}/Receipt_${_currentOrder.orderId}.png')
-                .create();
-        await file.writeAsBytes(imageBytes);
-
         final shopName = _cleanString(_currentOrder.businessName);
         final shareText = shopName.isNotEmpty
             ? 'Order Receipt #${_currentOrder.orderId} from $shopName'
             : 'Order Receipt #${_currentOrder.orderId}';
+        final fileName = 'Receipt_${_currentOrder.orderId}.png';
 
-        await SharePlus.instance.share(
-          ShareParams(
-            files: [XFile(file.path)],
+        if (kIsWeb) {
+          await Share.shareXFiles(
+            [
+              XFile.fromData(
+                imageBytes,
+                name: fileName,
+                mimeType: 'image/png',
+              ),
+            ],
             text: shareText,
-          ),
-        );
+          );
+        } else {
+          final tempDir = await getTemporaryDirectory();
+          final file = await File('${tempDir.path}/$fileName').create();
+          await file.writeAsBytes(imageBytes);
+
+          await Share.shareXFiles(
+            [XFile(file.path)],
+            text: shareText,
+          );
+        }
       }
     } catch (e) {
       if (mounted) {
