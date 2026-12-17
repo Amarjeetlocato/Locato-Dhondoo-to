@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../config/environment_config.dart';
 import '../utils/platform_utils.dart';
 
@@ -82,10 +83,7 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
       _pollingTimer?.cancel();
     });
 
-    if (kIsWeb) {
-      _startPolling();
-    }
-
+    _startPolling();
     Future.microtask(() => checkForUpdates());
 
     return DeploymentVersionState(
@@ -169,9 +167,23 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
     }
   }
 
-  void moveToLatestDeployment() {
-    debugPrint('🚀 [DeploymentVersion] Reloading page to move to latest deployment...');
-    reloadPage();
+  Future<void> moveToLatestDeployment() async {
+    debugPrint('🚀 [DeploymentVersion] Moving to latest deployment...');
+    if (kIsWeb) {
+      reloadPage();
+    } else {
+      try {
+        final String origin = EnvironmentConfig.apiUrl.isNotEmpty 
+            ? EnvironmentConfig.apiUrl 
+            : 'https://dhondoo.to';
+        final Uri apkUrl = Uri.parse('$origin/app-release.apk');
+        if (await canLaunchUrl(apkUrl)) {
+          await launchUrl(apkUrl, mode: LaunchMode.externalApplication);
+        }
+      } catch (e) {
+        debugPrint('⚠️ [DeploymentVersion] Failed to trigger mobile update: $e');
+      }
+    }
   }
 }
 
