@@ -167,8 +167,11 @@ class _SmartAppInstallBannerState extends State<SmartAppInstallBanner> {
 
     final pwaSuccess = await triggerPwaInstall();
     if (!pwaSuccess && platform == 'android') {
-      // Fallback: Open APK download link
-      final Uri apkUrl = Uri.parse('https://dhondoto.com/app-release.apk');
+      // Dynamic fallback: resolve APK URL relative to current active site origin
+      final String origin = Uri.base.origin.isNotEmpty && !Uri.base.origin.startsWith('file://')
+          ? Uri.base.origin
+          : 'https://dhondoo.to';
+      final Uri apkUrl = Uri.parse('$origin/app-release.apk');
       if (await canLaunchUrl(apkUrl)) {
         await launchUrl(apkUrl, mode: LaunchMode.externalApplication);
       }

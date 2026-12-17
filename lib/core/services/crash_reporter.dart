@@ -114,7 +114,10 @@ class CrashReporter {
 
 class BrowserFallback {
   static Future<void> openWebVersion() async {
-    final uri = Uri.parse("https://dhondoto.com");
+    final String origin = Uri.base.origin.isNotEmpty && !Uri.base.origin.startsWith('file://')
+        ? Uri.base.origin
+        : 'https://dhondoo.to';
+    final uri = Uri.parse(origin);
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     }

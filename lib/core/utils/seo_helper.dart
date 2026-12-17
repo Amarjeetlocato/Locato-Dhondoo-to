@@ -17,7 +17,7 @@ class SeoHelper {
     
     final domain = EnvironmentConfig.apiUrl.startsWith('http') 
         ? EnvironmentConfig.apiUrl 
-        : 'https://dhondoto.com';
+        : (Uri.base.origin.isNotEmpty && !Uri.base.origin.startsWith('file://') ? Uri.base.origin : 'https://dhondoo.to');
     
     final canonicalUrl = canonicalPath != null 
         ? '$domain$canonicalPath' 
