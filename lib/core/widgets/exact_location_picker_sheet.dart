@@ -223,8 +223,9 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
 
       if (!mounted) return;
 
-      // Background Network Geo-IP fallback if hardware GPS is off or delayed
-      if (pos == null) {
+      // Background Network Geo-IP fallback ONLY on Web if hardware GPS is off or delayed.
+      // Native Android devices use hardware GPS exclusively without network IP fallbacks.
+      if (pos == null && kIsWeb) {
         try {
           final dio = Dio(BaseOptions(connectTimeout: const Duration(seconds: 3)));
           final res = await dio.get('https://ipapi.co/json/');

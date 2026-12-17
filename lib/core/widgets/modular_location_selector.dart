@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/services/location_service.dart';
@@ -82,11 +83,14 @@ class _ModularLocationSelectorState extends ConsumerState<ModularLocationSelecto
     final locationAsync = ref.watch(locationServiceProvider);
 
     final l10n = context.l10n;
+    final isNativeAndroid = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     final displayLabel = meta?.areaLabel?.isNotEmpty == true
         ? meta!.areaLabel!
         : (meta?.pincode?.isNotEmpty == true
             ? l10n.pincodeLabel(meta!.pincode!)
-            : (locationAsync.value != null ? l10n.currentGpsLocation : l10n.selectLocation));
+            : (locationAsync.value != null 
+                ? (isNativeAndroid ? 'Exact GPS Location' : l10n.currentGpsLocation)
+                : l10n.selectLocation));
 
     if (widget.isCompact) {
       return InkWell(
