@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
+import '../utils/platform_utils.dart';
 import 'pwa_install_helper.dart';
 
 class PlatformBanner extends StatefulWidget {
@@ -61,6 +63,23 @@ class _PlatformBannerState extends State<PlatformBanner> {
   }
 
   Future<void> _installPwa() async {
+    final platform = getDetectedWebPlatform();
+
+    if (platform == 'android') {
+      // Android: Directly download & install the Android APK
+      final String origin = (kIsWeb && Uri.base.origin.isNotEmpty && !Uri.base.origin.startsWith('file://'))
+          ? Uri.base.origin
+          : 'https://dhondoo.to';
+      final Uri apkUrl = Uri.parse('$origin/app-release.apk');
+      try {
+        if (await canLaunchUrl(apkUrl)) {
+          await launchUrl(apkUrl, mode: LaunchMode.externalApplication);
+          if (mounted) setState(() => _showPwaPrompt = false);
+          return;
+        }
+      } catch (_) {}
+    }
+
     final accepted = await PwaInstallPlatformHelper.promptPwaInstall();
     if (accepted && mounted) {
       setState(() => _showPwaPrompt = false);

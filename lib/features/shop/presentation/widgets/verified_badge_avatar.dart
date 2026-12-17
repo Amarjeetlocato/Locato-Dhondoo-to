@@ -152,7 +152,7 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
     String? resolvedVideo = verificationVideoUrl;
     String? resolvedLogo = logoUrl;
     String resolvedName = shopName ?? 'Verified Business';
-    bool activeStatus = hasActiveStatus;
+    bool activeStatus = hasActiveStatus || (dailyStatus != null && dailyStatus!.trim().isNotEmpty && dailyStatus!.trim() != 'null');
     String? statusText = dailyStatus;
 
     if (shopId != null && shopId!.isNotEmpty) {
@@ -173,8 +173,8 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
           resolvedName = (data['shopName'] ?? data['name'] ?? 'Verified Business').toString();
         }
         if (!activeStatus) {
-          final sText = data['dailyStatus']?.toString() ?? data['statusText']?.toString();
-          if (sText != null && sText.trim().isNotEmpty) {
+          final sText = (data['dailyStatus'] ?? data['dailyStatusText'] ?? data['statusText'] ?? data['status_text'])?.toString();
+          if (sText != null && sText.trim().isNotEmpty && sText.trim() != 'null') {
             activeStatus = true;
             statusText = sText;
           }
@@ -184,7 +184,15 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
       if (resolvedLogo == null || resolvedLogo.isEmpty) {
         final profileAsync = ref.watch(resolvedShopProfileProvider(shopId!));
         if (profileAsync.hasValue && profileAsync.value != null) {
-          resolvedLogo = profileAsync.value?['logoUrl']?.toString();
+          final profData = profileAsync.value!;
+          resolvedLogo = profData['logoUrl']?.toString() ?? profData['image']?.toString();
+          if (!activeStatus) {
+            final sText = (profData['dailyStatus'] ?? profData['dailyStatusText'] ?? profData['statusText'] ?? profData['status_text'])?.toString();
+            if (sText != null && sText.trim().isNotEmpty && sText.trim() != 'null') {
+              activeStatus = true;
+              statusText = sText;
+            }
+          }
         }
       }
     }
@@ -199,8 +207,8 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
         radius: radius,
         hasActiveStatus: true,
         onTap: () {
-          if (statusText != null && statusText!.isNotEmpty) {
-            _showDailyStatusBottomSheet(context, resolvedName, statusText!, resolvedLogo);
+          if (statusText != null && statusText.isNotEmpty) {
+            _showDailyStatusBottomSheet(context, resolvedName, statusText, resolvedLogo);
           } else if (onLogoTap != null) {
             onLogoTap!();
           }

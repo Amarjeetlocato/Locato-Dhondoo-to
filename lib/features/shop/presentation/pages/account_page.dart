@@ -10,6 +10,7 @@ import 'package:locato/features/shop/presentation/controllers/shop_provider.dart
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/shop/presentation/widgets/business_header.dart';
 import 'package:locato/features/shop/presentation/widgets/profile_widgets.dart';
+import 'package:locato/features/shop/presentation/widgets/quick_status_composer_modal.dart';
 import 'package:locato/features/shop/presentation/widgets/shop_social_footer.dart';
 
 import 'package:locato/core/services/media_service.dart';
@@ -513,7 +514,9 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                       clean(dashboard['verificationStatus'])?.toUpperCase() == 'VERIFICATION_APPROVED' ||
                       clean(dashboard['verificationStatus'])?.toUpperCase() == 'APPROVED',
                   verificationVideoUrl: clean(dashboard['verificationVideoUrl']),
-                  shopId: dashboard['shopId']?.toString(),
+                  shopId: clean(dashboard['shopId'] ?? dashboard['businessId'] ?? dashboard['id']),
+                  dailyStatus: clean(dashboard['dailyStatus'] ?? dashboard['statusText'] ?? dashboard['dailyStatusText']),
+                  onAddStatusTap: null,
                   showQr: hasShop,
                   onBannerTap: _updateBanner,
                   onLogoTap: () => _showLogoPreview(context, logoUrl),

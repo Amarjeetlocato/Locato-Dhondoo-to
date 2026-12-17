@@ -198,7 +198,7 @@ class LocationService extends AsyncNotifier<Position?> {
   Future<Position?> getCurrentLocation({
     bool fallbackToDefault = false,
     LocationAccuracy accuracy = LocationAccuracy.bestForNavigation,
-    double targetAccuracyMeters = 25.0,
+    double targetAccuracyMeters = 20.0,
     bool forceGps = false,
     Duration maxWait = const Duration(seconds: 7),
   }) async {
@@ -340,6 +340,17 @@ class LocationService extends AsyncNotifier<Position?> {
     if (prefs.getString(_kSource) == LocationSource.manualPin.name) {
       await prefs.setString(_kSource, LocationSource.verifiedCache.name);
     }
+
+    // 1. FIRST: Attempt high-precision live hardware GPS fix (target accuracy <= 20.0m)
+    final gpsPos = await getCurrentLocation(
+      forceGps: true,
+      fallbackToDefault: false,
+      targetAccuracyMeters: 20.0,
+      maxWait: kIsWeb ? const Duration(seconds: 4) : const Duration(seconds: 7));
+    if (gpsPos != null && isValidCoordinate(gpsPos.latitude, gpsPos.longitude)) {
+      return gpsPos;
+    }
+
     try {
       final resolved = await SmartLocationService.getExactLocation();
       final pos = _makePosition(resolved.latitude, resolved.longitude, 15.0);
@@ -390,7 +401,7 @@ class LocationService extends AsyncNotifier<Position?> {
   ///   Inverse-Variance Weighted Centroid (w_i = 1 / max(accuracy_i, 5)^2)
   Future<Position?> _acquireWeightedGps({
     LocationAccuracy accuracy = LocationAccuracy.bestForNavigation,
-    double targetAccuracyMeters = 25.0,
+    double targetAccuracyMeters = 20.0,
     Duration maxWait = const Duration(seconds: 7),
   }) async {
     try {

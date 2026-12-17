@@ -122,6 +122,7 @@ class UniversalShopPreviewCard extends ConsumerWidget {
               verificationVideoUrl: shop.verificationVideoUrl,
               shopName: shop.shopName,
               shopId: shop.shopId,
+              dailyStatus: shop.dailyStatus,
               showBadge: false,
             ),
           ),

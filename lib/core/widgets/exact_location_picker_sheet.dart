@@ -217,8 +217,8 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
       Position? pos = await ref.read(locationServiceProvider.notifier).getCurrentLocation(
             forceGps: true,
             fallbackToDefault: false,
-            targetAccuracyMeters: 25.0,
-            maxWait: kIsWeb ? const Duration(seconds: 3) : const Duration(seconds: 6),
+            targetAccuracyMeters: 20.0,
+            maxWait: kIsWeb ? const Duration(seconds: 4) : const Duration(seconds: 7),
           );
 
       if (!mounted) return;
@@ -257,6 +257,8 @@ class _ExactLocationPickerSheetState extends ConsumerState<ExactLocationPickerSh
         });
         _mapController.move(target, 17.5);
         await _reverseGeocodeCenter(target);
+      } else if (!silentIfUnavailable) {
+        _showPincodePromptDialog();
       }
     } finally {
       if (mounted) setState(() => _isFetchingGps = false);

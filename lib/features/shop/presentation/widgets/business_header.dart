@@ -19,6 +19,8 @@ class BusinessHeader extends StatelessWidget {
   final bool showQr;
   final String? verificationVideoUrl;
   final String? shopId;
+  final String? dailyStatus;
+  final bool? hasActiveStatus;
   final double? latitude;
   final double? longitude;
   final VoidCallback? onLogoTap;
@@ -43,6 +45,8 @@ class BusinessHeader extends StatelessWidget {
     this.showQr = true,
     this.verificationVideoUrl,
     this.shopId,
+    this.dailyStatus,
+    this.hasActiveStatus,
     this.onLogoTap,
     this.onBannerTap,
     this.onQrTap,
@@ -132,51 +136,17 @@ class BusinessHeader extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Logo Avatar with Verified Badge & Quick + Status Shortcut
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    VerifiedBadgeAvatar(
-                      logoUrl: logoUrl,
-                      radius: 36,
-                      isVerified: isVerified,
-                      verificationVideoUrl: verificationVideoUrl,
-                      shopName: name,
-                      onLogoTap: onLogoTap,
-                      shopId: shopId,
-                    ),
-                    if (onAddStatusTap != null)
-                      Positioned(
-                        bottom: -4,
-                        right: -4,
-                        child: GestureDetector(
-                          onTap: onAddStatusTap,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: Colors.orange.shade800,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: Colors.white, width: 1.5),
-                              boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 4)],
-                            ),
-                            child: const Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.add, size: 10, color: Colors.white),
-                                Text(
-                                  'Status',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
+                // Logo Avatar with Verified Badge
+                VerifiedBadgeAvatar(
+                  logoUrl: logoUrl,
+                  radius: 36,
+                  isVerified: isVerified,
+                  verificationVideoUrl: verificationVideoUrl,
+                  shopName: name,
+                  onLogoTap: onLogoTap,
+                  shopId: shopId,
+                  dailyStatus: dailyStatus,
+                  hasActiveStatus: hasActiveStatus ?? (dailyStatus != null && dailyStatus!.trim().isNotEmpty && dailyStatus!.trim() != 'null'),
                 ),
                 const SizedBox(width: 14),
 
@@ -185,16 +155,58 @@ class BusinessHeader extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Primary Name (Customer or Shop Name)
-                      Text(
-                        name,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: -0.2,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                      // Primary Name (Customer or Shop Name) & Add Status Action Button
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              name,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: -0.2,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (onAddStatusTap != null) ...[
+                            const SizedBox(width: 8),
+                            InkWell(
+                              onTap: onAddStatusTap,
+                              borderRadius: BorderRadius.circular(12),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: Colors.orange.shade800,
+                                  borderRadius: BorderRadius.circular(12),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Colors.black12,
+                                      blurRadius: 3,
+                                      offset: Offset(0, 1),
+                                    ),
+                                  ],
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.add, size: 13, color: Colors.white),
+                                    SizedBox(width: 3),
+                                    Text(
+                                      'Status',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
 
                       // Distinct Shop Name badge/row (when showing personal name on Profile tab)

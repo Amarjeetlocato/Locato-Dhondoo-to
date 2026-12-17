@@ -160,21 +160,39 @@ class _SmartAppInstallBannerState extends State<SmartAppInstallBanner> {
   }
 
   Future<void> _handleInstall(BuildContext context, String platform) async {
+    if (platform == 'android') {
+      // Android: Directly download & install the Android APK
+      final String origin = (kIsWeb && Uri.base.origin.isNotEmpty && !Uri.base.origin.startsWith('file://'))
+          ? Uri.base.origin
+          : 'https://dhondoo.to';
+      final Uri apkUrl = Uri.parse('$origin/app-release.apk');
+      try {
+        if (await canLaunchUrl(apkUrl)) {
+          await launchUrl(apkUrl, mode: LaunchMode.externalApplication);
+          return;
+        }
+      } catch (e) {
+        debugPrint('⚠️ Failed to launch Android APK URL: $e');
+      }
+      // Fallback to PWA install if APK download fails
+      await triggerPwaInstall();
+      return;
+    }
+
     if (platform == 'ios') {
+      // iOS: Show PWA Add to Home Screen instructions
       _showIosInstallInstructions(context);
       return;
     }
 
+    // All other platforms (Windows, Mac, Linux, Desktop, Web): Trigger PWA install prompt!
     final pwaSuccess = await triggerPwaInstall();
-    if (!pwaSuccess && platform == 'android') {
-      // Dynamic fallback: resolve APK URL relative to current active site origin
-      final String origin = Uri.base.origin.isNotEmpty && !Uri.base.origin.startsWith('file://')
-          ? Uri.base.origin
-          : 'https://dhondoo.to';
-      final Uri apkUrl = Uri.parse('$origin/app-release.apk');
-      if (await canLaunchUrl(apkUrl)) {
-        await launchUrl(apkUrl, mode: LaunchMode.externalApplication);
-      }
+    if (!pwaSuccess && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('To install app, open your browser menu and choose "Install App" or "Add to Home Screen"'),
+        ),
+      );
     }
   }
 

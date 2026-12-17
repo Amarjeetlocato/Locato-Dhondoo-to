@@ -692,6 +692,8 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                   address: address,
                   isVerified: isVerified,
                   shopId: businessId,
+                  dailyStatus: (data['dailyStatus'] ?? data['statusText'] ?? data['dailyStatusText'] ?? '').toString(),
+                  onAddStatusTap: null,
                   onQrTap: () => context.pushNamed(
                     'profile-qr',
                     extra: {

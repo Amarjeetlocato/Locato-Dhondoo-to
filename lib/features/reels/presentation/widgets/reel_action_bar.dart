@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:locato/core/widgets/common_circle_avatar.dart';
+import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 import 'package:locato/features/reels/domain/entities/reel.dart';
 import 'package:locato/core/widgets/action_button.dart';
 import 'package:locato/l10n/app_localizations.dart';
@@ -64,7 +63,14 @@ class ReelActionBar extends StatelessWidget {
               color: Colors.white,
               shape: BoxShape.circle,
             ),
-            child: CommonCircleAvatar(reel.shop?.logoUrl, radius: 25),
+            child: VerifiedBadgeAvatar(
+              logoUrl: reel.shop?.logoUrl,
+              radius: 25,
+              shopId: reel.shop?.id,
+              shopName: reel.shop?.name,
+              isVerified: reel.shop?.isVerified ?? false,
+              showBadge: false,
+            ),
           ),
           if (reel.shop?.isVerified ?? false)
             Positioned(

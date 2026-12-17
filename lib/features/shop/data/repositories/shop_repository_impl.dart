@@ -33,10 +33,13 @@ class ShopRepositoryImpl implements ShopRepository {
 
   static void invalidateShopCache(String id) {
     _shopDetailCache.remove(id);
+    _shopDetailCache.removeWhere((k, v) =>
+        k == id || v.data['shopId'] == id || v.data['businessId'] == id || v.data['id'] == id);
     _publicShopCache.remove(id);
+    _publicShopCache.removeWhere((k, v) =>
+        k == id || v.data.id == id || v.data.userId == id);
     _accessStateCache.remove(id);
-    _userShopCache.removeWhere((_, v) =>
-        v.data['shopId'] == id || v.data['businessId'] == id);
+    _userShopCache.clear();
   }
 
   static double? lastMatchedShopRadius;
@@ -753,9 +756,14 @@ class ShopRepositoryImpl implements ShopRepository {
   }
 
   void _updateCachedShop(String id, Map<String, dynamic> updates) {
-    if (_shopDetailCache.containsKey(id)) {
-      final old = _shopDetailCache[id]!.data;
-      _shopDetailCache[id] = _CacheEntry({...old, ...updates});
+    for (final key in _shopDetailCache.keys.toList()) {
+      final entry = _shopDetailCache[key];
+      if (entry != null) {
+        final old = entry.data;
+        if (key == id || old['id'] == id || old['shopId'] == id || old['businessId'] == id) {
+          _shopDetailCache[key] = _CacheEntry({...old, ...updates});
+        }
+      }
     }
     if (_publicShopCache.containsKey(id)) {
       final old = _publicShopCache[id]!.data;
@@ -770,7 +778,7 @@ class ShopRepositoryImpl implements ShopRepository {
         longitude: updates['longitude'] is num ? (updates['longitude'] as num).toDouble() : old.longitude,
       ));
     }
-    _userShopCache.removeWhere((_, v) => v.data['shopId'] == id || v.data['businessId'] == id);
+    _userShopCache.clear();
   }
 
   @override Future<void> patchShop(String id, Map<String, dynamic> d) async {
@@ -818,6 +826,8 @@ class ShopRepositoryImpl implements ShopRepository {
         if (d['paymentNotes'] != null) 'paymentNotes': d['paymentNotes'],
         if (d['socialLinks'] != null) 'socialLinks': d['socialLinks'],
         if (d['dailyStatus'] != null) 'dailyStatus': d['dailyStatus'],
+        if (d['dailyStatusText'] != null) 'dailyStatusText': d['dailyStatusText'],
+        if (d['statusText'] != null) 'statusText': d['statusText'],
       };
       try {
         await _dio.patch('/api/businesses/$bid', data: updatePayload);

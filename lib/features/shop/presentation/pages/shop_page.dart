@@ -532,6 +532,7 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
         showBanner: false,
         verificationVideoUrl: verificationVideoUrl,
         shopId: shopId,
+        dailyStatus: (data['dailyStatus'] ?? data['statusText'] ?? data['dailyStatusText'] ?? '').toString(),
         onBannerTap: isOwner
             ? () => context.push(
                   '${AppRoutes.account}/${AppRoutes.createShop}',
@@ -544,14 +545,7 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
                   extra: data,
                 )
             : null,
-        onAddStatusTap: isOwner
-            ? () => QuickStatusComposerModal.show(
-                  context,
-                  ref,
-                  shopId: shopId,
-                  currentText: (data['dailyStatus'] ?? data['statusText'] ?? '').toString(),
-                )
-            : null,
+        onAddStatusTap: null,
         onQrTap: () {
           final qrSlug = slug.isNotEmpty ? slug : shopId;
           Navigator.push(
