@@ -10,7 +10,6 @@ import 'package:locato/features/shop/presentation/controllers/shop_provider.dart
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/shop/presentation/widgets/business_header.dart';
 import 'package:locato/features/shop/presentation/widgets/profile_widgets.dart';
-import 'package:locato/features/shop/presentation/widgets/quick_status_composer_modal.dart';
 import 'package:locato/features/shop/presentation/widgets/shop_social_footer.dart';
 
 import 'package:locato/core/services/media_service.dart';

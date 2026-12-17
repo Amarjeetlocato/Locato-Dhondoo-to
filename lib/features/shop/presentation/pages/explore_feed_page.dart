@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:locato/core/services/location_service.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/shop/presentation/widgets/discovery_components.dart';
 import 'package:locato/features/shop/presentation/widgets/distance_filter_bar.dart';
@@ -19,7 +18,6 @@ class ExploreFeedPage extends ConsumerStatefulWidget {
 
 class _ExploreFeedPageState extends ConsumerState<ExploreFeedPage> {
   String _selectedCategory = 'all';
-  bool _hasShownLocationWarning = false;
 
   void _openLocationPicker() {
     context.push('/location-test');
@@ -34,91 +32,6 @@ class _ExploreFeedPageState extends ConsumerState<ExploreFeedPage> {
     ]).catchError((_) => []);
   }
 
-  void _checkAndShowLocationWarning(bool hasCoords) {
-    if (hasCoords || _hasShownLocationWarning) return;
-    _hasShownLocationWarning = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Row(
-            children: [
-              Icon(Icons.location_off_rounded, color: Colors.white, size: 20),
-              SizedBox(width: 8),
-              Expanded(child: Text('Unable to fetch location. Please enter your pincode or map pin.')),
-            ],
-          ),
-          duration: const Duration(seconds: 4),
-          action: SnackBarAction(
-            label: 'Set Pin',
-            textColor: Colors.amber,
-            onPressed: _openLocationPicker,
-          ),
-        ),
-      );
-    });
-  }
-
-  Widget _buildLocationMissingBanner() {
-    final theme = Theme.of(context);
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.errorContainer.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: theme.colorScheme.error.withValues(alpha: 0.3),
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.error.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(Icons.location_off_rounded, color: theme.colorScheme.error, size: 20),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Unable to fetch GPS Location',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                    color: theme.colorScheme.onErrorContainer,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Please enter your pincode or set your map pin to discover nearby local shops.',
-                  style: TextStyle(fontSize: 11, color: theme.colorScheme.onSurfaceVariant),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 6),
-          ElevatedButton(
-            onPressed: _openLocationPicker,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: theme.colorScheme.primary,
-              foregroundColor: theme.colorScheme.onPrimary,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            child: const Text('Set Pin', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     SeoHelper.updateMetadata(
@@ -126,12 +39,6 @@ class _ExploreFeedPageState extends ConsumerState<ExploreFeedPage> {
       description: 'Discover nearby local businesses, products, bookable services, and promotional video reels on Dhondoo To.',
       canonicalPath: '/explore',
     );
-
-    final meta = ref.watch(activeLocationMetaProvider);
-    final pos = ref.watch(locationServiceProvider).value;
-    final hasCoords = (meta?.latitude != null && meta?.longitude != null) || (pos?.latitude != null && pos?.longitude != null);
-
-    _checkAndShowLocationWarning(hasCoords);
 
     final theme = Theme.of(context);
     return Scaffold(
@@ -151,9 +58,6 @@ class _ExploreFeedPageState extends ConsumerState<ExploreFeedPage> {
 
             // 2.1 Distance Radius Filter Bar
             const DistanceFilterBar(),
-
-            // Location Missing Warning Banner if lat/lon is null
-            if (!hasCoords) _buildLocationMissingBanner(),
 
             // 3. Main Mixed Feed
             Expanded(

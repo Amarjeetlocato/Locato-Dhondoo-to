@@ -862,33 +862,6 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                               ? null
                               : (val) => _updateBusinessField(businessId, {'autoMode': val}),
                         ),
-                        const Divider(height: 1),
-                        ListTile(
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                          leading: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: Colors.orange.shade50,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: const Icon(Icons.bolt_rounded, color: Colors.orange, size: 20),
-                          ),
-                          title: const Text('Daily Status / Location Update', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                          subtitle: Text(
-                            (data['dailyStatus'] ?? data['statusText'] ?? '').toString().isNotEmpty
-                                ? 'Status: "${data['dailyStatus'] ?? data['statusText']}"'
-                                : 'Post today\'s morning offer or location update to show an animated ring around your logo',
-                            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => _showDailyStatusModal(
-                            context,
-                            businessId,
-                            (data['dailyStatus'] ?? data['statusText'] ?? '').toString(),
-                          ),
-                        ),
                       ],
                     ),
                   ),

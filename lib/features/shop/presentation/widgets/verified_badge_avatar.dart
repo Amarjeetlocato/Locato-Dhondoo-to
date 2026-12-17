@@ -77,6 +77,7 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
     }
   }
 
+  // ignore: unused_element
   void _showDailyStatusBottomSheet(BuildContext context, String name, String statusText, String? logo) {
     showModalBottomSheet(
       context: context,
@@ -152,8 +153,6 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
     String? resolvedVideo = verificationVideoUrl;
     String? resolvedLogo = logoUrl;
     String resolvedName = shopName ?? 'Verified Business';
-    bool activeStatus = hasActiveStatus || (dailyStatus != null && dailyStatus!.trim().isNotEmpty && dailyStatus!.trim() != 'null');
-    String? statusText = dailyStatus;
 
     if (shopId != null && shopId!.isNotEmpty) {
       final shopAsync = ref.watch(shopDetailControllerProvider(shopId!));
@@ -172,13 +171,6 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
         if (shopName == null || shopName!.isEmpty) {
           resolvedName = (data['shopName'] ?? data['name'] ?? 'Verified Business').toString();
         }
-        if (!activeStatus) {
-          final sText = (data['dailyStatus'] ?? data['dailyStatusText'] ?? data['statusText'] ?? data['status_text'])?.toString();
-          if (sText != null && sText.trim().isNotEmpty && sText.trim() != 'null') {
-            activeStatus = true;
-            statusText = sText;
-          }
-        }
       }
 
       if (resolvedLogo == null || resolvedLogo.isEmpty) {
@@ -186,13 +178,6 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
         if (profileAsync.hasValue && profileAsync.value != null) {
           final profData = profileAsync.value!;
           resolvedLogo = profData['logoUrl']?.toString() ?? profData['image']?.toString();
-          if (!activeStatus) {
-            final sText = (profData['dailyStatus'] ?? profData['dailyStatusText'] ?? profData['statusText'] ?? profData['status_text'])?.toString();
-            if (sText != null && sText.trim().isNotEmpty && sText.trim() != 'null') {
-              activeStatus = true;
-              statusText = sText;
-            }
-          }
         }
       }
     }
@@ -202,25 +187,10 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
 
     Widget avatarWidget = CommonCircleAvatar(resolvedLogo, radius: radius);
 
-    if (activeStatus) {
-      avatarWidget = AnimatedStatusRing(
-        radius: radius,
-        hasActiveStatus: true,
-        onTap: () {
-          if (statusText != null && statusText.isNotEmpty) {
-            _showDailyStatusBottomSheet(context, resolvedName, statusText, resolvedLogo);
-          } else if (onLogoTap != null) {
-            onLogoTap!();
-          }
-        },
-        child: avatarWidget,
-      );
-    } else {
-      avatarWidget = GestureDetector(
-        onTap: onLogoTap,
-        child: avatarWidget,
-      );
-    }
+    avatarWidget = GestureDetector(
+      onTap: onLogoTap,
+      child: avatarWidget,
+    );
 
     return Stack(
       clipBehavior: Clip.none,
