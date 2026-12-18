@@ -31,10 +31,16 @@ class BillingRepositoryImpl implements BillingRepository {
     String purpose = 'VERIFICATION_FEE',
     double amount = 149.00,
     String currency = 'INR',
+    String? referenceType,
   }) async {
+    final refType = referenceType ??
+        (purpose.contains('DAILY') || purpose.contains('SUBSCRIPTION') || purpose.contains('PASS')
+            ? 'SUBSCRIPTION'
+            : 'BUSINESS_VERIFICATION');
+
     final payload = {
       'customerId': customerId,
-      'referenceType': 'BUSINESS_VERIFICATION',
+      'referenceType': refType,
       'referenceId': businessId,
       'purpose': purpose,
       'amount': amount,
