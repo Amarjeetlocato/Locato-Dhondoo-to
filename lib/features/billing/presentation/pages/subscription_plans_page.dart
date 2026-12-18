@@ -151,7 +151,7 @@ class _SubscriptionPlansModalState extends ConsumerState<SubscriptionPlansModal>
                 TextField(
                   controller: dateCtrl,
                   decoration: const InputDecoration(
-                    labelText: 'Preferred Meeting Date & Time',
+                    labelText: 'Preferred Appointment Date & Time',
                     border: OutlineInputBorder(),
                     prefixIcon: Icon(Icons.calendar_today_outlined),
                   ),
@@ -161,9 +161,9 @@ class _SubscriptionPlansModalState extends ConsumerState<SubscriptionPlansModal>
                   controller: notesCtrl,
                   maxLines: 3,
                   decoration: const InputDecoration(
-                    labelText: 'Business Size & Special Requirements',
+                    labelText: 'Requirements / Notes (Optional)',
                     border: OutlineInputBorder(),
-                    hintText: 'e.g. 5 store chain integration, ERP setup',
+                    alignLabelWithHint: true,
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -171,81 +171,54 @@ class _SubscriptionPlansModalState extends ConsumerState<SubscriptionPlansModal>
                   onPressed: isSubmitting
                       ? null
                       : () async {
-                          if (nameCtrl.text.isEmpty || phoneCtrl.text.isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(context.l10n.pleaseFillNameAndPhone)),
+                          if (nameCtrl.text.trim().isEmpty || phoneCtrl.text.trim().isEmpty) {
+                            ScaffoldMessenger.of(formContext).showSnackBar(
+                              const SnackBar(content: Text('Please fill name and phone number')),
                             );
                             return;
                           }
 
                           setFormState(() => isSubmitting = true);
-
                           try {
                             final dio = ref.read(dioProvider);
-                            final payload = {
-                              'businessId': _businessId,
-                              'businessName': _businessName,
-                              'contactPersonName': nameCtrl.text,
-                              'phone': phoneCtrl.text,
-                              'email': emailCtrl.text,
-                              'preferredDateTime': dateCtrl.text,
-                              'notes': notesCtrl.text,
-                            };
-
                             await dio.post(
-                              '/api/business-operations/enterprise-appointments',
-                              data: payload,
+                              '/api/business-operations/appointments',
+                              data: {
+                                'businessId': _businessId,
+                                'contactName': nameCtrl.text.trim(),
+                                'phone': phoneCtrl.text.trim(),
+                                'email': emailCtrl.text.trim(),
+                                'preferredDate': dateCtrl.text.trim(),
+                                'notes': notesCtrl.text.trim(),
+                              },
                             );
 
                             if (mounted) {
                               Navigator.pop(formContext);
-                              showDialog(
-                                context: context,
-                                builder: (context) => AlertDialog(
-                                  title: Row(
-                                    children: [
-                                      Icon(Icons.check_circle, color: Colors.green),
-                                      const SizedBox(width: 8),
-                                      Text(context.l10n.appointmentRequested),
-                                    ],
-                                  ),
-                                  content: const Text(
-                                    'Your enterprise appointment request has been submitted successfully. '
-                                    'Our enterprise account team will contact you shortly.',
-                                  ),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () => Navigator.pop(context),
-                                      child: Text(context.l10n.ok),
-                                    ),
-                                  ],
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('✅ Enterprise appointment requested! Our team will contact you.'),
+                                  backgroundColor: Colors.green,
                                 ),
                               );
                             }
                           } catch (e) {
+                            setFormState(() => isSubmitting = false);
                             if (mounted) {
-                              setFormState(() => isSubmitting = false);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(context.l10n.submissionFailed(e.toString()))),
+                              ScaffoldMessenger.of(formContext).showSnackBar(
+                                SnackBar(content: Text('Appointment request failed: $e')),
                               );
                             }
                           }
                         },
                   icon: isSubmitting
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                        )
+                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
                       : const Icon(Icons.send),
-                  label: Text(
-                    isSubmitting ? 'Submitting Request...' : 'Submit Appointment Request',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                  ),
+                  label: Text(isSubmitting ? 'Submitting...' : 'SUBMIT APPOINTMENT REQUEST'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.indigo,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
@@ -267,327 +240,386 @@ class _SubscriptionPlansModalState extends ConsumerState<SubscriptionPlansModal>
         color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-      child: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade400,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
+      padding: EdgeInsets.only(
+        left: 20,
+        right: 20,
+        top: 16,
+        bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade400,
+                  borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            ),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Unlimited Subscription Plans',
+                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    ),
+                    Text(
+                      _businessName,
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                  ],
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+
+            // Account Verification Status Info Banner (Non-blocking)
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: _isVerified ? Colors.green.shade50 : Colors.blue.shade50,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: _isVerified ? Colors.green.shade300 : Colors.blue.shade300),
+              ),
+              child: Row(
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Subscription Plans',
-                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                      ),
-                      Text(
-                        _businessName,
-                        style: const TextStyle(fontSize: 12, color: Colors.grey),
-                      ),
-                    ],
+                  Icon(
+                    _isVerified ? Icons.verified : Icons.info_outline,
+                    color: _isVerified ? Colors.green : Colors.blue.shade800,
+                    size: 20,
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.pop(context),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _isVerified
+                          ? 'Official Verified Account: Subscription unlocks unlimited creation.'
+                          : 'Unverified Account: Activate a subscription below to post beyond free limits!',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: _isVerified ? Colors.green.shade900 : Colors.blue.shade900,
+                      ),
+                    ),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+            ),
 
-              // Verification Prerequisite Gate Check
-              if (!_isVerified)
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Colors.amber.shade50,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: Colors.amber.shade700, width: 2),
+            const SizedBox(height: 16),
+
+            // Plan 1: Daily Access Pass (₹10.00 / day)
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFE65100), Color(0xFFF57C00)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.orange.withValues(alpha: 0.2),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
                   ),
-                  child: Column(
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Icon(Icons.verified_user_outlined, color: Colors.amber.shade900, size: 50),
-                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Text(
+                          'DAILY PASS • 24 HOURS UNLIMITED',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.orange,
+                          ),
+                        ),
+                      ),
+                      const Icon(Icons.flash_on, color: Colors.white, size: 28),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Daily Access Pass',
+                    style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 4),
+                  const Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
                       Text(
-                        'Business Verification Required 🛡️',
+                        '₹10.00',
                         style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.amber.shade900,
+                          color: Colors.white,
+                          fontSize: 32,
+                          fontWeight: FontWeight.w900,
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Your business identity must be officially verified before you can purchase or activate a subscription plan.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 13, color: Colors.black87, height: 1.4),
-                      ),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton.icon(
-                          onPressed: () {
-                            Navigator.pop(context);
-                            final verifStatus = (widget.dashboard['verificationStatus'] ?? '').toString().toUpperCase();
-                            final isPaymentCompleted = verifStatus.isNotEmpty &&
-                                verifStatus != 'NOT_STARTED' &&
-                                verifStatus != 'VERIFICATION_STARTED' &&
-                                verifStatus != 'PAYMENT_INITIATED';
-
-                            if (isPaymentCompleted) {
-                              context.pushNamed(
-                                AppRoutes.verificationDashboard,
-                                extra: {
-                                  'businessId': _businessId,
-                                  'businessName': _businessName,
-                                },
-                              );
-                            } else {
-                              context.pushNamed(
-                                AppRoutes.verifyBusiness,
-                                extra: {
-                                  'businessId': _businessId,
-                                  'businessName': _businessName,
-                                  'dashboard': widget.dashboard,
-                                },
-                              );
-                            }
-                          },
-                          icon: const Icon(Icons.verified),
-                          label: const Text(
-                            'Go to Business Verification',
-                            style: TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.amber.shade800,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          ),
-                        ),
+                      SizedBox(width: 4),
+                      Text(
+                        '/ day',
+                        style: TextStyle(color: Colors.white70, fontSize: 14),
                       ),
                     ],
                   ),
-                )
-              else ...[
-                // Plan 1: Premium Plan (₹299/month)
-                Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF1A237E), Color(0xFF283593)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+                  const SizedBox(height: 12),
+                  _buildFeatureRow('24 Hours Unlimited Product, Service & Reel Posting'),
+                  _buildFeatureRow('Post beyond free tier limits immediately'),
+                  _buildFeatureRow('No long-term commitment required'),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        ref
+                            .read(businessVerificationControllerProvider(_businessId).notifier)
+                            .initiateSubscriptionPlanPayment(
+                              businessId: _businessId,
+                              dashboard: widget.dashboard,
+                              amount: 10.00,
+                              planName: 'Daily Pass (₹10/day)',
+                              purpose: 'DAILY_PASS_10',
+                            );
+                      },
+                      icon: const Icon(Icons.payment, color: Colors.deepOrange),
+                      label: const Text(
+                        'ACTIVATE DAILY PASS (₹10.00 / DAY)',
+                        style: TextStyle(fontWeight: FontWeight.bold, color: Colors.deepOrange),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
                     ),
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.blue.withValues(alpha: 0.2),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: Colors.amber,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: const Text(
-                              'MOST POPULAR',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black87,
-                              ),
-                            ),
-                          ),
-                          const Icon(Icons.workspace_premium, color: Colors.amber, size: 28),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      const Text(
-                        'Premium Plan',
-                        style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 4),
-                      const Row(
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          Text(
-                            '₹299.00',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 32,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                          SizedBox(width: 4),
-                          Text(
-                            '/ month',
-                            style: TextStyle(color: Colors.white70, fontSize: 14),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      _buildFeatureRow('Unlimited Product, Service & Reel Listings'),
-                      _buildFeatureRow('Priority GPS Search & Verified Merchant Badge'),
-                      _buildFeatureRow('Advanced Analytics & Direct Customer Orders'),
-                      _buildFeatureRow('24/7 Priority Support'),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        width: double.infinity,
-                        child: AutoSemantics(
-                          label: 'subscribe_299_button',
-                          isButton: true,
-                          child: ElevatedButton.icon(
-                            onPressed: () {
-                              Navigator.pop(context);
-                              ref
-                                  .read(businessVerificationControllerProvider(_businessId).notifier)
-                                  .toggleGuidelinesAcceptance(true);
+                ],
+              ),
+            ),
 
-                              ref
-                                  .read(businessVerificationControllerProvider(_businessId).notifier)
-                                  .initiateVerificationPayment(
-                                    businessId: _businessId,
-                                    dashboard: widget.dashboard,
-                                  );
-                            },
-                            icon: const Icon(Icons.payment, color: Colors.black87),
-                            label: const Text(
-                              'Subscribe for ₹299.00 / month',
-                              style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87),
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.amber,
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                            ),
+            const SizedBox(height: 16),
+
+            // Plan 2: Monthly Unlimited Subscription (₹299.00 / month)
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF1A237E), Color(0xFF283593)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.blue.withValues(alpha: 0.2),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.amber,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Text(
+                          'MOST POPULAR • BEST VALUE',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black87,
                           ),
                         ),
                       ),
+                      const Icon(Icons.workspace_premium, color: Colors.amber, size: 28),
                     ],
                   ),
-                ),
-                const SizedBox(height: 16),
-
-                // Plan 2: Enterprise Plan (Custom Appointment)
-                Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: isDark ? Colors.grey[900] : Colors.grey[100],
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.indigo.shade300, width: 2),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Monthly Subscription',
+                    style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  const SizedBox(height: 4),
+                  const Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: Colors.indigo.shade100,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              'ENTERPRISE',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.indigo.shade900,
-                              ),
-                            ),
-                          ),
-                          const Icon(Icons.business_center, color: Colors.indigo, size: 28),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      const Text(
-                        'Enterprise Plan',
-                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Custom Multi-Store Pricing',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.indigo),
-                      ),
-                      const SizedBox(height: 12),
-                      _buildFeatureRow('Multi-Store & Chain Business Management', isDark: isDark, isWhiteText: false),
-                      _buildFeatureRow('Dedicated Account Manager & Custom Onboarding', isDark: isDark, isWhiteText: false),
-                      _buildFeatureRow('Custom API, ERP & Billing System Integration', isDark: isDark, isWhiteText: false),
-                      _buildFeatureRow('Tailored Marketing & Local Campaigns', isDark: isDark, isWhiteText: false),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        width: double.infinity,
-                        child: AutoSemantics(
-                          label: 'request_enterprise_appointment_button',
-                          isButton: true,
-                          child: OutlinedButton.icon(
-                            onPressed: () => _showEnterpriseAppointmentForm(context),
-                            icon: const Icon(Icons.calendar_month),
-                            label: const Text(
-                              'Request Enterprise Appointment',
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                            ),
-                            style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              side: const BorderSide(color: Colors.indigo, width: 2),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                            ),
-                          ),
+                      Text(
+                        '₹299.00',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 32,
+                          fontWeight: FontWeight.w900,
                         ),
                       ),
+                      SizedBox(width: 4),
+                      Text(
+                        '/ month',
+                        style: TextStyle(color: Colors.white70, fontSize: 14),
+                      ),
                     ],
                   ),
-                ),
-              ],
-            ],
-          ),
+                  const SizedBox(height: 12),
+                  _buildFeatureRow('30 Days Unlimited Product, Service & Reel Posting'),
+                  _buildFeatureRow('Create beyond free limits for 30 full days'),
+                  _buildFeatureRow('Priority GPS Search & Feed placement'),
+                  _buildFeatureRow('Direct Customer Order Management'),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: AutoSemantics(
+                      label: 'subscribe_299_button',
+                      isButton: true,
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.pop(context);
+                          ref
+                              .read(businessVerificationControllerProvider(_businessId).notifier)
+                              .initiateSubscriptionPlanPayment(
+                                businessId: _businessId,
+                                dashboard: widget.dashboard,
+                                amount: 299.00,
+                                planName: 'Monthly Subscription (₹299/mo)',
+                                purpose: 'MONTHLY_SUBSCRIPTION_299',
+                              );
+                        },
+                        icon: const Icon(Icons.payment, color: Colors.black87),
+                        label: const Text(
+                          'SUBSCRIBE FOR ₹299.00 / MONTH',
+                          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.amber,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            // Plan 3: Enterprise Plan (Custom Appointment)
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: isDark ? const Color(0xFF2C2C2C) : Colors.grey.shade100,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'ENTERPRISE',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.indigo,
+                          letterSpacing: 1,
+                        ),
+                      ),
+                      Icon(Icons.business, color: Colors.indigo, size: 24),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Multi-Branch & Custom Setup',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Dedicated Account Manager & Bulk Management',
+                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                  ),
+                  const SizedBox(height: 12),
+                  _buildFeatureRow('Multi-Store Branch Management', isDark: isDark),
+                  _buildFeatureRow('Dedicated Account Executive', isDark: isDark),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        _showEnterpriseAppointmentForm(context);
+                      },
+                      icon: const Icon(Icons.calendar_today, color: Colors.indigo),
+                      label: const Text(
+                        'Book Enterprise Appointment',
+                        style: TextStyle(fontWeight: FontWeight.bold, color: Colors.indigo),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: Colors.indigo),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildFeatureRow(String text, {bool isDark = false, bool isWhiteText = true}) {
+  Widget _buildFeatureRow(String text, {bool isDark = false}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(
         children: [
-          const Icon(Icons.check_circle, color: Colors.green, size: 16),
+          Icon(
+            Icons.check_circle,
+            size: 16,
+            color: isDark ? Colors.indigo.shade300 : Colors.amber.shade400,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               text,
               style: TextStyle(
                 fontSize: 12,
-                color: isWhiteText
-                    ? Colors.white70
-                    : (isDark ? Colors.white70 : Colors.black87),
+                color: isDark ? Colors.white70 : Colors.white.withValues(alpha: 0.9),
               ),
             ),
           ),
