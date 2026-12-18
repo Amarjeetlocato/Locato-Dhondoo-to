@@ -203,4 +203,22 @@ class VerificationRepositoryImpl implements VerificationRepository {
       return null;
     }
   }
+
+  @override
+  Future<Map<String, dynamic>?> getBusinessAccessState(String businessId) async {
+    final url = '/api/businesses/$businessId/access-state';
+    debugPrint('🛡️ [VERIFICATION REPO] GET $url');
+
+    try {
+      final response = await _dio.get(
+        url,
+        options: Options(validateStatus: (status) => status != null && status < 500),
+      );
+      if (response.statusCode == 404) return null;
+      return _cast(response.data);
+    } catch (e) {
+      debugPrint('🛡️ [VERIFICATION REPO] getBusinessAccessState note: $e');
+      return null;
+    }
+  }
 }

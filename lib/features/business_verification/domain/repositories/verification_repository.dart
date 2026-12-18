@@ -33,4 +33,6 @@ abstract class VerificationRepository {
   Future<List<BusinessVerification>> getVerificationHistory(String businessId);
 
   Future<BusinessVerification?> markPaymentCompleted(String businessId);
+
+  Future<Map<String, dynamic>?> getBusinessAccessState(String businessId);
 }

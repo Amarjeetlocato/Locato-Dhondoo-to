@@ -45,35 +45,62 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
     super.dispose();
   }
 
-  void _navigateToVerification(
+  Future<void> _navigateToVerification(
     BuildContext context,
     String businessId,
     String businessName,
     Map<String, dynamic> data,
     BusinessVerification? verifState,
-  ) {
-    final statusStr = (verifState?.verificationStatus ??
+  ) async {
+    // ⚡ Parallel fetch from backend for latest verification record, access state, & history
+    final results = await Future.wait([
+      ref.read(verificationRepositoryProvider).getVerification(businessId),
+      ref.read(verificationRepositoryProvider).getBusinessAccessState(businessId),
+      ref.read(verificationRepositoryProvider).getVerificationHistory(businessId),
+    ]);
+
+    final liveVerif = results[0] as BusinessVerification?;
+    final accessState = results[1] as Map<String, dynamic>?;
+    final history = results[2] as List<BusinessVerification>?;
+
+    final statusStr = (liveVerif?.verificationStatus ??
+            accessState?['verificationStatus'] ??
+            verifState?.verificationStatus ??
             data['verificationStatus'] ??
             data['verification_status'] ??
             '').toString().toUpperCase();
 
-    final isVerified = (verifState != null && verifState.isApproved) ||
+    final historyHasApproved = history != null &&
+        history.any((h) =>
+            h.verificationStatus.toUpperCase() == 'VERIFICATION_APPROVED' ||
+            h.verificationStatus.toUpperCase() == 'APPROVED' ||
+            (h.reviewerComment?.contains('Verified') ?? false));
+
+    final isVerified = historyHasApproved ||
+        (liveVerif != null && liveVerif.isApproved) ||
+        (verifState != null && verifState.isApproved) ||
+        accessState?['verified'] == true ||
         data['isVerified'] == true ||
         data['verified'] == true ||
         statusStr == 'VERIFICATION_APPROVED' ||
         statusStr == 'APPROVED' ||
         statusStr == 'VERIFIED';
 
-    final isUnderReview = (verifState?.isUnderReview ?? false) ||
+    final isUnderReview = (liveVerif?.isUnderReview ?? false) ||
+        (verifState?.isUnderReview ?? false) ||
         statusStr == 'VIDEO_ADMIN_UNDER_REVIEW' ||
         statusStr == 'ADMIN_UNDER_REVIEW' ||
         statusStr == 'UNDER_REVIEW' ||
         statusStr == 'PENDING';
 
-    final isVideoRequired = (verifState?.canSubmitVideo ?? false) ||
+    final isVideoRequired = (liveVerif?.canSubmitVideo ?? false) ||
+        (verifState?.canSubmitVideo ?? false) ||
+        accessState?['paymentCompleted'] == true ||
         statusStr == 'PAYMENT_COMPLETED' ||
         statusStr == 'VIDEO_UPLOAD_REQUIRED' ||
         statusStr == 'REUPLOAD_REQUIRED';
+
+    if (!mounted) return;
 
     if (isVerified) {
       // Step 4: Approved Verification History & Official Certificate
@@ -83,6 +110,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
           'businessId': businessId,
           'businessName': businessName,
           'dashboard': data,
+          'history': history,
         },
       );
       return;
@@ -96,6 +124,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
           'businessId': businessId,
           'businessName': businessName,
           'dashboard': data,
+          'history': history,
         },
       );
       return;
