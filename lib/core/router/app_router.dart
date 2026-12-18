@@ -32,6 +32,9 @@ import 'package:locato/features/shop/presentation/pages/manage_business_page.dar
 import 'package:locato/features/shop/presentation/pages/profile_qr_page.dart';
 import 'package:locato/features/shop/presentation/pages/analytics_page.dart';
 import 'package:locato/features/billing/presentation/pages/business_verification_info_page.dart';
+import 'package:locato/features/business_verification/presentation/pages/verification_video_upload_page.dart';
+import 'package:locato/features/business_verification/presentation/pages/verification_application_steps_page.dart';
+import 'package:locato/features/business_verification/presentation/pages/verification_history_page.dart';
 import 'package:locato/features/business_verification/presentation/pages/verification_dashboard_page.dart';
 import 'package:locato/features/notifications/presentation/screens/notification_screen.dart';
 import 'package:locato/features/notifications/presentation/screens/notification_settings_screen.dart';
@@ -422,6 +425,52 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final businessId = extra['businessId']?.toString() ?? extra['shopId']?.toString() ?? state.uri.queryParameters['businessId'] ?? '';
           final businessName = extra['businessName']?.toString() ?? extra['shopName']?.toString() ?? AppLocalizations.of(context)?.business ?? 'Business';
           return BusinessVerificationInfoPage(
+            businessId: businessId,
+            businessName: businessName,
+            dashboard: extra,
+          );
+        },
+      ),
+      GoRoute(
+        path: '${AppRoutes.account}/verification-video-upload',
+        name: 'verification-video-upload',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? {};
+          final businessId = extra['businessId']?.toString() ?? extra['shopId']?.toString() ?? state.uri.queryParameters['businessId'] ?? '';
+          final businessName = extra['businessName']?.toString() ?? extra['shopName']?.toString() ?? AppLocalizations.of(context)?.business ?? 'Business';
+          return VerificationVideoUploadPage(
+            businessId: businessId,
+            businessName: businessName,
+            dashboard: extra,
+          );
+        },
+      ),
+      GoRoute(
+        path: '${AppRoutes.account}/application-steps',
+        name: 'application-steps',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? {};
+          final businessId = extra['businessId']?.toString() ?? extra['shopId']?.toString() ?? state.uri.queryParameters['businessId'] ?? '';
+          final businessName = extra['businessName']?.toString() ?? extra['shopName']?.toString() ?? AppLocalizations.of(context)?.business ?? 'Business';
+          return VerificationApplicationStepsPage(
+            businessId: businessId,
+            businessName: businessName,
+            dashboard: extra,
+            paymentId: extra['paymentId']?.toString(),
+          );
+        },
+      ),
+      GoRoute(
+        path: '${AppRoutes.account}/verification-history',
+        name: 'verification-history',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? {};
+          final businessId = extra['businessId']?.toString() ?? extra['shopId']?.toString() ?? state.uri.queryParameters['businessId'] ?? '';
+          final businessName = extra['businessName']?.toString() ?? extra['shopName']?.toString() ?? AppLocalizations.of(context)?.business ?? 'Business';
+          return VerificationHistoryPage(
             businessId: businessId,
             businessName: businessName,
             dashboard: extra,

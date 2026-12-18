@@ -7,6 +7,7 @@ import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/router/route_names.dart';
 import 'package:locato/core/utils/auto_semantics.dart';
 import 'package:locato/core/theme/app_theme.dart';
+import 'package:locato/features/business_verification/domain/models/business_verification.dart';
 import 'package:locato/features/business_verification/presentation/controllers/verification_controller.dart';
 import 'package:locato/features/billing/presentation/pages/subscription_plans_page.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
@@ -49,48 +50,79 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
     String businessId,
     String businessName,
     Map<String, dynamic> data,
+    BusinessVerification? verifState,
   ) {
-    final isVerified = data['isVerified'] == true ||
+    final statusStr = (verifState?.verificationStatus ??
+            data['verificationStatus'] ??
+            data['verification_status'] ??
+            '').toString().toUpperCase();
+
+    final isVerified = (verifState != null && verifState.isApproved) ||
+        data['isVerified'] == true ||
         data['verified'] == true ||
-        data['verificationStatus']?.toString().toUpperCase() == 'VERIFICATION_APPROVED' ||
-        data['verificationStatus']?.toString().toUpperCase() == 'APPROVED';
+        statusStr == 'VERIFICATION_APPROVED' ||
+        statusStr == 'APPROVED' ||
+        statusStr == 'VERIFIED';
 
-    final statusStr = (data['verificationStatus'] ?? '').toString().toUpperCase();
+    final isUnderReview = (verifState?.isUnderReview ?? false) ||
+        statusStr == 'VIDEO_ADMIN_UNDER_REVIEW' ||
+        statusStr == 'ADMIN_UNDER_REVIEW' ||
+        statusStr == 'UNDER_REVIEW' ||
+        statusStr == 'PENDING';
 
-    final isPaymentDone = statusStr.isNotEmpty &&
-        statusStr != 'NOT_STARTED' &&
-        statusStr != 'VERIFICATION_STARTED' &&
-        statusStr != 'PAYMENT_INITIATED';
+    final isVideoRequired = (verifState?.canSubmitVideo ?? false) ||
+        statusStr == 'PAYMENT_COMPLETED' ||
+        statusStr == 'VIDEO_UPLOAD_REQUIRED' ||
+        statusStr == 'REUPLOAD_REQUIRED';
 
     if (isVerified) {
+      // Step 4: Approved Verification History & Official Certificate
       context.pushNamed(
-        AppRoutes.verificationDashboard,
-        extra: {
-          'businessId': businessId,
-          'businessName': businessName,
-        },
-      );
-      return;
-    }
-
-    if (isPaymentDone) {
-      context.pushNamed(
-        AppRoutes.verificationDashboard,
-        extra: {
-          'businessId': businessId,
-          'businessName': businessName,
-        },
-      );
-    } else {
-      context.pushNamed(
-        AppRoutes.verifyBusiness,
+        'verification-history',
         extra: {
           'businessId': businessId,
           'businessName': businessName,
           'dashboard': data,
         },
       );
+      return;
     }
+
+    if (isUnderReview) {
+      // Step 3: Live Application Steps & Tracker (NO re-payment)
+      context.pushNamed(
+        'application-steps',
+        extra: {
+          'businessId': businessId,
+          'businessName': businessName,
+          'dashboard': data,
+        },
+      );
+      return;
+    }
+
+    if (isVideoRequired) {
+      // Step 2: 360° Video Upload (NO re-payment)
+      context.pushNamed(
+        'verification-video-upload',
+        extra: {
+          'businessId': businessId,
+          'businessName': businessName,
+          'dashboard': data,
+        },
+      );
+      return;
+    }
+
+    // Step 1: Original Registration & Checkout (₹149 Plan, Combo, Guidelines & Promise)
+    context.pushNamed(
+      AppRoutes.verifyBusiness,
+      extra: {
+        'businessId': businessId,
+        'businessName': businessName,
+        'dashboard': data,
+      },
+    );
   }
 
   Future<void> _refreshAllData({bool showToast = true}) async {
@@ -660,10 +692,20 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
             cachedShop?['bannerUrl'],
           ]);
           final slug = (data['slug'] ?? data['shopId'] ?? data['businessId'] ?? '').toString();
-          final isVerified = data['isVerified'] == true ||
+          
+          final verifState = ref.watch(verificationDashboardControllerProvider(businessId)).verification;
+          final verifStatusStr = (verifState?.verificationStatus ??
+                  data['verificationStatus'] ??
+                  data['verification_status'] ??
+                  '').toString().toUpperCase();
+
+          final isVerified = (verifState != null && verifState.isApproved) ||
+              data['isVerified'] == true ||
               data['verified'] == true ||
-              data['verificationStatus']?.toString().toUpperCase() == 'VERIFICATION_APPROVED' ||
-              data['verificationStatus']?.toString().toUpperCase() == 'APPROVED';
+              verifStatusStr == 'VERIFICATION_APPROVED' ||
+              verifStatusStr == 'APPROVED' ||
+              verifStatusStr == 'VERIFIED';
+
           final subscriptionActive = data['subscriptionActive'] == true;
           final statusStr = (data['businessStatus'] ?? 'OPEN').toString().toUpperCase();
           final acceptingOrders = data['acceptingOrders'] != false;
@@ -724,7 +766,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                         // Verification Status Badge
                         Expanded(
                           child: InkWell(
-                            onTap: () => _navigateToVerification(context, businessId, businessName, data),
+                            onTap: () => _navigateToVerification(context, businessId, businessName, data, verifState),
                             borderRadius: BorderRadius.circular(10),
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
