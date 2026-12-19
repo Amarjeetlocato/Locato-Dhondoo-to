@@ -1,3 +1,4 @@
+/// 📜 Billing Plan DTO (Matches Backend BillingPlanResponse.java 100%)
 class BillingPlanModel {
   final String id;
   final String name;
@@ -31,7 +32,7 @@ class BillingPlanModel {
       amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
       currency: (json['currency'] ?? 'INR').toString(),
       billingCycle: (json['billingCycle'] ?? 'MONTHLY').toString(),
-      planType: (json['planType'] ?? 'STANDARD').toString(),
+      planType: (json['planType'] ?? 'SUBSCRIPTION').toString(),
       active: json['active'] == true,
       createdAt: json['createdAt']?.toString(),
       updatedAt: json['updatedAt']?.toString(),

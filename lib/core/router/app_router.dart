@@ -32,6 +32,7 @@ import 'package:locato/features/shop/presentation/pages/manage_business_page.dar
 import 'package:locato/features/shop/presentation/pages/profile_qr_page.dart';
 import 'package:locato/features/shop/presentation/pages/analytics_page.dart';
 import 'package:locato/features/billing/presentation/pages/business_verification_info_page.dart';
+import 'package:locato/features/billing/presentation/pages/subscription_plans_page.dart';
 import 'package:locato/features/business_verification/presentation/pages/verification_video_upload_page.dart';
 import 'package:locato/features/business_verification/presentation/pages/verification_application_steps_page.dart';
 import 'package:locato/features/business_verification/presentation/pages/verification_history_page.dart';
@@ -413,6 +414,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             shopId: data['shopId'],
             slug: data['slug'],
             logoUrl: data['logoUrl'],
+          );
+        },
+      ),
+      GoRoute(
+        path: '${AppRoutes.account}/subscription-plans',
+        name: 'subscription-plans',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? {};
+          return SubscriptionPlansPage(
+            dashboard: extra,
           );
         },
       ),

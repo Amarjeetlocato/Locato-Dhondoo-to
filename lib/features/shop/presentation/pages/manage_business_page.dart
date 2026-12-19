@@ -8,8 +8,12 @@ import 'package:locato/core/router/route_names.dart';
 import 'package:locato/core/utils/auto_semantics.dart';
 import 'package:locato/core/theme/app_theme.dart';
 import 'package:locato/features/business_verification/domain/models/business_verification.dart';
+import 'package:locato/features/business_verification/domain/models/business_document.dart';
 import 'package:locato/features/business_verification/presentation/controllers/verification_controller.dart';
+import 'package:locato/features/billing/domain/models/subscription_response.dart';
+import 'package:locato/features/billing/presentation/controllers/subscription_controller.dart';
 import 'package:locato/features/billing/presentation/pages/subscription_plans_page.dart';
+import 'package:locato/features/billing/presentation/widgets/subscription_timer_widget.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/shop/presentation/pages/manage_payment_methods_page.dart';
 import 'package:locato/features/shop/presentation/pages/manage_social_links_page.dart';
@@ -27,6 +31,16 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
   bool _isLoading = false;
   bool _isSyncing = false;
   late AnimationController _rotationController;
+
+  SubscriptionModel? _findActiveSubscription(List<SubscriptionModel> subs) {
+    for (final sub in subs) {
+      if (!sub.isActive) continue;
+      if (sub.calculatedRemainingSeconds > 0 || sub.endDate == null || sub.endDate!.isEmpty) {
+        return sub;
+      }
+    }
+    return null;
+  }
 
   @override
   void initState() {
@@ -52,16 +66,27 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
     Map<String, dynamic> data,
     BusinessVerification? verifState,
   ) async {
-    // ⚡ Parallel fetch from backend for latest verification record, access state, & history
+    // 📜 Cascading verification status check strictly following business workflow:
+    // 1️⃣ Step 1: GET /api/business-operations/applications/{businessId}
+    final application = await ref.read(verificationRepositoryProvider).getApplication(businessId);
+
+    // 2️⃣ Step 2: GET /api/business-operations/verifications/{businessId} (Verification status check)
+    final liveVerif = await ref.read(verificationRepositoryProvider).getVerificationStatus(businessId);
+
+    // 3️⃣ Step 3: GET /api/business-operations/documents/business/{businessId} (Document status check)
+    List<BusinessDocument> docs = [];
+    if (liveVerif != null || application != null) {
+      docs = await ref.read(verificationRepositoryProvider).getDocuments(businessId);
+    }
+
+    // 4️⃣ Step 4: GET verification history & business access state
     final results = await Future.wait([
-      ref.read(verificationRepositoryProvider).getVerification(businessId),
       ref.read(verificationRepositoryProvider).getBusinessAccessState(businessId),
       ref.read(verificationRepositoryProvider).getVerificationHistory(businessId),
     ]);
 
-    final liveVerif = results[0] as BusinessVerification?;
-    final accessState = results[1] as Map<String, dynamic>?;
-    final history = results[2] as List<BusinessVerification>?;
+    final accessState = results[0] as Map<String, dynamic>?;
+    final history = results[1] as List<BusinessVerification>?;
 
     final statusStr = (liveVerif?.verificationStatus ??
             accessState?['verificationStatus'] ??
@@ -86,21 +111,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
         statusStr == 'APPROVED' ||
         statusStr == 'VERIFIED';
 
-    final isUnderReview = (liveVerif?.isUnderReview ?? false) ||
-        (verifState?.isUnderReview ?? false) ||
-        statusStr == 'VIDEO_ADMIN_UNDER_REVIEW' ||
-        statusStr == 'ADMIN_UNDER_REVIEW' ||
-        statusStr == 'UNDER_REVIEW' ||
-        statusStr == 'PENDING';
-
-    final isVideoRequired = (liveVerif?.canSubmitVideo ?? false) ||
-        (verifState?.canSubmitVideo ?? false) ||
-        accessState?['paymentCompleted'] == true ||
-        statusStr == 'PAYMENT_COMPLETED' ||
-        statusStr == 'VIDEO_UPLOAD_REQUIRED' ||
-        statusStr == 'REUPLOAD_REQUIRED';
-
-    if (!mounted) return;
+    if (!context.mounted) return;
 
     if (isVerified) {
       // Step 4: Approved Verification History & Official Certificate
@@ -116,40 +127,13 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
       return;
     }
 
-    if (isUnderReview) {
-      // Step 3: Live Application Steps & Tracker (NO re-payment)
-      context.pushNamed(
-        'application-steps',
-        extra: {
-          'businessId': businessId,
-          'businessName': businessName,
-          'dashboard': data,
-          'history': history,
-        },
-      );
-      return;
-    }
-
-    if (isVideoRequired) {
-      // Step 2: 360° Video Upload (NO re-payment)
-      context.pushNamed(
-        'verification-video-upload',
-        extra: {
-          'businessId': businessId,
-          'businessName': businessName,
-          'dashboard': data,
-        },
-      );
-      return;
-    }
-
-    // Step 1: Original Registration & Checkout (₹149 Plan, Combo, Guidelines & Promise)
+    // Navigate to unified Verification Dashboard carrying full step & document status
     context.pushNamed(
-      AppRoutes.verifyBusiness,
+      AppRoutes.verificationDashboard,
       extra: {
         'businessId': businessId,
         'businessName': businessName,
-        'dashboard': data,
+        'applicationId': application?.applicationId ?? data['applicationId'],
       },
     );
   }
@@ -735,7 +719,18 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
               verifStatusStr == 'APPROVED' ||
               verifStatusStr == 'VERIFIED';
 
-          final subscriptionActive = data['subscriptionActive'] == true;
+          String resolveCustId(Map<String, dynamic> d, String bId) {
+            final raw = d['ownerUserId'] ?? d['customerId'] ?? d['userId'] ?? d['ownerId'] ?? d['shopkeeperId'];
+            if (raw != null && raw.toString().isNotEmpty && raw.toString() != 'null') {
+              return raw.toString();
+            }
+            return 'USER_$bId';
+          }
+
+          final customerId = resolveCustId(data, businessId);
+          final subscriptionsAsync = ref.watch(customerSubscriptionsProvider(customerId));
+          final activeSub = _findActiveSubscription(subscriptionsAsync.value ?? const []);
+
           final statusStr = (data['businessStatus'] ?? 'OPEN').toString().toUpperCase();
           final acceptingOrders = data['acceptingOrders'] != false;
           final hideProductsWhenClosed = data['hideProductsWhenClosed'] == true;
@@ -834,45 +829,12 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                           ),
                         ),
                         const SizedBox(width: 12),
-                        // Subscription Status Badge
+                        // Subscription Status Badge with Live Countdown Timer
                         Expanded(
-                          child: InkWell(
+                          child: SubscriptionTimerWidget(
+                            subscription: activeSub,
+                            compactMode: true,
                             onTap: () => SubscriptionPlansModal.show(context, dashboard: data),
-                            borderRadius: BorderRadius.circular(10),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: subscriptionActive
-                                    ? Colors.green.withValues(alpha: 0.12)
-                                    : Colors.blue.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: subscriptionActive ? Colors.green.shade600 : Colors.blue.shade600,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    subscriptionActive ? Icons.workspace_premium : Icons.card_membership_outlined,
-                                    size: 16,
-                                    color: subscriptionActive ? Colors.green.shade700 : Colors.blue.shade700,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Flexible(
-                                    child: Text(
-                                      subscriptionActive ? 'SUBSCRIPTION ACTIVE' : 'SUBSCRIPTION',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.bold,
-                                        color: subscriptionActive ? Colors.green.shade800 : Colors.blue.shade800,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
                           ),
                         ),
                       ],

@@ -6,6 +6,7 @@ import 'package:locato/core/router/route_names.dart';
 import 'package:locato/core/utils/auto_semantics.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/billing/presentation/controllers/billing_controller.dart';
+import 'package:locato/features/billing/presentation/controllers/billing_plan_price_controller.dart';
 
 class BusinessVerificationInfoPage extends ConsumerStatefulWidget {
   final String businessId;
@@ -61,6 +62,9 @@ class _BusinessVerificationInfoPageState
     final paymentController = ref.read(
       businessVerificationControllerProvider(widget.businessId).notifier,
     );
+
+    final prices = ref.watch(billingPlanPricesProvider).value ?? const {};
+    final verificationPrice = prices['verification'] ?? 149.0;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -146,7 +150,7 @@ class _BusinessVerificationInfoPageState
 
             // Plan Selection Header
             Text(
-              'Select Verification Plan',
+              'Business Verification Plan',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -155,230 +159,80 @@ class _BusinessVerificationInfoPageState
             ),
             const SizedBox(height: 12),
 
-            // Offer Option 1: Combo Bundle (Verification + 1 Month Subscription)
-            InkWell(
-              onTap: () => paymentController.selectPlan(isCombo: true),
-              borderRadius: BorderRadius.circular(18),
-              child: Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  gradient: paymentState.isComboSelected
-                      ? const LinearGradient(
-                          colors: [Color(0xFF1E3A8A), Color(0xFF3B82F6)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        )
-                      : null,
-                  color: paymentState.isComboSelected
-                      ? null
-                      : (isDark ? Colors.grey[900] : Colors.white),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: paymentState.isComboSelected
-                        ? Colors.blue.shade400
-                        : Colors.grey.shade400,
-                    width: paymentState.isComboSelected ? 2.5 : 1,
+            // Business Verification Plan Card
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF1E3A8A), Color(0xFF3B82F6)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.blue.withValues(alpha: 0.3),
+                    blurRadius: 12,
+                    spreadRadius: 2,
+                    offset: const Offset(0, 4),
                   ),
-                  boxShadow: paymentState.isComboSelected
-                      ? [
-                          BoxShadow(
-                            color: Colors.blue.withValues(alpha: 0.3),
-                            blurRadius: 12,
-                            spreadRadius: 2,
-                            offset: const Offset(0, 4),
-                          ),
-                        ]
-                      : null,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: paymentState.isComboSelected
-                                ? Colors.amber
-                                : Colors.amber.shade700,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: const Text(
-                            'RECOMMENDED • SAVE ₹49',
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ),
-                        Icon(
-                          paymentState.isComboSelected
-                              ? Icons.radio_button_checked
-                              : Icons.radio_button_off,
-                          color: paymentState.isComboSelected
-                              ? Colors.white
-                              : Colors.grey,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        Text(
-                          '₹399.00',
-                          style: TextStyle(
-                            fontSize: 30,
-                            fontWeight: FontWeight.w900,
-                            color: paymentState.isComboSelected
-                                ? Colors.white
-                                : theme.colorScheme.onSurface,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          '₹448.00',
-                          style: TextStyle(
-                            fontSize: 15,
-                            decoration: TextDecoration.lineThrough,
-                            color: paymentState.isComboSelected
-                                ? Colors.white70
-                                : Colors.grey,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Verification + 1-Month Subscription Combo',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: paymentState.isComboSelected
-                            ? Colors.white
-                            : theme.colorScheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '• Official Verification Badge review\n'
-                      '• 1 Month Full Access: Unlimited products, reels & delivery\n'
-                      '• Refund Policy: ₹250.00 returned upon cancellation (₹149 verification fee retained)',
-                      style: TextStyle(
-                        fontSize: 12,
-                        height: 1.4,
-                        color: paymentState.isComboSelected
-                            ? Colors.white.withValues(alpha: 0.9)
-                            : theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                      ),
-                    ),
-                  ],
-                ),
+                ],
               ),
-            ),
-            const SizedBox(height: 14),
-
-            // Offer Option 2: Verification Only
-            InkWell(
-              onTap: () => paymentController.selectPlan(isCombo: false),
-              borderRadius: BorderRadius.circular(18),
-              child: Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  gradient: !paymentState.isComboSelected
-                      ? const LinearGradient(
-                          colors: [Color(0xFF374151), Color(0xFF1F2937)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        )
-                      : null,
-                  color: !paymentState.isComboSelected
-                      ? null
-                      : (isDark ? Colors.grey[900] : Colors.white),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: !paymentState.isComboSelected
-                        ? Colors.blue.shade400
-                        : Colors.grey.shade400,
-                    width: !paymentState.isComboSelected ? 2.5 : 1,
-                  ),
-                  boxShadow: !paymentState.isComboSelected
-                      ? [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.2),
-                            blurRadius: 10,
-                            spreadRadius: 2,
-                            offset: const Offset(0, 4),
-                          ),
-                        ]
-                      : null,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'STANDARD',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.amber,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Text(
+                          'OFFICIAL VERIFICATION',
                           style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w900,
                             letterSpacing: 0.5,
-                            color: Colors.grey,
                           ),
                         ),
-                        Icon(
-                          !paymentState.isComboSelected
-                              ? Icons.radio_button_checked
-                              : Icons.radio_button_off,
-                          color: !paymentState.isComboSelected
-                              ? Colors.white
-                              : Colors.grey,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      '₹149.00',
-                      style: TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.w900,
-                        color: !paymentState.isComboSelected
-                            ? Colors.white
-                            : theme.colorScheme.onSurface,
                       ),
+                      const Icon(Icons.verified, color: Colors.amber, size: 28),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    '₹${verificationPrice.toStringAsFixed(2)}',
+                    style: const TextStyle(
+                      fontSize: 32,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Verification Only',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: !paymentState.isComboSelected
-                            ? Colors.white
-                            : theme.colorScheme.onSurface,
-                      ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Business Verification',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '• One-time verification processing fee\n'
-                      '• Admin review for verified badge\n'
-                      '• Strictly non-refundable',
-                      style: TextStyle(
-                        fontSize: 12,
-                        height: 1.4,
-                        color: !paymentState.isComboSelected
-                            ? Colors.white.withValues(alpha: 0.9)
-                            : theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                      ),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    '• Official Verified Checkmark Badge review\n'
+                    '• Full identity, GST/Document & Video validation\n'
+                    '• One-time verification processing fee',
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.5,
+                      color: Colors.white70,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 24),
@@ -405,57 +259,42 @@ class _BusinessVerificationInfoPageState
             ),
             _buildBenefitTile(
               icon: Icons.workspace_premium_outlined,
-              title: 'Subscription & Growth',
-              subtitle: 'Access unlimited products, reels, and delivery capabilities.',
+              title: 'Trust & Customer Conversion',
+              subtitle: 'Build strong trust with nearby customers on GPS search and shop profile.',
             ),
             const SizedBox(height: 12),
 
-            // Dynamic Refund Policy Card based on selected plan
+            // Policy Card
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: paymentState.isComboSelected
-                    ? (isDark ? const Color(0xFF1E293B) : const Color(0xFFEFF6FF))
-                    : (isDark ? Colors.red.shade900.withValues(alpha: 0.2) : Colors.red.shade50),
+                color: isDark ? const Color(0xFF1E293B) : const Color(0xFFEFF6FF),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: paymentState.isComboSelected ? Colors.blue.shade300 : Colors.red.shade300,
-                  width: 1.5,
-                ),
+                border: Border.all(color: Colors.blue.shade300, width: 1.5),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Icon(
-                        paymentState.isComboSelected ? Icons.verified_user : Icons.warning_amber_rounded,
-                        color: paymentState.isComboSelected ? Colors.blue.shade700 : Colors.red.shade700,
-                        size: 20,
-                      ),
+                      Icon(Icons.info_outline, color: Colors.blue.shade700, size: 20),
                       const SizedBox(width: 8),
                       Text(
-                        paymentState.isComboSelected
-                            ? 'Combo Offer Refund Policy'
-                            : 'Non-Refundable Policy',
+                        'Verification Processing Policy',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: paymentState.isComboSelected ? Colors.blue.shade800 : Colors.red.shade700,
+                          color: Colors.blue.shade800,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    paymentState.isComboSelected
-                        ? 'If you cancel the subscription plan, ₹250.00 is refunded to your payment method. The ₹149 verification processing fee is non-refundable and will be retained.'
-                        : 'The ₹149 verification fee is non-refundable, even if your verification application is rejected. If the admin requests corrected evidence, you may resubmit without extra charge.',
+                    'The ₹${verificationPrice.toStringAsFixed(0)} verification fee covers administrative review and validation. If the admin requests corrected evidence, you may resubmit documents without extra charge.',
                     style: TextStyle(
                       fontSize: 12,
-                      color: paymentState.isComboSelected
-                          ? (isDark ? Colors.blue.shade100 : Colors.blue.shade900)
-                          : (isDark ? Colors.red.shade100 : Colors.red.shade900),
+                      color: isDark ? Colors.blue.shade100 : Colors.blue.shade900,
                       height: 1.4,
                     ),
                   ),
@@ -474,12 +313,10 @@ class _BusinessVerificationInfoPageState
               ),
             ),
             const SizedBox(height: 12),
-            _buildStepTile(number: '1', title: 'Review guidelines and select your plan.'),
+            _buildStepTile(number: '1', title: 'Review guidelines and terms.'),
             _buildStepTile(
               number: '2',
-              title: paymentState.isComboSelected
-                  ? 'Pay ₹399.00 (Verification + 1 Month Subscription) via Razorpay.'
-                  : 'Pay ₹149.00 verification fee via Razorpay.',
+              title: 'Pay ₹${verificationPrice.toStringAsFixed(2)} verification processing fee via Razorpay.',
             ),
             _buildStepTile(number: '3', title: 'Submit business documents (GST/Registration/ID proof).'),
             _buildStepTile(number: '4', title: 'Once documents approved, upload 15-30s shop video.'),
@@ -507,9 +344,7 @@ class _BusinessVerificationInfoPageState
                   },
                   activeColor: Colors.blue,
                   title: Text(
-                    paymentState.isComboSelected
-                        ? 'I have read and agree to the guidelines. I understand that out of ₹399, ₹250 is refundable if subscription is cancelled, while ₹149 verification fee is non-refundable.'
-                        : 'I have read and understood the verification guidelines. I understand that the ₹149 verification fee is non-refundable, even if my application is not approved.',
+                    'I have read and understood the verification guidelines. I agree to submit required business documents and shop video for admin review.',
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, height: 1.4),
                   ),
                   controlAffinity: ListTileControlAffinity.leading,
@@ -570,9 +405,7 @@ class _BusinessVerificationInfoPageState
                 label: Text(
                   paymentState.isLoading
                       ? 'Processing Billing Transaction...'
-                      : (paymentState.isComboSelected
-                          ? 'Pay ₹399.00 & Continue'
-                          : 'Pay ₹149.00 & Continue'),
+                      : 'Pay ₹${verificationPrice.toStringAsFixed(2)} & Continue',
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 style: ElevatedButton.styleFrom(
@@ -700,7 +533,7 @@ class _BusinessVerificationInfoPageState
             ),
           const SizedBox(height: 12),
           Text(
-            '₹${(transaction?.amount ?? (paymentState.isComboSelected ? 399.00 : 149.00)).toStringAsFixed(2)} payment initiated. In the next verification phase, you will submit your business documents and video evidence for admin review.',
+            '₹${(payment?.amount ?? transaction?.amount ?? 0.0).toStringAsFixed(2)} payment completed. In the next verification phase, you will submit your business documents and video evidence for admin review.',
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 12, color: Colors.black87),
           ),

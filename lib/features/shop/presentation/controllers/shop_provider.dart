@@ -12,6 +12,7 @@ import 'package:locato/core/services/location_service.dart';
 import 'package:locato/features/shop/data/services/shop_follow_service.dart';
 import 'package:locato/features/shop/domain/repositories/shop_repository.dart';
 import 'package:locato/features/business_verification/presentation/controllers/verification_controller.dart';
+import 'package:locato/features/billing/data/repositories/subscription_repository_impl.dart';
 import 'shop_follow_controller.dart';
 
 final shopRepositoryProvider = Provider<ShopRepository>((ref) => ShopRepositoryImpl(
@@ -327,30 +328,55 @@ class ShopkeeperDashboardController extends AsyncNotifier<Map<String, dynamic>> 
       } catch (_) {}
     }
     
-    // ⚡ Cached live business access state & on-demand verification details
+    // Ensure essential user and customer identifiers are always set
+    dashboard['userId'] = userId;
+    dashboard['ownerUserId'] = dashboard['ownerUserId'] ?? dashboard['ownerId'] ?? userId;
+    dashboard['customerId'] = dashboard['customerId'] ?? userId;
+
+    // ⚡ Live business access state, verification & subscription details
     final bId = dashboard['shopId'] ?? dashboard['businessId'] ?? selectedId;
-    if (bId != null && bId.toString().isNotEmpty) {
+    if (bId != null && bId.toString().isNotEmpty && bId.toString() != 'null') {
+      final businessIdStr = bId.toString();
+
+      // 1. Fetch live Business Access State
       try {
-        final accessData = await ref.read(shopRepositoryProvider).getBusinessAccessState(bId.toString());
-        dashboard['subscriptionActive'] = accessData['subscriptionActive'] == true;
-        dashboard['paymentCompleted'] = accessData['paymentCompleted'] == true;
-        dashboard['verified'] = accessData['verified'] == true;
-        if (accessData['verified'] == true) {
+        final accessData = await ref.read(shopRepositoryProvider).getBusinessAccessState(businessIdStr, forceRefresh: true);
+        if (accessData['verified'] == true || accessData['isVerified'] == true) {
+          dashboard['verified'] = true;
           dashboard['isVerified'] = true;
         }
+        if (accessData['subscriptionActive'] == true) {
+          dashboard['subscriptionActive'] = true;
+        }
+        if (accessData['paymentCompleted'] == true) {
+          dashboard['paymentCompleted'] = true;
+        }
       } catch (e) {
-        debugPrint('⚠️ [DASHBOARD] Could not fetch access state for $bId: $e');
+        debugPrint('⚠️ [DASHBOARD] Could not fetch access state for $businessIdStr: $e');
       }
 
-      if (dashboard['isVerified'] == true) {
-        try {
-          final verif = await ref.read(verificationRepositoryProvider).getVerification(bId.toString());
-          if (verif != null) {
-            dashboard['verificationVideoUrl'] = verif.verificationVideoUrl;
-            dashboard['verificationStatus'] = verif.verificationStatus;
+      // 2. Fetch live Verification details
+      try {
+        final verif = await ref.read(verificationRepositoryProvider).getVerification(businessIdStr);
+        if (verif != null) {
+          dashboard['verificationVideoUrl'] = verif.verificationVideoUrl;
+          dashboard['verificationStatus'] = verif.verificationStatus;
+          if (verif.isApproved) {
+            dashboard['isVerified'] = true;
+            dashboard['verified'] = true;
           }
-        } catch (_) {}
-      }
+        }
+      } catch (_) {}
+
+      // 3. Fetch Customer Subscriptions to double-check active subscription
+      final resolvedCustomerId = (dashboard['customerId'] ?? dashboard['ownerUserId'] ?? dashboard['userId'] ?? userId).toString();
+      try {
+        final subs = await ref.read(subscriptionRepositoryProvider).getSubscriptionsByCustomerId(resolvedCustomerId);
+        final hasActiveSub = subs.any((s) => s.isActive && (s.calculatedRemainingSeconds > 0 || s.endDate == null || s.endDate!.isEmpty));
+        if (hasActiveSub) {
+          dashboard['subscriptionActive'] = true;
+        }
+      } catch (_) {}
     }
 
     return dashboard;

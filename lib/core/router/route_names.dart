@@ -54,6 +54,7 @@ class AppRoutes {
   static const activityFeed = '/activity-feed';
   static const languageSelection = '/language-selection';
   static const settings = '/settings';
+  static const subscriptionPlans = '/subscription-plans';
 
   // Legal & Compliance
   static const terms = '/terms';

@@ -1,6 +1,4 @@
-import 'package:flutter/foundation.dart';
-
-import 'razorpay_checkout_stub.dart'
+import 'razorpay_checkout_mobile.dart'
     if (dart.library.html) 'razorpay_checkout_web.dart';
 
 class RazorpayCheckoutService {
@@ -16,32 +14,17 @@ class RazorpayCheckoutService {
     required void Function(String error) onFailure,
     required void Function() onDismiss,
   }) {
-    if (kIsWeb) {
-      openWebRazorpayCheckout(
-        keyId: keyId,
-        orderId: orderId,
-        amount: amount,
-        currency: currency,
-        businessName: businessName,
-        userEmail: userEmail,
-        userPhone: userPhone,
-        onSuccess: onSuccess,
-        onFailure: onFailure,
-        onDismiss: onDismiss,
-      );
-    } else {
-      openWebRazorpayCheckout(
-        keyId: keyId,
-        orderId: orderId,
-        amount: amount,
-        currency: currency,
-        businessName: businessName,
-        userEmail: userEmail,
-        userPhone: userPhone,
-        onSuccess: onSuccess,
-        onFailure: onFailure,
-        onDismiss: onDismiss,
-      );
-    }
+    openPlatformRazorpayCheckout(
+      keyId: keyId,
+      orderId: orderId,
+      amount: amount,
+      currency: currency,
+      businessName: businessName,
+      userEmail: userEmail,
+      userPhone: userPhone,
+      onSuccess: onSuccess,
+      onFailure: onFailure,
+      onDismiss: onDismiss,
+    );
   }
 }

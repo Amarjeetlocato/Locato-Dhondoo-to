@@ -20,3 +20,16 @@
 # Google Play Services & Firebase R8 Keep Rules
 -dontwarn com.google.android.gms.**
 -dontwarn com.google.firebase.**
+
+# Razorpay SDK ProGuard / R8 Keep Rules
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
+-keepattributes JavascriptInterface
+-keepattributes *Annotation*
+-dontwarn com.razorpay.**
+-keep class com.razorpay.** { *; }
+-optimizations !method/inlining/
+-keepclasseswithmembers class * {
+    public void onPayment*(...);
+}

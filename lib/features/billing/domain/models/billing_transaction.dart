@@ -1,5 +1,6 @@
+/// 🧾 Billing Transaction DTO (Matches Backend BillingTransaction entity 100%)
 class BillingTransaction {
-  final String id; // UUID
+  final String id;
   final String? transactionId;
   final String customerId;
   final String referenceType;
@@ -25,6 +26,8 @@ class BillingTransaction {
     this.updatedAt,
   });
 
+  bool get isPaid => status.toUpperCase() == 'PAID';
+
   factory BillingTransaction.fromJson(Map<String, dynamic> json) {
     return BillingTransaction(
       id: (json['id'] ?? json['uuid'] ?? json['transactionId'] ?? '').toString(),
@@ -35,7 +38,7 @@ class BillingTransaction {
       purpose: (json['purpose'] ?? 'VERIFICATION_FEE').toString(),
       amount: (json['amount'] is num)
           ? (json['amount'] as num).toDouble()
-          : (double.tryParse(json['amount']?.toString() ?? '149.00') ?? 149.00),
+          : (double.tryParse(json['amount']?.toString() ?? '0.0') ?? 0.0),
       currency: (json['currency'] ?? 'INR').toString(),
       status: (json['status'] ?? 'PENDING').toString(),
       createdAt: json['createdAt']?.toString(),

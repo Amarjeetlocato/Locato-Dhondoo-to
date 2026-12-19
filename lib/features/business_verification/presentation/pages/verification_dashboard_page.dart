@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/business_verification/domain/models/business_verification.dart';
@@ -9,6 +10,7 @@ import 'package:locato/features/business_verification/domain/models/business_doc
 import 'package:locato/features/business_verification/presentation/controllers/verification_controller.dart';
 import 'package:locato/features/business_verification/presentation/widgets/verification_progress_tracker.dart';
 import 'package:locato/features/billing/presentation/controllers/billing_controller.dart';
+import 'package:locato/features/billing/presentation/controllers/billing_plan_price_controller.dart';
 
 class VerificationDashboardPage extends ConsumerStatefulWidget {
   final String businessId;
@@ -139,6 +141,7 @@ class _VerificationDashboardPageState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final verificationPrice = ref.watch(billingPlanPricesProvider).value?['verification'] ?? 49.0;
 
     // Auto-listen to payment state to auto-reload dashboard on payment success!
     ref.listen<BusinessVerificationPaymentState>(
@@ -304,14 +307,14 @@ class _VerificationDashboardPageState
                               ],
                             ),
                             const SizedBox(height: 6),
-                            const Text(
-                              '₹149.00 One-time Fee',
-                              style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900),
+                            Text(
+                              '₹${verificationPrice.toStringAsFixed(2)} One-time Fee',
+                              style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900),
                             ),
                             const SizedBox(height: 4),
-                            const Text(
-                              'Pay the ₹149 processing fee to unlock business document upload & video verification.',
-                              style: TextStyle(color: Colors.white70, fontSize: 12),
+                            Text(
+                              'Pay the ₹${verificationPrice.toStringAsFixed(0)} processing fee to unlock business document upload & video verification.',
+                              style: const TextStyle(color: Colors.white70, fontSize: 12),
                             ),
                             const SizedBox(height: 14),
                             SizedBox(
@@ -333,9 +336,9 @@ class _VerificationDashboardPageState
                                   );
                                 },
                                 icon: const Icon(Icons.payment, color: Colors.black87),
-                                label: const Text(
-                                  'Pay ₹149.00 via Razorpay',
-                                  style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87),
+                                label: Text(
+                                  'Pay ₹${verificationPrice.toStringAsFixed(2)} via Razorpay',
+                                  style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black87),
                                 ),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.amber,
@@ -376,6 +379,34 @@ class _VerificationDashboardPageState
                             Text(
                               verification.reviewerComment!,
                               style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurface),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                    // Success Banner
+                    if (dashState.successMessage != null)
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 16),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.green.shade100,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.green.shade400),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.check_circle, color: Colors.green),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                dashState.successMessage!,
+                                style: const TextStyle(color: Colors.green, fontSize: 12, fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.close, size: 18, color: Colors.green),
+                              onPressed: controller.resetSuccess,
                             ),
                           ],
                         ),
@@ -501,7 +532,7 @@ class _VerificationDashboardPageState
                           ],
                         ),
                       )
-                    else
+                    else ...[
                       ListView.builder(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
@@ -511,6 +542,30 @@ class _VerificationDashboardPageState
                           return _buildDocumentTile(context, doc);
                         },
                       ),
+                      if (!isDocApproved) ...[
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.amber.shade50,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: Colors.amber.shade300),
+                          ),
+                          child: const Row(
+                            children: [
+                              Icon(Icons.hourglass_bottom, color: Colors.amber, size: 20),
+                              SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  '📄 Document uploaded successfully. Admin approval required before video verification step unlocks.',
+                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
 
                     const SizedBox(height: 28),
 
@@ -661,6 +716,68 @@ class _VerificationDashboardPageState
                                 ),
                               ),
                             ),
+                          if (verification?.verificationVideoUrl != null && verification!.verificationVideoUrl!.isNotEmpty) ...[
+                            const SizedBox(height: 16),
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: isDark ? Colors.blueGrey.shade900 : Colors.blue.shade50,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: Colors.blue.shade300),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Row(
+                                    children: [
+                                      Icon(Icons.video_library, color: Colors.blue, size: 20),
+                                      SizedBox(width: 8),
+                                      Text(
+                                        'Uploaded Verification Video URL:',
+                                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  SelectableText(
+                                    verification.verificationVideoUrl!,
+                                    style: const TextStyle(fontSize: 12, color: Colors.blue, decoration: TextDecoration.underline),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Row(
+                                    children: [
+                                      ElevatedButton.icon(
+                                        onPressed: () {
+                                          Clipboard.setData(ClipboardData(text: verification.verificationVideoUrl!));
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            const SnackBar(content: Text('Video URL copied to clipboard! 📋')),
+                                          );
+                                        },
+                                        icon: const Icon(Icons.copy, size: 16),
+                                        label: const Text('Copy URL', style: TextStyle(fontSize: 12)),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Colors.blue.shade700,
+                                          foregroundColor: Colors.white,
+                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      OutlinedButton.icon(
+                                        onPressed: () async {
+                                          final url = Uri.parse(verification.verificationVideoUrl!);
+                                          if (await canLaunchUrl(url)) {
+                                            await launchUrl(url, mode: LaunchMode.externalApplication);
+                                          }
+                                        },
+                                        icon: const Icon(Icons.open_in_new, size: 16),
+                                        label: const Text('Preview / Open', style: TextStyle(fontSize: 12)),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -829,6 +946,18 @@ class _VerificationDashboardPageState
               style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: statusColor),
             ),
           ),
+          if (doc.documentId.isNotEmpty && status != 'APPROVED') ...[
+            const SizedBox(width: 4),
+            IconButton(
+              icon: const Icon(Icons.delete_outline, size: 20, color: Colors.red),
+              tooltip: 'Delete Document',
+              onPressed: () {
+                ref
+                    .read(verificationDashboardControllerProvider(widget.businessId).notifier)
+                    .deleteDocument(documentId: doc.documentId, businessId: widget.businessId);
+              },
+            ),
+          ],
         ],
       ),
     );

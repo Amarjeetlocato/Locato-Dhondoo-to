@@ -957,12 +957,15 @@ class ShopRepositoryImpl implements ShopRepository {
   }
 
   @override
-  Future<Map<String, dynamic>> getBusinessAccessState(String businessId) async {
+  @override
+  Future<Map<String, dynamic>> getBusinessAccessState(String businessId, {bool forceRefresh = false}) async {
     if (businessId.isEmpty || businessId == 'null') {
-      return {'verified': false, 'subscriptionActive': false, 'paymentCompleted': false};
+      return {'verified': false, 'isVerified': false, 'subscriptionActive': false, 'paymentCompleted': false};
     }
-    final cached = getCachedAccessState(businessId);
-    if (cached != null) return cached;
+    if (!forceRefresh) {
+      final cached = getCachedAccessState(businessId);
+      if (cached != null) return cached;
+    }
 
     try {
       Response? res;
@@ -973,7 +976,7 @@ class ShopRepositoryImpl implements ShopRepository {
         );
       } catch (_) {}
 
-      if (res == null || res.statusCode == 404) {
+      if (res == null || res.statusCode == 404 || res.statusCode! >= 400) {
         try {
           res = await _dio.get(
             '/internal/businesses/$businessId/access-state',
@@ -982,25 +985,50 @@ class ShopRepositoryImpl implements ShopRepository {
         } catch (_) {}
       }
 
-      if (res != null && res.statusCode != 404 && res.data != null) {
+      if (res != null && res.statusCode != null && res.statusCode! < 400 && res.data != null) {
         final data = Map<String, dynamic>.from(res.data as Map);
+        final verifStatus = (data['verificationStatus'] ?? data['verification_status'] ?? '').toString().toUpperCase();
+        final isVerified = data['verified'] == true ||
+            data['isVerified'] == true ||
+            data['is_verified'] == true ||
+            verifStatus == 'VERIFICATION_APPROVED' ||
+            verifStatus == 'APPROVED' ||
+            verifStatus == 'VERIFIED';
+
+        final isSubActive = data['subscriptionActive'] == true ||
+            data['subscription_active'] == true ||
+            data['hasActiveSubscription'] == true ||
+            data['activeSubscription'] == true ||
+            data['active'] == true;
+
+        final isPayCompleted = data['paymentCompleted'] == true ||
+            data['payment_completed'] == true ||
+            verifStatus == 'PAYMENT_COMPLETED' ||
+            verifStatus == 'VIDEO_SUBMITTED' ||
+            verifStatus == 'VIDEO_ADMIN_UNDER_REVIEW' ||
+            verifStatus == 'ADMIN_UNDER_REVIEW';
+
         final state = {
-          'verified': data['verified'] == true,
-          'subscriptionActive': data['subscriptionActive'] == true,
-          'paymentCompleted': data['paymentCompleted'] == true,
+          'verified': isVerified,
+          'isVerified': isVerified,
+          'subscriptionActive': isSubActive,
+          'paymentCompleted': isPayCompleted,
+          'verificationStatus': verifStatus.isNotEmpty ? verifStatus : (isVerified ? 'VERIFICATION_APPROVED' : ''),
         };
         cacheAccessState(businessId, state);
         return state;
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('⚠️ [SHOP REPO] getBusinessAccessState Error: $e');
+    }
 
-    final defaultState = {
+    // Note: Do NOT cache fallback false state when request fails, so retry can fetch real status
+    return {
       'verified': false,
+      'isVerified': false,
       'subscriptionActive': false,
       'paymentCompleted': false,
     };
-    cacheAccessState(businessId, defaultState);
-    return defaultState;
   }
   @override Future<void> addProduct(Map<String, dynamic> d) async => await _dio.post('/api/products/create', data: d);
   @override Future<void> addService(Map<String, dynamic> d) async => await _dio.post('/api/services/create', data: d);
