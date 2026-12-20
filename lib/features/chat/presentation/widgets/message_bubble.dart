@@ -21,6 +21,10 @@ class MessageBubble extends StatefulWidget {
   final VoidCallback? onReply;
   final VoidCallback? onReplyTap;
   final bool isHighlighted;
+  final bool isSelected;
+  final bool isSelectionMode;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final List<PopupMenuItem<String>>? contextMenuItems;
   final Function(String)? onContextMenuItemSelected;
 
@@ -34,6 +38,10 @@ class MessageBubble extends StatefulWidget {
     this.onReply,
     this.onReplyTap,
     this.isHighlighted = false,
+    this.isSelected = false,
+    this.isSelectionMode = false,
+    this.onTap,
+    this.onLongPress,
     this.contextMenuItems,
     this.onContextMenuItemSelected,
   });
@@ -96,7 +104,8 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
     final theme = Theme.of(context);
     
     return GestureDetector(
-      onHorizontalDragUpdate: (details) {
+      onTap: widget.isSelectionMode ? widget.onTap : widget.onTap,
+      onHorizontalDragUpdate: widget.isSelectionMode ? null : (details) {
         if (widget.onReply != null && details.delta.dx > 0) {
           setState(() {
             _swipeOffset = (_swipeOffset + details.delta.dx).clamp(0, 100);
@@ -107,7 +116,7 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
           });
         }
       },
-      onHorizontalDragEnd: (details) {
+      onHorizontalDragEnd: widget.isSelectionMode ? null : (details) {
         if (_swipeOffset >= 60) {
           widget.onReply?.call();
         }
@@ -117,12 +126,18 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
         });
       },
       onLongPressStart: (details) {
-        _showContextMenu(context, details.globalPosition);
+        if (widget.isSelectionMode) {
+          widget.onTap?.call();
+        } else if (widget.onLongPress != null) {
+          widget.onLongPress?.call();
+        } else {
+          _showContextMenu(context, details.globalPosition);
+        }
       },
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          if (_swipeOffset > 0)
+          if (_swipeOffset > 0 && !widget.isSelectionMode)
             Positioned(
               left: -30 + (_swipeOffset * 0.4),
               top: 0,
@@ -142,7 +157,9 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
               animation: _highlightAnimation,
               builder: (context, child) {
                 return Container(
-                  color: _highlightAnimation.value,
+                  color: widget.isSelected
+                      ? Colors.blue.withValues(alpha: 0.15)
+                      : _highlightAnimation.value,
                   child: child,
                 );
               },
@@ -153,13 +170,25 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
                   top: _getTopPadding(),
                   bottom: _getBottomPadding(),
                 ),
-                child: Column(
-                  crossAxisAlignment: widget.isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    Row(
-                      mainAxisAlignment: widget.isMe ? MainAxisAlignment.end : MainAxisAlignment.start,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
+                    if (widget.isSelectionMode)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 10.0),
+                        child: Icon(
+                          widget.isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
+                          color: widget.isSelected ? Colors.blue : Colors.grey,
+                          size: 22,
+                        ),
+                      ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: widget.isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: widget.isMe ? MainAxisAlignment.end : MainAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
                         Flexible(
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -220,6 +249,9 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
                         ),
                       ],
                     ),
+                  ],
+                ),
+                      ),
                   ],
                 ),
               ),

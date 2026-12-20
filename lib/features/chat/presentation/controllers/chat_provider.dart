@@ -293,22 +293,39 @@ class ConversationController extends AsyncNotifier<List<Conversation>> {
   }
 
   Future<void> deleteConversation(String idOrOtherId) async {
+    final user = ref.read(authControllerProvider).value;
+    final currentUserId = user?.userId ?? user?.email;
+
     if (!state.hasValue) return;
     final list = state.value!;
     final targetConvo = list.firstWhere(
       (c) => c.id == idOrOtherId || c.otherUserId == idOrOtherId,
-      orElse: () => Conversation(id: idOrOtherId, otherUserId: idOrOtherId, otherUserName: '', otherUserImageUrl: '', lastMessage: '', lastMessageTimestamp: DateTime.now()),
+      orElse: () => Conversation(
+        id: idOrOtherId,
+        otherUserId: idOrOtherId,
+        otherUserName: '',
+        otherUserImageUrl: '',
+        lastMessage: '',
+        lastMessageTimestamp: DateTime.now(),
+      ),
     );
 
     // Optimistically remove from state
-    final newList = list.where((c) => c.id != idOrOtherId && c.otherUserId != idOrOtherId).toList();
+    final newList = list.where((c) => c.id != idOrOtherId && c.otherUserId != idOrOtherId && (targetConvo.id.isEmpty || c.id != targetConvo.id)).toList();
     state = AsyncValue.data(newList);
 
-    // Call backend API
+    // Call backend API via repository with authenticated client
     try {
-      final dio = ref.read(dioProvider);
+      final repo = ref.read(chatRepositoryProvider);
       final convoId = targetConvo.id.isNotEmpty ? targetConvo.id : idOrOtherId;
-      await dio.delete('/api/chat/conversations/$convoId');
+      final otherId = targetConvo.otherUserId.isNotEmpty ? targetConvo.otherUserId : idOrOtherId;
+
+      await repo.deleteConversation(
+        convoId,
+        otherUserId: otherId,
+        currentUserId: currentUserId,
+      );
+      debugPrint('✅ Conversation $convoId deleted successfully');
     } catch (e) {
       debugPrint('⚠️ Could not delete conversation on backend: $e');
     }
@@ -853,6 +870,7 @@ class ChatController extends AsyncNotifier<List<ChatMessage>> {
       _statusSubscription?.cancel();
     });
 
+    history = _deduplicateMessages(history);
     history.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return history;
   }
@@ -1036,7 +1054,7 @@ class ChatController extends AsyncNotifier<List<ChatMessage>> {
       }
     } else {
       debugPrint("INSERT_NEW_MESSAGE");
-      final updated = [message, ...current];
+      final updated = _deduplicateMessages([message, ...current]);
       if (ref.mounted) {
         state = AsyncValue.data(updated);
       }
@@ -1362,6 +1380,32 @@ class ChatController extends AsyncNotifier<List<ChatMessage>> {
       conversationId: (arg != _receiverUserId) ? arg : null,
     );
   }
+
+  Future<void> deleteMessage(String messageId) async {
+    if (messageId.isEmpty) return;
+
+    final current = state.value ?? [];
+    final index = current.indexWhere((m) => m.id == messageId);
+    if (index != -1) {
+      final updated = [...current];
+      updated[index] = updated[index].copyWith(
+        isDeleted: true,
+        content: '🚫 This message was deleted',
+      );
+      if (ref.mounted) {
+        state = AsyncValue.data(updated);
+      }
+    }
+
+    try {
+      final repo = ref.read(chatRepositoryProvider);
+      await repo.deleteMessage(messageId, conversationId: arg);
+      debugPrint('✅ Message $messageId deleted on backend');
+      ref.invalidate(conversationControllerProvider);
+    } catch (e) {
+      debugPrint('⚠️ Could not delete message on backend: $e');
+    }
+  }
 }
 
 ChatMessage _updateMessageStatus(ChatMessage m, MessageStatus status) {
@@ -1428,4 +1472,34 @@ ChatMessage _updateMessageProgress(ChatMessage m, double progress) {
     isDeleted: m.isDeleted,
     uploadProgress: progress,
   );
+}
+
+List<ChatMessage> _deduplicateMessages(List<ChatMessage> list) {
+  if (list.isEmpty) return [];
+  final List<ChatMessage> result = [];
+  final Set<String> seenIds = {};
+
+  for (final msg in list) {
+    if (msg.id.isNotEmpty) {
+      if (seenIds.contains(msg.id)) continue;
+      seenIds.add(msg.id);
+    }
+
+    final bool isDuplicateContent = result.any((existing) {
+      if (existing.id.isNotEmpty && msg.id.isNotEmpty && existing.id == msg.id) {
+        return true;
+      }
+      final bool sameSender = _idsMatch(existing.senderId, msg.senderId);
+      final bool sameReceiver = _idsMatch(existing.receiverId, msg.receiverId);
+      final bool sameContent = existing.content.trim() == msg.content.trim();
+      final bool sameTime = existing.createdAt.difference(msg.createdAt).inSeconds.abs() <= 2;
+      return sameSender && sameReceiver && sameContent && sameTime;
+    });
+
+    if (!isDuplicateContent) {
+      result.add(msg);
+    }
+  }
+
+  return result;
 }

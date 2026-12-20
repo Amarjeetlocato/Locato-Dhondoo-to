@@ -1,7 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
-import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class StickyShopSocialBottomBar extends StatelessWidget {

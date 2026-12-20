@@ -101,7 +101,7 @@ class VerificationProgressTracker extends StatelessWidget {
       },
       {
         'title': '2. Fee Paid - Upload Docs',
-        'subtitle': '₹149.00 payment completed. Step 2 (Documents) unlocked.',
+        'subtitle': '₹49.00 payment completed. Step 2 (Documents) unlocked.',
         'icon': Icons.payment_outlined,
       },
       {

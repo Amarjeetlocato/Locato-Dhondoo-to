@@ -273,6 +273,34 @@ class _ConversationTile extends ConsumerWidget {
         'isShop': isShop,
         'shopId': resolvedAsync.value?['shopId'] ?? convo.shopId,
       }),
+      onLongPress: () async {
+        final confirm = await showDialog<bool>(
+          context: context,
+          builder: (dialogCtx) => AlertDialog(
+            title: Text(l10n.deleteChat),
+            content: Text(l10n.deleteChatConfirm),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogCtx, false),
+                child: Text(l10n.cancel),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(dialogCtx, true),
+                child: Text(l10n.deleteChat, style: const TextStyle(color: Colors.red)),
+              ),
+            ],
+          ),
+        );
+
+        if (confirm == true && context.mounted) {
+          await ref.read(conversationControllerProvider.notifier).deleteConversation(convo.id.isNotEmpty ? convo.id : convo.otherUserId);
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('${l10n.deleteChat} ${l10n.successful}')),
+            );
+          }
+        }
+      },
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
