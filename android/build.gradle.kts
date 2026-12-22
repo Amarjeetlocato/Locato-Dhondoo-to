@@ -39,6 +39,27 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+subprojects {
+    if (project.name == "razorpay_flutter") {
+        tasks.withType(JavaCompile::class.java).configureEach {
+            doFirst {
+                val delegateFile = project.file("src/main/java/com/razorpay/razorpay_flutter/RazorpayDelegate.java")
+                if (delegateFile.exists()) {
+                    var content = delegateFile.readText()
+                    if (content.contains("import com.razorpay.EventCallback;")) {
+                        content = content.replace("import com.razorpay.EventCallback;", "")
+                        content = content.replace("implements ActivityResultListener, ExternalWalletListener, PaymentResultWithDataListener, EventCallback", "implements ActivityResultListener, ExternalWalletListener, PaymentResultWithDataListener")
+                        content = content.replace("checkout.setEventCallback(this);", "")
+                        content = content.replace("@Override\n    public void onEvent", "public void onEvent")
+                        delegateFile.writeText(content)
+                        println("✅ [GRADLE PATCH] Auto-patched RazorpayDelegate.java for build compatibility")
+                    }
+                }
+            }
+        }
+    }
+}
+
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
