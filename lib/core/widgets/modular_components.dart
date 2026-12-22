@@ -19,7 +19,6 @@ import 'package:locato/features/auth/presentation/controllers/auth_controller.da
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/shopping_list/presentation/widgets/list_scanner_bottom_sheet.dart';
 import 'package:locato/core/services/location_service.dart';
-import 'package:locato/core/widgets/exact_location_picker_sheet.dart';
 export 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 export 'package:locato/features/shop/presentation/widgets/shop_details_summary_bar.dart';
 

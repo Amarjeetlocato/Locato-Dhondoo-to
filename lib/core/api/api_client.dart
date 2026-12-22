@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,7 +35,28 @@ String getDioError(Object e) {
       case DioExceptionType.badResponse:
         final data = e.response?.data;
         if (data is Map) {
-          return data['message'] ?? data['error'] ?? "SERVER_ERROR_${e.response?.statusCode}";
+          final msg = data['message'] ??
+              data['error'] ??
+              data['mobileNumber'] ??
+              data['phone'] ??
+              data['details'] ??
+              data['detail'] ??
+              (data['data'] is Map ? data['data']['message'] ?? data['data']['error'] ?? data['data']['mobileNumber'] : null) ??
+              (data['errors'] is Map ? data['errors'].values.first : null);
+          if (msg != null && msg.toString().trim().isNotEmpty) {
+            return msg.toString().trim();
+          }
+        } else if (data is String && data.trim().isNotEmpty) {
+          try {
+            final decoded = jsonDecode(data);
+            if (decoded is Map) {
+              final msg = decoded['message'] ?? decoded['error'] ?? decoded['mobileNumber'] ?? decoded['details'];
+              if (msg != null && msg.toString().trim().isNotEmpty) {
+                return msg.toString().trim();
+              }
+            }
+          } catch (_) {}
+          return data.trim();
         }
         return "SERVER_ERROR_${e.response?.statusCode}";
       case DioExceptionType.cancel:

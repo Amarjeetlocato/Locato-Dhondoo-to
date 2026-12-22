@@ -13,7 +13,7 @@ import 'package:locato/core/api/api_client.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:locato/core/services/geocoding_service.dart';
 import 'package:locato/core/services/location_service.dart';
-import 'package:locato/core/widgets/modular_location_selector.dart';
+import 'package:locato/location_test.dart';
 import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
 import 'package:locato/l10n/app_localizations.dart';
 
@@ -71,22 +71,25 @@ class _CartPageState extends ConsumerState<CartPage> {
   }
 
   Future<void> _pickDeliveryLocationOnMap() async {
-    await ModularLocationSelector.showLocationPickerModal(
+    final res = await LocationTestScreen.showModalPicker(
       context,
-      ref,
-      onLocationChanged: () {
-        final meta = ref.read(activeLocationMetaProvider);
-        if (meta != null && mounted) {
-          setState(() {
-            _selectedLat = meta.latitude;
-            _selectedLng = meta.longitude;
-            if (meta.areaLabel != null && meta.areaLabel!.isNotEmpty) {
-              _addressController.text = meta.areaLabel!;
-            }
-          });
-        }
-      },
+      initialLat: _selectedLat,
+      initialLng: _selectedLng,
     );
+    if (res != null && mounted) {
+      setState(() {
+        _selectedLat = res.latitude;
+        _selectedLng = res.longitude;
+        if (res.fullAddress.isNotEmpty) {
+          _addressController.text = res.fullAddress;
+        }
+      });
+      ref.read(locationServiceProvider.notifier).setManualLocation(
+        latitude: res.latitude,
+        longitude: res.longitude,
+        areaLabel: res.fullAddress,
+      );
+    }
   }
 
   @override

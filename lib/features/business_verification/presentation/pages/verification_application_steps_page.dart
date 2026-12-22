@@ -181,8 +181,15 @@ class _VerificationApplicationStepsPageState
     }
 
     final verif = state.verification;
+    final app = state.application;
     final docs = state.documents;
-    final appId = verif?.applicationId ?? widget.paymentId ?? 'APP-${widget.businessId.substring(0, 8)}';
+    final appId = (verif?.applicationId != null && verif!.applicationId.isNotEmpty)
+        ? verif.applicationId
+        : ((app?.applicationId != null && app!.applicationId.isNotEmpty)
+            ? app.applicationId
+            : (widget.paymentId != null && widget.paymentId!.isNotEmpty
+                ? widget.paymentId!
+                : 'APP_${widget.businessId}'));
 
     return Scaffold(
       appBar: AppBar(

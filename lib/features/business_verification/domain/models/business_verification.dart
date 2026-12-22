@@ -62,6 +62,7 @@ class BusinessVerification {
   bool get canSubmitVideo =>
       verificationStatus.toUpperCase() == 'VERIFICATION_STARTED' ||
       verificationStatus.toUpperCase() == 'VIDEO_UPLOAD_REQUIRED' ||
+      verificationStatus.toUpperCase() == 'DOCUMENT_APPROVED' ||
       verificationStatus.toUpperCase() == 'NOT_STARTED' ||
       verificationStatus.toUpperCase() == 'REUPLOAD_REQUIRED';
 

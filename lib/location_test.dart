@@ -6,9 +6,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
+import 'package:locato/core/services/location_service.dart';
 import 'package:locato/core/utils/auto_semantics.dart';
 
 typedef GeoAddressMap = Map<String, dynamic>;
@@ -148,87 +150,45 @@ class SmartLocationService {
     return kIsWeb ? 'Web Browser' : 'Mobile/Desktop App';
   }
 
-  static Future<ResolvedLocation> getExactLocation({
-    void Function(String status)? onStatusUpdate,
-  }) async {
-    double? lat;
-    double? lng;
-    String methodUsed = '';
-    String accuracyNote = '';
-
-    onStatusUpdate?.call('Detecting current live hardware & platform details...');
-    final devicePlatform = await getRealDeviceInfo();
-
+  static Future<ResolvedLocation> getExactLocation() async {
     try {
-      const timeout = Duration(seconds: 15);
-      final LocationSettings settings = kIsWeb
-          ? WebSettings(
-              accuracy: LocationAccuracy.high,
-              maximumAge: Duration.zero,
-              timeLimit: timeout,
-            )
-          : const LocationSettings(
-              accuracy: LocationAccuracy.high,
-              timeLimit: timeout,
-            );
-
-      final pos = await Geolocator.getCurrentPosition(locationSettings: settings);
-      lat = pos.latitude;
-      lng = pos.longitude;
-      final isHighPrecision = pos.accuracy <= 35;
-      methodUsed = isHighPrecision
-          ? 'Layer 1: High-Accuracy Lock'
-          : 'Layer 2: Approximate Area Fix';
-      accuracyNote = '±${pos.accuracy.toStringAsFixed(0)}m';
-    } catch (e) {
-      onStatusUpdate?.call('Primary location timed out or failed: $e');
+      final pos = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.bestForNavigation,
+          timeLimit: Duration(seconds: 10),
+        ),
+      );
+      final deviceInfo = await getRealDeviceInfo();
+      return ResolvedLocation(
+        latitude: pos.latitude,
+        longitude: pos.longitude,
+        methodUsed: 'Layer 1: High Precision GPS',
+        accuracyNote: '${pos.accuracy.toStringAsFixed(1)}m accuracy',
+        fullAddress: 'Lat: ${pos.latitude.toStringAsFixed(6)}, Lng: ${pos.longitude.toStringAsFixed(6)}',
+        devicePlatformInfo: deviceInfo,
+      );
+    } catch (_) {
+      final deviceInfo = await getRealDeviceInfo();
+      return ResolvedLocation(
+        latitude: 20.5937,
+        longitude: 78.9629,
+        methodUsed: 'Layer 3: Default Location',
+        accuracyNote: 'Default Coordinates',
+        fullAddress: 'India Geographic Center',
+        devicePlatformInfo: deviceInfo,
+      );
     }
-
-    if (lat == null || lng == null) {
-      try {
-        final lastPos = await Geolocator.getLastKnownPosition();
-        if (lastPos != null) {
-          lat = lastPos.latitude;
-          lng = lastPos.longitude;
-          methodUsed = 'Layer 3: Cached OS Location';
-          accuracyNote = 'Cached (±${lastPos.accuracy.toStringAsFixed(0)}m)';
-        }
-      } catch (_) {}
-    }
-
-    if (lat == null || lng == null) {
-      lat = 20.5937;
-      lng = 78.9629;
-      methodUsed = 'Layer 3: Default Location';
-      accuracyNote = 'Default Center';
-    }
-
-    final addressData = await reverseGeocode(lat, lng);
-
-    return ResolvedLocation(
-      latitude: lat,
-      longitude: lng,
-      methodUsed: methodUsed,
-      accuracyNote: accuracyNote,
-      fullAddress: (addressData['display_name'] as String?) ??
-          'Lat: ${lat.toStringAsFixed(6)}, Lng: ${lng.toStringAsFixed(6)}',
-      devicePlatformInfo: devicePlatform,
-      addressDetails: addressData['address'] is Map<String, dynamic>
-          ? addressData['address'] as Map<String, dynamic>
-          : const <String, dynamic>{},
-    );
   }
 
   static Future<GeoAddressMap> reverseGeocode(
-      double lat,
-      double lng,
-      ) async {
-    final coordLabel =
-        'Lat: ${lat.toStringAsFixed(6)}, Lng: ${lng.toStringAsFixed(6)}';
+    double lat,
+    double lng,
+  ) async {
+    final coordLabel = 'Lat: ${lat.toStringAsFixed(6)}, Lng: ${lng.toStringAsFixed(6)}';
     try {
       final uri = Uri.parse(
         'https://nominatim.openstreetmap.org/reverse'
-            '?format=jsonv2&lat=$lat&lon=$lng&zoom=18&addressdetails=1&extratags=1',
+        '?format=jsonv2&lat=$lat&lon=$lng&zoom=18&addressdetails=1&extratags=1',
       );
 
       final response = await http.get(
@@ -256,16 +216,16 @@ class SmartLocationService {
   }
 
   static Future<List<PlaceSuggestion>> searchPlaces(
-      String query, {
-        LatLng? near,
-      }) async {
+    String query, {
+    LatLng? near,
+  }) async {
     final trimmed = query.trim();
     if (trimmed.length < 2) return const <PlaceSuggestion>[];
 
     try {
       final buffer = StringBuffer(
         'https://nominatim.openstreetmap.org/search'
-            '?format=jsonv2&limit=6&addressdetails=1&countrycodes=in&q=${Uri.encodeComponent(trimmed)}',
+        '?format=jsonv2&limit=6&addressdetails=1&countrycodes=in&q=${Uri.encodeComponent(trimmed)}',
       );
       if (near != null) {
         const latDelta = 0.35;
@@ -301,8 +261,6 @@ class SmartLocationService {
     return const <PlaceSuggestion>[];
   }
 
-  /// Fetches official India Post data for a 6-digit Indian PIN code and
-  /// estimates nearby coordinates via geocoding search.
   static Future<PincodeLookupResult?> lookupPincode(String rawPincode) async {
     final pin = rawPincode.trim();
     if (!RegExp(r'^[1-9][0-9]{5}$').hasMatch(pin)) {
@@ -341,7 +299,6 @@ class SmartLocationService {
     final primary = offices.first;
     final summaryAddress = primary.formattedAddress;
 
-    // Try multiple fallback queries so Nominatim finds nearby coordinates reliably.
     final candidateQueries = <String>[
       '${primary.name}, ${primary.district}, ${primary.state}, $pin, India',
       '${primary.district}, ${primary.state}, $pin, India',
@@ -353,7 +310,6 @@ class SmartLocationService {
     for (final q in candidateQueries) {
       final matches = await searchPlaces(q);
       if (matches.isNotEmpty) {
-        // Attach a clean label showing the matched post office + estimated place
         estimated = matches.map((m) {
           return PlaceSuggestion(
             displayName: '${primary.name} ($pin) — ${m.displayName}',
@@ -376,7 +332,35 @@ class SmartLocationService {
 }
 
 class LocationTestScreen extends StatefulWidget {
-  const LocationTestScreen({super.key});
+  final double? initialLat;
+  final double? initialLng;
+  final bool isModal;
+
+  const LocationTestScreen({
+    super.key,
+    this.initialLat,
+    this.initialLng,
+    this.isModal = false,
+  });
+
+  static Future<ResolvedLocation?> showModalPicker(
+    BuildContext context, {
+    double? initialLat,
+    double? initialLng,
+  }) {
+    return showModalBottomSheet<ResolvedLocation>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      enableDrag: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => LocationTestScreen(
+        initialLat: initialLat,
+        initialLng: initialLng,
+        isModal: true,
+      ),
+    );
+  }
 
   @override
   State<LocationTestScreen> createState() => _LocationTestScreenState();
@@ -412,6 +396,9 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.initialLat != null && widget.initialLng != null && widget.initialLat! != 0 && widget.initialLng! != 0) {
+      _pickedLatLng = LatLng(widget.initialLat!, widget.initialLng!);
+    }
     _latController.text = _pickedLatLng.latitude.toStringAsFixed(6);
     _lngController.text = _pickedLatLng.longitude.toStringAsFixed(6);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -421,10 +408,21 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
     });
   }
 
+  @override
+  void dispose() {
+    _debounceTimer?.cancel();
+    _pincodeDebounceTimer?.cancel();
+    _pincodeController.dispose();
+    _pincodeFocusNode.dispose();
+    _latController.dispose();
+    _lngController.dispose();
+    super.dispose();
+  }
+
   void _moveMapSafely(LatLng center, double zoom) {
-    _targetZoom = zoom;
+    _targetZoom = zoom.clamp(3.0, 18.0);
     if (_mapReady) {
-      _mapController.move(center, zoom);
+      _mapController.move(center, _targetZoom);
     }
   }
 
@@ -445,8 +443,7 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
     debugPrint('📍 [LOC] Starting location detection (target <= 5m)...');
     setState(() {
       _loading = true;
-      _statusText =
-      'Layer 1: Querying High-Accuracy positioning (target <= 5m)...';
+      _statusText = 'Layer 1: Querying High-Accuracy positioning (target <= 5m)...';
     });
 
     try {
@@ -456,7 +453,6 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
       setState(() => _deviceInfo = devicePlatform);
 
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      debugPrint('📍 [LOC] Service enabled: $serviceEnabled');
       if (!serviceEnabled) {
         if (!mounted || _userLockedLocation) return;
         _currentMethod = 'Layer 3: Pincode + Map Pin (Service OFF)';
@@ -467,17 +463,15 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
       }
 
       var permission = await Geolocator.checkPermission();
-      debugPrint('📍 [LOC] Initial permission: $permission');
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
-        debugPrint('📍 [LOC] Requested permission result: $permission');
       }
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {
         if (!mounted || _userLockedLocation) return;
         _currentMethod = 'Layer 3: Pincode + Map Pin (Denied)';
         _activatePincodePanelForLowAccuracy(
-          'Permission denied (${permission.name}). Enter 6-digit PIN code or drag pin on map.',
+          'Permission denied. Enter 6-digit PIN code or drag pin on map.',
         );
         return;
       }
@@ -485,28 +479,23 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
       const timeout = Duration(seconds: 15);
       final LocationSettings settings = kIsWeb
           ? WebSettings(
-        accuracy: LocationAccuracy.bestForNavigation,
-        maximumAge: Duration.zero,
-        timeLimit: timeout,
-      )
+              accuracy: LocationAccuracy.bestForNavigation,
+              maximumAge: Duration.zero,
+              timeLimit: timeout,
+            )
           : const LocationSettings(
-        accuracy: LocationAccuracy.bestForNavigation,
-        timeLimit: timeout,
-      );
+              accuracy: LocationAccuracy.bestForNavigation,
+              timeLimit: timeout,
+            );
 
-      debugPrint('📍 [LOC] Calling getCurrentPosition...');
       final pos = await Geolocator.getCurrentPosition(
         locationSettings: settings,
-      );
-      debugPrint(
-        '✅ [LOC] Fix received: lat=${pos.latitude}, lng=${pos.longitude}, accuracy=${pos.accuracy}m',
       );
 
       if (!mounted || _userLockedLocation) return;
 
       final detected = LatLng(pos.latitude, pos.longitude);
-      final isWithin5m =
-          pos.accuracy <= SmartLocationService.targetAccuracyMeters;
+      final isWithin5m = pos.accuracy <= SmartLocationService.targetAccuracyMeters;
       final method = isWithin5m
           ? 'Layer 1: Within 5m Lock'
           : 'Layer 2: Accuracy > 5m (±${pos.accuracy.toStringAsFixed(0)}m) → Pincode/Pin';
@@ -524,7 +513,7 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
             : 'Layer 2: Accuracy ±${pos.accuracy.toStringAsFixed(0)}m (> 5m). Enter PIN code or refine pin on map.';
       });
 
-      _moveMapSafely(detected, isWithin5m ? 19.0 : 15.0);
+      _moveMapSafely(detected, isWithin5m ? 17.5 : 15.0);
       await _fetchReverseAddress(detected.latitude, detected.longitude, method);
 
       if (!isWithin5m && mounted) {
@@ -553,269 +542,187 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
       return;
     }
 
-    _pincodeDebounceTimer = Timer(const Duration(milliseconds: 400), () {
-      _lookupByPincode(digitsOnly);
-    });
-  }
-
-  Future<void> _lookupByPincode(String pin) async {
-    final trimmed = pin.trim();
-    if (!RegExp(r'^[1-9][0-9]{5}$').hasMatch(trimmed)) {
+    _pincodeDebounceTimer = Timer(const Duration(milliseconds: 350), () async {
+      final currentSeq = ++_pincodeSeq;
       setState(() {
-        _statusText = 'Enter a valid 6-digit Indian PIN code.';
+        _searchingPincode = true;
+        _statusText = 'Looking up India Post records for PIN $digitsOnly...';
       });
-      return;
-    }
 
-    final reqId = ++_pincodeSeq;
-    setState(() {
-      _searchingPincode = true;
-      _statusText = 'Fetching India Post details for PIN $trimmed...';
-    });
+      final result = await SmartLocationService.lookupPincode(digitsOnly);
+      if (!mounted || currentSeq != _pincodeSeq) return;
 
-    try {
-      final result = await SmartLocationService.lookupPincode(trimmed);
-      if (!mounted || reqId != _pincodeSeq) return;
-
-      if (result == null || result.postOffices.isEmpty) {
+      if (result != null && result.postOffices.isNotEmpty) {
         setState(() {
           _searchingPincode = false;
-          _suggestions = const <PlaceSuggestion>[];
-          _postOffices = const <PostOfficeInfo>[];
-          _statusText = 'No post office found for PIN $trimmed.';
+          _postOffices = result.postOffices;
+          _suggestions = result.estimatedPlaces;
+          _statusText = 'PIN $digitsOnly found (${result.postOffices.length} post office branches).';
         });
-        return;
-      }
 
-      setState(() {
-        _searchingPincode = false;
-        _postOffices = result.postOffices;
-        _suggestions = result.estimatedPlaces;
-      });
-
-      if (result.estimatedPlaces.isNotEmpty) {
-        await _applyEstimatedPlace(
-          result.estimatedPlaces.first,
-          fallbackAddress: result.summaryAddress,
-          pincode: trimmed,
-        );
+        if (result.estimatedPlaces.isNotEmpty) {
+          final top = result.estimatedPlaces.first;
+          _applyEstimatedPlace(
+            top,
+            pincode: digitsOnly,
+            statusLabel: 'Pincode Estimated Location: ${top.displayName}',
+          );
+        }
       } else {
         setState(() {
-          _statusText =
-          'Found ${result.summaryAddress}. Could not estimate map point—drag pin on map.';
+          _searchingPincode = false;
+          _postOffices = const <PostOfficeInfo>[];
+          _suggestions = const <PlaceSuggestion>[];
+          _statusText = 'No official post offices found for PIN $digitsOnly.';
         });
       }
-    } catch (e) {
-      debugPrint('Pincode lookup error: $e');
-      if (!mounted || reqId != _pincodeSeq) return;
-      setState(() {
-        _searchingPincode = false;
-        _statusText = 'Could not reach Postal API. Drag pin on map manually.';
-      });
-    }
+    });
   }
 
-  Future<void> _applyEstimatedPlace(
-      PlaceSuggestion place, {
-        String? fallbackAddress,
-        required String pincode,
-      }) async {
-    final method = 'Layer 3: India Post PIN ($pincode) + Map Pin';
-    final target = LatLng(place.latitude, place.longitude);
-
+  void _applyEstimatedPlace(
+    PlaceSuggestion item, {
+    required String pincode,
+    String? statusLabel,
+  }) {
     _userLockedLocation = true;
+    final target = LatLng(item.latitude, item.longitude);
+
     setState(() {
       _pickedLatLng = target;
-      _accuracyMeters = null;
-      _currentMethod = method;
-      _latController.text = target.latitude.toStringAsFixed(6);
-      _lngController.text = target.longitude.toStringAsFixed(6);
-      _statusText =
-      'Estimated near PIN $pincode. Drag map pin to fine-tune exact spot.';
+      _latController.text = item.latitude.toStringAsFixed(6);
+      _lngController.text = item.longitude.toStringAsFixed(6);
+      _currentMethod = 'Pincode/Search Estimate ($pincode)';
+      _statusText = statusLabel ?? 'Positioned at: ${item.displayName}';
     });
 
-    _moveMapSafely(target, 15.0);
-    await _fetchReverseAddress(
-      target.latitude,
-      target.longitude,
-      method,
-      preferredAddress: fallbackAddress,
+    _moveMapSafely(target, 16.5);
+    _fetchReverseAddress(
+      item.latitude,
+      item.longitude,
+      'Pincode/Search Estimate ($pincode)',
     );
   }
 
-  Future<void> _selectPostOffice(PostOfficeInfo office) async {
-    final method = 'Layer 3: Post Office (${office.name}) + Map Pin';
-    setState(() => _searchingPincode = true);
+  void _selectPostOffice(PostOfficeInfo po) async {
+    _userLockedLocation = true;
+    setState(() {
+      _statusText = 'Searching map coordinates for ${po.formattedAddress}...';
+    });
 
-    final query =
-        '${office.name}, ${office.district}, ${office.state}, ${office.pincode}, India';
-    final matches = await SmartLocationService.searchPlaces(query);
-    if (!mounted) return;
-
-    setState(() => _searchingPincode = false);
+    final matches = await SmartLocationService.searchPlaces(
+      '${po.name}, ${po.district}, ${po.state}, ${po.pincode}, India',
+      near: _pickedLatLng,
+    );
 
     if (matches.isNotEmpty) {
-      final first = matches.first;
-      final target = LatLng(first.latitude, first.longitude);
-      _userLockedLocation = true;
-      setState(() {
-        _pickedLatLng = target;
-        _accuracyMeters = null;
-        _currentMethod = method;
-        _latController.text = target.latitude.toStringAsFixed(6);
-        _lngController.text = target.longitude.toStringAsFixed(6);
-        _statusText =
-        'Moved to ${office.name} area. Drag map pin for exact <= 5m spot.';
-      });
-      _moveMapSafely(target, 16.0);
-      await _fetchReverseAddress(
-        target.latitude,
-        target.longitude,
-        method,
-        preferredAddress: office.formattedAddress,
+      _applyEstimatedPlace(
+        matches.first,
+        pincode: po.pincode,
+        statusLabel: 'Selected Post Office: ${po.formattedAddress}',
       );
     } else {
       setState(() {
-        _statusText =
-        'Selected ${office.formattedAddress}. Drag map pin to set exact spot.';
+        _statusText = 'Post Office selected: ${po.formattedAddress}. Drag map pin to refine location.';
       });
     }
   }
 
-  Future<void> _fetchReverseAddress(
-      double lat,
-      double lng,
-      String method, {
-        String? preferredAddress,
-      }) async {
-    final reqId = ++_geocodeSeq;
-    final GeoAddressMap addressData =
-    await SmartLocationService.reverseGeocode(lat, lng);
-    if (!mounted || reqId != _geocodeSeq) return;
+  void _onMapCameraMove(LatLng center, bool hasGesture) {
+    if (!hasGesture) return;
+    _userLockedLocation = true;
+    _pickedLatLng = center;
+    _latController.text = center.latitude.toStringAsFixed(6);
+    _lngController.text = center.longitude.toStringAsFixed(6);
 
-    final rawAddress = addressData['address'];
-    final nominatimAddress = addressData['display_name'] as String?;
-    final resolvedAddress = (nominatimAddress != null &&
-        !nominatimAddress.startsWith('Lat:'))
-        ? nominatimAddress
-        : (preferredAddress ??
-        nominatimAddress ??
-        'Lat: ${lat.toStringAsFixed(6)}, Lng: ${lng.toStringAsFixed(6)}');
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 300), () {
+      if (mounted) {
+        _fetchReverseAddress(
+          center.latitude,
+          center.longitude,
+          'Manual Pin Adjustment',
+        );
+      }
+    });
+  }
+
+  Future<void> _fetchReverseAddress(
+    double lat,
+    double lng,
+    String methodUsed,
+  ) async {
+    final currentSeq = ++_geocodeSeq;
+    final data = await SmartLocationService.reverseGeocode(lat, lng);
+    if (!mounted || currentSeq != _geocodeSeq) return;
+
+    final fullAddress = (data['display_name'] as String?) ??
+        'Lat: ${lat.toStringAsFixed(6)}, Lng: ${lng.toStringAsFixed(6)}';
 
     setState(() {
       _resolvedLocation = ResolvedLocation(
         latitude: lat,
         longitude: lng,
-        methodUsed: method,
+        methodUsed: methodUsed,
         accuracyNote: _accuracyMeters != null
-            ? 'Initial read ±${_accuracyMeters!.toStringAsFixed(1)}m (target <= 5m); pin confirmed'
-            : 'PIN/area estimated & pin confirmed on map',
-        fullAddress: resolvedAddress,
+            ? '${_accuracyMeters!.toStringAsFixed(1)}m GPS Accuracy'
+            : 'Manual Location Lock',
+        fullAddress: fullAddress,
         devicePlatformInfo: _deviceInfo,
-        addressDetails: rawAddress is Map<String, dynamic>
-            ? rawAddress
+        addressDetails: data['address'] is Map<String, dynamic>
+            ? data['address'] as Map<String, dynamic>
             : const <String, dynamic>{},
       );
     });
   }
 
-  void _onMapCameraMove(LatLng newCenter, bool hasGesture) {
-    if (!hasGesture) return;
-
-    const method = 'Layer 3: Interactive Map Pin Drag';
-    _userLockedLocation = true;
-    setState(() {
-      _pickedLatLng = newCenter;
-      _accuracyMeters = null;
-      _currentMethod = method;
-      _latController.text = newCenter.latitude.toStringAsFixed(6);
-      _lngController.text = newCenter.longitude.toStringAsFixed(6);
-      _statusText = 'Layer 3: Center Map Pin Adjusted (<= 5m manual precision)';
-    });
-
-    _debounceTimer?.cancel();
-    _debounceTimer = Timer(const Duration(milliseconds: 1150), () {
-      if (mounted) {
-        _fetchReverseAddress(newCenter.latitude, newCenter.longitude, method);
-      }
-    });
-  }
-
-  Future<void> _runManualOverride() async {
+  void _runManualOverride() {
     final lat = double.tryParse(_latController.text.trim());
     final lng = double.tryParse(_lngController.text.trim());
 
-    if (lat == null ||
-        lng == null ||
-        lat < -90 ||
-        lat > 90 ||
-        lng < -180 ||
-        lng > 180) {
-      setState(() {
-        _statusText =
-        'Enter valid coordinates: Latitude (-90 to 90), Longitude (-180 to 180).';
-      });
+    if (lat == null || lng == null || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Invalid Latitude/Longitude values entered.'),
+          backgroundColor: Colors.red,
+        ),
+      );
       return;
     }
 
-    const method = 'Layer 3: Manual Coordinate Override';
-    final newCenter = LatLng(lat, lng);
     _userLockedLocation = true;
+    final target = LatLng(lat, lng);
     setState(() {
-      _pickedLatLng = newCenter;
-      _accuracyMeters = null;
-      _currentMethod = method;
-      _statusText = method;
+      _pickedLatLng = target;
+      _currentMethod = 'Manual Coordinate Override';
     });
 
-    _moveMapSafely(newCenter, 18.0);
-    await _fetchReverseAddress(lat, lng, method);
+    _moveMapSafely(target, 17.0);
+    _fetchReverseAddress(lat, lng, 'Manual Coordinate Override');
   }
 
   ResolvedLocation _buildFinalResolvedLocation() {
-    final existing = _resolvedLocation;
-    if (existing != null &&
-        (existing.latitude - _pickedLatLng.latitude).abs() < 1e-7 &&
-        (existing.longitude - _pickedLatLng.longitude).abs() < 1e-7) {
-      return existing;
-    }
-
-    return ResolvedLocation(
-      latitude: _pickedLatLng.latitude,
-      longitude: _pickedLatLng.longitude,
-      methodUsed: _currentMethod,
-      accuracyNote: _accuracyMeters != null
-          ? 'Initial read ±${_accuracyMeters!.toStringAsFixed(1)}m (target <= 5m); pin confirmed'
-          : 'Confirmed at pin coordinates',
-      fullAddress: existing?.fullAddress ??
-          'Lat: ${_pickedLatLng.latitude.toStringAsFixed(6)}, Lng: ${_pickedLatLng.longitude.toStringAsFixed(6)}',
-      devicePlatformInfo: _deviceInfo,
-      addressDetails: existing?.addressDetails ?? const <String, dynamic>{},
-    );
-  }
-
-  @override
-  void dispose() {
-    _debounceTimer?.cancel();
-    _pincodeDebounceTimer?.cancel();
-    _pincodeController.dispose();
-    _pincodeFocusNode.dispose();
-    _latController.dispose();
-    _lngController.dispose();
-    super.dispose();
+    return _resolvedLocation ??
+        ResolvedLocation(
+          latitude: _pickedLatLng.latitude,
+          longitude: _pickedLatLng.longitude,
+          methodUsed: _currentMethod,
+          accuracyNote: _accuracyMeters != null
+              ? '${_accuracyMeters!.toStringAsFixed(1)}m GPS Accuracy'
+              : 'Manual Location Lock',
+          fullAddress: 'Lat: ${_pickedLatLng.latitude.toStringAsFixed(6)}, Lng: ${_pickedLatLng.longitude.toStringAsFixed(6)}',
+          devicePlatformInfo: _deviceInfo,
+        );
   }
 
   Widget _buildPincodeLookupPanel() {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.indigo.shade50.withValues(alpha: 0.55),
-        border: Border(
-          bottom: BorderSide(color: Colors.indigo.shade100),
-        ),
+        color: Colors.indigo.shade50,
+        border: Border(bottom: BorderSide(color: Colors.indigo.shade100)),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
@@ -826,76 +733,36 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
                   child: TextField(
                     controller: _pincodeController,
                     focusNode: _pincodeFocusNode,
-                    maxLength: 6,
                     keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    onChanged: _onPincodeChanged,
-                    onSubmitted: _lookupByPincode,
-                    style: const TextStyle(fontSize: 13),
+                    maxLength: 6,
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
                     decoration: InputDecoration(
+                      labelText: 'Enter 6-Digit PIN Code',
+                      hintText: 'e.g. 110001, 400001',
                       counterText: '',
-                      hintText: 'Enter 6-digit PIN code (e.g. 800001)...',
-                      prefixIcon:
-                      const Icon(Icons.markunread_mailbox, color: Colors.indigo),
-                      suffixIcon: _searchingPincode
-                          ? const Padding(
-                        padding: EdgeInsets.all(12),
-                        child: SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      )
-                          : (_pincodeController.text.isNotEmpty
-                          ? IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _pincodeController.clear();
-                          _onPincodeChanged('');
-                        },
-                      )
-                          : null),
-                      filled: true,
-                      fillColor: Colors.white,
                       isDense: true,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
+                      prefixIcon: const Icon(Icons.pin_drop, size: 18),
+                      border: const OutlineInputBorder(),
+                      suffixIcon: _searchingPincode
+                          ? const UnconstrainedBox(
+                              child: SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              ),
+                            )
+                          : null,
                     ),
+                    onChanged: _onPincodeChanged,
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              ElevatedButton(
-                onPressed: _searchingPincode
-                    ? null
-                    : () => _lookupByPincode(_pincodeController.text),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.indigo,
-                  foregroundColor: Colors.white,
-                  padding:
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                child: const Text('Find', style: TextStyle(fontSize: 12)),
               ),
             ],
           ),
           if (_postOffices.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text(
-              'Postal Address (${_postOffices.first.district}, ${_postOffices.first.state}) — tap a post office to focus nearby:',
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: Colors.indigo,
-              ),
-            ),
-            const SizedBox(height: 6),
             SizedBox(
-              height: 34,
+              height: 32,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: _postOffices.length,
@@ -980,10 +847,12 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
           mapController: _mapController,
           options: MapOptions(
             initialCenter: _pickedLatLng,
-            initialZoom: _targetZoom,
+            initialZoom: _targetZoom.clamp(3.0, 18.0),
+            maxZoom: 18.0,
+            minZoom: 3.0,
             onMapReady: () {
               _mapReady = true;
-              _mapController.move(_pickedLatLng, _targetZoom);
+              _mapController.move(_pickedLatLng, _targetZoom.clamp(3.0, 18.0));
             },
             onPositionChanged: (camera, hasGesture) {
               _onMapCameraMove(camera.center, hasGesture);
@@ -993,6 +862,7 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
             TileLayer(
               urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
               userAgentPackageName: 'com.whoami.locato',
+              maxZoom: 18,
             ),
           ],
         ),
@@ -1023,9 +893,9 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
               onPressed: _loading
                   ? null
                   : () {
-                _userLockedLocation = false;
-                _detectInitialLocation();
-              },
+                      _userLockedLocation = false;
+                      _detectInitialLocation();
+                    },
               backgroundColor: Colors.indigo,
               foregroundColor: Colors.white,
               child: const Icon(Icons.my_location),
@@ -1163,11 +1033,11 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
               onPressed: _loading
                   ? null
                   : () {
-                Navigator.pop(
-                  context,
-                  _buildFinalResolvedLocation(),
-                );
-              },
+                      Navigator.pop(
+                        context,
+                        _buildFinalResolvedLocation(),
+                      );
+                    },
               icon: const Icon(Icons.check_circle_outline),
               label: Text(
                 'Confirm This Exact Location (${_pickedLatLng.latitude.toStringAsFixed(4)}, ${_pickedLatLng.longitude.toStringAsFixed(4)})',
@@ -1196,9 +1066,15 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
     final isExact = _accuracyMeters != null &&
         _accuracyMeters! <= SmartLocationService.targetAccuracyMeters;
 
-    return Scaffold(
+    final scaffold = Scaffold(
       appBar: AppBar(
         title: const Text('Confirm Exact Location (<= 5m)'),
+        leading: widget.isModal
+            ? IconButton(
+                icon: const Icon(Icons.close),
+                onPressed: () => Navigator.pop(context),
+              )
+            : null,
         actions: [
           IconButton(
             icon: Icon(
@@ -1217,9 +1093,9 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
             onPressed: _loading
                 ? null
                 : () {
-              _userLockedLocation = false;
-              _detectInitialLocation();
-            },
+                    _userLockedLocation = false;
+                    _detectInitialLocation();
+                  },
           ),
         ],
       ),
@@ -1291,6 +1167,81 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
             ),
           ),
         ],
+      ),
+    );
+
+    if (widget.isModal) {
+      return Container(
+        height: MediaQuery.of(context).size.height * 0.9,
+        clipBehavior: Clip.antiAlias,
+        decoration: const BoxDecoration(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: scaffold,
+      );
+    }
+
+    return scaffold;
+  }
+}
+
+class AppLocationSelectorHeader extends ConsumerWidget {
+  final VoidCallback? onTap;
+
+  const AppLocationSelectorHeader({
+    super.key,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final locationAsync = ref.watch(locationServiceProvider);
+    final pos = locationAsync.value;
+
+    String displayAddr = 'Detecting Location...';
+    if (pos != null) {
+      displayAddr = 'Lat: ${pos.latitude.toStringAsFixed(4)}, Lng: ${pos.longitude.toStringAsFixed(4)}';
+    }
+
+    return InkWell(
+      onTap: onTap ?? () async {
+        final res = await LocationTestScreen.showModalPicker(
+          context,
+          initialLat: pos?.latitude,
+          initialLng: pos?.longitude,
+        );
+        if (res != null) {
+          ref.read(locationServiceProvider.notifier).setManualLocation(
+            latitude: res.latitude,
+            longitude: res.longitude,
+            areaLabel: res.fullAddress,
+          );
+        }
+      },
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.blue.shade50,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.blue.shade200),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.location_on, color: Colors.blue, size: 18),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                displayAddr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.black87),
+              ),
+            ),
+            const Icon(Icons.arrow_drop_down, color: Colors.blue),
+          ],
+        ),
       ),
     );
   }

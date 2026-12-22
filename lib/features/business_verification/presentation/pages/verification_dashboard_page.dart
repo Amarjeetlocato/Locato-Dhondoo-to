@@ -169,7 +169,14 @@ class _VerificationDashboardPageState
     );
 
     final verification = dashState.verification;
-    final appId = verification?.applicationId ?? widget.applicationId ?? 'APP_${widget.businessId}';
+    final application = dashState.application;
+    final appId = (verification?.applicationId != null && verification!.applicationId.isNotEmpty)
+        ? verification.applicationId
+        : ((application?.applicationId != null && application!.applicationId.isNotEmpty)
+            ? application.applicationId
+            : (widget.applicationId != null && widget.applicationId!.isNotEmpty
+                ? widget.applicationId!
+                : 'APP_${widget.businessId}'));
 
     final statusUpper = verification?.verificationStatus.toUpperCase() ?? 'VERIFICATION_STARTED';
 
@@ -494,14 +501,14 @@ class _VerificationDashboardPageState
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(color: Colors.grey.shade300),
                         ),
-                        child: const Row(
+                        child: Row(
                           children: [
-                            Icon(Icons.lock_outline, color: Colors.amber, size: 22),
-                            SizedBox(width: 12),
+                            const Icon(Icons.lock_outline, color: Colors.amber, size: 22),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Text(
-                                'Step 2 Locked: Pay the ₹149 verification fee in Step 1 to unlock document upload.',
-                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87),
+                                'Step 2 Locked: Pay the ₹${verificationPrice.toStringAsFixed(0)} verification fee in Step 1 to unlock document upload.',
+                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87),
                               ),
                             ),
                           ],
@@ -612,14 +619,14 @@ class _VerificationDashboardPageState
                                 color: Colors.grey.shade200,
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: const Row(
+                              child: Row(
                                 children: [
-                                  Icon(Icons.lock, size: 18, color: Colors.grey),
-                                  SizedBox(width: 10),
+                                  const Icon(Icons.lock, size: 18, color: Colors.grey),
+                                  const SizedBox(width: 10),
                                   Expanded(
                                     child: Text(
-                                      'Step 3 Locked: Pay ₹149 verification fee in Step 1 first.',
-                                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey),
+                                      'Step 3 Locked: Pay ₹${verificationPrice.toStringAsFixed(0)} verification fee in Step 1 first.',
+                                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey),
                                     ),
                                   ),
                                 ],

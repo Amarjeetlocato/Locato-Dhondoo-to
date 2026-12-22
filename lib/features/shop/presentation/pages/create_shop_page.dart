@@ -13,12 +13,12 @@ import 'package:locato/core/services/geocoding_service.dart';
 import 'package:locato/core/services/location_service.dart';
 import 'package:locato/core/services/media_service.dart';
 import 'package:locato/core/utils/auto_semantics.dart';
+import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
-import 'package:locato/core/widgets/exact_location_picker_sheet.dart';
 import 'package:locato/core/widgets/interactive_square_cropper_dialog.dart';
-import 'package:locato/core/widgets/modular_location_selector.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
+import 'package:locato/location_test.dart';
 
 class CreateShopPage extends ConsumerStatefulWidget {
   final Map<String, dynamic>? initialData;
@@ -262,16 +262,10 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
   }
 
   Future<void> _openMapPinPicker() async {
-    final picked = await ExactLocationPickerSheet.show(
+    final picked = await LocationTestScreen.showModalPicker(
       context,
-      initialLat: _lat,
-      initialLng: _lng,
-      gpsLat: _liveGpsLat ?? _lat,
-      gpsLng: _liveGpsLng ?? _lng,
-      gpsAccuracyMeters: _liveGpsAccuracy ?? _locationAccuracyMeters,
-      title: 'Pinpoint Exact Shop Location',
-      confirmLabel: 'Use This Exact Shop Pin',
-      defaultSatellite: true,
+      initialLat: _lat ?? _liveGpsLat,
+      initialLng: _lng ?? _liveGpsLng,
     );
 
     if (picked == null || !mounted) return;
@@ -281,16 +275,14 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
       _lng = picked.longitude;
       _isManualPin = true;
       _locationAccuracyMeters = 5.0;
-      if (picked.gpsAccuracyMeters != null) {
-        _liveGpsAccuracy = picked.gpsAccuracyMeters;
+      final pin = picked.addressDetails['postcode']?.toString();
+      if (pin != null && pin.isNotEmpty) {
+        _pincodeController.text = pin;
+        _onPincodeChanged(pin);
       }
     });
 
-    if (picked.address != null) {
-      _applyGeocodedAddress(picked.address!, forceOverwrite: !_userEditedAddressFields);
-    } else {
-      await _reverseGeocodeAndAutoFill(picked.latitude, picked.longitude, forceOverwrite: !_userEditedAddressFields);
-    }
+    await _reverseGeocodeAndAutoFill(picked.latitude, picked.longitude, forceOverwrite: !_userEditedAddressFields);
   }
 
   void _applyGeocodedAddress(GeocodedAddress geocoded, {bool forceOverwrite = false}) {
@@ -612,8 +604,25 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
       }
     } else {
       if (mounted) {
+        final errorText = getDioError(state.error!);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${l10n.somethingWentWrong}: ${state.error}')),
+          SnackBar(
+            content: Row(
+              children: [
+                const Icon(Icons.error_outline, color: Colors.white, size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    errorText,
+                    style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+            backgroundColor: Colors.red.shade800,
+            duration: const Duration(seconds: 5),
+            behavior: SnackBarBehavior.floating,
+          ),
         );
       }
     }
@@ -664,8 +673,25 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
       }
     } catch (e) {
       if (mounted) {
+        final errorText = getDioError(e);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to delete shop: $e')),
+          SnackBar(
+            content: Row(
+              children: [
+                const Icon(Icons.error_outline, color: Colors.white, size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    errorText,
+                    style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+            backgroundColor: Colors.red.shade800,
+            duration: const Duration(seconds: 4),
+            behavior: SnackBarBehavior.floating,
+          ),
         );
       }
     } finally {
@@ -927,21 +953,8 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
               const SizedBox(height: 32),
               Text(l10n.addressInformation, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
               const SizedBox(height: 8),
-              ModularLocationSelector(
-                label: 'Shop Location & Address',
-                onLocationChanged: () {
-                  final meta = ref.read(activeLocationMetaProvider);
-                  if (meta != null && mounted) {
-                    setState(() {
-                      _lat = meta.latitude;
-                      _lng = meta.longitude;
-                      if (meta.pincode != null) {
-                        _pincodeController.text = meta.pincode!;
-                        _onPincodeChanged(meta.pincode!);
-                      }
-                    });
-                  }
-                },
+              AppLocationSelectorHeader(
+                onTap: _openMapPinPicker,
               ),
               if (_isLoadingAddress)
                 Padding(
