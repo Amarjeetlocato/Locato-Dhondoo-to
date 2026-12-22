@@ -46,9 +46,10 @@ subprojects {
                 val delegateFile = project.file("src/main/java/com/razorpay/razorpay_flutter/RazorpayDelegate.java")
                 if (delegateFile.exists()) {
                     var content = delegateFile.readText()
-                    if (content.contains("import com.razorpay.EventCallback;")) {
+                    if (content.contains("import com.razorpay.EventCallback;") || content.contains("Checkout.getInstance")) {
                         content = content.replace("import com.razorpay.EventCallback;", "")
                         content = content.replace("implements ActivityResultListener, ExternalWalletListener, PaymentResultWithDataListener, EventCallback", "implements ActivityResultListener, ExternalWalletListener, PaymentResultWithDataListener")
+                        content = content.replace("Checkout checkout = Checkout.getInstance(activity);", "Checkout checkout = new Checkout();")
                         content = content.replace("checkout.setEventCallback(this);", "")
                         content = content.replace("@Override\n    public void onEvent", "public void onEvent")
                         delegateFile.writeText(content)
