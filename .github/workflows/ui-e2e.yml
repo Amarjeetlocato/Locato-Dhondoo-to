@@ -35,13 +35,28 @@ jobs:
           WEB_URL="${{ github.event.inputs.custom_web_url }}"
           if [ -z "$WEB_URL" ]; then
             if [ "${{ github.event.inputs.target_mode }}" = "production" ] || [ "${{ github.ref_name }}" = "main" ]; then
-              WEB_URL="https://dhondoo.to"
+              WEB_URL="https://www.dhondooto.com"
             else
               WEB_URL="https://development.locato-web.pages.dev"
             fi
           fi
           echo "Target Web URL: $WEB_URL"
           echo "RESOLVED_WEB_URL=$WEB_URL" >> $GITHUB_ENV
+
+      - name: Wait for Cloudflare Deployment to be Ready
+        shell: bash
+        run: |
+          echo "Waiting for $RESOLVED_WEB_URL to respond..."
+          for i in {1..12}; do
+            HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$RESOLVED_WEB_URL" || echo "000")
+            echo "Attempt $i: HTTP Status $HTTP_STATUS from $RESOLVED_WEB_URL"
+            if [ "$HTTP_STATUS" = "200" ] || [ "$HTTP_STATUS" = "301" ] || [ "$HTTP_STATUS" = "302" ]; then
+              echo "✅ Web URL $RESOLVED_WEB_URL is live and ready for Playwright E2E tests!"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "⚠️ Web URL didn't return 200 within 120s, proceeding with tests..."
 
       - name: Setup Node.js 20
         uses: actions/setup-node@v4
