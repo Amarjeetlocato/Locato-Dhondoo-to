@@ -170,13 +170,47 @@ class _VerificationDashboardPageState
 
     final verification = dashState.verification;
     final application = dashState.application;
-    final appId = (verification?.applicationId != null && verification!.applicationId.isNotEmpty)
+    final String? appId = (verification?.applicationId != null && verification!.applicationId.isNotEmpty)
         ? verification.applicationId
         : ((application?.applicationId != null && application!.applicationId.isNotEmpty)
             ? application.applicationId
             : (widget.applicationId != null && widget.applicationId!.isNotEmpty
-                ? widget.applicationId!
-                : 'APP_${widget.businessId}'));
+                ? widget.applicationId
+                : null));
+
+    if (!dashState.isLoading && appId == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Business Verification')),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.warning_amber_rounded, size: 54, color: Colors.amber),
+                const SizedBox(height: 16),
+                const Text(
+                  'No Application Found',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'A valid business application is required before proceeding to verification. Please submit a business application first.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 13, color: Colors.grey),
+                ),
+                const SizedBox(height: 20),
+                ElevatedButton.icon(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.arrow_back),
+                  label: const Text('Go Back'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     final statusUpper = verification?.verificationStatus.toUpperCase() ?? 'VERIFICATION_STARTED';
 
@@ -486,7 +520,7 @@ class _VerificationDashboardPageState
                           IconButton(
                             icon: const Icon(Icons.add_circle, color: Colors.blue),
                             tooltip: 'Add Document',
-                            onPressed: () => _showAddDocumentDialog(context, widget.businessId, appId),
+                            onPressed: () => _showAddDocumentDialog(context, widget.businessId, appId!),
                           ),
                       ],
                     ),
@@ -532,7 +566,7 @@ class _VerificationDashboardPageState
                             ),
                             const SizedBox(height: 12),
                             OutlinedButton.icon(
-                              onPressed: () => _showAddDocumentDialog(context, widget.businessId, appId),
+                              onPressed: () => _showAddDocumentDialog(context, widget.businessId, appId!),
                               icon: const Icon(Icons.upload_file),
                               label: Text(context.l10n.uploadDocumentBtn),
                             ),
@@ -704,7 +738,7 @@ class _VerificationDashboardPageState
                                     : () {
                                         controller.uploadAndSubmitVideo(
                                           businessId: widget.businessId,
-                                          applicationId: appId,
+                                          applicationId: appId!,
                                           context: context,
                                         );
                                       },

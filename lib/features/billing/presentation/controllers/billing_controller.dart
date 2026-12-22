@@ -123,11 +123,13 @@ class BusinessVerificationController
       try {
         var verif = await verificationRepo.getVerification(businessId);
         if (verif == null) {
-          final resolvedAppId = (dashboard['applicationId'] ?? 'APP_$businessId').toString();
-          await verificationRepo.createVerification(
-            businessId: businessId,
-            applicationId: resolvedAppId,
-          );
+          final resolvedAppId = (dashboard['applicationId'] ?? dashboard['appId'] ?? dashboard['application_id'])?.toString();
+          if (resolvedAppId != null && resolvedAppId.isNotEmpty) {
+            await verificationRepo.createVerification(
+              businessId: businessId,
+              applicationId: resolvedAppId,
+            );
+          }
         }
       } catch (verifErr) {
         debugPrint('⚠️ [BILLING CTRL] Pre-verification check note: $verifErr');
@@ -197,9 +199,11 @@ class BusinessVerificationController
             final verifRepo = ref.read(verificationRepositoryProvider);
             var updatedVerif = await verifRepo.markPaymentCompleted(businessId);
             if (updatedVerif == null) {
-              final resolvedAppId = (dashboard['applicationId'] ?? 'APP_$businessId').toString();
-              await verifRepo.createVerification(businessId: businessId, applicationId: resolvedAppId);
-              await verifRepo.markPaymentCompleted(businessId);
+              final resolvedAppId = (dashboard['applicationId'] ?? dashboard['appId'] ?? dashboard['application_id'])?.toString();
+              if (resolvedAppId != null && resolvedAppId.isNotEmpty) {
+                await verifRepo.createVerification(businessId: businessId, applicationId: resolvedAppId);
+                await verifRepo.markPaymentCompleted(businessId);
+              }
             }
 
             try {

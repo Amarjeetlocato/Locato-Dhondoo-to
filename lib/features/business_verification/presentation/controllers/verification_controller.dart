@@ -106,7 +106,17 @@ class VerificationDashboardController
 
       // 1️⃣ Step 1: GET /api/business-operations/applications/{businessId}
       BusinessApplication? application = await repo.getApplication(businessId);
-      final resolvedAppId = application?.applicationId ?? applicationId ?? 'APP_$businessId';
+      final resolvedAppId = (application?.applicationId != null && application!.applicationId.isNotEmpty)
+          ? application.applicationId
+          : (applicationId != null && applicationId.isNotEmpty ? applicationId : null);
+
+      if (resolvedAppId == null) {
+        state = state.copyWith(
+          isLoading: false,
+          errorMessage: 'No valid business application found for this shop.',
+        );
+        return;
+      }
 
       // 2️⃣ Step 2: GET /api/business-operations/verifications/{businessId} (Check if verification exists)
       BusinessVerification? verification = await repo.getVerification(businessId);

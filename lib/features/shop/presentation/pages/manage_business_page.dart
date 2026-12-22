@@ -127,13 +127,40 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
       return;
     }
 
+    final resolvedAppId = liveVerif?.applicationId ?? application?.applicationId ?? data['applicationId']?.toString();
+
+    if (resolvedAppId == null || resolvedAppId.trim().isEmpty) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Row(
+              children: [
+                Icon(Icons.warning_amber_rounded, color: Colors.white, size: 20),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'No valid Business Application found for this shop. Please register application first.',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            ),
+            backgroundColor: Colors.amber,
+            duration: Duration(seconds: 4),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+      return;
+    }
+
     // Navigate to unified Verification Dashboard carrying full step & document status
     context.pushNamed(
       AppRoutes.verificationDashboard,
       extra: {
         'businessId': businessId,
         'businessName': businessName,
-        'applicationId': application?.applicationId ?? data['applicationId'],
+        'applicationId': resolvedAppId,
       },
     );
   }
