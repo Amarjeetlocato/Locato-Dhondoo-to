@@ -6,7 +6,7 @@ allprojects {
     }
     configurations.all {
         resolutionStrategy {
-            force("com.razorpay:checkout:1.6.26")
+            force("com.razorpay:checkout:1.6.20")
         }
     }
 }
