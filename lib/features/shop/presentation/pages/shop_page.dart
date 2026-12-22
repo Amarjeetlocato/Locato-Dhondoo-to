@@ -41,6 +41,14 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
   }
 
   @override
+  void didUpdateWidget(covariant ShopPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialTab != widget.initialTab && widget.initialTab < _tabController.length) {
+      _tabController.animateTo(widget.initialTab);
+    }
+  }
+
+  @override
   void dispose() {
     _tabController.dispose();
     _scrollController.dispose();

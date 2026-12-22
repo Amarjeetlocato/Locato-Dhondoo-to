@@ -8,6 +8,8 @@ import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/localization/locale_provider.dart';
 import 'package:locato/core/services/geocoding_service.dart';
 import 'package:locato/core/storage/storage_service.dart';
+import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/location_test.dart';
 
 enum LocationSource {
@@ -580,6 +582,7 @@ class LocationService extends AsyncNotifier<Position?> {
     }
 
     await _savePersistedMeta(meta);
+    _syncLocationToBackendServer(latitude, longitude);
 
     if (resolveLabel && (areaLabel == null || areaLabel.trim().isEmpty)) {
       Future.microtask(() async {
@@ -654,5 +657,23 @@ class LocationService extends AsyncNotifier<Position?> {
     } catch (_) {
       return null;
     }
+  }
+
+  void _syncLocationToBackendServer(double lat, double lng) {
+    Future.microtask(() async {
+      try {
+        final user = ref.read(authControllerProvider).value;
+        if (user != null && user.userId != null && user.userId!.isNotEmpty) {
+          await ref.read(shopRepositoryProvider).updateCustomerLocation(
+            latitude: lat,
+            longitude: lng,
+            userId: user.userId!,
+          );
+          debugPrint('✅ [LOCATION] Synced active location ($lat, $lng) to backend DB for user ${user.userId}');
+        }
+      } catch (e) {
+        debugPrint('⚠️ [LOCATION] Backend location sync note: $e');
+      }
+    });
   }
 }

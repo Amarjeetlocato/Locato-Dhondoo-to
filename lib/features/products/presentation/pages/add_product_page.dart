@@ -167,31 +167,39 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
       return;
     }
 
-    final product = Product(
-      id: _editingProductId ?? '',
-      productId: _editingProductId ?? '',
-      businessId: currentBusinessId,
-      name: _nameController.text.trim(),
-      images: _imageUrls.take(4).toList(),
-      description: _descController.text.trim(),
-      price: double.tryParse(_priceController.text.trim()) ?? 0.0,
-      quantity: int.tryParse(_quantityController.text.trim()) ?? 0,
-      stock: _stockStatus,
-      quality: _quality,
-      orderType: _orderType,
-      visibility: _visibility,
-      badges: _badges,
-      category: _categoryController.text.trim(),
-    );
-
-    final payload = product.toBackendPayload();
-
     setState(() => _isSaving = true);
     try {
       if (_isEditMode) {
-        await ref.read(productRepositoryProvider).updateProduct(_editingProductId!, payload);
+        await ref.read(shopManagementControllerProvider.notifier).updateProduct(
+          id: _editingProductId!,
+          name: _nameController.text.trim(),
+          price: double.tryParse(_priceController.text.trim()) ?? 0.0,
+          imageUrls: _imageUrls.take(4).toList(),
+          description: _descController.text.trim(),
+          quantity: int.tryParse(_quantityController.text.trim()) ?? 0,
+          stockStatus: _stockStatus,
+          quality: _quality,
+          orderType: _orderType,
+          shopId: currentBusinessId,
+          visibility: _visibility,
+          badges: _badges,
+          category: _categoryController.text.trim(),
+        );
       } else {
-        await ref.read(productRepositoryProvider).addProduct(payload);
+        await ref.read(shopManagementControllerProvider.notifier).addProduct(
+          name: _nameController.text.trim(),
+          price: double.tryParse(_priceController.text.trim()) ?? 0.0,
+          imageUrls: _imageUrls.take(4).toList(),
+          description: _descController.text.trim(),
+          quantity: int.tryParse(_quantityController.text.trim()) ?? 0,
+          stockStatus: _stockStatus,
+          quality: _quality,
+          orderType: _orderType,
+          shopId: currentBusinessId,
+          visibility: _visibility,
+          badges: _badges,
+          category: _categoryController.text.trim(),
+        );
       }
 
       // Clean up removed R2 images only after successful save

@@ -203,8 +203,15 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 if (widget.repliedMessage != null) _buildReplyPreview(theme),
-                                if (widget.message.type == MessageType.IMAGE || widget.message.type == MessageType.VIDEO)
+                                if (widget.message.type == MessageType.IMAGE ||
+                                    widget.message.type == MessageType.VIDEO ||
+                                    widget.message.type == MessageType.REEL)
                                   _buildMediaContent(theme),
+                                if (widget.message.type == MessageType.PRODUCT ||
+                                    widget.message.type == MessageType.SERVICE ||
+                                    widget.message.type == MessageType.SHOP ||
+                                    widget.message.type == MessageType.ORDER)
+                                  _buildRichCardPreview(theme),
                                 if (widget.content != null) ...[
                                   widget.content!,
                                   const SizedBox(height: 4),
@@ -458,6 +465,139 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
                   ),
                 ),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRichCardPreview(ThemeData theme) {
+    final m = widget.message;
+    if (m.type != MessageType.PRODUCT &&
+        m.type != MessageType.SERVICE &&
+        m.type != MessageType.SHOP &&
+        m.type != MessageType.ORDER) {
+      return const SizedBox.shrink();
+    }
+
+    final refId = m.referenceId?.trim() ?? '';
+    final mediaUrl = m.mediaUrl;
+    final isProduct = m.type == MessageType.PRODUCT;
+    final isService = m.type == MessageType.SERVICE;
+    final isShop = m.type == MessageType.SHOP;
+    final isOrder = m.type == MessageType.ORDER;
+
+    IconData cardIcon = Icons.shopping_bag_outlined;
+    String badgeText = 'PRODUCT';
+    Color badgeColor = Colors.orange.shade700;
+
+    if (isService) {
+      cardIcon = Icons.miscellaneous_services_outlined;
+      badgeText = 'SERVICE';
+      badgeColor = Colors.purple.shade600;
+    } else if (isShop) {
+      cardIcon = Icons.storefront_outlined;
+      badgeText = 'SHOP';
+      badgeColor = Colors.blue.shade700;
+    } else if (isOrder) {
+      cardIcon = Icons.receipt_long_outlined;
+      badgeText = 'ORDER';
+      badgeColor = Colors.green.shade700;
+    }
+
+    return GestureDetector(
+      onTap: () {
+        if (refId.isEmpty) return;
+        if (isProduct) {
+          context.push('/product/$refId');
+        } else if (isService) {
+          context.push('/service/$refId');
+        } else if (isShop) {
+          context.push('/shop/$refId');
+        } else if (isOrder) {
+          context.push('/orders/$refId');
+        }
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: widget.isMe ? Colors.white.withValues(alpha: 0.18) : Colors.grey.shade100,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: widget.isMe ? Colors.white30 : Colors.grey.shade300,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (mediaUrl != null && mediaUrl.startsWith('http'))
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: CommonNetworkImage(
+                  imageUrl: mediaUrl,
+                  width: 44,
+                  height: 44,
+                  fit: BoxFit.cover,
+                  errorWidget: Container(
+                    width: 44,
+                    height: 44,
+                    color: badgeColor.withValues(alpha: 0.2),
+                    child: Icon(cardIcon, color: badgeColor, size: 22),
+                  ),
+                ),
+              )
+            else
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: badgeColor.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(cardIcon, color: badgeColor, size: 22),
+              ),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: badgeColor.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      badgeText,
+                      style: TextStyle(
+                        fontSize: 9,
+                        fontWeight: FontWeight.bold,
+                        color: badgeColor,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    m.content.isNotEmpty ? m.content : 'Shared $badgeText',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: widget.isMe ? Colors.white : Colors.black87,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            Icon(
+              Icons.chevron_right,
+              color: widget.isMe ? Colors.white70 : Colors.grey.shade600,
+              size: 20,
+            ),
           ],
         ),
       ),

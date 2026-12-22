@@ -504,11 +504,15 @@ final resolvedShopProfileProvider = FutureProvider.family<Map<String, String?>, 
   }
   // Check if repository already has cached data for this business / user
   final cached = ShopRepositoryImpl.getCachedShop(userId);
-  if (cached != null && (cached['logoUrl'] != null || cached['bannerUrl'] != null)) {
-    return {
-      'logoUrl': cached['logoUrl']?.toString(),
-      'bannerUrl': cached['bannerUrl']?.toString(),
-    };
+  if (cached != null) {
+    final cachedLogo = (cached['logoUrl'] ?? cached['logo_url'] ?? cached['customerLogo'] ?? cached['imageUrl'])?.toString();
+    final cachedBanner = (cached['bannerUrl'] ?? cached['banner_url'] ?? cached['customerBanner'])?.toString();
+    if (cachedLogo != null || cachedBanner != null) {
+      return {
+        'logoUrl': cachedLogo,
+        'bannerUrl': cachedBanner,
+      };
+    }
   }
   try {
     final res = await ref.read(dioProvider).get('/api/customer-profiles/user/$userId');
@@ -516,8 +520,8 @@ final resolvedShopProfileProvider = FutureProvider.family<Map<String, String?>, 
     final p = data is List ? (data.isNotEmpty ? data[0] : null) : (data['data'] ?? data);
     if (p != null) {
       return {
-        'logoUrl': p['logoUrl']?.toString(),
-        'bannerUrl': p['bannerUrl']?.toString(),
+        'logoUrl': (p['logoUrl'] ?? p['logo_url'] ?? p['customerLogo'] ?? p['imageUrl'])?.toString(),
+        'bannerUrl': (p['bannerUrl'] ?? p['banner_url'] ?? p['customerBanner'])?.toString(),
       };
     }
   } catch (_) {}
@@ -591,7 +595,7 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
   Future<String?> updateCustomerLocation() async {
     try {
       final user = ref.read(authControllerProvider).value;
-      final pos = await ref.read(locationServiceProvider.notifier).switchToLiveGps() ??
+      final pos = ref.read(locationServiceProvider).value ??
           await ref.read(locationServiceProvider.notifier).getCurrentLocation(fallbackToDefault: false);
       if (pos != null) {
         if (user != null && user.userId != null && user.userId!.isNotEmpty) {
@@ -829,15 +833,17 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
   Future<void> updateProductStock(String id, String stockStatus, {int? quantity, String? shopId}) async {
     state = await AsyncValue.guard(() async {
       await ref.read(shopRepositoryProvider).updateProduct(id, {
+        'stockStatus': stockStatus,
         'stock': stockStatus,
         if (quantity != null) 'quantity': quantity,
       });
       ref.invalidate(nearbyProductsControllerProvider);
+      ref.invalidate(shopkeeperDashboardControllerProvider);
+      ref.invalidate(shopControllerProvider);
       if (shopId != null && shopId.isNotEmpty) {
         ShopRepositoryImpl.invalidateShopCache(shopId);
         ref.invalidate(shopDetailControllerProvider(shopId));
       }
-      ref.invalidate(shopkeeperDashboardControllerProvider);
     });
   }
 
@@ -864,6 +870,7 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
         'images': imageUrls,
         'description': description ?? '',
         'quantity': quantity ?? 1,
+        'stockStatus': stockStatus ?? 'AVAILABLE',
         'stock': stockStatus ?? 'AVAILABLE',
         'quality': quality ?? 'NEW',
         'orderType': orderType ?? 'STANDARD',
@@ -873,6 +880,7 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
       });
       ref.invalidate(shopkeeperDashboardControllerProvider);
       ref.invalidate(nearbyProductsControllerProvider);
+      ref.invalidate(shopControllerProvider);
       if (shopId != null && shopId.isNotEmpty) {
         ShopRepositoryImpl.invalidateShopCache(shopId);
         ref.invalidate(shopDetailControllerProvider(shopId));
@@ -905,6 +913,7 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
         'images': imageUrls,
         'description': description ?? '',
         'quantity': quantity ?? 1,
+        'stockStatus': stockStatus ?? 'AVAILABLE',
         'stock': stockStatus ?? 'AVAILABLE',
         'quality': quality ?? 'NEW',
         'orderType': orderType ?? 'STANDARD',
@@ -914,6 +923,7 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
       });
       ref.invalidate(shopkeeperDashboardControllerProvider);
       ref.invalidate(nearbyProductsControllerProvider);
+      ref.invalidate(shopControllerProvider);
       if (shopId != null && shopId.isNotEmpty) {
         ShopRepositoryImpl.invalidateShopCache(shopId);
         ref.invalidate(shopDetailControllerProvider(shopId));

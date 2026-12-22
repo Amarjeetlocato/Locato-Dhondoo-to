@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/theme/app_theme.dart';
+import 'package:locato/core/widgets/common_network_image.dart';
 import 'package:locato/features/business_verification/presentation/controllers/verification_controller.dart';
 import 'package:locato/features/business_verification/presentation/widgets/verification_progress_tracker.dart';
+import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 
 /// 📄 PAGE 2: In-Progress Application & Live Steps Tracker
 /// Shown to merchants who HAVE ALREADY PAID and are tracking their application progress.

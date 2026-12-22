@@ -1,3 +1,4 @@
+import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
@@ -192,10 +193,12 @@ class ProfileHeader extends StatelessWidget {
                             if (subName != null)
                               Text(subName!, style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.6), fontSize: 14)),
                             const SizedBox(height: 4),
-                            if (followersWidget != null)
-                              followersWidget!
-                            else
-                              Text(AppLocalizations.of(context)!.followersCount(followerCount), style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.6))),
+                            if (!EnvironmentConfig.isProduction) ...[
+                              if (followersWidget != null)
+                                followersWidget!
+                              else
+                                Text(AppLocalizations.of(context)!.followersCount(followerCount), style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.6))),
+                            ],
                           ],
                         ),
                       ),

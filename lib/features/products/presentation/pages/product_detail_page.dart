@@ -12,6 +12,7 @@ import 'package:locato/features/shop/presentation/widgets/detail_page_components
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/cart/presentation/controllers/cart_provider.dart';
 import 'package:locato/features/social/domain/entities/review.dart';
+import 'package:locato/features/shop/presentation/widgets/discovery_components.dart';
 import 'package:locato/features/social/domain/entities/report.dart';
 import 'package:locato/features/social/presentation/widgets/report_bottom_sheet.dart';
 import 'package:locato/core/utils/seo_helper.dart';
@@ -180,6 +181,14 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
             child: ContentMediaPreview(media: media, height: height, width: double.infinity, showVideoControls: isDesktop, autoPlayVideo: isDesktop, placeholderAsset: 'assets/images/product.png'),
           ),
         ),
+        Positioned(
+          top: 12,
+          left: 12,
+          child: ProductStockRibbon(
+            stockStatus: (widget.product['stockStatus'] ?? widget.product['stock'] ?? widget.product['stock_status'])?.toString(),
+            quantity: (widget.product['quantity'] as num?)?.toInt(),
+          ),
+        ),
         if (showOverlay)
           Positioned(
             bottom: 0,
@@ -307,6 +316,36 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
     final l10n = AppLocalizations.of(context)!;
     final price = double.tryParse(priceStr) ?? 0.0;
     final imageUrl = (widget.product['media'] as List?)?.firstOrNull ?? widget.product['imageUrl'] ?? '';
+
+    final stockStatus = (widget.product['stockStatus'] ?? widget.product['stock'] ?? widget.product['stock_status'] ?? 'AVAILABLE').toString().toUpperCase();
+    final isOutOfStock = stockStatus == 'OUT_OF_STOCK' || (widget.product['quantity'] != null && (widget.product['quantity'] as num) <= 0);
+
+    if (isOutOfStock) {
+      return Container(
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: Colors.red.shade100,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.red.shade300),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.cancel_outlined, color: Colors.red.shade800, size: 20),
+            const SizedBox(width: 8),
+            Text(
+              'OUT OF STOCK',
+              style: TextStyle(
+                color: Colors.red.shade900,
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     final shopAsync = ref.watch(shopDetailControllerProvider(shopId));
     final shopStatus = shopAsync.value?['status']?.toString().toUpperCase() ?? 'OPEN';

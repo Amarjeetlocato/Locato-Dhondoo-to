@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:locato/core/services/location_service.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
+import 'package:locato/location_test.dart';
 import 'package:locato/features/shop/presentation/widgets/discovery_components.dart';
 import 'package:locato/features/shop/presentation/widgets/distance_filter_bar.dart';
 import 'package:locato/core/widgets/modular_components.dart';
@@ -19,8 +21,21 @@ class ExploreFeedPage extends ConsumerStatefulWidget {
 class _ExploreFeedPageState extends ConsumerState<ExploreFeedPage> {
   String _selectedCategory = 'all';
 
-  void _openLocationPicker() {
-    context.push('/location-test');
+  Future<void> _openLocationPicker() async {
+    final pos = ref.read(locationServiceProvider).value;
+    final res = await LocationTestScreen.showModalPicker(
+      context,
+      initialLat: pos?.latitude,
+      initialLng: pos?.longitude,
+    );
+    if (res != null && mounted) {
+      await applyLocationPinAndRefreshFeed(
+        ref: ref,
+        lat: res.latitude,
+        lng: res.longitude,
+        addressLabel: res.fullAddress,
+      );
+    }
   }
 
   Future<void> _refreshFeeds() async {

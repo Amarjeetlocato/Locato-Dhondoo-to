@@ -150,8 +150,6 @@ class _SmartAppInstallBannerState extends State<SmartAppInstallBanner> {
 
   String _getButtonText(String platform) {
     switch (platform) {
-      case 'android':
-        return 'INSTALL APK';
       case 'ios':
         return 'HOW TO INSTALL';
       default:
@@ -160,11 +158,24 @@ class _SmartAppInstallBannerState extends State<SmartAppInstallBanner> {
   }
 
   Future<void> _handleInstall(BuildContext context, String platform) async {
+    // 1. First attempt native PWA Browser Install Prompt
+    final pwaSuccess = await triggerPwaInstall();
+    if (pwaSuccess) {
+      setState(() => _isDismissed = true);
+      return;
+    }
+
+    // 2. On iOS: Show Apple "Add to Home Screen" instructions
+    if (platform == 'ios') {
+      if (context.mounted) _showIosInstallInstructions(context);
+      return;
+    }
+
+    // 3. On Android: Try downloading official Android APK from site if available
     if (platform == 'android') {
-      // Android: Directly download & install the Android APK
       final String origin = (kIsWeb && Uri.base.origin.isNotEmpty && !Uri.base.origin.startsWith('file://'))
           ? Uri.base.origin
-          : 'https://dhondoo.to';
+          : 'https://dhondoto.com';
       final Uri apkUrl = Uri.parse('$origin/app-release.apk');
       try {
         if (await canLaunchUrl(apkUrl)) {
@@ -174,26 +185,71 @@ class _SmartAppInstallBannerState extends State<SmartAppInstallBanner> {
       } catch (e) {
         debugPrint('⚠️ Failed to launch Android APK URL: $e');
       }
-      // Fallback to PWA install if APK download fails
-      await triggerPwaInstall();
-      return;
     }
 
-    if (platform == 'ios') {
-      // iOS: Show PWA Add to Home Screen instructions
-      _showIosInstallInstructions(context);
-      return;
+    // 4. Fallback: Show visual Browser Install guide dialog for all platforms
+    if (context.mounted) {
+      _showGeneralInstallInstructions(context, platform);
     }
+  }
 
-    // All other platforms (Windows, Mac, Linux, Desktop, Web): Trigger PWA install prompt!
-    final pwaSuccess = await triggerPwaInstall();
-    if (!pwaSuccess && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('To install app, open your browser menu and choose "Install App" or "Add to Home Screen"'),
+  void _showGeneralInstallInstructions(BuildContext context, String platform) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.get_app_rounded, color: Color(0xFF311B92), size: 28),
+            SizedBox(width: 10),
+            Text('Install Dhondoo To'),
+          ],
         ),
-      );
-    }
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'To install Dhondoo To as an App on your device:',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                const Icon(Icons.add_to_home_screen, color: Colors.indigo, size: 22),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    platform == 'android'
+                        ? '1. Open Chrome menu (⋮) and tap "Install App" or "Add to Home Screen".'
+                        : '1. Click the Install icon (⊕) in your browser address bar or menu (⋮).',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            const Row(
+              children: [
+                Icon(Icons.check_circle_outline, color: Colors.green, size: 22),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    '2. Confirm installation to launch Dhondoo To as a standalone app!',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('GOT IT'),
+          ),
+        ],
+      ),
+    );
   }
 
   void _showIosInstallInstructions(BuildContext context) {

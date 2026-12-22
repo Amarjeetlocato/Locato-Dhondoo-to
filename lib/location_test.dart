@@ -12,6 +12,8 @@ import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 import 'package:locato/core/services/location_service.dart';
 import 'package:locato/core/utils/auto_semantics.dart';
+import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 
 typedef GeoAddressMap = Map<String, dynamic>;
 
@@ -1185,6 +1187,42 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
   }
 }
 
+Future<void> applyLocationPinAndRefreshFeed({
+  required WidgetRef ref,
+  required double lat,
+  required double lng,
+  required String addressLabel,
+}) async {
+  // 1. Set manual location pin in Riverpod state & SharedPreferences
+  await ref.read(locationServiceProvider.notifier).setManualLocation(
+    latitude: lat,
+    longitude: lng,
+    areaLabel: addressLabel,
+  );
+
+  // 2. Sync updated location to Backend Server DB (PUT /api/locations/user/{userId})
+  final user = ref.read(authControllerProvider).value;
+  if (user != null && user.userId != null && user.userId!.isNotEmpty) {
+    try {
+      await ref.read(shopRepositoryProvider).updateCustomerLocation(
+        latitude: lat,
+        longitude: lng,
+        userId: user.userId!,
+      );
+      debugPrint('✅ [LOCATION] Real location ($lat, $lng) updated on server DB for user ${user.userId}');
+    } catch (e) {
+      debugPrint('⚠️ [LOCATION] Server location update note: $e');
+    }
+  }
+
+  // 3. Invalidate & refresh 5 nearby discovery feed APIs
+  ref.invalidate(shopControllerProvider);           // API 1: Nearby Shops
+  ref.invalidate(nearbyProductsControllerProvider);  // API 2: Nearby Products
+  ref.invalidate(nearbyServicesControllerProvider);  // API 3: Nearby Services
+  ref.invalidate(nearbyReelsControllerProvider);     // API 4: Nearby Reels
+  ref.read(shopControllerProvider.notifier).refresh(); // API 5: Refresh Feed
+}
+
 class AppLocationSelectorHeader extends ConsumerWidget {
   final VoidCallback? onTap;
 
@@ -1211,10 +1249,11 @@ class AppLocationSelectorHeader extends ConsumerWidget {
           initialLng: pos?.longitude,
         );
         if (res != null) {
-          ref.read(locationServiceProvider.notifier).setManualLocation(
-            latitude: res.latitude,
-            longitude: res.longitude,
-            areaLabel: res.fullAddress,
+          await applyLocationPinAndRefreshFeed(
+            ref: ref,
+            lat: res.latitude,
+            lng: res.longitude,
+            addressLabel: res.fullAddress,
           );
         }
       },

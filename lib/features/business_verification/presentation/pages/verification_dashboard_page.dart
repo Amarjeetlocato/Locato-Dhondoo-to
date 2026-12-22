@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/config/environment_config.dart';
+import 'package:locato/core/widgets/common_network_image.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/business_verification/domain/models/business_verification.dart';
 import 'package:locato/features/business_verification/domain/models/business_document.dart';
@@ -11,6 +12,7 @@ import 'package:locato/features/business_verification/presentation/controllers/v
 import 'package:locato/features/business_verification/presentation/widgets/verification_progress_tracker.dart';
 import 'package:locato/features/billing/presentation/controllers/billing_controller.dart';
 import 'package:locato/features/billing/presentation/controllers/billing_plan_price_controller.dart';
+import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 
 class VerificationDashboardPage extends ConsumerStatefulWidget {
   final String businessId;
@@ -264,40 +266,74 @@ class _VerificationDashboardPageState
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // Business & Application Badge Card
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: isDark ? Colors.grey[900] : Colors.blue.shade50,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.blue.shade200, width: 1.5),
-                      ),
-                      child: Row(
-                        children: [
-                          const CircleAvatar(
-                            backgroundColor: Colors.blue,
-                            child: Icon(Icons.verified_user, color: Colors.white),
+                    Builder(
+                      builder: (context) {
+                        final cachedShop = ref.watch(resolvedShopProfileProvider(widget.businessId)).value;
+                        final custProfile = ref.watch(customerProfileControllerProvider).value;
+                        final logoUrl = cachedShop?['logoUrl']?.toString() ??
+                            cachedShop?['logo_url']?.toString() ??
+                            custProfile?.logoUrl;
+
+                        return Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: isDark ? Colors.grey[900] : Colors.blue.shade50,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: Colors.blue.shade200, width: 1.5),
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  widget.businessName,
-                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                          child: Row(
+                            children: [
+                              if (logoUrl != null && logoUrl.trim().isNotEmpty && logoUrl != 'null')
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(25),
+                                  child: SizedBox(
+                                    width: 50,
+                                    height: 50,
+                                    child: CommonNetworkImage(
+                                      imageUrl: logoUrl,
+                                      width: 50,
+                                      height: 50,
+                                      fit: BoxFit.cover,
+                                      errorWidget: Container(
+                                        color: Colors.blue.shade100,
+                                        child: const Icon(Icons.store, color: Colors.blue, size: 28),
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              else
+                                const CircleAvatar(
+                                  radius: 25,
+                                  backgroundColor: Colors.blue,
+                                  child: Icon(Icons.store, color: Colors.white, size: 28),
                                 ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  'App ID: $appId',
-                                  style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      widget.businessName,
+                                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      'App ID: $appId',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
+                        );
+                      },
                     ),
                     const SizedBox(height: 16),
 

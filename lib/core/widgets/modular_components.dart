@@ -21,6 +21,7 @@ import 'package:locato/features/shopping_list/presentation/widgets/list_scanner_
 import 'package:locato/core/services/location_service.dart';
 export 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 export 'package:locato/features/shop/presentation/widgets/shop_details_summary_bar.dart';
+export 'package:locato/features/shop/presentation/widgets/discovery_components.dart' show ProductStockRibbon;
 
 class ModularActionButton extends StatelessWidget {
   final IconData icon;

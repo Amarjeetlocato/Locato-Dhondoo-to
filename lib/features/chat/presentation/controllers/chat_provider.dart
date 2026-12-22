@@ -292,6 +292,35 @@ class ConversationController extends AsyncNotifier<List<Conversation>> {
     }
   }
 
+  void updateLastMessageOnDelete({
+    required String targetId,
+    required String deletedMessageId,
+  }) {
+    if (!state.hasValue) return;
+
+    final current = state.value!;
+    final index = current.indexWhere((c) =>
+      c.id == targetId || _idsMatch(c.otherUserId, targetId)
+    );
+
+    if (index != -1) {
+      final convo = current[index];
+      final messages = convo.messages.where((m) => m.id != deletedMessageId).toList();
+      String newLastContent = '🚫 This message was deleted';
+      if (messages.isNotEmpty) {
+        final last = messages.last;
+        newLastContent = last.isDeleted ? '🚫 This message was deleted' : last.content;
+      }
+      final updatedConvo = convo.copyWith(
+        lastMessage: newLastContent,
+        messages: messages,
+      );
+      final updatedList = [...current];
+      updatedList[index] = updatedConvo;
+      state = AsyncValue.data(updatedList);
+    }
+  }
+
   Future<void> deleteConversation(String idOrOtherId) async {
     final user = ref.read(authControllerProvider).value;
     final currentUserId = user?.userId ?? user?.email;
@@ -1396,6 +1425,12 @@ class ChatController extends AsyncNotifier<List<ChatMessage>> {
         state = AsyncValue.data(updated);
       }
     }
+
+    // Immediately update conversation list lastMessage in memory
+    ref.read(conversationControllerProvider.notifier).updateLastMessageOnDelete(
+      targetId: arg,
+      deletedMessageId: messageId,
+    );
 
     try {
       final repo = ref.read(chatRepositoryProvider);

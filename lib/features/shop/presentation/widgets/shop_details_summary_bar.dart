@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/core/services/location_service.dart';
 import 'package:locato/core/utils/navigation_launcher.dart';
 import 'package:locato/l10n/app_localizations.dart';
@@ -110,8 +111,8 @@ class ShopDetailsSummaryBar extends ConsumerWidget {
               const SizedBox(width: 8),
             ],
 
-            // 2. Followers
-            if (showFollowers && shopId.isNotEmpty) ...[
+            // 2. Followers (Hidden in production)
+            if (showFollowers && shopId.isNotEmpty && !EnvironmentConfig.isProduction) ...[
               Icon(Icons.people_alt_outlined, color: theme.colorScheme.onSurfaceVariant, size: 13),
               const SizedBox(width: 2),
               Text(
@@ -197,8 +198,8 @@ class ShopDetailsSummaryBar extends ConsumerWidget {
             ),
           ),
 
-        // 2. Followers Pill
-        if (showFollowers && shopId.isNotEmpty)
+        // 2. Followers Pill (Hidden in production)
+        if (showFollowers && shopId.isNotEmpty && !EnvironmentConfig.isProduction)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(

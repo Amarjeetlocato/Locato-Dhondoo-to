@@ -189,10 +189,15 @@ class _SubscriptionTimerWidgetState extends State<SubscriptionTimerWidget> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Valid Until: ${widget.subscription!.endDate}',
-                  style: const TextStyle(color: Colors.white70, fontSize: 11),
+                Expanded(
+                  child: Text(
+                    'Valid Until: ${widget.subscription!.endDate}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white70, fontSize: 11),
+                  ),
                 ),
+                const SizedBox(width: 8),
                 const Text(
                   'Unlimited Posting Unlocked',
                   style: TextStyle(color: Colors.amberAccent, fontSize: 11, fontWeight: FontWeight.bold),

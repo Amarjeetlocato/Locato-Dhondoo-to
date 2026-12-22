@@ -1,8 +1,13 @@
 allprojects {
     repositories {
         google()
-        maven { url = uri("https://maven.google.com") }
         mavenCentral()
+        maven { url = uri("https://maven.google.com") }
+    }
+    configurations.all {
+        resolutionStrategy {
+            force("com.razorpay:checkout:1.6.26")
+        }
     }
 }
 

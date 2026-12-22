@@ -240,12 +240,12 @@ class ShopInfo {
 
   factory ShopInfo.fromJson(Map<String, dynamic> json) {
     return ShopInfo(
-      id: json['id']?.toString() ?? json['shopId']?.toString() ?? json['email']?.toString(),
-      name: json['name']?.toString(),
-      shopName: json['shopName']?.toString(),
-      fullName: json['fullName']?.toString(),
-      logoUrl: json['logoUrl']?.toString(),
-      bannerUrl: json['bannerUrl']?.toString(),
+      id: json['id']?.toString() ?? json['shopId']?.toString() ?? json['businessId']?.toString() ?? json['email']?.toString(),
+      name: json['name']?.toString() ?? json['shopName']?.toString() ?? json['businessName']?.toString(),
+      shopName: json['shopName']?.toString() ?? json['businessName']?.toString(),
+      fullName: json['fullName']?.toString() ?? json['businessName']?.toString(),
+      logoUrl: json['logoUrl']?.toString() ?? json['logo_url']?.toString() ?? json['customerLogo']?.toString() ?? json['imageUrl']?.toString() ?? json['logo']?.toString(),
+      bannerUrl: json['bannerUrl']?.toString() ?? json['banner_url']?.toString() ?? json['customerBanner']?.toString() ?? json['banner']?.toString(),
       rating: (json['rating'] as num?)?.toDouble(),
       reviewCount: json['reviewCount'] as int?,
       followerCount: json['followerCount'] ?? 0,

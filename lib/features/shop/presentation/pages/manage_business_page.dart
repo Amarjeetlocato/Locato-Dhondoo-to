@@ -6,6 +6,7 @@ import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/router/route_names.dart';
 import 'package:locato/core/utils/auto_semantics.dart';
+import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/core/theme/app_theme.dart';
 import 'package:locato/features/business_verification/domain/models/business_verification.dart';
 import 'package:locato/features/business_verification/domain/models/business_document.dart';
@@ -814,48 +815,50 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                     padding: const EdgeInsets.all(12),
                     child: Row(
                       children: [
-                        // Verification Status Badge
-                        Expanded(
-                          child: InkWell(
-                            onTap: () => _navigateToVerification(context, businessId, businessName, data, verifState),
-                            borderRadius: BorderRadius.circular(10),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: isVerified
-                                    ? Colors.green.withValues(alpha: 0.12)
-                                    : Colors.amber.withValues(alpha: 0.14),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: isVerified ? Colors.green.shade600 : Colors.amber.shade700,
+                        // Verification Status Badge (Shown if verified OR in dev/staging mode)
+                        if (isVerified || !EnvironmentConfig.isProduction) ...[
+                          Expanded(
+                            child: InkWell(
+                              onTap: () => _navigateToVerification(context, businessId, businessName, data, verifState),
+                              borderRadius: BorderRadius.circular(10),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: isVerified
+                                      ? Colors.green.withValues(alpha: 0.12)
+                                      : Colors.amber.withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: isVerified ? Colors.green.shade600 : Colors.amber.shade700,
+                                  ),
                                 ),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    isVerified ? Icons.verified : Icons.verified_user_outlined,
-                                    size: 16,
-                                    color: isVerified ? Colors.green.shade700 : Colors.amber.shade900,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Flexible(
-                                    child: Text(
-                                      isVerified ? 'VERIFIED' : 'VERIFY BUSINESS',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.bold,
-                                        color: isVerified ? Colors.green.shade800 : Colors.amber.shade900,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      isVerified ? Icons.verified : Icons.verified_user_outlined,
+                                      size: 16,
+                                      color: isVerified ? Colors.green.shade700 : Colors.amber.shade900,
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(width: 6),
+                                    Flexible(
+                                      child: Text(
+                                        isVerified ? 'VERIFIED' : 'VERIFY BUSINESS',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.bold,
+                                          color: isVerified ? Colors.green.shade800 : Colors.amber.shade900,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
+                          const SizedBox(width: 12),
+                        ],
                         // Subscription Status Badge with Live Countdown Timer
                         Expanded(
                           child: SubscriptionTimerWidget(

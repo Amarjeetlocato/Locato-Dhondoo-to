@@ -150,6 +150,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final slug = state.pathParameters['slug'] ?? '';
           final tab = state.uri.queryParameters['tab'];
           int index = 0;
+          if (tab == 'reels' || tab == 'shorts') index = 0;
           if (tab == 'products') index = 1;
           if (tab == 'services') index = 2;
           if (tab == 'reviews') index = 3;
@@ -522,6 +523,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final shopId = state.pathParameters['shopId'] ?? '';
           final tab = state.uri.queryParameters['tab'];
           int index = 0;
+          if (tab == 'reels' || tab == 'shorts') index = 0;
           if (tab == 'products') index = 1;
           if (tab == 'services') index = 2;
           if (tab == 'reviews') index = 3;
