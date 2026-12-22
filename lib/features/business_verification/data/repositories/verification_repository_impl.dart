@@ -46,9 +46,11 @@ class VerificationRepositoryImpl implements VerificationRepository {
         url,
         options: Options(validateStatus: (status) => status != null && status < 500),
       );
-      if (response.statusCode == 404) return null;
+      if (response.statusCode != 200) return null;
       final data = _cast(response.data);
-      if (data.isEmpty) return null;
+      if (data.isEmpty || data['success'] == false) return null;
+      final appId = (data['applicationId'] ?? data['id'])?.toString();
+      if (appId == null || appId.trim().isEmpty) return null;
       return BusinessApplication.fromJson(data);
     } catch (e) {
       debugPrint('🛡️ [VERIFICATION REPO Step 1] getApplication note: $e');
@@ -172,9 +174,11 @@ class VerificationRepositoryImpl implements VerificationRepository {
         url,
         options: Options(validateStatus: (status) => status != null && status < 500),
       );
-      if (response.statusCode == 404) return null;
+      if (response.statusCode != 200) return null;
       final data = _cast(response.data);
-      if (data.isEmpty) return null;
+      if (data.isEmpty || data['success'] == false) return null;
+      final verifId = (data['verificationId'] ?? data['id'])?.toString();
+      if (verifId == null || verifId.trim().isEmpty) return null;
       return BusinessVerification.fromJson(data);
     } catch (e) {
       debugPrint('🛡️ [VERIFICATION REPO Step 6] getVerification note: $e');
