@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:locato/core/widgets/common_circle_avatar.dart';
+import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
+import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 import 'package:locato/features/reels/domain/entities/reel.dart';
 import 'package:locato/core/widgets/action_button.dart';
 import 'package:locato/l10n/app_localizations.dart';
 
-class ReelActionBar extends StatelessWidget {
+class ReelActionBar extends ConsumerWidget {
   final Reel reel;
   final VoidCallback onLike;
   final VoidCallback onShopClick;
@@ -19,12 +20,12 @@ class ReelActionBar extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _buildShopAvatar(),
+        _buildShopAvatar(context, ref),
         const SizedBox(height: 20),
         ActionButton(
           icon: reel.isLiked ? Icons.favorite : Icons.favorite_border,
@@ -49,9 +50,16 @@ class ReelActionBar extends StatelessWidget {
     );
   }
 
-  Widget _buildShopAvatar() {
-    if (reel.shop == null) return const SizedBox.shrink();
-    
+  Widget _buildShopAvatar(BuildContext context, WidgetRef ref) {
+    final shop = reel.shop;
+    final shopId = shop?.id ?? reel.businessId;
+    if (shopId == null || shopId.isEmpty || shopId == 'null') return const SizedBox.shrink();
+
+    final cachedProfile = ref.watch(resolvedShopProfileProvider(shopId)).value;
+    final logoUrl = (shop?.logoUrl != null && shop!.logoUrl!.isNotEmpty && shop.logoUrl != 'null')
+        ? shop.logoUrl
+        : cachedProfile?['logoUrl'];
+
     return GestureDetector(
       onTap: onShopClick,
       child: Stack(
@@ -64,9 +72,16 @@ class ReelActionBar extends StatelessWidget {
               color: Colors.white,
               shape: BoxShape.circle,
             ),
-            child: CommonCircleAvatar(reel.shop?.logoUrl, radius: 25),
+            child: VerifiedBadgeAvatar(
+              logoUrl: logoUrl,
+              radius: 25,
+              shopId: shopId,
+              shopName: shop?.displayName ?? 'Shop',
+              isVerified: shop?.isVerified ?? false,
+              showBadge: false,
+            ),
           ),
-          if (reel.shop?.isVerified ?? false)
+          if (shop?.isVerified ?? false)
             Positioned(
               right: -2,
               bottom: 0,
@@ -79,7 +94,7 @@ class ReelActionBar extends StatelessWidget {
                 child: const Icon(Icons.verified, color: Colors.blue, size: 14),
               ),
             ),
-          if (!(reel.shop?.isVerified ?? false))
+          if (!(shop?.isVerified ?? false))
             Positioned(
               bottom: -10,
               child: Container(

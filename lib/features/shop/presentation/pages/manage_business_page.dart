@@ -3,9 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/core/api/api_client.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/router/route_names.dart';
+import 'package:locato/core/utils/auto_semantics.dart';
+import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/core/theme/app_theme.dart';
+import 'package:locato/features/business_verification/domain/models/business_verification.dart';
+import 'package:locato/features/business_verification/domain/models/business_document.dart';
 import 'package:locato/features/business_verification/presentation/controllers/verification_controller.dart';
+import 'package:locato/features/billing/domain/models/subscription_response.dart';
+import 'package:locato/features/billing/presentation/controllers/subscription_controller.dart';
+import 'package:locato/features/billing/presentation/pages/subscription_plans_page.dart';
+import 'package:locato/features/billing/presentation/widgets/subscription_timer_widget.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/shop/presentation/pages/manage_payment_methods_page.dart';
 import 'package:locato/features/shop/presentation/pages/manage_social_links_page.dart';
@@ -24,6 +33,16 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
   bool _isSyncing = false;
   late AnimationController _rotationController;
 
+  SubscriptionModel? _findActiveSubscription(List<SubscriptionModel> subs) {
+    for (final sub in subs) {
+      if (!sub.isActive) continue;
+      if (sub.calculatedRemainingSeconds > 0 || sub.endDate == null || sub.endDate!.isEmpty) {
+        return sub;
+      }
+    }
+    return null;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -41,53 +60,110 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
     super.dispose();
   }
 
-  void _navigateToVerification(
+  Future<void> _navigateToVerification(
     BuildContext context,
     String businessId,
     String businessName,
     Map<String, dynamic> data,
-  ) {
-    final isVerified = data['isVerified'] == true ||
+    BusinessVerification? verifState,
+  ) async {
+    // 📜 Cascading verification status check strictly following business workflow:
+    // 1️⃣ Step 1: GET /api/business-operations/applications/{businessId}
+    final application = await ref.read(verificationRepositoryProvider).getApplication(businessId);
+
+    // 2️⃣ Step 2: GET /api/business-operations/verifications/{businessId} (Verification status check)
+    final liveVerif = await ref.read(verificationRepositoryProvider).getVerificationStatus(businessId);
+
+    // 3️⃣ Step 3: GET /api/business-operations/documents/business/{businessId} (Document status check)
+    List<BusinessDocument> docs = [];
+    if (liveVerif != null || application != null) {
+      docs = await ref.read(verificationRepositoryProvider).getDocuments(businessId);
+    }
+
+    // 4️⃣ Step 4: GET verification history & business access state
+    final results = await Future.wait([
+      ref.read(verificationRepositoryProvider).getBusinessAccessState(businessId),
+      ref.read(verificationRepositoryProvider).getVerificationHistory(businessId),
+    ]);
+
+    final accessState = results[0] as Map<String, dynamic>?;
+    final history = results[1] as List<BusinessVerification>?;
+
+    final statusStr = (liveVerif?.verificationStatus ??
+            accessState?['verificationStatus'] ??
+            verifState?.verificationStatus ??
+            data['verificationStatus'] ??
+            data['verification_status'] ??
+            '').toString().toUpperCase();
+
+    final historyHasApproved = history != null &&
+        history.any((h) =>
+            h.verificationStatus.toUpperCase() == 'VERIFICATION_APPROVED' ||
+            h.verificationStatus.toUpperCase() == 'APPROVED' ||
+            (h.reviewerComment?.contains('Verified') ?? false));
+
+    final isVerified = historyHasApproved ||
+        (liveVerif != null && liveVerif.isApproved) ||
+        (verifState != null && verifState.isApproved) ||
+        accessState?['verified'] == true ||
+        data['isVerified'] == true ||
         data['verified'] == true ||
-        data['verificationStatus']?.toString().toUpperCase() == 'VERIFICATION_APPROVED' ||
-        data['verificationStatus']?.toString().toUpperCase() == 'APPROVED';
+        statusStr == 'VERIFICATION_APPROVED' ||
+        statusStr == 'APPROVED' ||
+        statusStr == 'VERIFIED';
 
-    final statusStr = (data['verificationStatus'] ?? '').toString().toUpperCase();
-
-    final isPaymentDone = statusStr.isNotEmpty &&
-        statusStr != 'NOT_STARTED' &&
-        statusStr != 'VERIFICATION_STARTED' &&
-        statusStr != 'PAYMENT_INITIATED';
+    if (!context.mounted) return;
 
     if (isVerified) {
+      // Step 4: Approved Verification History & Official Certificate
       context.pushNamed(
-        AppRoutes.verificationDashboard,
+        'verification-history',
         extra: {
           'businessId': businessId,
           'businessName': businessName,
+          'dashboard': data,
+          'history': history,
         },
       );
       return;
     }
 
-    if (isPaymentDone) {
-      context.pushNamed(
-        AppRoutes.verificationDashboard,
-        extra: {
-          'businessId': businessId,
-          'businessName': businessName,
-        },
-      );
-    } else {
-      context.pushNamed(
-        AppRoutes.verifyBusiness,
-        extra: {
-          'businessId': businessId,
-          'businessName': businessName,
-          'dashboard': data,
-        },
-      );
+    final resolvedAppId = liveVerif?.applicationId ?? application?.applicationId ?? data['applicationId']?.toString();
+
+    if (resolvedAppId == null || resolvedAppId.trim().isEmpty) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Row(
+              children: [
+                Icon(Icons.warning_amber_rounded, color: Colors.white, size: 20),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'No valid Business Application found for this shop. Please register application first.',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            ),
+            backgroundColor: Colors.amber,
+            duration: Duration(seconds: 4),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+      return;
     }
+
+    // Navigate to unified Verification Dashboard carrying full step & document status
+    context.pushNamed(
+      AppRoutes.verificationDashboard,
+      extra: {
+        'businessId': businessId,
+        'businessName': businessName,
+        'applicationId': resolvedAppId,
+      },
+    );
   }
 
   Future<void> _refreshAllData({bool showToast = true}) async {
@@ -195,6 +271,55 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
     }
   }
 
+  Future<void> _confirmAndDeleteBusiness(String businessId, String businessName) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete Shop', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+        content: Text(
+          'Are you sure you want to permanently delete "$businessName"? '
+          'All products, services, and reels under this shop will also be deleted.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(context.l10n.cancel),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            child: Text(context.l10n.delete),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+    setState(() => _isLoading = true);
+    try {
+      await ref.read(shopManagementControllerProvider.notifier).deleteShop(businessId);
+      final state = ref.read(shopManagementControllerProvider);
+      if (state.hasError) throw state.error!;
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Shop deleted successfully'),
+            backgroundColor: AppTheme.successColor,
+          ),
+        );
+        context.go(AppRoutes.account);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to delete shop: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
   Future<void> _selectTime(BuildContext context, String businessId, String fieldName, String initialTime) async {
     final TimeOfDay? picked = await showTimePicker(
       context: context,
@@ -204,6 +329,74 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
       final formattedTime = '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
       await _updateBusinessField(businessId, {fieldName: formattedTime});
     }
+  }
+
+  void _showDailyStatusModal(BuildContext context, String businessId, String currentStatus) {
+    final statusCtrl = TextEditingController(text: currentStatus);
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(
+          left: 20, right: 20, top: 20,
+          bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.bolt, color: Colors.orange, size: 24),
+                const SizedBox(width: 8),
+                const Text('Daily Status / Location Update', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                const Spacer(),
+                IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(ctx)),
+              ],
+            ),
+            const Text(
+              'Share a daily morning offer or location update for nearby customers. '
+              'An animated breathing status ring will appear around your shop logo to draw attention!',
+              style: TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: statusCtrl,
+              maxLines: 2,
+              decoration: const InputDecoration(
+                hintText: 'e.g. Fresh Samosas available at Sector 62 Gate 2!',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                if (currentStatus.isNotEmpty)
+                  OutlinedButton(
+                    onPressed: () async {
+                      Navigator.pop(ctx);
+                      await _updateBusinessField(businessId, {'dailyStatus': ''});
+                    },
+                    child: const Text('Clear Status', style: TextStyle(color: Colors.red)),
+                  ),
+                const Spacer(),
+                ElevatedButton(
+                  onPressed: () async {
+                    final text = statusCtrl.text.trim();
+                    Navigator.pop(ctx);
+                    await _updateBusinessField(businessId, {'dailyStatus': text});
+                  },
+                  child: const Text('Publish Daily Status'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void _showChangeRequestBottomSheet(BuildContext context, String businessId, Map<String, dynamic> data) {
@@ -463,7 +656,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                           const SizedBox(height: 20),
                           ElevatedButton.icon(
                             icon: const Icon(Icons.refresh_rounded),
-                            label: const Text('Retry Connection'),
+                            label: Text(context.l10n.retryConnection),
                             onPressed: () => ref.invalidate(shopkeeperDashboardControllerProvider),
                           ),
                         ],
@@ -540,8 +733,32 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
             cachedShop?['bannerUrl'],
           ]);
           final slug = (data['slug'] ?? data['shopId'] ?? data['businessId'] ?? '').toString();
-          final isVerified = data['isVerified'] == true || data['verified'] == true;
-          final subscriptionActive = data['subscriptionActive'] == true;
+          
+          final verifState = ref.watch(verificationDashboardControllerProvider(businessId)).verification;
+          final verifStatusStr = (verifState?.verificationStatus ??
+                  data['verificationStatus'] ??
+                  data['verification_status'] ??
+                  '').toString().toUpperCase();
+
+          final isVerified = (verifState != null && verifState.isApproved) ||
+              data['isVerified'] == true ||
+              data['verified'] == true ||
+              verifStatusStr == 'VERIFICATION_APPROVED' ||
+              verifStatusStr == 'APPROVED' ||
+              verifStatusStr == 'VERIFIED';
+
+          String resolveCustId(Map<String, dynamic> d, String bId) {
+            final raw = d['ownerUserId'] ?? d['customerId'] ?? d['userId'] ?? d['ownerId'] ?? d['shopkeeperId'];
+            if (raw != null && raw.toString().isNotEmpty && raw.toString() != 'null') {
+              return raw.toString();
+            }
+            return 'USER_$bId';
+          }
+
+          final customerId = resolveCustId(data, businessId);
+          final subscriptionsAsync = ref.watch(customerSubscriptionsProvider(customerId));
+          final activeSub = _findActiveSubscription(subscriptionsAsync.value ?? const []);
+
           final statusStr = (data['businessStatus'] ?? 'OPEN').toString().toUpperCase();
           final acceptingOrders = data['acceptingOrders'] != false;
           final hideProductsWhenClosed = data['hideProductsWhenClosed'] == true;
@@ -569,6 +786,8 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                   address: address,
                   isVerified: isVerified,
                   shopId: businessId,
+                  dailyStatus: (data['dailyStatus'] ?? data['statusText'] ?? data['dailyStatusText'] ?? '').toString(),
+                  onAddStatusTap: null,
                   onQrTap: () => context.pushNamed(
                     'profile-qr',
                     extra: {
@@ -590,103 +809,62 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
 
                 const SizedBox(height: 16),
 
-                // Status Badges Row
+                // Status Badges Row (Verification & Subscription)
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(12),
                     child: Row(
                       children: [
-                        // Verification Status Badge (Locked in Beta)
-                        Expanded(
-                          child: InkWell(
-                            onTap: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Business Verification is currently in Beta version 🔒🚀'),
-                                  duration: Duration(seconds: 2),
-                                ),
-                              );
-                            },
-                            borderRadius: BorderRadius.circular(10),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: Colors.grey.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: Colors.grey.shade400,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.lock_outline,
-                                    size: 16,
-                                    color: Colors.grey.shade700,
+                        // Verification Status Badge (Shown if verified OR in dev/staging mode)
+                        if (isVerified || !EnvironmentConfig.isProduction) ...[
+                          Expanded(
+                            child: InkWell(
+                              onTap: () => _navigateToVerification(context, businessId, businessName, data, verifState),
+                              borderRadius: BorderRadius.circular(10),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: isVerified
+                                      ? Colors.green.withValues(alpha: 0.12)
+                                      : Colors.amber.withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: isVerified ? Colors.green.shade600 : Colors.amber.shade700,
                                   ),
-                                  const SizedBox(width: 6),
-                                  Flexible(
-                                    child: Text(
-                                      isVerified ? 'VERIFIED (BETA)' : 'UNVERIFIED (BETA)',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.grey.shade700,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      isVerified ? Icons.verified : Icons.verified_user_outlined,
+                                      size: 16,
+                                      color: isVerified ? Colors.green.shade700 : Colors.amber.shade900,
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(width: 6),
+                                    Flexible(
+                                      child: Text(
+                                        isVerified ? 'VERIFIED' : 'VERIFY BUSINESS',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.bold,
+                                          color: isVerified ? Colors.green.shade800 : Colors.amber.shade900,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        // Subscription Status Badge (Locked in Beta)
+                          const SizedBox(width: 12),
+                        ],
+                        // Subscription Status Badge with Live Countdown Timer
                         Expanded(
-                          child: InkWell(
-                            onTap: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Subscription plans are currently in Beta version 🔒🚀'),
-                                  duration: Duration(seconds: 2),
-                                ),
-                              );
-                            },
-                            borderRadius: BorderRadius.circular(10),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: Colors.grey.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: Colors.grey.shade400,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.lock_outline,
-                                    size: 16,
-                                    color: Colors.grey.shade700,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Flexible(
-                                    child: Text(
-                                      subscriptionActive ? 'SUBSCRIPTION (BETA)' : 'SUBSCRIPTION (BETA)',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.grey.shade700,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                          child: SubscriptionTimerWidget(
+                            subscription: activeSub,
+                            compactMode: true,
+                            onTap: () => SubscriptionPlansModal.show(context, dashboard: data),
                           ),
                         ),
                       ],
@@ -709,7 +887,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                         ),
                         const SizedBox(height: 12),
                         SwitchListTile(
-                          title: const Text('Store Open / Closed'),
+                          title: Text(context.l10n.storeOpenClosed),
                           subtitle: Text(statusStr == 'OPEN' ? 'Store is currently OPEN' : 'Store is currently CLOSED'),
                           value: statusStr == 'OPEN',
                           activeThumbColor: AppTheme.successColor,
@@ -729,7 +907,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                         ),
                         const Divider(height: 1),
                         SwitchListTile(
-                          title: const Text('Hide Products When Closed'),
+                          title: Text(context.l10n.hideProductsWhenClosed),
                           subtitle: const Text('Automatically hide products from public view when shop is closed'),
                           value: hideProductsWhenClosed,
                           activeThumbColor: AppTheme.primaryColor,
@@ -740,7 +918,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                         const Divider(height: 1),
                         SwitchListTile(
                           title: const Text('Auto Mode'),
-                          subtitle: const Text('Automate opening and closing based on store schedule'),
+                          subtitle: Text(context.l10n.autoModeDesc),
                           value: autoMode,
                           activeThumbColor: AppTheme.primaryColor,
                           onChanged: _isLoading
@@ -901,7 +1079,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                             Expanded(
                               child: OutlinedButton.icon(
                                 icon: const Icon(Icons.access_time),
-                                label: Text('Opening: $openingTime'),
+                                label: Text(context.l10n.openingTimeLabel(openingTime)),
                                 onPressed: _isLoading
                                     ? null
                                     : () => _selectTime(context, businessId, 'openingTime', openingTime),
@@ -911,7 +1089,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                             Expanded(
                               child: OutlinedButton.icon(
                                 icon: const Icon(Icons.access_time_filled),
-                                label: Text('Closing: $closingTime'),
+                                label: Text(context.l10n.closingTimeLabel(closingTime)),
                                 onPressed: _isLoading
                                     ? null
                                     : () => _selectTime(context, businessId, 'closingTime', closingTime),
@@ -942,7 +1120,7 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                             ),
                             TextButton.icon(
                               icon: const Icon(Icons.edit_document, size: 16),
-                              label: const Text('Request Change'),
+                              label: Text(context.l10n.requestChange),
                               onPressed: () => _showChangeRequestBottomSheet(context, businessId, data),
                             ),
                           ],
@@ -975,10 +1153,51 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                               dense: true,
                               contentPadding: EdgeInsets.zero,
                               leading: const Icon(Icons.map, color: AppTheme.primaryColor),
-                              title: const Text('Region / State'),
+                              title: Text(context.l10n.regionState),
                               subtitle: Text('${data['district'] ?? ''}, ${data['state'] ?? ''} ${data['pincode'] ?? ''}'),
                             ),
                           ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                // 6. Danger Zone: Delete Shop
+                Card(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: BorderSide(color: Colors.red.shade200),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          'Danger Zone',
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.red),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Permanently delete this shop and its catalog.',
+                          style: TextStyle(fontSize: 12, color: Colors.grey),
+                        ),
+                        const SizedBox(height: 12),
+                        OutlinedButton.icon(
+                          onPressed: _isLoading ? null : () => _confirmAndDeleteBusiness(businessId, businessName),
+                          icon: const Icon(Icons.delete_forever_outlined, color: Colors.red),
+                          label: const Text(
+                            'Delete Shop',
+                            style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            side: const BorderSide(color: Colors.red),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          ),
+                        ),
                       ],
                     ),
                   ),

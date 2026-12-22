@@ -2,7 +2,9 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/core/router/route_names.dart';
+import 'package:locato/core/utils/auto_semantics.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/auth/domain/entities/user.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
@@ -201,6 +203,105 @@ class _AccountPageState extends ConsumerState<AccountPage> {
     );
   }
 
+  Future<void> _showEditProfileDialog(
+    BuildContext context,
+    User? user,
+    CustomerProfile? customerProfile,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final nameCtrl = TextEditingController(
+      text: (customerProfile?.fullName?.trim().isNotEmpty == true)
+          ? customerProfile!.fullName!
+          : (user?.fullName ?? ''),
+    );
+    final emailCtrl = TextEditingController(
+      text: (customerProfile?.email?.trim().isNotEmpty == true)
+          ? customerProfile!.email!
+          : (user?.email ?? ''),
+    );
+
+    await showDialog(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        title: const Text('Edit Customer Profile', style: TextStyle(fontWeight: FontWeight.bold)),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nameCtrl,
+                decoration: InputDecoration(
+                  labelText: l10n.fullName,
+                  prefixIcon: const Icon(Icons.person_outline),
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: emailCtrl,
+                decoration: InputDecoration(
+                  labelText: l10n.email,
+                  prefixIcon: const Icon(Icons.email_outlined),
+                  border: const OutlineInputBorder(),
+                ),
+                keyboardType: TextInputType.emailAddress,
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.pop(dialogCtx);
+                        _updateLogo();
+                      },
+                      icon: const Icon(Icons.account_circle_outlined, size: 18),
+                      label: Text(l10n.changeLogo),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx),
+            child: Text(l10n.cancel),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final newName = nameCtrl.text.trim();
+              final newEmail = emailCtrl.text.trim();
+              Navigator.pop(dialogCtx);
+              setState(() => _isUpdating = true);
+              try {
+                await ref.read(customerProfileControllerProvider.notifier).updateProfile(
+                      fullName: newName.isNotEmpty ? newName : null,
+                      email: newEmail.isNotEmpty ? newEmail : null,
+                    );
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(l10n.successfullyUpdated)),
+                  );
+                }
+              } catch (e) {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('${l10n.somethingWentWrong}: $e')),
+                  );
+                }
+              } finally {
+                if (mounted) setState(() => _isUpdating = false);
+              }
+            },
+            child: Text(l10n.save),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -217,6 +318,11 @@ class _AccountPageState extends ConsumerState<AccountPage> {
         elevation: 0,
         title: Text(l10n.profile, style: const TextStyle(fontWeight: FontWeight.bold)),
         actions: [
+          IconButton(
+            icon: Icon(Icons.edit_outlined, color: theme.colorScheme.onSurface),
+            tooltip: 'Edit Profile',
+            onPressed: () => _showEditProfileDialog(context, userAsync.value, customerProfile),
+          ),
           IconButton(
             icon: Icon(Icons.notifications_none_outlined, color: theme.colorScheme.onSurface),
             onPressed: () => context.push(AppRoutes.activityFeed),
@@ -408,7 +514,9 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                       clean(dashboard['verificationStatus'])?.toUpperCase() == 'VERIFICATION_APPROVED' ||
                       clean(dashboard['verificationStatus'])?.toUpperCase() == 'APPROVED',
                   verificationVideoUrl: clean(dashboard['verificationVideoUrl']),
-                  shopId: dashboard['shopId']?.toString(),
+                  shopId: clean(dashboard['shopId'] ?? dashboard['businessId'] ?? dashboard['id']),
+                  dailyStatus: clean(dashboard['dailyStatus'] ?? dashboard['statusText'] ?? dashboard['dailyStatusText']),
+                  onAddStatusTap: null,
                   showQr: hasShop,
                   onBannerTap: _updateBanner,
                   onLogoTap: () => _showLogoPreview(context, logoUrl),
@@ -430,54 +538,60 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                   Row(
                     children: [
                       Expanded(
-                        child: OutlinedButton(
-                          onPressed: () {
-                            context.pushNamed(AppRoutes.manageBusiness);
-                          },
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-                            side: BorderSide(color: theme.colorScheme.onSurface.withValues(alpha: 0.1)),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                          ),
-                          child: Text(
-                            l10n.manageBusiness,
-                            style: TextStyle(
-                              color: theme.colorScheme.onSurface,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 11,
+                        child: AutoSemantics(
+                          label: 'manage_business_button',
+                          isButton: true,
+                          child: OutlinedButton(
+                            onPressed: () {
+                              context.pushNamed(AppRoutes.manageBusiness);
+                            },
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                              side: BorderSide(color: theme.colorScheme.onSurface.withValues(alpha: 0.1)),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Analytics is currently in Beta version 🚀'),
-                                duration: Duration(seconds: 2),
+                            child: Text(
+                              l10n.manageBusiness,
+                              style: TextStyle(
+                                color: theme.colorScheme.onSurface,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 11,
                               ),
-                            );
-                          },
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-                            side: BorderSide(color: theme.colorScheme.onSurface.withValues(alpha: 0.1)),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                          ),
-                          child: Text(
-                            l10n.analytics,
-                            style: TextStyle(
-                              color: theme.colorScheme.onSurface,
-                              fontSize: 11,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ),
+                      if (!EnvironmentConfig.isProduction) ...[
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(context.l10n.analyticsBetaNotice),
+                                  duration: const Duration(seconds: 2),
+                                ),
+                              );
+                            },
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                              side: BorderSide(color: theme.colorScheme.onSurface.withValues(alpha: 0.1)),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            ),
+                            child: Text(
+                              l10n.analytics,
+                              style: TextStyle(
+                                color: theme.colorScheme.onSurface,
+                                fontSize: 11,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   )
                 else

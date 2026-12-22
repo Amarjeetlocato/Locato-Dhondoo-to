@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'firebase_options.dart';
 import 'core/router/app_router.dart';
+import 'core/utils/auto_semantics.dart';
 import 'core/widgets/auth_expiration_listener.dart';
 import 'core/widgets/server_status_banner.dart';
 import 'features/notifications/presentation/widgets/notification_initializer.dart';
@@ -17,10 +19,16 @@ import 'core/localization/locale_provider.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/platform_banner.dart';
 import 'core/widgets/version_check_listener.dart';
+import 'core/widgets/smart_app_install_banner.dart';
 
 void main() async {
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
+
+    if (AutoSemantics.isEnabled) {
+      SemanticsBinding.instance.ensureSemantics();
+    }
+
     try {
       await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
       if (!kIsWeb) {
@@ -61,12 +69,14 @@ class LocatoApp extends ConsumerWidget {
       theme: AppTheme.lightTheme,
       builder: (context, child) {
         if (child == null) return const SizedBox.shrink();
-        return PlatformBanner(
-          child: VersionCheckListener(
-            child: ServerStatusBanner(
-              child: AuthExpirationListener(
-                child: CrashRecoveryWrapper(
-                  child: NotificationInitializer(child: child),
+        return SmartAppInstallBanner(
+          child: PlatformBanner(
+            child: VersionCheckListener(
+              child: ServerStatusBanner(
+                child: AuthExpirationListener(
+                  child: CrashRecoveryWrapper(
+                    child: NotificationInitializer(child: child),
+                  ),
                 ),
               ),
             ),

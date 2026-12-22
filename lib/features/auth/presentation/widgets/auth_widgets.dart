@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:locato/core/utils/auto_semantics.dart';
 
 class AuthTextField extends StatefulWidget {
   final TextEditingController controller;
@@ -33,35 +35,39 @@ class _AuthTextFieldState extends State<AuthTextField> {
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
-      controller: widget.controller,
-      obscureText: _obscured,
-      keyboardType: widget.keyboardType,
-      cursorColor: Colors.black,
-      style: const TextStyle(color: Colors.black, fontSize: 14, fontWeight: FontWeight.bold),
-      decoration: InputDecoration(
-        labelText: widget.label,
-        labelStyle: const TextStyle(color: Colors.black54, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1),
-        prefixIcon: Icon(widget.icon, color: Colors.black, size: 20),
-        suffixIcon: widget.obscureText 
-          ? IconButton(
-              icon: Icon(
-                _obscured ? Icons.visibility_off : Icons.visibility,
-                color: Colors.black54,
-                size: 20,
-              ),
-              onPressed: () => setState(() => _obscured = !_obscured),
-            )
-          : null,
-        filled: true,
-        fillColor: Colors.black.withValues(alpha: 0.03),
-        enabledBorder: const OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: Colors.black, width: 1.5)),
-        focusedBorder: const OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: Colors.black, width: 2.5)),
-        errorStyle: const TextStyle(color: Color(0xFFD32F2F), fontWeight: FontWeight.bold, fontSize: 11),
-        errorBorder: const OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: Color(0xFFD32F2F), width: 1.5)),
-        focusedErrorBorder: const OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: Color(0xFFD32F2F), width: 2.5)),
+    return AutoSemantics(
+      label: widget.label,
+      isTextField: true,
+      child: TextFormField(
+        controller: widget.controller,
+        obscureText: _obscured,
+        keyboardType: widget.keyboardType,
+        cursorColor: Colors.black,
+        style: const TextStyle(color: Colors.black, fontSize: 14, fontWeight: FontWeight.bold),
+        decoration: InputDecoration(
+          labelText: widget.label,
+          labelStyle: const TextStyle(color: Colors.black54, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1),
+          prefixIcon: Icon(widget.icon, color: Colors.black, size: 20),
+          suffixIcon: widget.obscureText 
+            ? IconButton(
+                icon: Icon(
+                  _obscured ? Icons.visibility_off : Icons.visibility,
+                  color: Colors.black54,
+                  size: 20,
+                ),
+                onPressed: () => setState(() => _obscured = !_obscured),
+              )
+            : null,
+          filled: true,
+          fillColor: Colors.black.withValues(alpha: 0.03),
+          enabledBorder: const OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: Colors.black, width: 1.5)),
+          focusedBorder: const OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: Colors.black, width: 2.5)),
+          errorStyle: const TextStyle(color: Color(0xFFD32F2F), fontWeight: FontWeight.bold, fontSize: 11),
+          errorBorder: const OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: Color(0xFFD32F2F), width: 1.5)),
+          focusedErrorBorder: const OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: Color(0xFFD32F2F), width: 2.5)),
+        ),
+        validator: widget.validator,
       ),
-      validator: widget.validator,
     );
   }
 }
@@ -76,14 +82,18 @@ class AuthButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 55,
-      child: ElevatedButton(
-        onPressed: onPressed,
-        style: ElevatedButton.styleFrom(backgroundColor: color, foregroundColor: Colors.white, elevation: 0, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero)),
-        child: isLoading 
-          ? const SizedBox(height: 24, width: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-          : Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 2)),
+    return AutoSemantics(
+      label: text,
+      isButton: true,
+      child: SizedBox(
+        height: 55,
+        child: ElevatedButton(
+          onPressed: onPressed,
+          style: ElevatedButton.styleFrom(backgroundColor: color, foregroundColor: Colors.white, elevation: 0, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero)),
+          child: isLoading 
+            ? const SizedBox(height: 24, width: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+            : Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 2)),
+        ),
       ),
     );
   }
@@ -105,49 +115,53 @@ class GoogleSignInButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final borderColor = isDark ? Colors.white : Colors.black;
 
-    return SizedBox(
-      height: 52,
-      child: OutlinedButton(
-        onPressed: isLoading ? null : onPressed,
-        style: OutlinedButton.styleFrom(
-          backgroundColor: Colors.white,
-          foregroundColor: Colors.black87,
-          elevation: isDark ? 2 : 0,
-          side: BorderSide(
-            color: borderColor,
-            width: isDark ? 1.5 : 2,
+    return AutoSemantics(
+      label: 'continue_with_google',
+      isButton: true,
+      child: SizedBox(
+        height: 52,
+        child: OutlinedButton(
+          onPressed: isLoading ? null : onPressed,
+          style: OutlinedButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor: Colors.black87,
+            elevation: isDark ? 2 : 0,
+            side: BorderSide(
+              color: borderColor,
+              width: isDark ? 1.5 : 2,
+            ),
+            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
           ),
-          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-        ),
-        child: isLoading
-            ? const SizedBox(
-                height: 20,
-                width: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.black87,
-                ),
-              )
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CustomPaint(
-                    size: const Size(20, 20),
-                    painter: const GoogleLogoPainter(),
+          child: isLoading
+              ? const SizedBox(
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.black87,
                   ),
-                  const SizedBox(width: 14),
-                  const Text(
-                    'CONTINUE WITH GOOGLE',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 2,
-                      color: Colors.black87,
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    CustomPaint(
+                      size: const Size(20, 20),
+                      painter: const GoogleLogoPainter(),
                     ),
-                  ),
-                ],
-              ),
+                    const SizedBox(width: 14),
+                    Text(
+                      context.l10n.continueWithGoogle.toUpperCase(),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 2,
+                        color: Colors.black87,
+                      ),
+                    ),
+                  ],
+                ),
+        ),
       ),
     );
   }

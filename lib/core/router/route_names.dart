@@ -41,6 +41,8 @@ class AppRoutes {
   static const devGalleryVideoTest = '/dev/gallery-video-test';
   static const devCloudinaryTest = '/dev/cloudinary-test';
   static const devDiagnostics = '/dev/diagnostics';
+  static const devLocationTest = '/dev/location-test';
+  static const devStoryEditorTest = '/dev/story-editor-test';
 
   // Global
   static const shop = '/shop';
@@ -52,6 +54,7 @@ class AppRoutes {
   static const activityFeed = '/activity-feed';
   static const languageSelection = '/language-selection';
   static const settings = '/settings';
+  static const subscriptionPlans = '/subscription-plans';
 
   // Legal & Compliance
   static const terms = '/terms';

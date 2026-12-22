@@ -1,21 +1,24 @@
 import 'dart:io';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/media/widgets/media_source_bottom_sheet.dart';
+import 'package:locato/core/router/route_names.dart';
 import 'package:locato/core/services/geocoding_service.dart';
 import 'package:locato/core/services/location_service.dart';
 import 'package:locato/core/services/media_service.dart';
+import 'package:locato/core/utils/auto_semantics.dart';
+import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
-import 'package:locato/core/widgets/exact_location_picker_sheet.dart';
 import 'package:locato/core/widgets/interactive_square_cropper_dialog.dart';
-import 'package:locato/core/widgets/modular_location_selector.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
+import 'package:locato/location_test.dart';
 
 class CreateShopPage extends ConsumerStatefulWidget {
   final Map<String, dynamic>? initialData;
@@ -34,6 +37,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
     {'value': 'RESTAURANT', 'label': 'Restaurant / Cafe'},
     {'value': 'PHARMACY', 'label': 'Pharmacy / Medical'},
     {'value': 'SERVICE', 'label': 'Service Provider'},
+    {'value': 'STREET_VENDOR', 'label': 'Street Vendor / Tehla (Mobile Cart)'},
     {'value': 'B2B_SUPPLIER', 'label': 'B2B Supplier / Wholesale'},
     {'value': 'OTHER', 'label': 'Other'},
   ];
@@ -88,6 +92,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
   bool _isLoadingAddress = false;
   bool _isCheckingMismatch = false;
   bool _isUploadingBanner = false;
+  bool _isDeletingShop = false;
   GeocodedAddress? _detectedAddress;
   bool _isAddressAutoFilled = false;
   bool _userEditedAddressFields = false;
@@ -211,7 +216,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to upload banner: $e')),
+          SnackBar(content: Text(context.l10n.failedToUploadBanner(e.toString()))),
         );
       }
     } finally {
@@ -222,12 +227,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
   Future<void> _fetchCurrentLocation({bool autoFill = true}) async {
     setState(() => _isLoadingLocation = true);
     try {
-      final pos = await ref.read(locationServiceProvider.notifier).getCurrentLocation(
-        fallbackToDefault: false,
-        accuracy: LocationAccuracy.bestForNavigation,
-        targetAccuracyMeters: 15.0,
-        forceGps: true,
-      );
+      final pos = await ref.read(locationServiceProvider.notifier).switchToLiveGps();
       if (pos != null &&
           LocationService.isValidCoordinate(pos.latitude, pos.longitude) &&
           !LocationService.isDefaultLocation(pos.latitude, pos.longitude)) {
@@ -246,9 +246,9 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
         }
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not lock sharp GPS indoors. Tap "Pin on Map" & switch to Satellite view to pinpoint your shop.'),
-            duration: Duration(seconds: 4),
+          SnackBar(
+            content: Text(context.l10n.gpsWeakIndoors),
+            duration: const Duration(seconds: 4),
           ),
         );
       }
@@ -262,16 +262,10 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
   }
 
   Future<void> _openMapPinPicker() async {
-    final picked = await ExactLocationPickerSheet.show(
+    final picked = await LocationTestScreen.showModalPicker(
       context,
-      initialLat: _lat,
-      initialLng: _lng,
-      gpsLat: _liveGpsLat ?? _lat,
-      gpsLng: _liveGpsLng ?? _lng,
-      gpsAccuracyMeters: _liveGpsAccuracy ?? _locationAccuracyMeters,
-      title: 'Pinpoint Exact Shop Location',
-      confirmLabel: 'Use This Exact Shop Pin',
-      defaultSatellite: true,
+      initialLat: _lat ?? _liveGpsLat,
+      initialLng: _lng ?? _liveGpsLng,
     );
 
     if (picked == null || !mounted) return;
@@ -281,16 +275,14 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
       _lng = picked.longitude;
       _isManualPin = true;
       _locationAccuracyMeters = 5.0;
-      if (picked.gpsAccuracyMeters != null) {
-        _liveGpsAccuracy = picked.gpsAccuracyMeters;
+      final pin = picked.addressDetails['postcode']?.toString();
+      if (pin != null && pin.isNotEmpty) {
+        _pincodeController.text = pin;
+        _onPincodeChanged(pin);
       }
     });
 
-    if (picked.address != null) {
-      _applyGeocodedAddress(picked.address!, forceOverwrite: !_userEditedAddressFields);
-    } else {
-      await _reverseGeocodeAndAutoFill(picked.latitude, picked.longitude, forceOverwrite: !_userEditedAddressFields);
-    }
+    await _reverseGeocodeAndAutoFill(picked.latitude, picked.longitude, forceOverwrite: !_userEditedAddressFields);
   }
 
   void _applyGeocodedAddress(GeocodedAddress geocoded, {bool forceOverwrite = false}) {
@@ -341,15 +333,15 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
         _applyGeocodedAddress(geocoded, forceOverwrite: forceOverwrite);
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Row(
               children: [
-                Icon(Icons.check_circle, color: Colors.greenAccent, size: 20),
-                SizedBox(width: 8),
-                Expanded(child: Text('Address auto-detected from physical GPS location.')),
+                const Icon(Icons.check_circle, color: Colors.greenAccent, size: 20),
+                const SizedBox(width: 8),
+                Expanded(child: Text(context.l10n.addressAutoDetectedGps)),
               ],
             ),
-            duration: Duration(seconds: 3),
+            duration: const Duration(seconds: 3),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -409,12 +401,12 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, 'CANCEL'),
-            child: const Text('Edit Address'),
+            child: Text(context.l10n.editAddress),
           ),
           if (validation.enteredAddressGeocoded?.latitude != null)
             OutlinedButton(
               onPressed: () => Navigator.pop(ctx, 'UPDATE_GPS_TO_ADDRESS'),
-              child: const Text('Move Pin to Address'),
+              child: Text(context.l10n.movePinToAddress),
             ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, 'USE_GPS_ADDRESS'),
@@ -422,7 +414,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
               backgroundColor: theme.colorScheme.primary,
               foregroundColor: theme.colorScheme.onPrimary,
             ),
-            child: const Text('Auto-fill from GPS'),
+            child: Text(context.l10n.autoFillFromGps),
           ),
         ],
       ),
@@ -448,11 +440,11 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Review'),
+            child: Text(context.l10n.reviewBtn),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Proceed'),
+            child: Text(context.l10n.proceedBtn),
           ),
         ],
       ),
@@ -482,7 +474,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
     final l10n = context.l10n;
     if (_bannerUrl == null || _bannerUrl!.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please upload a shop banner image (required)')),
+        SnackBar(content: Text(context.l10n.uploadShopBannerRequired)),
       );
       return;
     }
@@ -496,19 +488,21 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
 
     if (LocationService.isDefaultLocation(_lat, _lng)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please tap the GPS button to detect your physical shop coordinates.')),
+        SnackBar(content: Text(context.l10n.tapGpsButtonToDetect)),
       );
       return;
     }
 
     final coreChanged = _hasCoreDetailsChanged();
+    final isStreetVendor = _businessType == 'STREET_VENDOR';
 
-    // Validate address-GPS match when creating OR when core address/coordinates changed
-    if (!_isEditMode || coreChanged) {
+    // Validate address-GPS match when creating OR when core address/coordinates changed (skip for STREET_VENDOR)
+    if ((!_isEditMode || coreChanged) && !isStreetVendor) {
       setState(() => _isCheckingMismatch = true);
       LocationValidationResult validation;
       try {
         validation = await ref.read(geocodingServiceProvider).validateAddressCoordinatesMatch(
+          l10n: context.l10n,
           gpsLat: _lat!,
           gpsLng: _lng!,
           enteredVillage: _villageController.text,
@@ -610,10 +604,98 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
       }
     } else {
       if (mounted) {
+        final errorText = getDioError(state.error!);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${l10n.somethingWentWrong}: ${state.error}')),
+          SnackBar(
+            content: Row(
+              children: [
+                const Icon(Icons.error_outline, color: Colors.white, size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    errorText,
+                    style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+            backgroundColor: Colors.red.shade800,
+            duration: const Duration(seconds: 5),
+            behavior: SnackBarBehavior.floating,
+          ),
         );
       }
+    }
+  }
+
+  Future<void> _confirmAndDeleteShop() async {
+    if (!_isEditMode || _shopId == null) return;
+    final shopName = _nameController.text.trim().isNotEmpty
+        ? _nameController.text.trim()
+        : 'this shop';
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete Shop', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+        content: Text(
+          'Are you sure you want to permanently delete "$shopName"? '
+          'All products, services, and reels linked to this shop will also be removed.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(context.l10n.cancel),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            child: Text(context.l10n.delete),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isDeletingShop = true);
+    try {
+      await ref.read(shopManagementControllerProvider.notifier).deleteShop(_shopId!);
+      final state = ref.read(shopManagementControllerProvider);
+      if (state.hasError) {
+        throw state.error!;
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Shop deleted successfully')),
+        );
+        context.go(AppRoutes.account);
+      }
+    } catch (e) {
+      if (mounted) {
+        final errorText = getDioError(e);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                const Icon(Icons.error_outline, color: Colors.white, size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    errorText,
+                    style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+            backgroundColor: Colors.red.shade800,
+            duration: const Duration(seconds: 4),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isDeletingShop = false);
     }
   }
 
@@ -631,6 +713,47 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
         }
       });
     }
+  }
+
+  Widget _buildDesktopLocationNotice(BuildContext context) {
+    final isDesktopOrWeb = kIsWeb || defaultTargetPlatform == TargetPlatform.windows || defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.linux;
+    final isCoarseOrNoGps = !_isManualPin && (_locationAccuracyMeters == null || _locationAccuracyMeters! > 35);
+
+    if (!isDesktopOrWeb && !isCoarseOrNoGps) return const SizedBox.shrink();
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.amber.shade50,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.amber.shade300, width: 1.5),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.warning_amber_rounded, color: Colors.amber.shade900, size: 22),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Location Accuracy Notice / स्थान सटीकता सूचना',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.amber.shade900),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'For the most accurate shop location, create your shop on a mobile phone with GPS enabled, or manually adjust your pin on the map / enter exact coordinates below.\n'
+                  'सबसे सटीक दुकान स्थान के लिए, GPS सक्षम मोबाइल फोन पर दुकान बनाएं, या नीचे नक्शे पर अपनी पिन को मैन्युअल रूप से समायोजित करें।',
+                  style: TextStyle(fontSize: 11, height: 1.4, color: Colors.black87),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -678,6 +801,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              _buildDesktopLocationNotice(context),
               if (_isEditMode)
                 Container(
                   margin: const EdgeInsets.only(bottom: 16),
@@ -774,29 +898,37 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
               const SizedBox(height: 28),
               Text(l10n.shopDetails, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
               const SizedBox(height: 16),
-              TextFormField(
-                controller: _nameController,
-                style: TextStyle(color: theme.colorScheme.onSurface),
-                decoration: inputDecoration('${l10n.shop} *', Icons.store),
-                maxLength: 150,
-                validator: (v) {
-                  if (v == null || v.trim().isEmpty) return l10n.required;
-                  if (v.trim().length < 3) return 'Shop name must be at least 3 characters';
-                  return null;
-                },
+              AutoSemantics(
+                label: 'shop_name_input',
+                isTextField: true,
+                child: TextFormField(
+                  controller: _nameController,
+                  style: TextStyle(color: theme.colorScheme.onSurface),
+                  decoration: inputDecoration('${l10n.shop} *', Icons.store),
+                  maxLength: 150,
+                  validator: (v) {
+                    if (v == null || v.trim().isEmpty) return l10n.required;
+                    if (v.trim().length < 3) return 'Shop name must be at least 3 characters';
+                    return null;
+                  },
+                ),
               ),
               const SizedBox(height: 12),
-              TextFormField(
-                controller: _phoneController,
-                style: TextStyle(color: theme.colorScheme.onSurface),
-                decoration: inputDecoration('${l10n.mobileNumber} *', Icons.phone),
-                keyboardType: TextInputType.phone,
-                validator: (v) {
-                  if (v == null || v.trim().isEmpty) return l10n.required;
-                  final phone = _normalizePhone(v);
-                  if (phone.length != 10) return 'Enter a valid 10-digit mobile number';
-                  return null;
-                },
+              AutoSemantics(
+                label: 'shop_phone_input',
+                isTextField: true,
+                child: TextFormField(
+                  controller: _phoneController,
+                  style: TextStyle(color: theme.colorScheme.onSurface),
+                  decoration: inputDecoration('${l10n.mobileNumber} *', Icons.phone),
+                  keyboardType: TextInputType.phone,
+                  validator: (v) {
+                    if (v == null || v.trim().isEmpty) return l10n.required;
+                    final phone = _normalizePhone(v);
+                    if (phone.length != 10) return 'Enter a valid 10-digit mobile number';
+                    return null;
+                  },
+                ),
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
@@ -821,21 +953,8 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
               const SizedBox(height: 32),
               Text(l10n.addressInformation, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
               const SizedBox(height: 8),
-              ModularLocationSelector(
-                label: 'Shop Location & Address',
-                onLocationChanged: () {
-                  final meta = ref.read(activeLocationMetaProvider);
-                  if (meta != null && mounted) {
-                    setState(() {
-                      _lat = meta.latitude;
-                      _lng = meta.longitude;
-                      if (meta.pincode != null) {
-                        _pincodeController.text = meta.pincode!;
-                        _onPincodeChanged(meta.pincode!);
-                      }
-                    });
-                  }
-                },
+              AppLocationSelectorHeader(
+                onTap: _openMapPinPicker,
               ),
               if (_isLoadingAddress)
                 Padding(
@@ -1162,29 +1281,55 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                 ),
               ),
               const SizedBox(height: 40),
-              ElevatedButton(
-                onPressed: (authState.isLoading || _isCheckingMismatch || _isUploadingBanner) ? null : _submit,
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 18),
-                  backgroundColor: theme.colorScheme.onSurface,
-                  foregroundColor: theme.colorScheme.surface,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  elevation: 0,
+              AutoSemantics(
+                label: 'create_shop_submit_button',
+                isButton: true,
+                child: ElevatedButton(
+                  onPressed: (authState.isLoading || _isCheckingMismatch || _isUploadingBanner || _isDeletingShop) ? null : _submit,
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 18),
+                    backgroundColor: theme.colorScheme.onSurface,
+                    foregroundColor: theme.colorScheme.surface,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    elevation: 0,
+                  ),
+                  child: (authState.isLoading || _isCheckingMismatch)
+                      ? Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
+                            const SizedBox(width: 12),
+                            Text(
+                              _isCheckingMismatch ? 'Verifying location...' : 'Saving shop...',
+                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
+                            ),
+                          ],
+                        )
+                      : Text(_isEditMode ? l10n.updateShop : l10n.createShop, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
-                child: (authState.isLoading || _isCheckingMismatch)
-                    ? Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
-                          const SizedBox(width: 12),
-                          Text(
-                            _isCheckingMismatch ? 'Verifying location...' : 'Saving shop...',
-                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
-                          ),
-                        ],
-                      )
-                    : Text(_isEditMode ? l10n.updateShop : l10n.createShop, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               ),
+              if (_isEditMode) ...[
+                const SizedBox(height: 16),
+                AutoSemantics(
+                  label: 'delete_shop_button',
+                  isButton: true,
+                  child: OutlinedButton.icon(
+                    onPressed: (_isDeletingShop || authState.isLoading) ? null : _confirmAndDeleteShop,
+                    icon: _isDeletingShop
+                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.red))
+                        : const Icon(Icons.delete_forever_outlined, color: Colors.red),
+                    label: Text(
+                      _isDeletingShop ? 'Deleting Shop...' : 'Delete Shop',
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.red),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      side: const BorderSide(color: Colors.red, width: 1.5),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 40),
             ],
           ),

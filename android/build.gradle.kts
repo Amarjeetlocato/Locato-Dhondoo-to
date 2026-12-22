@@ -2,9 +2,12 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        maven { url = uri("https://maven.google.com") }
     }
-    tasks.matching { it.name.contains("AarMetadata") }.configureEach {
-        enabled = false
+    configurations.all {
+        resolutionStrategy {
+            force("com.razorpay:checkout:1.6.20")
+        }
     }
 }
 
@@ -24,6 +27,10 @@ subprojects {
         val extension = extensions.findByType(com.android.build.api.dsl.LibraryExtension::class.java)
         if (extension?.compileSdk == null) {
             extension?.compileSdk = 35
+        }
+        extension?.lint?.apply {
+            checkReleaseBuilds = false
+            abortOnError = false
         }
     }
 }

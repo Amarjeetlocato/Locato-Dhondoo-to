@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:locato/core/config/environment_config.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:locato/core/widgets/common_circle_avatar.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
+import 'package:locato/core/utils/auto_semantics.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
@@ -16,11 +18,10 @@ import 'package:locato/features/notifications/presentation/providers/notificatio
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/shopping_list/presentation/widgets/list_scanner_bottom_sheet.dart';
-import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/core/services/location_service.dart';
-import 'package:locato/core/widgets/exact_location_picker_sheet.dart';
 export 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 export 'package:locato/features/shop/presentation/widgets/shop_details_summary_bar.dart';
+export 'package:locato/features/shop/presentation/widgets/discovery_components.dart' show ProductStockRibbon;
 
 class ModularActionButton extends StatelessWidget {
   final IconData icon;
@@ -49,35 +50,39 @@ class ModularActionButton extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: backgroundColor ?? (isDark ? Colors.grey[900] : Colors.grey[100]),
-        borderRadius: BorderRadius.circular(isStadium ? 20 : 8),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(isStadium ? 20 : 8),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: showLabel ? 16 : 10, 
-            vertical: 10
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: iconSize, color: foregroundColor ?? theme.colorScheme.onSurface),
-              if (showLabel) ...[
-                const SizedBox(width: 8),
-                Text(
-                  label, 
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold, 
-                    fontSize: 13, 
-                    color: foregroundColor ?? theme.colorScheme.onSurface
-                  )
-                ),
+    return AutoSemantics(
+      label: label,
+      isButton: true,
+      child: Container(
+        decoration: BoxDecoration(
+          color: backgroundColor ?? (isDark ? Colors.grey[900] : Colors.grey[100]),
+          borderRadius: BorderRadius.circular(isStadium ? 20 : 8),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(isStadium ? 20 : 8),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: showLabel ? 16 : 10, 
+              vertical: 10
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: iconSize, color: foregroundColor ?? theme.colorScheme.onSurface),
+                if (showLabel) ...[
+                  const SizedBox(width: 8),
+                  Text(
+                    label, 
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold, 
+                      fontSize: 13, 
+                      color: foregroundColor ?? theme.colorScheme.onSurface
+                    )
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -105,24 +110,28 @@ class ModularTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      onChanged: onChanged,
-      style: const TextStyle(fontSize: 14),
-      decoration: InputDecoration(
-        hintText: hintText,
-        hintStyle: const TextStyle(color: Colors.grey),
-        prefixIcon: prefixIcon != null ? Icon(prefixIcon, size: 20, color: Colors.grey) : null,
-        border: isUnderline 
-            ? const UnderlineInputBorder(borderSide: BorderSide(color: Colors.grey))
-            : OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: Colors.grey[300]!)),
-        focusedBorder: isUnderline
-            ? const UnderlineInputBorder(borderSide: BorderSide(color: Colors.black, width: 2))
-            : OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: Colors.black, width: 1.5)),
-        isDense: isDense,
-        filled: !isUnderline,
-        fillColor: !isUnderline ? Colors.grey[100] : null,
-        contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+    return AutoSemantics(
+      hint: hintText,
+      isTextField: true,
+      child: TextField(
+        controller: controller,
+        onChanged: onChanged,
+        style: const TextStyle(fontSize: 14),
+        decoration: InputDecoration(
+          hintText: hintText,
+          hintStyle: const TextStyle(color: Colors.grey),
+          prefixIcon: prefixIcon != null ? Icon(prefixIcon, size: 20, color: Colors.grey) : null,
+          border: isUnderline 
+              ? const UnderlineInputBorder(borderSide: BorderSide(color: Colors.grey))
+              : OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: Colors.grey[300]!)),
+          focusedBorder: isUnderline
+              ? const UnderlineInputBorder(borderSide: BorderSide(color: Colors.black, width: 2))
+              : OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: Colors.black, width: 1.5)),
+          isDense: isDense,
+          filled: !isUnderline,
+          fillColor: !isUnderline ? Colors.grey[100] : null,
+          contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+        ),
       ),
     );
   }
@@ -151,26 +160,30 @@ class ModularSearchBar extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return Container(
-      height: 40,
-      decoration: BoxDecoration(
-        color: backgroundColor ?? (isDark ? Colors.grey[900] : Colors.grey[100]), 
-        borderRadius: BorderRadius.circular(20), 
-        border: backgroundColor == null ? Border.all(color: isDark ? Colors.grey[800]! : Colors.grey[300]!) : null
-      ),
-      child: TextField(
-        controller: controller,
-        onChanged: onChanged,
-        onSubmitted: onSubmitted,
-        style: TextStyle(color: textColor ?? theme.colorScheme.onSurface, fontSize: 14),
-        decoration: InputDecoration(
-          hintText: hintText, 
-          hintStyle: TextStyle(color: (textColor ?? Colors.grey).withOpacity(0.7), fontSize: 14),
-          prefixIcon: Icon(Icons.search, color: textColor ?? Colors.grey, size: 20), 
-          border: InputBorder.none, 
+    return AutoSemantics(
+      hint: hintText.isNotEmpty ? hintText : 'search_bar',
+      isTextField: true,
+      child: Container(
+        height: 40,
+        decoration: BoxDecoration(
+          color: backgroundColor ?? (isDark ? Colors.grey[900] : Colors.grey[100]), 
+          borderRadius: BorderRadius.circular(20), 
+          border: backgroundColor == null ? Border.all(color: isDark ? Colors.grey[800]! : Colors.grey[300]!) : null
+        ),
+        child: TextField(
+          controller: controller,
+          onChanged: onChanged,
+          onSubmitted: onSubmitted,
+          style: TextStyle(color: textColor ?? theme.colorScheme.onSurface, fontSize: 14),
+          decoration: InputDecoration(
+            hintText: hintText, 
+            hintStyle: TextStyle(color: (textColor ?? Colors.grey).withOpacity(0.7), fontSize: 14),
+            prefixIcon: Icon(Icons.search, color: textColor ?? Colors.grey, size: 20), 
+            border: InputBorder.none, 
           contentPadding: const EdgeInsets.symmetric(vertical: 10)
         ),
       ),
+    )
     );
   }
 }
@@ -651,91 +664,50 @@ class _NearbyIconWithLocationMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    return PopupMenuButton<String>(
-      tooltip: context.l10n.nearbyLocation,
-      color: theme.colorScheme.surface,
-      surfaceTintColor: Colors.transparent,
-      onSelected: (value) async {
-        if (value == 'refresh') {
-          _refreshAll(context, ref);
-        } else if (value == 'pick_map') {
-          final currentMeta = ref.read(activeLocationMetaProvider);
-          final currentPos = ref.read(locationServiceProvider).value;
-          final picked = await ExactLocationPickerSheet.show(
-            context,
-            initialLat: currentMeta?.latitude ?? currentPos?.latitude,
-            initialLng: currentMeta?.longitude ?? currentPos?.longitude,
-            gpsLat: currentPos?.latitude,
-            gpsLng: currentPos?.longitude,
-            gpsAccuracyMeters: currentMeta?.accuracyMeters ?? currentPos?.accuracy,
-            title: 'Select Discovery Location',
-            confirmLabel: 'Search Around This Pin',
-            showUseLiveGpsButton: true,
+    return AutoSemantics(
+      label: 'nearby_location_button',
+      isButton: true,
+      child: InkWell(
+        onTap: () async {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Row(
+                children: [
+                  SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
+                  SizedBox(width: 12),
+                  Text('Fetching precision location & updating feed...'),
+                ],
+              ),
+              duration: Duration(seconds: 2),
+            ),
           );
-          if (picked != null && context.mounted) {
-            if (picked.isManualPin) {
-              await ref.read(locationServiceProvider.notifier).setManualLocation(
-                latitude: picked.latitude,
-                longitude: picked.longitude,
-                areaLabel: picked.address?.shortLabel,
-                pincode: picked.address?.pincode,
-              );
-            }
-            if (context.mounted) {
-              _refreshAll(context, ref);
-            }
+
+          final pos = await ref.read(locationServiceProvider.notifier).switchToLiveGps();
+          if (!context.mounted) return;
+
+          if (pos != null) {
+            final meta = ref.read(activeLocationMetaProvider);
+            final label = meta?.areaLabel ?? '${pos.latitude.toStringAsFixed(4)}, ${pos.longitude.toStringAsFixed(4)}';
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('Location updated ($label) & feed refreshed! 🎯'),
+                backgroundColor: Colors.green.shade800,
+                duration: const Duration(seconds: 3),
+              ),
+            );
           }
-        } else if (value == 'update_location') {
-          final error = await ref.read(shopManagementControllerProvider.notifier).updateCustomerLocation();
-          if (context.mounted) {
-            if (error != null && error != 'CONNECTION_ERROR' && error != 'NETWORK_ERROR' && error != 'SERVER_OFFLINE') {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ErrorTranslator.translate(context, error))));
-            } else {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.locationUpdated)));
-              _refreshAll(context, ref);
-            }
-          }
-        }
-      },
-      itemBuilder: (context) => [
-        PopupMenuItem(
-          value: 'refresh',
-          child: Row(
+
+          _refreshAll(context, ref);
+        },
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Column(
             children: [
-              const Icon(Icons.refresh, size: 20, color: Colors.blue),
-              const SizedBox(width: 10),
-              Text(context.l10n.refreshFeed),
+              Icon(Icons.my_location, size: 22, color: theme.colorScheme.onSurface),
+              Text(context.l10n.nearby, style: const TextStyle(fontSize: 8, color: Colors.grey)),
             ],
           ),
-        ),
-        const PopupMenuItem(
-          value: 'pick_map',
-          child: Row(
-            children: [
-              Icon(Icons.pin_drop_outlined, size: 20, color: Colors.deepOrange),
-              SizedBox(width: 10),
-              Text('Pin Area / Pincode on Map'),
-            ],
-          ),
-        ),
-        PopupMenuItem(
-          value: 'update_location',
-          child: Row(
-            children: [
-              const Icon(Icons.my_location, size: 20, color: Colors.green),
-              const SizedBox(width: 10),
-              Text(context.l10n.updateGpsLocation),
-            ],
-          ),
-        ),
-      ],
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Column(
-          children: [
-            Icon(Icons.my_location, size: 22, color: theme.colorScheme.onSurface),
-            Text(context.l10n.nearby, style: const TextStyle(fontSize: 8, color: Colors.grey)),
-          ],
         ),
       ),
     );
@@ -999,7 +971,7 @@ class ModularLogic {
               icon: const Icon(Icons.close, color: Colors.white70, size: 18),
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
-              tooltip: 'Close',
+              tooltip: context.l10n.close,
               onPressed: () {
                 ScaffoldMessenger.of(context).hideCurrentSnackBar();
               },
@@ -1017,7 +989,7 @@ class ModularLogic {
       final l10n = context.l10n;
       showCustomSnackBar(
         context: context,
-        message: message ?? 'Please login to continue',
+        message: message ?? l10n.pleaseLoginToContinue,
         icon: Icons.lock_outline,
         iconColor: Colors.amber,
         actionLabel: l10n.login,

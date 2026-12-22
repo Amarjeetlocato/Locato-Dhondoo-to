@@ -53,6 +53,47 @@ class ChatApiService {
     return ChatMessage.fromJson(response.data['data'] ?? response.data);
   }
 
+  Future<void> deleteConversation(String conversationId, {String? otherUserId, String? currentUserId}) async {
+    debugPrint("🗑️ [CHAT API] Deleting conversation: conversationId=$conversationId");
+    try {
+      final response = await _dio.delete('/api/chat/conversations/$conversationId');
+      debugPrint("✅ [CHAT API] Deleted conversation $conversationId: ${response.data}");
+      return;
+    } on DioException catch (e) {
+      debugPrint("⚠️ [CHAT API] DELETE /api/chat/conversations/$conversationId note (${e.response?.statusCode})");
+      if (otherUserId != null && otherUserId.isNotEmpty && otherUserId != conversationId) {
+        try {
+          await _dio.delete('/api/chat/conversations/$otherUserId');
+          debugPrint("✅ [CHAT API] Deleted conversation via fallback $otherUserId");
+        } catch (_) {}
+      }
+    }
+  }
+
+  Future<void> deleteMessage(String messageId, {String? conversationId}) async {
+    debugPrint("🗑️ [CHAT API] Deleting message: messageId=$messageId");
+    try {
+      await _dio.delete('/api/chat/messages/$messageId');
+      debugPrint("✅ [CHAT API] Deleted message $messageId");
+    } on DioException catch (e) {
+      debugPrint("ℹ️ [CHAT API] Message DELETE note (${e.response?.statusCode})");
+    }
+  }
+
+  Future<void> deleteMessages(List<String> messageIds) async {
+    if (messageIds.isEmpty) return;
+    debugPrint("🗑️ [CHAT API] Batch deleting ${messageIds.length} messages");
+    try {
+      await _dio.delete('/api/chat/messages', data: {'messageIds': messageIds});
+      debugPrint("✅ [CHAT API] Batch deleted messages");
+    } on DioException catch (e) {
+      debugPrint("ℹ️ [CHAT API] Batch DELETE note (${e.response?.statusCode}), executing individual deletes...");
+      for (final id in messageIds) {
+        await deleteMessage(id);
+      }
+    }
+  }
+
   List<dynamic> _extractList(dynamic data) {
     if (data is List) return data;
     if (data is Map && data.containsKey('content')) return data['content'] as List;

@@ -4,9 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:locato/core/api/api_client.dart';
+import 'package:locato/core/media/models/media_file.dart';
+import 'package:locato/core/media/widgets/media_source_bottom_sheet.dart';
 import 'package:locato/core/services/media_service.dart';
 import 'package:locato/features/business_verification/data/repositories/verification_repository_impl.dart';
 export 'package:locato/features/business_verification/data/repositories/verification_repository_impl.dart';
+import 'package:locato/features/business_verification/domain/models/business_application.dart';
 import 'package:locato/features/business_verification/domain/models/business_verification.dart';
 import 'package:locato/features/business_verification/domain/models/business_document.dart';
 
@@ -16,10 +19,12 @@ class BusinessVerificationDashboardState {
   final bool isUploadingVideo;
   final bool isSubmittingVideo;
   final double uploadProgress;
+  final BusinessApplication? application;
   final BusinessVerification? verification;
   final List<BusinessDocument> documents;
   final List<BusinessVerification> history;
   final String? errorMessage;
+  final String? successMessage;
   final String? cachedVideoUrl;
   final String? cachedVideoPublicId;
 
@@ -29,10 +34,12 @@ class BusinessVerificationDashboardState {
     this.isUploadingVideo = false,
     this.isSubmittingVideo = false,
     this.uploadProgress = 0.0,
+    this.application,
     this.verification,
     this.documents = const [],
     this.history = const [],
     this.errorMessage,
+    this.successMessage,
     this.cachedVideoUrl,
     this.cachedVideoPublicId,
   });
@@ -43,10 +50,12 @@ class BusinessVerificationDashboardState {
     bool? isUploadingVideo,
     bool? isSubmittingVideo,
     double? uploadProgress,
+    BusinessApplication? application,
     BusinessVerification? verification,
     List<BusinessDocument>? documents,
     List<BusinessVerification>? history,
     String? errorMessage,
+    String? successMessage,
     String? cachedVideoUrl,
     String? cachedVideoPublicId,
   }) {
@@ -56,10 +65,12 @@ class BusinessVerificationDashboardState {
       isUploadingVideo: isUploadingVideo ?? this.isUploadingVideo,
       isSubmittingVideo: isSubmittingVideo ?? this.isSubmittingVideo,
       uploadProgress: uploadProgress ?? this.uploadProgress,
+      application: application ?? this.application,
       verification: verification ?? this.verification,
       documents: documents ?? this.documents,
       history: history ?? this.history,
       errorMessage: errorMessage ?? this.errorMessage,
+      successMessage: successMessage ?? this.successMessage,
       cachedVideoUrl: cachedVideoUrl ?? this.cachedVideoUrl,
       cachedVideoPublicId: cachedVideoPublicId ?? this.cachedVideoPublicId,
     );
@@ -93,24 +104,35 @@ class VerificationDashboardController
     try {
       final repo = ref.read(verificationRepositoryProvider);
 
-      // 1. Try GET verification
-      BusinessVerification? verification = await repo.getVerification(businessId);
+      // 1️⃣ Step 1: GET /api/business-operations/applications/{businessId}
+      BusinessApplication? application = await repo.getApplication(businessId);
+      final resolvedAppId = (application?.applicationId != null && application!.applicationId.isNotEmpty)
+          ? application.applicationId
+          : (applicationId != null && applicationId.isNotEmpty ? applicationId : null);
 
-      // 2. If null, create verification
-      if (verification == null) {
-        final resolvedAppId = applicationId ?? 'APP_$businessId';
-        verification = await repo.createVerification(
-          businessId: businessId,
-          applicationId: resolvedAppId,
+      if (resolvedAppId == null) {
+        state = state.copyWith(
+          isLoading: false,
+          errorMessage: 'No valid business application found for this shop.',
         );
+        return;
       }
 
-      // 3. GET documents & history
-      final docs = await repo.getDocuments(businessId);
+      // 2️⃣ Step 2: GET /api/business-operations/verifications/{businessId} (Check if verification exists)
+      BusinessVerification? verification = await repo.getVerification(businessId);
+
+      // 3️⃣ Step 3: GET /api/business-operations/documents/business/{businessId} (Check documentStatus if verification or application exists)
+      List<BusinessDocument> docs = [];
+      if (verification != null || application != null) {
+        docs = await repo.getDocuments(businessId);
+      }
+
+      // 4️⃣ Step 4: GET /verifications/{id}/history
       final history = await repo.getVerificationHistory(businessId);
 
       state = state.copyWith(
         isLoading: false,
+        application: application,
         verification: verification,
         documents: docs,
         history: history,
@@ -125,6 +147,7 @@ class VerificationDashboardController
     }
   }
 
+  /// 3️⃣ Step 3: Upload Document
   Future<void> uploadDocument({
     required String businessId,
     required String applicationId,
@@ -139,6 +162,7 @@ class VerificationDashboardController
       isUploadingDocument: true,
       uploadProgress: 0.1,
       errorMessage: null,
+      successMessage: null,
     );
 
     try {
@@ -156,10 +180,12 @@ class VerificationDashboardController
 
       state = state.copyWith(uploadProgress: 0.7);
 
-      // Save document metadata to backend
       final repo = ref.read(verificationRepositoryProvider);
+      final verificationId = state.verification?.verificationId ?? 'VERIFICATION_$businessId';
+
       await repo.uploadDocument(
         businessId: businessId,
+        verificationId: verificationId,
         applicationId: applicationId,
         documentType: documentType,
         documentUrl: uploaded.url,
@@ -168,13 +194,16 @@ class VerificationDashboardController
         expiryDate: expiryDate,
       );
 
-      // Refresh documents list
+      // Step 5: Refresh documents list & verification status
       final docs = await repo.getDocuments(businessId);
+      final updatedVerif = await repo.getVerificationStatus(businessId);
 
       state = state.copyWith(
         isUploadingDocument: false,
         uploadProgress: 1.0,
         documents: docs,
+        verification: updatedVerif ?? state.verification,
+        successMessage: 'Document uploaded successfully! Waiting for admin document approval.',
         errorMessage: null,
       );
     } catch (e) {
@@ -186,6 +215,35 @@ class VerificationDashboardController
     }
   }
 
+  /// 4️⃣ Step 4: Delete Document
+  Future<void> deleteDocument({
+    required String documentId,
+    required String businessId,
+  }) async {
+    state = state.copyWith(isUploadingDocument: true, errorMessage: null, successMessage: null);
+
+    try {
+      final repo = ref.read(verificationRepositoryProvider);
+      await repo.deleteDocument(documentId);
+
+      // Step 5: Refresh documents list
+      final docs = await repo.getDocuments(businessId);
+
+      state = state.copyWith(
+        isUploadingDocument: false,
+        documents: docs,
+        errorMessage: null,
+      );
+    } catch (e) {
+      debugPrint('❌ [VERIFICATION CTRL] Delete document error: $e');
+      state = state.copyWith(
+        isUploadingDocument: false,
+        errorMessage: 'Failed to delete document: ${getDioError(e)}',
+      );
+    }
+  }
+
+  /// 7️⃣ Step 7: Upload Verification Video (With GPS Check)
   Future<void> uploadAndSubmitVideo({
     required String businessId,
     required String applicationId,
@@ -211,8 +269,10 @@ class VerificationDashboardController
         }
         if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
           final position = await Geolocator.getCurrentPosition(
-            desiredAccuracy: LocationAccuracy.high,
-            timeLimit: const Duration(seconds: 10),
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.high,
+              timeLimit: Duration(seconds: 10),
+            ),
           );
           liveLat = position.latitude;
           liveLng = position.longitude;
@@ -222,20 +282,35 @@ class VerificationDashboardController
         debugPrint('⚠️ [LIVE GPS] Could not fetch GPS position: $locErr');
       }
 
-      // 2. Open Live Camera directly for max 30s video
+      // 2. Select / Record Video for Verification (Supports Web, Desktop & Mobile)
       if (videoUrl == null || videoUrl.isEmpty) {
         state = state.copyWith(
           isUploadingVideo: true,
           uploadProgress: 0.1,
           errorMessage: null,
+          successMessage: null,
         );
 
-        final uploadedVideo = await mediaService.uploadMedia(
-          folder: 'verification_video',
-          isVideo: true,
-          source: ImageSource.camera, // Forces Live Camera Recording via CamerAwesome!
-          context: (context != null && context.mounted) ? context : null,
-        );
+        final isDesktopOrWeb = kIsWeb || defaultTargetPlatform == TargetPlatform.windows || defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.linux;
+
+        CloudinaryResponse? uploadedVideo;
+
+        if (context != null && context.mounted) {
+          final MediaFile? media = await MediaSourceBottomSheet.show(context, allowVideo: true);
+          if (media != null) {
+            uploadedVideo = await mediaService.uploadXFile(
+              XFile(media.path),
+              folder: 'verification_video',
+            );
+          }
+        } else {
+          uploadedVideo = await mediaService.uploadMedia(
+            folder: 'verification_video',
+            isVideo: true,
+            source: isDesktopOrWeb ? ImageSource.gallery : ImageSource.camera,
+            context: (context != null && context.mounted) ? context : null,
+          );
+        }
 
         if (uploadedVideo == null || uploadedVideo.url.isEmpty) {
           state = state.copyWith(isUploadingVideo: false);
@@ -253,7 +328,7 @@ class VerificationDashboardController
         );
       }
 
-      // 3. Submit video and live location coordinates to backend
+      // 3. Submit video and live location coordinates to backend (Step 7)
       state = state.copyWith(isSubmittingVideo: true, uploadProgress: 0.8);
 
       final updatedVerification = await repo.submitVerificationVideo(
@@ -261,16 +336,21 @@ class VerificationDashboardController
         applicationId: applicationId,
         videoUrl: videoUrl,
         videoPublicId: videoPublicId ?? '',
-        latitude: liveLat,
-        longitude: liveLng,
+        latitude: liveLat ?? 0.0,
+        longitude: liveLng ?? 0.0,
       );
+
+      // Step 8 & 9: Refresh verification status & history
+      final history = await repo.getVerificationHistory(businessId);
 
       state = state.copyWith(
         isSubmittingVideo: false,
         uploadProgress: 1.0,
         verification: updatedVerification,
+        history: history,
         cachedVideoUrl: null,
         cachedVideoPublicId: null,
+        successMessage: 'Verification video uploaded successfully! Under admin review.',
         errorMessage: null,
       );
     } catch (e) {
@@ -285,5 +365,9 @@ class VerificationDashboardController
 
   void resetError() {
     state = state.copyWith(errorMessage: null);
+  }
+
+  void resetSuccess() {
+    state = state.copyWith(successMessage: null);
   }
 }

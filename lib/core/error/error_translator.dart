@@ -37,6 +37,52 @@ class ErrorTranslator {
         return l10n.errorUnauthorized;
       case 'COULD_NOT_GET_LOCATION':
         return l10n.couldNotGetLocation;
+      case 'STARTUP_NO_INTERNET':
+        return l10n.startupNoInternet;
+      case 'USER_NOT_LOGGED_IN':
+        return l10n.userNotLoggedIn;
+      case 'SHOP_ID_REQUIRED_UPDATE_ORDER':
+        return l10n.shopIdRequiredUpdateOrder;
+      case 'INVALID_RESPONSE_FORMAT':
+        return l10n.invalidResponseFormat;
+      case 'OTP_VERIFICATION_FAILED':
+        return l10n.otpVerificationFailed;
+      case 'FAILED_TO_SEND_OTP':
+        return l10n.failedToSendOtp;
+      case 'PASSWORD_RESET_FAILED':
+        return l10n.passwordResetFailed;
+      case 'GOOGLE_USER_DETAILS_FAILED':
+        return l10n.googleUserDetailsFailed;
+      case 'FIREBASE_ID_TOKEN_FAILED':
+        return l10n.firebaseIdTokenFailed;
+      case 'GOOGLE_AUTH_FAILED':
+        return l10n.googleAuthFailed;
+      case 'FAILED_TO_CHANGE_EMAIL':
+        return l10n.failedToChangeEmail;
+      case 'FAILED_TO_DELETE_ACCOUNT':
+        return l10n.failedToDeleteAccount;
+      case 'GUIDELINES_REQUIRED':
+        return l10n.guidelinesRequiredError;
+      case 'PAYMENT_FAILED_CANCELLED':
+        return l10n.paymentFailedCancelledError;
+      case 'PAYMENT_INIT_FAILED':
+        return l10n.paymentInitFailedError;
+      case 'DOCUMENT_UPLOAD_FAILED':
+        return l10n.documentUploadFailedError;
+      case 'VIDEO_SUBMISSION_FAILED':
+        return l10n.videoSubmissionFailedError;
+      case 'LOGIN_FAILED':
+        return l10n.loginFailed;
+      case 'REGISTRATION_FAILED':
+        return l10n.registrationFailed;
+      case 'ORDER_FAILED':
+        return l10n.orderFailed;
+      case 'FAILED_TO_SAVE_PRODUCT':
+        return l10n.failedToSaveProduct;
+      case 'FAILED_TO_SAVE_SERVICE':
+        return l10n.failedToSaveService;
+      case 'FAILED_TO_POST_REEL':
+        return l10n.failedToPostReel;
       default:
         // If it's not a known code, try to see if it's a message we can partially match
         // or just return the original if it doesn't look like a code.

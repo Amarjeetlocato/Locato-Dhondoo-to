@@ -32,6 +32,10 @@ import 'package:locato/features/shop/presentation/pages/manage_business_page.dar
 import 'package:locato/features/shop/presentation/pages/profile_qr_page.dart';
 import 'package:locato/features/shop/presentation/pages/analytics_page.dart';
 import 'package:locato/features/billing/presentation/pages/business_verification_info_page.dart';
+import 'package:locato/features/billing/presentation/pages/subscription_plans_page.dart';
+import 'package:locato/features/business_verification/presentation/pages/verification_video_upload_page.dart';
+import 'package:locato/features/business_verification/presentation/pages/verification_application_steps_page.dart';
+import 'package:locato/features/business_verification/presentation/pages/verification_history_page.dart';
 import 'package:locato/features/business_verification/presentation/pages/verification_dashboard_page.dart';
 import 'package:locato/features/notifications/presentation/screens/notification_screen.dart';
 import 'package:locato/features/notifications/presentation/screens/notification_settings_screen.dart';
@@ -40,12 +44,14 @@ import 'package:locato/features/settings/presentation/pages/language_selection_s
 import 'package:locato/features/settings/presentation/pages/settings_page.dart';
 import 'package:locato/features/legal/presentation/pages/terms_of_service_page.dart';
 import 'package:locato/features/legal/presentation/pages/privacy_policy_page.dart';
+import 'package:locato/location_test.dart';
 import 'package:locato/features/developer/presentation/pages/developer_tools_page.dart';
 import 'package:locato/features/developer/presentation/pages/camera_test_screen.dart';
 import 'package:locato/features/developer/presentation/pages/video_test_screen.dart';
 import 'package:locato/features/developer/presentation/pages/gallery_test_screen.dart';
 import 'package:locato/features/developer/presentation/pages/cloudinary_test_screen.dart';
 import 'package:locato/features/developer/presentation/pages/diagnostics_screen.dart';
+import 'package:locato/features/developer/presentation/pages/story_editor_test_screen.dart';
 import 'package:locato/features/shopping_list/presentation/pages/list_manual_entry_page.dart';
 import 'package:locato/features/shopping_list/presentation/pages/list_review_page.dart';
 import 'package:locato/features/shopping_list/presentation/pages/list_search_results_page.dart';
@@ -144,6 +150,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final slug = state.pathParameters['slug'] ?? '';
           final tab = state.uri.queryParameters['tab'];
           int index = 0;
+          if (tab == 'reels' || tab == 'shorts') index = 0;
           if (tab == 'products') index = 1;
           if (tab == 'services') index = 2;
           if (tab == 'reviews') index = 3;
@@ -412,14 +419,71 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
+        path: '${AppRoutes.account}/subscription-plans',
+        name: 'subscription-plans',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? {};
+          return SubscriptionPlansPage(
+            dashboard: extra,
+          );
+        },
+      ),
+      GoRoute(
         path: '${AppRoutes.account}/${AppRoutes.verifyBusiness}',
         name: 'verify-business',
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) {
           final extra = state.extra as Map<String, dynamic>? ?? {};
           final businessId = extra['businessId']?.toString() ?? extra['shopId']?.toString() ?? state.uri.queryParameters['businessId'] ?? '';
-          final businessName = extra['businessName']?.toString() ?? extra['shopName']?.toString() ?? 'Business';
+          final businessName = extra['businessName']?.toString() ?? extra['shopName']?.toString() ?? AppLocalizations.of(context)?.business ?? 'Business';
           return BusinessVerificationInfoPage(
+            businessId: businessId,
+            businessName: businessName,
+            dashboard: extra,
+          );
+        },
+      ),
+      GoRoute(
+        path: '${AppRoutes.account}/verification-video-upload',
+        name: 'verification-video-upload',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? {};
+          final businessId = extra['businessId']?.toString() ?? extra['shopId']?.toString() ?? state.uri.queryParameters['businessId'] ?? '';
+          final businessName = extra['businessName']?.toString() ?? extra['shopName']?.toString() ?? AppLocalizations.of(context)?.business ?? 'Business';
+          return VerificationVideoUploadPage(
+            businessId: businessId,
+            businessName: businessName,
+            dashboard: extra,
+          );
+        },
+      ),
+      GoRoute(
+        path: '${AppRoutes.account}/application-steps',
+        name: 'application-steps',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? {};
+          final businessId = extra['businessId']?.toString() ?? extra['shopId']?.toString() ?? state.uri.queryParameters['businessId'] ?? '';
+          final businessName = extra['businessName']?.toString() ?? extra['shopName']?.toString() ?? AppLocalizations.of(context)?.business ?? 'Business';
+          return VerificationApplicationStepsPage(
+            businessId: businessId,
+            businessName: businessName,
+            dashboard: extra,
+            paymentId: extra['paymentId']?.toString(),
+          );
+        },
+      ),
+      GoRoute(
+        path: '${AppRoutes.account}/verification-history',
+        name: 'verification-history',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? {};
+          final businessId = extra['businessId']?.toString() ?? extra['shopId']?.toString() ?? state.uri.queryParameters['businessId'] ?? '';
+          final businessName = extra['businessName']?.toString() ?? extra['shopName']?.toString() ?? AppLocalizations.of(context)?.business ?? 'Business';
+          return VerificationHistoryPage(
             businessId: businessId,
             businessName: businessName,
             dashboard: extra,
@@ -433,7 +497,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) {
           final extra = state.extra as Map<String, dynamic>? ?? {};
           final businessId = extra['businessId']?.toString() ?? extra['shopId']?.toString() ?? state.uri.queryParameters['businessId'] ?? '';
-          final businessName = extra['businessName']?.toString() ?? extra['shopName']?.toString() ?? 'Business';
+          final businessName = extra['businessName']?.toString() ?? extra['shopName']?.toString() ?? AppLocalizations.of(context)?.business ?? 'Business';
           return VerificationDashboardPage(
             businessId: businessId,
             businessName: businessName,
@@ -459,6 +523,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final shopId = state.pathParameters['shopId'] ?? '';
           final tab = state.uri.queryParameters['tab'];
           int index = 0;
+          if (tab == 'reels' || tab == 'shorts') index = 0;
           if (tab == 'products') index = 1;
           if (tab == 'services') index = 2;
           if (tab == 'reviews') index = 3;
@@ -624,6 +689,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const DiagnosticsScreen(),
       ),
       GoRoute(
+        path: AppRoutes.devStoryEditorTest,
+        name: 'dev-story-editor-test',
+        builder: (context, state) => const StoryEditorTestScreen(),
+      ),
+      GoRoute(
         path: AppRoutes.shoppingListManual,
         name: 'shopping-list-manual',
         builder: (context, state) => const ListManualEntryPage(),
@@ -637,6 +707,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.shoppingListResults,
         name: 'shopping-list-results',
         builder: (context, state) => const ListSearchResultsPage(),
+      ),
+      GoRoute(
+        path: '/location-test',
+        name: 'location-test',
+        builder: (context, state) => const LocationTestScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.devLocationTest,
+        name: 'dev-location-test',
+        builder: (context, state) => const LocationTestScreen(),
       ),
     ],
   );

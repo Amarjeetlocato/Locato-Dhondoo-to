@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -13,6 +15,7 @@ import 'package:locato/features/auth/presentation/controllers/auth_controller.da
 import 'package:locato/core/router/route_names.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/error/error_translator.dart';
 
 class OrdersPage extends ConsumerWidget {
@@ -722,8 +725,8 @@ class _OrdersList extends ConsumerWidget {
                       child: ElevatedButton.icon(
                         onPressed: () {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Courier booking in progress. Tracking link will appear shortly 🚗💨'),
+                            SnackBar(
+                              content: Text(context.l10n.courierBookingInProgress),
                             ),
                           );
                         },
@@ -901,8 +904,8 @@ class _OrdersList extends ConsumerWidget {
                 : ElevatedButton.icon(
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Courier booking in progress. Tracking link will appear shortly 🚗💨'),
+                        SnackBar(
+                          content: Text(context.l10n.courierBookingInProgress),
                         ),
                       );
                     },
@@ -986,11 +989,11 @@ class _OrdersList extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.warning_amber_rounded, color: Colors.red),
-            SizedBox(width: 8),
-            Text('Cancel Courier?'),
+            const Icon(Icons.warning_amber_rounded, color: Colors.red),
+            const SizedBox(width: 8),
+            Text(context.l10n.cancelCourierTitle),
           ],
         ),
         content: const Text(
@@ -999,7 +1002,7 @@ class _OrdersList extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('No, Keep Booking'),
+            child: Text(context.l10n.noKeepBooking),
           ),
           ElevatedButton.icon(
             onPressed: () async {
@@ -1009,8 +1012,8 @@ class _OrdersList extends ConsumerWidget {
                 await provider.cancelCourier(order.orderId, order.shopId);
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Courier booking cancelled ❌'),
+                    SnackBar(
+                      content: Text(context.l10n.courierBookingCancelled),
                       backgroundColor: Colors.orange,
                     ),
                   );
@@ -1018,13 +1021,13 @@ class _OrdersList extends ConsumerWidget {
               } catch (e) {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Failed to cancel courier: $e')),
+                    SnackBar(content: Text(context.l10n.failedToCancelCourier(e.toString()))),
                   );
                 }
               }
             },
             icon: const Icon(Icons.cancel, size: 16),
-            label: const Text('Yes, Cancel Courier'),
+            label: Text(context.l10n.yesCancelCourier),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red,
               foregroundColor: Colors.white,
@@ -1050,12 +1053,12 @@ class _OrdersList extends ConsumerWidget {
         }
       }
       messenger.showSnackBar(
-        SnackBar(content: Text('Could not open tracking URL: $trackingUrl')),
+        SnackBar(content: Text(context.l10n.couldNotOpenTrackingUrl(trackingUrl))),
       );
     } else {
       messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Live tracking link is not available yet for this order 🛵'),
+        SnackBar(
+          content: Text(context.l10n.liveTrackingUnavailable),
         ),
       );
     }

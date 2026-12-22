@@ -1,20 +1,15 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/core/services/location_service.dart';
-import 'package:locato/core/widgets/exact_location_picker_sheet.dart';
-import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
+import 'package:locato/location_test.dart';
 import 'package:locato/features/shop/presentation/widgets/discovery_components.dart';
 import 'package:locato/features/shop/presentation/widgets/distance_filter_bar.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/shop/presentation/widgets/accessibility_action_menu.dart';
 import 'package:locato/l10n/app_localizations.dart';
 import 'package:locato/core/utils/seo_helper.dart';
-
-import 'package:locato/core/widgets/modular_location_selector.dart';
 
 class ExploreFeedPage extends ConsumerStatefulWidget {
   const ExploreFeedPage({super.key});
@@ -25,43 +20,21 @@ class ExploreFeedPage extends ConsumerStatefulWidget {
 
 class _ExploreFeedPageState extends ConsumerState<ExploreFeedPage> {
   String _selectedCategory = 'all';
-  bool _isUpdatingGps = false;
 
   Future<void> _openLocationPicker() async {
-    await ModularLocationSelector.showLocationPickerModal(
+    final pos = ref.read(locationServiceProvider).value;
+    final res = await LocationTestScreen.showModalPicker(
       context,
-      ref,
-      onLocationChanged: _refreshFeeds,
+      initialLat: pos?.latitude,
+      initialLng: pos?.longitude,
     );
-  }
-
-  Future<void> _refreshLiveGps() async {
-    if (_isUpdatingGps) return;
-    setState(() => _isUpdatingGps = true);
-    try {
-      final pos = await ref.read(locationServiceProvider.notifier).switchToLiveGps();
-      if (!mounted) return;
-      if (pos == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('GPS signal weak/off. Tap the location bar to pin your area or pincode.')),
-        );
-      } else {
-        final userId = ref.read(authControllerProvider).value?.userId;
-        if (userId != null && userId.isNotEmpty) {
-          try {
-            ref.read(shopRepositoryProvider).updateCustomerLocation(
-                  latitude: pos.latitude,
-                  longitude: pos.longitude,
-                  userId: userId,
-                );
-          } catch (e) {
-            debugPrint('⚠️ [LOCATION] Background server sync deferred: $e');
-          }
-        }
-        _refreshFeeds();
-      }
-    } finally {
-      if (mounted) setState(() => _isUpdatingGps = false);
+    if (res != null && mounted) {
+      await applyLocationPinAndRefreshFeed(
+        ref: ref,
+        lat: res.latitude,
+        lng: res.longitude,
+        addressLabel: res.fullAddress,
+      );
     }
   }
 
@@ -72,136 +45,6 @@ class _ExploreFeedPageState extends ConsumerState<ExploreFeedPage> {
       ref.read(nearbyServicesControllerProvider.notifier).refresh(),
       ref.read(nearbyReelsControllerProvider.notifier).refresh(),
     ]).catchError((_) => []);
-  }
-
-  Widget _buildActiveLocationBar() {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final meta = ref.watch(activeLocationMetaProvider);
-    final locationAsync = ref.watch(locationServiceProvider);
-    final pos = locationAsync.value;
-
-    final hasReal = pos != null &&
-        LocationService.isValidCoordinate(pos.latitude, pos.longitude) &&
-        !LocationService.isDefaultLocation(pos.latitude, pos.longitude);
-
-    String titleText;
-    String badgeText;
-    Color badgeColor;
-    IconData leadingIcon;
-
-    if (locationAsync.isLoading && meta == null) {
-      titleText = 'Detecting your accurate location...';
-      badgeText = 'GPS';
-      badgeColor = Colors.blue;
-      leadingIcon = Icons.gps_not_fixed;
-    } else if (meta != null && meta.isReal) {
-      titleText = (meta.areaLabel != null && meta.areaLabel!.isNotEmpty)
-          ? meta.areaLabel!
-          : '${meta.latitude.toStringAsFixed(4)}, ${meta.longitude.toStringAsFixed(4)}';
-      if (meta.isManualPin) {
-        badgeText = meta.pincode != null ? 'PIN ${meta.pincode}' : 'Pinned';
-        badgeColor = Colors.deepOrange;
-        leadingIcon = Icons.push_pin_rounded;
-      } else {
-        badgeText = 'GPS ±${meta.accuracyMeters.round()}m';
-        badgeColor = meta.accuracyMeters <= 35 ? Colors.green : Colors.orange;
-        leadingIcon = Icons.my_location;
-      }
-    } else if (hasReal) {
-      titleText = '${pos.latitude.toStringAsFixed(4)}, ${pos.longitude.toStringAsFixed(4)}';
-      badgeText = 'GPS ±${pos.accuracy.round()}m';
-      badgeColor = pos.accuracy <= 35 ? Colors.green : Colors.orange;
-      leadingIcon = Icons.my_location;
-    } else {
-      titleText = 'Location off — Tap to pick area or pincode';
-      badgeText = 'Set Area';
-      badgeColor = Colors.red;
-      leadingIcon = Icons.location_off_outlined;
-    }
-
-    return Container(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 4),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: isDark ? Colors.grey[900] : Colors.grey[100],
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isDark ? Colors.grey[800]! : Colors.grey[300]!),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: InkWell(
-              onTap: _openLocationPicker,
-              borderRadius: BorderRadius.circular(8),
-              child: Row(
-                children: [
-                  Icon(leadingIcon, size: 17, color: badgeColor),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      titleText,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: theme.colorScheme.onSurface,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: badgeColor.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      badgeText,
-                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: badgeColor),
-                    ),
-                  ),
-                  const SizedBox(width: 2),
-                  Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: Colors.grey[600]),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 4),
-          if (!hasReal && !(locationAsync.isLoading && meta == null))
-            TextButton(
-              onPressed: () {
-                if (kIsWeb) {
-                  _openLocationPicker();
-                } else {
-                  try {
-                    Geolocator.openLocationSettings();
-                  } catch (_) {
-                    _openLocationPicker();
-                  }
-                }
-              },
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                minimumSize: const Size(0, 28),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: const Text('Set Area / Pincode', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-            ),
-          InkWell(
-            onTap: _isUpdatingGps ? null : _refreshLiveGps,
-            borderRadius: BorderRadius.circular(8),
-            child: Padding(
-              padding: const EdgeInsets.all(4),
-              child: _isUpdatingGps
-                  ? const SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2))
-                  : Icon(Icons.gps_fixed_rounded, size: 17, color: theme.colorScheme.primary),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 
   @override
@@ -221,9 +64,6 @@ class _ExploreFeedPageState extends ConsumerState<ExploreFeedPage> {
           children: [
             // 1. Modular Header
             const ModularSearchHeader(),
-
-            // 1.1 Active Pin / GPS Location Selector Pill
-            _buildActiveLocationBar(),
 
             // 2. Modular Categories Filter
             ModularCategoryBar(
@@ -289,8 +129,8 @@ class _ExploreFeedPageState extends ConsumerState<ExploreFeedPage> {
               skipLoadingOnRefresh: true,
               data: (data) {
                 if (data.isEmpty) {
-                  const tiers = [1.0, 2.0, 3.0, 5.0, 10.0, 100.0];
-                  double nextRadius = 100.0;
+                  const tiers = [1.0, 2.0, 3.0, 5.0, 9.0];
+                  double? nextRadius;
                   for (final t in tiers) {
                     if (t > currentRadius + 0.1) {
                       nextRadius = t;
@@ -299,38 +139,38 @@ class _ExploreFeedPageState extends ConsumerState<ExploreFeedPage> {
                   }
                   return Column(
                     children: [
-                      if (currentRadius < 100.0)
-                        Container(
-                          margin: const EdgeInsets.fromLTRB(16, 6, 16, 0),
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.25),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.radar_rounded, size: 18),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  'No shops within ${currentRadius < 1.0 ? "${(currentRadius * 1000).toInt()}m" : "${currentRadius.toInt()}km"} of this point.',
-                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-                                ),
-                              ),
-                              TextButton(
-                                onPressed: () => ref.read(nearbyRadiusProvider.notifier).setRadius(nextRadius),
-                                child: Text('Try ${nextRadius.toInt()}km', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                              ),
-                              TextButton(
-                                onPressed: _openLocationPicker,
-                                child: const Text('Change Pin', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                              ),
-                            ],
+                      Container(
+                        margin: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.25),
                           ),
                         ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.radar_rounded, size: 18),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'No shops within ${currentRadius < 1.0 ? "${(currentRadius * 1000).toInt()}m" : "${currentRadius.toInt()}km"} of this point.',
+                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                            if (nextRadius != null)
+                              TextButton(
+                                onPressed: () => ref.read(nearbyRadiusProvider.notifier).setRadius(nextRadius!),
+                                child: Text('Try ${nextRadius.toInt()}km', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                              ),
+                            TextButton(
+                              onPressed: _openLocationPicker,
+                              child: const Text('Change Pin', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                            ),
+                          ],
+                        ),
+                      ),
                       GrowthHookWidget(
                         text: l10n.beFirstInArea,
                         buttonLabel: l10n.createShopNow,

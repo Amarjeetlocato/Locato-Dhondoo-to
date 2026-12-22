@@ -5,7 +5,7 @@ import 'dart:html' as html;
 // ignore: avoid_web_libraries_in_flutter
 import 'dart:js' as js;
 
-void openWebRazorpayCheckout({
+void openPlatformRazorpayCheckout({
   required String keyId,
   required String orderId,
   required double amount,
@@ -56,7 +56,7 @@ void openWebRazorpayCheckout({
       'amount': amountInPaise,
       'currency': currency,
       'name': 'Dhondoo To',
-      'description': 'Business Verification Fee (₹${amount.toStringAsFixed(0)})',
+      'description': '${businessName.isNotEmpty ? businessName : 'Payment'} (₹${amount.toStringAsFixed(0)})',
       'image': 'https://dhondoto.com/icons/Icon-512.png',
       if (orderId.isNotEmpty && !isMockOrder) 'order_id': orderId,
       'prefill': {

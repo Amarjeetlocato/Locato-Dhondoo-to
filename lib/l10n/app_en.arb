@@ -785,5 +785,1300 @@
   "effectiveDateLabel": "Effective Date: November 2026",
   "lastUpdatedLabel": "Last Updated: November 30, 2026",
   "jurisdictionLabel": "Jurisdiction: Republic of India",
-  "allRightsReservedFooter": "© 2026 Dhondoo To. All Rights Reserved."
+  "allRightsReservedFooter": "© 2026 Dhondoo To. All Rights Reserved.",
+  "channelChatName": "Chat Messages",
+  "channelChatDesc": "Real-time direct chat messages",
+  "channelOrdersName": "Orders",
+  "channelOrdersDesc": "Order status and updates",
+  "channelShopUpdatesName": "Shop Updates",
+  "channelShopUpdatesDesc": "Shop status and announcements",
+  "channelProductUpdatesName": "Product Updates",
+  "channelProductUpdatesDesc": "New products, stock updates, and offers",
+  "channelServiceUpdatesName": "Service Updates",
+  "channelServiceUpdatesDesc": "New services and availability updates",
+  "channelReelUpdatesName": "Reel Updates",
+  "channelReelUpdatesDesc": "New reels and featured video updates",
+  "channelFollowUpdatesName": "Follow Updates",
+  "channelFollowUpdatesDesc": "New followers and social activity",
+  "channelGeneralUpdatesName": "General Updates",
+  "channelGeneralUpdatesDesc": "App notifications and announcements",
+  "brandBulletTime": "Dhondoo To • {time}",
+  "@brandBulletTime": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "userNotLoggedIn": "User not logged in",
+  "shopIdRequiredUpdateOrder": "Shop ID is required to update order status",
+  "invalidResponseFormat": "Invalid response format",
+  "otpVerificationFailed": "OTP verification failed",
+  "failedToSendOtp": "Failed to send OTP",
+  "passwordResetFailed": "Password reset failed",
+  "googleUserDetailsFailed": "Failed to get user details from Google",
+  "firebaseIdTokenFailed": "Failed to obtain Firebase ID token",
+  "googleAuthFailed": "Google authentication failed",
+  "failedToChangeEmail": "Failed to change email",
+  "failedToDeleteAccount": "Failed to delete account",
+  "startupCheckingInternet": "Checking Internet...",
+  "startupNoInternet": "No Internet Connection",
+  "startupAuthenticating": "Authenticating...",
+  "startupCheckingPermissions": "Checking Permissions...",
+  "startupLoadingSystem": "Loading System Data...",
+  "startupPreparingMarketplace": "Preparing Marketplace...",
+  "startupLoadingProfile": "Loading Profile...",
+  "startupAlmostReady": "Almost Ready...",
+  "installPwaTitle": "Install Dhondoo To Web App",
+  "installPwaSubtitle": "Add to Home Screen for fast, fullscreen access",
+  "installBtn": "INSTALL",
+  "serverUnreachableRetrying": "Server is currently unreachable. Retrying...",
+  "newWebsiteDeploymentTitle": "New Website Deployment Available!",
+  "deploymentCommitsCompare": "Current: {current} → Latest: {latest}",
+  "@deploymentCommitsCompare": {
+    "placeholders": {
+      "current": { "type": "String" },
+      "latest": { "type": "String" }
+    }
+  },
+  "moveToLatestDeployment": "MOVE TO LATEST DEPLOYMENT",
+  "selectLocation": "Select Location",
+  "confirmLocation": "Confirm Location",
+  "pincodeLabel": "Pincode {pincode}",
+  "@pincodeLabel": {
+    "placeholders": {
+      "pincode": { "type": "String" }
+    }
+  },
+  "currentGpsLocation": "Current GPS Location",
+  "changeBtn": "Change",
+  "pinpointExactLocation": "Pinpoint Exact Location",
+  "confirmExactPin": "Confirm Exact Pin",
+  "gpsSignalUnavailable": "GPS Signal Unavailable",
+  "gpsHardwareDisabledMsg": "Device GPS hardware is off or blocked. Please enable Location Services in settings, or type your Pincode / City in the search bar above.",
+  "searchAreaExample": "e.g. 110001 or Jaipur",
+  "searchArea": "Search area",
+  "closeLocationMap": "Close location map",
+  "satelliteOn": "Satellite On",
+  "satellite": "Satellite",
+  "moveMapToPlacePin": "Move map to place pin",
+  "exactShopAreaPin": "Exact shop / area pin",
+  "searchLocationHint": "Type 6-digit pincode, city or landmark...",
+  "liveGpsChip": "📍 Live GPS",
+  "enterPincodeChip": "📮 Enter Pincode",
+  "cityDelhiNcr": "Delhi NCR",
+  "cityMumbai": "Mumbai",
+  "cityBengaluru": "Bengaluru",
+  "cityKolkata": "Kolkata",
+  "cityChennai": "Chennai",
+  "cityHyderabad": "Hyderabad",
+  "cityPune": "Pune",
+  "cityJaipur": "Jaipur",
+  "mapDragGuidance": "Drag the map to place the red pin directly on your area or shop. Use Satellite view to spot buildings.",
+  "mapTileSlowWarning": "Network is slow — satellite map loading. You can still move the pin freely!",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "recenterToLiveGps": "Recenter to live GPS",
+  "useAutoGps": "Use Auto GPS",
+  "detectingExactAddress": "Detecting exact address...",
+  "pinnedMapLocation": "Pinned Map Location",
+  "dragMapOrSearchHint": "Search your area above or drag the map",
+  "adjustImage": "Adjust Image",
+  "adjustImageSub": "Position the image within the frame. What you see inside is cropped clearly.",
+  "adjustLogoCircle": "Adjust Logo in Circle",
+  "adjustLogoCircleSub": "Position your logo inside the circle. The circular area will be cleanly cropped for your shop profile.",
+  "adjustShopBanner": "Adjust Shop Banner (16:9)",
+  "adjustShopBannerSub": "Position your banner within the 16:9 frame so it displays clearly across all screens.",
+  "adjustReelCover": "Adjust Reel Cover (9:16)",
+  "adjustReelCoverSub": "Position your vertical cover inside the 9:16 frame for reel previews.",
+  "adjustSquare": "Adjust in Square (1:1)",
+  "adjustSquareSub": "Position the image in the square box. What you see is exactly what gets cropped & uploaded.",
+  "croppingProgress": "Cropping...",
+  "cropAndConfirm": "Crop & Confirm",
+  "selectDiscoveryLocation": "Select Discovery Location",
+  "searchAroundThisPin": "Search Around This Pin",
+  "pinAreaPincodeOnMap": "Pin Area / Pincode on Map",
+  "close": "Close",
+  "pleaseLoginToContinue": "Please login to continue",
+  "cameraNotAccessible": "Camera device not accessible",
+  "cameraPermissionDeniedBrowser": "Camera permission was denied. Please allow camera access in browser settings.",
+  "couldNotConnectCamera": "Could not connect to camera: {error}",
+  "@couldNotConnectCamera": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "tryAgain": "Try Again",
+  "orDivider": "OR",
+  "continueWithGoogle": "Continue with Google",
+  "accountVerifiedSuccess": "Account verified successfully! Please login.",
+  "deploymentSystemVersion": "Deployment & System Version",
+  "checkForUpdates": "Check for Updates",
+  "developerOptions": "Developer Options",
+  "updateAvailableTitle": "Update Available 🚀",
+  "updateAvailableBody": "A new deployment version is ready. Update now for the latest features and fixes.",
+  "later": "Later",
+  "updateNow": "Update Now",
+  "runningLatestVersion": "You are running the latest version!",
+  "newDeploymentAvailable": "New Deployment Available",
+  "latestDeploymentActive": "Latest Deployment Active",
+  "runningCommitLabel": "Running Commit: {commit}",
+  "@runningCommitLabel": {
+    "placeholders": {
+      "commit": { "type": "String" }
+    }
+  },
+  "checkDeploymentUpdatesTooltip": "Check for deployment updates",
+  "olderCommitBuildNotice": "You are running an older commit build.",
+  "commitComparisonLines": "Current Commit: {current}\nLatest Commit: {latest}",
+  "@commitComparisonLines": {
+    "placeholders": {
+      "current": { "type": "String" },
+      "latest": { "type": "String" }
+    }
+  },
+  "latestCommitActiveDesc": "Your app/website is running the latest deployed commit build.",
+  "versionBuildLabel": "Version {version} ({build})",
+  "@versionBuildLabel": {
+    "placeholders": {
+      "version": { "type": "String" },
+      "build": { "type": "String" }
+    }
+  },
+  "commitHashLabel": "Commit: {commit}",
+  "@commitHashLabel": {
+    "placeholders": {
+      "commit": { "type": "String" }
+    }
+  },
+  "latestServerCommitLabel": "Latest Server Commit: {commit}",
+  "@latestServerCommitLabel": {
+    "placeholders": {
+      "commit": { "type": "String" }
+    }
+  },
+  "buildDateLabel": "Build Date: {date}",
+  "@buildDateLabel": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "environmentLabel": "Environment: {env}",
+  "@environmentLabel": {
+    "placeholders": {
+      "env": { "type": "String" }
+    }
+  },
+  "detectingGpsLanguage": "Detecting GPS location & updating regional language... 🌐",
+  "exactDeliveryGpsCaptured": "Exact delivery GPS captured (±{accuracy}m) 📍",
+  "@exactDeliveryGpsCaptured": {
+    "placeholders": {
+      "accuracy": { "type": "int" }
+    }
+  },
+  "gpsWeakTapPin": "GPS is weak/off. Tap the map pin icon to choose your exact delivery location.",
+  "backToExplore": "Back to Explore",
+  "shopSubtotal": "Shop Subtotal:",
+  "homeDeliveryChip": "Home Delivery 🚗💨",
+  "selfPickupChip": "Self-Pickup 🏪",
+  "itemsSubtotalLabel": "Items Subtotal:",
+  "deliveryChargeLabel": "Delivery Charge",
+  "addedByShopkeeper": "Added by shopkeeper",
+  "deliveryChargeConfirmNotice": "Delivery charge will be added by shopkeeper. Please confirm before paying.",
+  "itemsTotal": "Items Total",
+  "pinDeliveryLocationOnMap": "Pin delivery location on map",
+  "useCurrentGpsLocation": "Use current GPS location",
+  "selfPickupSelectedNotice": "Self-Pickup selected: Visit the shop directly to collect your order. No delivery fee! 🏪",
+  "confirmAndPlaceOrderBtn": "Confirm & Place Order 🚗💨",
+  "placePickupOrderBtn": "Place Pickup Order 🏪",
+  "gpsPrefixCoords": "GPS: {lat}, {lng}",
+  "@gpsPrefixCoords": {
+    "placeholders": {
+      "lat": { "type": "String" },
+      "lng": { "type": "String" }
+    }
+  },
+  "removeAttachment": "Remove attachment",
+  "unblockedUser": "Unblocked {name}",
+  "@unblockedUser": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "blockedUser": "Blocked {name}",
+  "@blockedUser": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "blockUserQuestion": "Block {name}?",
+  "@blockUserQuestion": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "blockedContactsNotice": "Blocked contacts will no longer be able to call you or send you messages.",
+  "clearChatConfirm": "Are you sure you want to clear all messages in this conversation?",
+  "unblockUser": "Unblock {name}",
+  "@unblockUser": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "copiedPhoneClipboard": "Copied {phone} to clipboard",
+  "@copiedPhoneClipboard": {
+    "placeholders": {
+      "phone": { "type": "String" }
+    }
+  },
+  "copyPhone": "Copy Phone",
+  "muteNotificationsOn": "{label} (On)",
+  "@muteNotificationsOn": {
+    "placeholders": {
+      "label": { "type": "String" }
+    }
+  },
+  "muteNotificationsEnabled": "{label} enabled",
+  "@muteNotificationsEnabled": {
+    "placeholders": {
+      "label": { "type": "String" }
+    }
+  },
+  "muteNotificationsDisabled": "{label} disabled",
+  "@muteNotificationsDisabled": {
+    "placeholders": {
+      "label": { "type": "String" }
+    }
+  },
+  "deleteChatConfirm": "Are you sure you want to delete this conversation? Messages will be removed from your chat list.",
+  "analyticsBetaNotice": "Analytics is currently in Beta version 🚀",
+  "createReceipt": "Create Receipt",
+  "feedSubtitleTagline": "Local Shopping & Reels Discovery",
+  "updateGpsLocationTooltip": "Update GPS Location",
+  "yourLocation": "Your Location",
+  "nearbyWithArea": "Nearby ({area})",
+  "@nearbyWithArea": {
+    "placeholders": {
+      "area": { "type": "String" }
+    }
+  },
+  "noShopsNearbyRadius": "No shops found within {radius}km of your location",
+  "@noShopsNearbyRadius": {
+    "placeholders": {
+      "radius": { "type": "int" }
+    }
+  },
+  "expandSearchRadiusHint": "Try increasing the distance filter above to expand your search.",
+  "checkBackLaterHint": "Check back later or explore another area.",
+  "noItemsFound": "No items found",
+  "tryAdjustingSearchOrCategory": "Try adjusting your search or category",
+  "verifyYourBusiness": "Verify Your Business",
+  "loadingApplicationStatus": "Loading application status...",
+  "getVerifiedBadgeDesc": "Get verified badge, video proof & trust on Dhondoo To",
+  "applicationSubmitted": "Application Submitted",
+  "applicationSubmittedDesc": "Upload business registration or identity documents to proceed",
+  "documentsUnderReview": "Documents Under Review",
+  "documentsUnderReviewDesc": "Our team is reviewing your documents (1–2 hrs)",
+  "recordPremisesVideo": "Record Premises Video",
+  "recordPremisesVideoDesc": "Documents approved! Record a 30s shop/workplace video for final approval",
+  "videoUnderFinalReview": "Video Under Final Review",
+  "videoUnderFinalReviewDesc": "Our team is checking your premises video",
+  "verifiedBusinessStatus": "Verified Business",
+  "verifiedBusinessStatusDesc": "Official Dhondoo To verification badge & video proof active!",
+  "reuploadRequired": "Re-upload Required",
+  "reuploadRequiredDesc": "Action required: Please re-upload the requested documents or video",
+  "verificationRejected": "Verification Rejected",
+  "verificationRejectedDesc": "Review feedback & reapply for business verification",
+  "subscriptionExpired": "Subscription Expired",
+  "subscriptionExpiredDesc": "Renew your plan to reactivate your verification badge",
+  "resumePrefix": "Resume: ",
+  "verificationLabel": "Verification",
+  "reuploadBadge": "Re-upload",
+  "uploadDocsBadge": "Upload Docs",
+  "recordVideoBadge": "Record Video",
+  "inReviewBadge": "In Review",
+  "viewStatusBadge": "View Status",
+  "verifyNowBadge": "Verify Now",
+  "businessStatusUpdated": "Business status updated to {status}",
+  "@businessStatusUpdated": {
+    "placeholders": {
+      "status": { "type": "String" }
+    }
+  },
+  "failedToUpdateStatus": "Failed to update status: {error}",
+  "@failedToUpdateStatus": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "errorWithColon": "Error: {error}",
+  "@errorWithColon": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "editBusinessInfo": "Edit Business Info",
+  "switchOrAddBusiness": "Switch or Add Business",
+  "noBusinessRegistered": "No Business Registered",
+  "createShopPrompt": "Create a shop or service profile to start selling on Dhondoo To",
+  "createBusinessNow": "Create Business Now",
+  "shopOperatingStatus": "Shop Operating Status",
+  "autoBasedOnTimings": "Auto (Based on timings)",
+  "openManuallyOpened": "Open (Manually opened)",
+  "closedManuallyClosed": "Closed (Manually closed)",
+  "manualOverrideLabel": "Manual Override",
+  "openLabel": "Open",
+  "closedLabel": "Closed",
+  "autoScheduleLabel": "Auto Schedule",
+  "acceptingOrdersStatus": "Accepting Orders ({status})",
+  "@acceptingOrdersStatus": {
+    "placeholders": {
+      "status": { "type": "String" }
+    }
+  },
+  "autoTimingsValue": "Auto ({open} - {close})",
+  "@autoTimingsValue": {
+    "placeholders": {
+      "open": { "type": "String" },
+      "close": { "type": "String" }
+    }
+  },
+  "noPaymentQrNoteAdded": "No payment QR or note added",
+  "socialMediaLinks": "Social Media Links",
+  "socialLinksCount": "{count} links added",
+  "@socialLinksCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "noSocialLinksAdded": "No social links added",
+  "createBillingReceipt": "Create Billing & Receipt",
+  "createReceiptSubtitle": "Generate official bills, calculate totals & track orders",
+  "viewDashboardAndOrders": "View Dashboard & Orders",
+  "manageProductsAndServices": "Manage products, services & orders",
+  "businessInfoSaved": "Business Info",
+  "businessNameLabel": "Business Name",
+  "typeLabel": "Type",
+  "slugLabel": "Slug",
+  "statusLabel": "Status",
+  "changeProfileLogo": "Change Profile Logo",
+  "changeShopBanner": "Change Shop Banner (16:9)",
+  "deleteBusiness": "Delete Business",
+  "areYouSure": "Are you sure?",
+  "deleteBusinessWarning": "This will permanently delete \"{name}\" and all associated products, services, and reels. This cannot be undone.",
+  "@deleteBusinessWarning": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "businessDeletedSuccess": "Business deleted successfully",
+  "failedToDelete": "Failed to delete: {error}",
+  "@failedToDelete": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "primaryUpiRequiredForLink": "Please enter your Primary UPI ID first to generate a link QR code.",
+  "qrGeneratedFromUpi": "QR Code generated from your UPI ID! Tap Save to upload.",
+  "failedToGenerateQr": "Failed to generate QR: {error}",
+  "@failedToGenerateQr": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "qr1Uploaded": "QR 1 uploaded successfully!",
+  "qr2Uploaded": "QR 2 uploaded successfully!",
+  "failedToUploadQr": "Failed to upload QR: {error}",
+  "@failedToUploadQr": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "paymentDetailsSaved": "Payment details saved successfully! 💰",
+  "failedToSavePayment": "Failed to save payment details: {error}",
+  "@failedToSavePayment": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "primaryQrLabel": "Primary QR Code",
+  "primaryQrTitle": "Adjust Primary Payment QR",
+  "secondaryQrTitle": "Adjust Secondary Payment QR",
+  "upiIdInvalidAt": "Please enter a valid UPI ID containing \"@\" (e.g. name@okaxis)",
+  "paymentSetupHeaderDesc": "Customers will see your uploaded QR codes & UPI IDs when paying for orders.",
+  "primaryUpiRequiredHint": "e.g. myshop@okicici or 9876543210@ybl",
+  "secondaryUpiOptionalLabel": "Secondary UPI ID (Optional)",
+  "secondaryUpiHint": "e.g. backup@paytm",
+  "qrCodesSectionTitle": "Payment QR Codes (Up to 2)",
+  "qr1Label": "QR Code 1 (Primary)",
+  "qr2Label": "QR Code 2 (Backup / Optional)",
+  "generateFromUpiBtn": "Generate from UPI",
+  "uploadQrBtn": "Upload QR",
+  "paymentInstructionsHint": "e.g. Send screenshot on chat after payment, or call for cash on delivery.",
+  "socialLinksUpdated": "Social links updated!",
+  "failedToSaveSocialLinks": "Failed to save: {error}",
+  "@failedToSaveSocialLinks": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "manageSocialLinks": "Manage Social Links",
+  "socialLinksHeaderDesc": "Add your social profiles to display direct links at the bottom of your shop page.",
+  "instagramProfileUrl": "Instagram Profile URL",
+  "facebookPageUrl": "Facebook Page URL",
+  "youtubeChannelUrl": "YouTube Channel URL",
+  "whatsappNumberOrLink": "WhatsApp Number / Link",
+  "whatsappHint": "10-digit number or https://wa.me/...",
+  "snapchatProfileUrl": "Snapchat Profile URL",
+  "linkedinProfileUrl": "LinkedIn Profile URL",
+  "emailAddress": "Email Address",
+  "emailHint": "contact@yourshop.com",
+  "saveSocialLinksBtn": "Save Social Links",
+  "savingDots": "Saving...",
+  "qrCodeDownloaded": "QR Code downloaded!",
+  "failedToSaveQr": "Failed to save QR: {error}",
+  "@failedToSaveQr": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "shareShopQrText": "Scan to check out {name} on Dhondoo To!\n{url}",
+  "@shareShopQrText": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "url": { "type": "String" }
+    }
+  },
+  "copiedProfileUrl": "Copied {url}",
+  "@copiedProfileUrl": {
+    "placeholders": {
+      "url": { "type": "String" }
+    }
+  },
+  "verifiedMerchant": "Verified Merchant",
+  "scanQrToOpenShop": "Scan QR to open shop directly",
+  "shareLink": "Share Link",
+  "saveQr": "Save QR",
+  "openShopUrl": "Open Shop URL",
+  "selectYourRole": "Select Your Role",
+  "roleCustomerTitle": "Customer",
+  "roleCustomerSubtitle": "Explore nearby shops and buy products",
+  "roleShopkeeperTitle": "Shopkeeper / Business",
+  "roleShopkeeperSubtitle": "Create and manage your digital shop",
+  "businessTypeRetail": "Retail Store",
+  "businessTypeGrocery": "Grocery / Kirana",
+  "businessTypeRestaurant": "Restaurant / Cafe",
+  "businessTypePharmacy": "Pharmacy / Medical",
+  "businessTypeService": "Service Provider",
+  "businessTypeB2b": "B2B Supplier / Wholesale",
+  "businessTypeOther": "Other",
+  "failedToPickBanner": "Failed to pick banner: {error}",
+  "@failedToPickBanner": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "gpsAcquiredHighAccuracy": "Live GPS acquired (accuracy: ±{accuracy}m)",
+  "@gpsAcquiredHighAccuracy": {
+    "placeholders": {
+      "accuracy": { "type": "int" }
+    }
+  },
+  "gpsWeakIndoorNotice": "GPS is weak/indoor. Tap \"Pinpoint Shop on Map\" to select the exact spot on the satellite map.",
+  "failedToGetGps": "Failed to get GPS location: {error}",
+  "@failedToGetGps": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "failedToUploadBanner": "Failed to upload banner: {error}",
+  "@failedToUploadBanner": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "uploadShopBannerRequired": "Please upload a Shop Banner (16:9 landscape)",
+  "selectLocationRequired": "Please pinpoint your shop location on the map or use Live GPS",
+  "shopUpdateRequestSubmitted": "Shop update request submitted for admin review!",
+  "failedToSaveShop": "Failed to save shop: {error}",
+  "@failedToSaveShop": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "locationAddressMismatch": "Location & Address Mismatch",
+  "locationMismatchDesc": "The address you typed does not match your chosen map pin / GPS coordinates.",
+  "editAddress": "Edit Address",
+  "movePinToAddress": "Move Pin to Address",
+  "autoFillFromGps": "Auto-Fill from GPS",
+  "noticeTitle": "Notice",
+  "reviewBtn": "Review",
+  "proceedBtn": "Proceed",
+  "mismatchState": "State mismatch: Map pin is in {expected}, not {entered}.",
+  "@mismatchState": {
+    "placeholders": {
+      "expected": { "type": "String" },
+      "entered": { "type": "String" }
+    }
+  },
+  "mismatchPincode": "Pincode mismatch: Pin location is PIN {expected}, not {entered}.",
+  "@mismatchPincode": {
+    "placeholders": {
+      "expected": { "type": "String" },
+      "entered": { "type": "String" }
+    }
+  },
+  "mismatchManualPinDrift": "Pin location ({expected}) doesn't match your typed address ({entered}). Tap \"Move Pin to Address\" or adjust the pin on the map.",
+  "@mismatchManualPinDrift": {
+    "placeholders": {
+      "expected": { "type": "String" },
+      "entered": { "type": "String" }
+    }
+  },
+  "mismatchDistanceCritical": "Address is {distance} km away from your current GPS location.",
+  "@mismatchDistanceCritical": {
+    "placeholders": {
+      "distance": { "type": "String" }
+    }
+  },
+  "mismatchDistanceMinor": "Typed address is ~{distance} km from GPS pin. Proceeding with manual pin.",
+  "@mismatchDistanceMinor": {
+    "placeholders": {
+      "distance": { "type": "String" }
+    }
+  },
+  "mismatchDistrict": "District mismatch: Pin is in {expected} district, not {entered}.",
+  "@mismatchDistrict": {
+    "placeholders": {
+      "expected": { "type": "String" },
+      "entered": { "type": "String" }
+    }
+  },
+  "uploadStorefrontBanner": "Upload Storefront Banner *",
+  "required16by9": "Required (16:9 landscape)",
+  "shopBanner16by9": "Shop Banner (16:9) *",
+  "shopNameMin3": "Shop name must be at least 3 characters",
+  "valid10DigitMobile": "Enter valid 10-digit mobile number",
+  "businessTypeRequired": "Business Type *",
+  "shopLocationAndAddress": "Shop Location & Address",
+  "autoDetectingAddress": "Auto-detecting address...",
+  "pincode6DigitsRequired": "6-digit pincode is required",
+  "hideProductsWhenClosed": "Hide Products When Closed",
+  "hideProductsWhenClosedSub": "Products will not appear in discovery when shop is closed",
+  "exactMapPin": "Exact Map Pin",
+  "gpsReady": "GPS Ready",
+  "refreshLiveGps": "Refresh Live GPS",
+  "indoorGpsWarning": "Indoor GPS may drift slightly. Verify the exact mark on your shop on the satellite map below.",
+  "pinpointShopOnMap": "Pinpoint Shop on Map (Satellite)",
+  "adjustExactPinOnMap": "Adjust Exact Pin on Map (Satellite)",
+  "verifyingLocation": "Verifying Location...",
+  "savingShop": "Saving Shop...",
+  "editModeReviewNotice": "Updating details sends a review request to admin.",
+  "uploadAtLeastOneProductImage": "Please upload at least one product image",
+  "businessIdMissingCreateFirst": "Business ID missing. Please create a business first.",
+  "productUpdatedSuccess": "Product updated successfully",
+  "productAddedSuccess": "Product added successfully",
+  "photos1To4Required": "Photos (1–4) *",
+  "addPhoto": "Add Photo",
+  "productNameRequired": "Product Name *",
+  "productNameMin2": "Product name must be at least 2 characters",
+  "priceRupeesRequired": "Price (₹) *",
+  "validPriceRequired": "Valid price is required",
+  "validQuantityRequired": "Valid quantity is required",
+  "categoryRequiredStar": "Category *",
+  "categoryRequired": "Category is required",
+  "visibilityRequired": "Visibility *",
+  "qualityRequired": "Quality *",
+  "orderTypeRequired": "Order Type *",
+  "badgeRequired": "Badge *",
+  "descriptionRequiredStar": "Description *",
+  "descriptionRequired": "Description is required",
+  "updateProductBtn": "Update Product",
+  "uploadServiceThumbnailRequired": "Please upload a service thumbnail photo",
+  "serviceUpdatedSuccess": "Service updated successfully",
+  "serviceAddedSuccess": "Service added successfully",
+  "serviceThumbnailPhotoRequired": "Service Thumbnail (Photo) *",
+  "uploadServicePhoto": "Upload Service Photo",
+  "servicePromoVideoOptional": "Service Promo Video (Optional)",
+  "videoUploaded": "Video uploaded",
+  "addShortVideo": "Add Short Video",
+  "serviceNameRequired": "Service Name *",
+  "serviceNameMin2": "Service name must be at least 2 characters",
+  "startingPriceRupeesRequired": "Starting Price (₹) *",
+  "durationExampleRequired": "Duration * (e.g. 1 hour)",
+  "durationRequired": "Duration is required",
+  "suggestionRequired": "Suggestion *",
+  "serviceDescriptionRequired": "Service Description *",
+  "updateServiceBtn": "Update Service",
+  "uploadReelVideoRequired": "Please upload a video for the reel",
+  "uploadReelCoverRequired": "Please upload a cover thumbnail (9:16) for the reel",
+  "businessIdMissing": "Business ID is missing. Please create or select a shop first.",
+  "failedToUploadBanner": "Failed to upload banner: {error}",
+  "@failedToUploadBanner": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "gpsWeakIndoors": "Could not lock sharp GPS indoors. Tap \"Pin on Map\" & switch to Satellite view to pinpoint.",
+  "addressAutoDetectedGps": "Address auto-detected from physical GPS location.",
+  "tapGpsButtonToDetect": "Please tap the GPS button to detect your physical shop coordinates.",
+  "businessVerificationBetaNotice": "Business Verification is currently in Beta version \uD83D\uDD12\uD83D\uDE80",
+  "subscriptionPlansBetaNotice": "Subscription plans are currently in Beta version \uD83D\uDD12\uD83D\uDE80",
+  "storeOpenClosed": "Store Open / Closed",
+  "autoModeDesc": "Automate opening and closing based on store schedule",
+  "openingTimeLabel": "Opening: {time}",
+  "@openingTimeLabel": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "closingTimeLabel": "Closing: {time}",
+  "@closingTimeLabel": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "requestChange": "Request Change",
+  "regionState": "Region / State",
+  "retryConnection": "Retry Connection",
+  "verifiedOnPlatform": "Verified on Dhondoo To Platform",
+  "idLabelPrefix": "ID: {id}",
+  "@idLabelPrefix": {
+    "placeholders": {
+      "id": { "type": "String" }
+    }
+  },
+  "croppedQrUploadedSuccess": "Cropped QR code uploaded successfully! ✅",
+  "paymentDetailsUpdatedSuccess": "Payment details updated successfully! ✅",
+  "maxSocialLinksAllowed": "Maximum 5 social media links allowed.",
+  "socialLinksSavedSuccess": "Social media links saved successfully! ✅",
+  "errorSharingQr": "Error sharing QR code: {error}",
+  "@errorSharingQr": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "errorSavingQr": "Error saving QR code: {error}",
+  "@errorSavingQr": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "courierBookingInProgress": "Courier booking in progress. Tracking link will appear shortly 🚗💨",
+  "pleaseEnterCustomerName": "Please enter Customer Name",
+  "pleaseEnterCustomerPhone": "Please enter Customer Phone Number",
+  "pleaseAddAtLeastOneItem": "Please add at least one item",
+  "noDeliveryAddressOrGps": "No delivery address or GPS coordinates available for this order.",
+  "deliveryLocationCopied": "Customer delivery location copied to clipboard! \uD83D\uDCCB",
+  "orderMarkedDispatched": "Order marked Dispatched & tracking details updated! \uD83D\uDEF5",
+  "failedToUpdateDispatchStatus": "Failed to update dispatch status: {error}",
+  "@failedToUpdateDispatchStatus": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "callAgentBtn": "Call Agent",
+  "openExternalTrackingBtn": "Open External Delivery Partner Tracking Website \uD83C\uDF10",
+  "couldNotOpenPaymentAppError": "Could not open payment app: {error}. You can copy the UPI ID below.",
+  "@couldNotOpenPaymentAppError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "labelCopiedUpiHint": "{label} copied! You can paste in your UPI app.",
+  "@labelCopiedUpiHint": {
+    "placeholders": {
+      "label": { "type": "String" }
+    }
+  },
+  "paymentQrDownloadedSuccess": "Payment QR code downloaded successfully! \uD83D\uDCE5",
+  "paymentQrSavedPath": "Payment QR code saved to {path} \uD83D\uDCE5",
+  "@paymentQrSavedPath": {
+    "placeholders": {
+      "path": { "type": "String" }
+    }
+  },
+  "pleaseFillNameAndPhone": "Please fill in Name and Phone Number.",
+  "appointmentRequested": "Appointment Requested!",
+  "submissionFailed": "Submission failed: {error}",
+  "@submissionFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "selectFileAndUpload": "Select File & Upload",
+  "uploadDocumentBtn": "Upload Document",
+  "reelUpdatedSuccess": "Reel updated successfully",
+  "reelPublishedSuccess": "Reel published successfully",
+  "failedToSaveReel": "Failed to save reel: {error}",
+  "@failedToSaveReel": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "reelVideoRequired": "Reel Video *",
+  "videoReady": "Video ready",
+  "uploadVideoRequired": "Upload Video *",
+  "cover9by16Required": "Cover (9:16) *",
+  "uploadCoverRequired": "Upload Cover *",
+  "reelTitleRequired": "Reel Title *",
+  "reelTitleMin2": "Reel title must be at least 2 characters",
+  "descriptionCaptionRequired": "Description / Caption *",
+  "updateReelBtn": "Update Reel",
+  "publishReelBtn": "Publish Reel",
+  "enumRefurbished": "Refurbished",
+  "enumUsed": "Used (Second-hand)",
+  "enumEconomy": "Economy",
+  "enumCustom": "Custom",
+  "enumBulk": "Bulk",
+  "enumRegular": "Regular",
+  "enumFeatured": "Featured",
+  "enumBestseller": "Bestseller",
+  "enumNewArrival": "New Arrival",
+  "enumDiscount": "Discount",
+  "enumBooking": "Booking",
+  "enumOnSite": "On-Site",
+  "enumRemote": "Remote",
+  "enumDefault": "Default",
+  "enumPopular": "Popular",
+  "enumBestValue": "Best Value",
+  "enumTopRated": "Top Rated",
+  "scanQrShort": "Scan QR",
+  "yourBusiness": "Your Business",
+  "businessAlreadyVerified": "This business is already verified!",
+  "switchBusinessAccount": "Switch Business Account",
+  "addBusiness": "Add Business",
+  "switchedActiveBusiness": "Switched active business to {name}",
+  "@switchedActiveBusiness": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "errorLoadingBusinesses": "Error loading businesses: {error}",
+  "@errorLoadingBusinesses": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "addAnotherBusiness": "Add Another Business",
+  "businessDocuments": "Business Documents",
+  "businessDocsSubtitle": "Business Registration & Address Proof",
+  "verifiedOnPlatform": "Verified on Dhondoo To Platform",
+  "manageYourAccount": "Manage Your Account",
+  "updateInfo": "Update Info",
+  "deleteAcc": "Delete Account",
+  "verifyYourBusinessBeta": "Verify Your Business (Beta)",
+  "viewSubscriptionBeta": "View Subscription (Beta)",
+  "viewYourDocument": "View Your Document",
+  "radiusLabel": "Radius:",
+  "radiusMax": "100km (Max)",
+  "previewLabel": "Preview",
+  "closeShop": "Close Shop",
+  "openShop": "Open Shop",
+  "couldNotOpenLink": "Could not open link: {url}",
+  "@couldNotOpenLink": {
+    "placeholders": {
+      "url": { "type": "String" }
+    }
+  },
+  "connectWithName": "Connect with {name}",
+  "@connectWithName": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "connectWithUs": "Connect with us",
+  "officialVerifiedMerchant": "Official Verified Merchant ✓",
+  "unavailableLabel": "Unavailable",
+  "businessVerificationPending": "Business Verification Pending",
+  "officialPremisesVerificationVideo": "Official Premises Verification Video",
+  "failedToPlayVerificationVideo": "Failed to play verification video",
+  "verifiedPremisesIdentity": "Verified physical premises & merchant identity",
+  "createNewReceiptOrder": "Create New Receipt & Order",
+  "itemsCount": "{count} items",
+  "@itemsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "deliverToCustomer": "Deliver to Customer:",
+  "deliveryAddressColon": "Delivery Address:",
+  "mapsShort": "Maps",
+  "acceptOrderAction": "Accept Order 🟢",
+  "rejectOrderAction": "Reject Order 🔴",
+  "confirmPaymentAction": "Confirm Payment 🟢",
+  "cancelOrderAction": "Cancel Order 🔴",
+  "markReadyAction": "Mark Ready 🟢",
+  "handedOverAction": "Handed Over 🟢",
+  "dispatchCourierAction": "Dispatch / Book Courier 🟢",
+  "trackOrderAction": "Track Order 🛵",
+  "cancelCourierAction": "Cancel Courier 🔴",
+  "bookingCourierProgress": "Booking courier / Updating status... ⏳",
+  "bookingCourierLabel": "Booking courier... ⏳",
+  "markDeliveredAction": "Mark Delivered 🟢",
+  "createEditReceiptAction": "Create / Edit Receipt 📄",
+  "payShopViaUpiAction": "Pay Shop via UPI (GPay/PhonePe/Paytm) ⚡",
+  "viewDownloadReceiptAction": "View / Download Receipt 📄",
+  "liveTrackDeliveryAction": "Live Track Delivery 🛵",
+  "confirmParcelReceivedAction": "Confirm Parcel Received / Mark Delivered ✅",
+  "cancelCourierTitle": "Cancel Courier?",
+  "cancelCourierConfirmBody": "Are you sure you want to cancel this courier booking? This will notify the customer and revert the order to Ready status.",
+  "noKeepBooking": "No, Keep Booking",
+  "courierBookingCancelled": "Courier booking cancelled ❌",
+  "failedToCancelCourier": "Failed to cancel courier: {error}",
+  "@failedToCancelCourier": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "yesCancelCourier": "Yes, Cancel Courier",
+  "couldNotOpenTrackingUrl": "Could not open tracking URL: {url}",
+  "@couldNotOpenTrackingUrl": {
+    "placeholders": {
+      "url": { "type": "String" }
+    }
+  },
+  "liveTrackingUnavailable": "Live tracking link is not available yet. Contact seller or wait for courier pickup.",
+  "statusPaymentConfirmed": "Payment Confirmed",
+  "statusDispatched": "Dispatched",
+  "statusOutForDelivery": "Out for Delivery",
+  "statusOrderCancelled": "Order Cancelled",
+  "statusOrderRejectedByShop": "Order Rejected by Shop",
+  "stepPlaced": "Placed",
+  "stepAccepted": "Accepted",
+  "stepPreparing": "Preparing",
+  "stepOnWay": "On the Way",
+  "stepDelivered": "Delivered",
+  "catalogEmptyNotice": "No products in your shop catalog yet.",
+  "pickProductFromShop": "Pick Product from Your Shop",
+  "couldNotLoadShopProducts": "Could not load shop products: {error}",
+  "@couldNotLoadShopProducts": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "enterItemNameIndex": "Please enter item #{index} name",
+  "@enterItemNameIndex": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "enterItemPricePositive": "Please enter price (> 0) for \"{name}\"",
+  "@enterItemPricePositive": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "failedToCreateReceiptOrder": "Failed to create receipt & order: {error}",
+  "@failedToCreateReceiptOrder": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "noShopToCreateReceipt": "You need to create a shop first to generate a receipt.",
+  "createReceiptAndOrder": "Create Receipt & Order",
+  "customerDetails": "Customer Details",
+  "customerNameRequired": "Customer Name *",
+  "enterCustomerName": "Enter customer name",
+  "customerPhoneRequired": "Customer Phone Number *",
+  "enterValidPhone": "Enter a valid phone number",
+  "counterPickup": "Counter / Pickup",
+  "homeDelivery": "Home Delivery",
+  "deliveryAddressRequired": "Delivery Address *",
+  "deliveryChargeOptional": "Delivery Charge (₹) (Optional)",
+  "orderPaymentStatus": "Order / Payment Status",
+  "deliveredPaid": "Delivered / Paid",
+  "acceptedPending": "Accepted / Pending",
+  "noteOptional": "Note (Optional)",
+  "itemsParticulars": "Items / Particulars",
+  "catalogBtn": "Catalog",
+  "itemIndexNameRequired": "Item #{index} Name *",
+  "@itemIndexNameRequired": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "unitPriceRequired": "Unit Price (₹) *",
+  "subtotalItemsCount": "Subtotal ({count} items)",
+  "@subtotalItemsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "noProductsInCatalogYet": "No products found in your shop catalog yet. Type item details manually.",
+  "pleaseEnterItemNamePrefix": "Please enter name for item #{index}",
+  "@pleaseEnterItemNamePrefix": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "catalogLabel": "Catalog",
+  "grandTotal": "Grand Total",
+  "creatingOrderAndReceipt": "Creating Order & Receipt...",
+  "createOrderAndGenerateReceipt": "Create Order & Generate Receipt",
+  "orderReceiptUpdated": "Order & receipt updated successfully!",
+  "failedToUpdateReceipt": "Failed to update receipt: {error}",
+  "@failedToUpdateReceipt": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "shareOrderReceiptFromShop": "Order Receipt #{id} from {shop}",
+  "@shareOrderReceiptFromShop": {
+    "placeholders": {
+      "id": { "type": "String" },
+      "shop": { "type": "String" }
+    }
+  },
+  "shareOrderReceiptId": "Order Receipt #{id}",
+  "@shareOrderReceiptId": {
+    "placeholders": {
+      "id": { "type": "String" }
+    }
+  },
+  "couldNotShareReceipt": "Could not share receipt: {error}",
+  "@couldNotShareReceipt": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "editOrderAndReceipt": "Edit Order & Receipt",
+  "orderReceiptPreview": "Order Receipt Preview",
+  "orderReceipt": "Order Receipt",
+  "editItemsDetailsTooltip": "Edit Items / Details",
+  "shareDownloadReceiptTooltip": "Share / Download Receipt",
+  "shareDownloadReceiptBtn": "Share / Download Receipt",
+  "editOrderReceiptDetails": "Edit Order & Receipt Details",
+  "deliveryAddressOptional": "Delivery Address (Optional)",
+  "saveAndUpdateReceipt": "Save & Update Receipt",
+  "officialOrderReceipt": "OFFICIAL ORDER RECEIPT",
+  "phonePrefix": "Phone: ",
+  "shopQr": "Shop QR",
+  "orderIdPrefix": "ORDER ID: ",
+  "counterPickupUpper": "COUNTER / PICKUP",
+  "homeDeliveryUpper": "HOME DELIVERY",
+  "customerNameUpper": "CUSTOMER NAME",
+  "customerPhoneUpper": "CUSTOMER PHONE",
+  "addressUpper": "ADDRESS",
+  "particularsUpper": "PARTICULARS",
+  "qtyUpper": "QTY",
+  "rateUpper": "RATE",
+  "amountUpper": "AMOUNT",
+  "totalUpper": "TOTAL",
+  "rupeesInWordsPrefix": "Rupees in words: ",
+  "notePrefix": "Note: ",
+  "forShopUpper": "For {shop}",
+  "@forShopUpper": {
+    "placeholders": {
+      "shop": { "type": "String" }
+    }
+  },
+  "authorizedSignature": "Authorized Signature",
+  "orderPaymentTitle": "Order Payment",
+  "orderShopSubtitle": "Order #{id} • {shop}",
+  "@orderShopSubtitle": {
+    "placeholders": {
+      "id": { "type": "String" },
+      "shop": { "type": "String" }
+    }
+  },
+  "shareQr": "Share QR",
+  "downloadQr": "Download QR",
+  "totalPayableUpper": "TOTAL PAYABLE",
+  "noQrUploadedNotice": "No QR code uploaded by this shopkeeper yet.\nYou can pay using their UPI ID below.",
+  "scanAndPayAnyUpi": "Scan & Pay using any UPI app (GPay, PhonePe, Paytm, BHIM)",
+  "payViaUpiAppTitle": "Pay via UPI App (GPay / PhonePe / Paytm)",
+  "payViaSecondaryUpiWithId": "Pay via Secondary UPI ({upi})",
+  "@payViaSecondaryUpiWithId": {
+    "placeholders": {
+      "upi": { "type": "String" }
+    }
+  },
+  "payViaSecondaryUpi": "Pay via Secondary UPI",
+  "primaryUpiId": "Primary UPI ID",
+  "secondaryUpiId": "Secondary UPI ID",
+  "shopPaymentNote": "Shop Payment Note",
+  "copied": "Copied",
+  "copiedPasteUpi": "{label} copied! You can paste it in your UPI app.",
+  "@copiedPasteUpi": {
+    "placeholders": {
+      "label": { "type": "String" }
+    }
+  },
+  "couldNotOpenPaymentApp": "Could not open payment app automatically. Please use the QR code or copy the UPI ID.",
+  "mainScannerQr": "Main Scanner QR",
+  "scannerQr1TapFlip": "Scanner QR 1 (Tap to flip 🔄)",
+  "scannerQr2TapFlip": "Scanner QR 2 (Tap to flip 🔄)",
+  "noAddressStringProvided": "No address provided",
+  "gpsCoordinatesValue": "GPS Coordinates: {coords}",
+  "@gpsCoordinatesValue": {
+    "placeholders": {
+      "coords": { "type": "String" }
+    }
+  },
+  "customTrackingLinkOptional": "Custom Tracking Link / URL (Optional)",
+  "customTrackingHint": "e.g. Uber/Porter/Dunzo tracking link...",
+  "driverPartnerName": "Driver / Partner Name",
+  "driverNameExample": "e.g. Ramesh",
+  "driverPhoneNumber": "Driver Phone Number",
+  "statusMessageDeliveryNote": "Status Message / Delivery Note",
+  "statusMessageExample": "e.g. On the way! Estimated delivery 20 mins.",
+  "updatingStatusDots": "Updating status...",
+  "liveDeliveryTrackingTitle": "Live Delivery Tracking 🛵",
+  "orderPartnerSubtitle": "Order: #{id} • Partner: {partner}",
+  "@orderPartnerSubtitle": {
+    "placeholders": {
+      "id": { "type": "String" },
+      "partner": { "type": "String" }
+    }
+  },
+  "statusWithColon": "Status: {status}",
+  "@statusWithColon": {
+    "placeholders": {
+      "status": { "type": "String" }
+    }
+  },
+  "trackingIdEtaSubtitle": "Tracking ID: {id} • ETA: {eta}",
+  "@trackingIdEtaSubtitle": {
+    "placeholders": {
+      "id": { "type": "String" },
+      "eta": { "type": "String" }
+    }
+  },
+  "storePickupLocation": "Store Pickup Location",
+  "customerDropoffDestination": "Customer Dropoff Destination",
+  "callAgent": "Call Agent",
+  "liveGpsMapSimulationActive": "Live GPS Map Simulation Active 📍",
+  "riderPositionBroadcast": "Rider Position: Live GPS Broadcast Active",
+  "openExternalTrackingWebsite": "Open External Delivery Partner Tracking Website 🌐",
+  "defaultPartnerSelf": "Shop / Self-Delivery",
+  "defaultRiderAgent": "Delivery Agent",
+  "defaultDeliveryNote": "Order dispatched and out for delivery! 🛵",
+  "guidelinesRequiredError": "Please accept the verification guidelines before proceeding",
+  "paymentFailedCancelledError": "Payment failed or was cancelled",
+  "paymentInitFailedError": "Payment initialization failed",
+  "documentUploadFailedError": "Document upload failed",
+  "videoSubmissionFailedError": "Video submission failed",
+  "tomorrowAt2Pm": "Tomorrow at 2:00 PM",
+  "requestEnterpriseAppointment": "Request Enterprise Appointment",
+  "contactPersonNameRequired": "Contact Person Name *",
+  "mobilePhoneRequired": "Mobile / Phone Number *",
+  "preferredMeetingDateTime": "Preferred Meeting Date & Time",
+  "businessSizeSpecialReq": "Business Size & Special Requirements",
+  "enterpriseRequirementsHint": "e.g. 5 store chain integration, ERP setup",
+  "fillNameAndPhoneError": "Please fill in your name and phone number.",
+  "appointmentRequestedTitle": "Appointment Requested!",
+  "appointmentRequestedBody": "Your Enterprise appointment request has been submitted successfully. Our Enterprise team will contact you shortly.",
+  "submissionFailed": "Submission failed: {error}",
+  "@submissionFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "submittingRequest": "Submitting Request...",
+  "submitAppointmentRequest": "Submit Appointment Request",
+  "subscriptionPlans": "Subscription Plans",
+  "businessVerificationRequired": "Business Verification Required 🛡️",
+  "verificationRequiredForSubDesc": "Your business identity must be officially verified before you can purchase or activate a subscription plan.",
+  "goToBusinessVerification": "Go to Business Verification",
+  "mostPopular": "MOST POPULAR",
+  "premiumPlan": "Premium Plan",
+  "perMonthSuffix": "/ month",
+  "planFeatureUnlimitedListings": "Unlimited product, service & reel listings",
+  "planFeaturePriorityGps": "Priority GPS search & verified merchant badge",
+  "planFeatureAnalyticsOrders": "Advanced analytics & direct customer orders",
+  "planFeaturePrioritySupport": "24/7 priority support",
+  "subscribePremiumBtn": "Subscribe for ₹299.00 / month",
+  "enterpriseUpper": "ENTERPRISE",
+  "enterprisePlan": "Enterprise Plan",
+  "customMultiStorePricing": "Custom Multi-Store Pricing",
+  "enterpriseFeatureMultiStore": "Multi-store & chain business management",
+  "enterpriseFeatureAccountManager": "Dedicated account manager & custom onboarding",
+  "enterpriseFeatureApiErp": "Custom API, ERP & billing system integrations",
+  "enterpriseFeatureMarketing": "Tailored marketing & local campaigns",
+  "businessVerificationTitle": "Business Verification",
+  "businessIdPrefix": "Business ID: {id}",
+  "@businessIdPrefix": {
+    "placeholders": {
+      "id": { "type": "String" }
+    }
+  },
+  "unverifiedLabel": "Unverified",
+  "selectVerificationPlan": "Select Verification Plan",
+  "recommendedSave49": "RECOMMENDED • SAVE ₹49",
+  "verificationComboTitle": "Verification + 1-Month Subscription Combo",
+  "verificationComboBullets": "• Official verification badge review\n• 1 month full access: unlimited products, reels & delivery\n• Refund Policy: ₹250.00 refunded on cancellation (₹149 verification fee retained)",
+  "verificationOnly": "Verification Only",
+  "verificationOnlyBullets": "• One-time verification processing fee\n• Admin review for verified badge\n• Strictly non-refundable",
+  "benefitsOfVerification": "Benefits of Verification",
+  "benefitVerifiedStatusDesc": "Gain Official Verified Merchant status after successful admin approval.",
+  "benefitIdentityValidationTitle": "Identity & Proof Validation",
+  "benefitIdentityValidationDesc": "Validates your business registration, address proof, and shop premises video.",
+  "benefitSubscriptionGrowthTitle": "Subscription & Growth",
+  "benefitSubscriptionGrowthDesc": "Unlock unlimited products, reels, and delivery features.",
+  "comboRefundPolicyTitle": "Combo Offer Refund Policy",
+  "nonRefundablePolicyTitle": "Non-Refundable Policy",
+  "comboRefundPolicyDesc": "If you cancel the subscription plan, ₹250.00 will be refunded to your original payment method. The ₹149 verification processing fee is non-refundable and will be retained.",
+  "nonRefundablePolicyDesc": "The ₹149 verification fee is non-refundable, even if your verification application is rejected. If admin requests corrected proof, you can resubmit without paying again.",
+  "verificationProcess": "Verification Process",
+  "verifStep1": "Read guidelines & choose your plan.",
+  "verifStep2Combo": "Pay ₹399.00 (Verification + 1 Month Subscription) via Razorpay.",
+  "verifStep2Standard": "Pay ₹149.00 verification fee via Razorpay.",
+  "verifStep3": "Submit business documents (GST/Registration/Identity proof).",
+  "verifStep4": "Once documents are approved, upload a 15-30s shop premises video.",
+  "verifStep5": "Admin review & official Business Verification Badge!",
+  "guidelinesCheckboxCombo": "I have read and agree to the guidelines. I understand that ₹250 of ₹399 is refundable if the subscription is cancelled, while the ₹149 verification fee is non-refundable.",
+  "guidelinesCheckboxStandard": "I have read and understood the verification guidelines. I understand that the ₹149 verification fee is non-refundable even if my application is not approved.",
+  "processingBillingTransaction": "Processing Billing Transaction...",
+  "pay399Continue": "Pay ₹399.00 & Continue",
+  "pay149Continue": "Pay ₹149.00 & Continue",
+  "paymentInitiationVerified": "Payment Initiation Verified",
+  "transactionIdLabel": "Transaction ID: {id}",
+  "@transactionIdLabel": {
+    "placeholders": {
+      "id": { "type": "String" }
+    }
+  },
+  "createdStatus": "CREATED",
+  "gatewayOrderIdLabel": "Gateway Order ID: {id}",
+  "@gatewayOrderIdLabel": {
+    "placeholders": {
+      "id": { "type": "String" }
+    }
+  },
+  "paymentInitiatedNextPhaseDesc": "₹{amount} payment initiated. In the next verification phase, you will submit your business documents and premises video proof for admin review.",
+  "@paymentInitiatedNextPhaseDesc": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "continueToVerificationDashboard": "Continue to Verification Dashboard",
+  "backToBusinessManagement": "Back to Business Management",
+  "docTypeBusinessReg": "Business Registration / License",
+  "docTypeTaxCert": "Tax / GST Certificate",
+  "docTypeIdentityProof": "Government Identity Proof",
+  "docTypeAddressProof": "Business Address Proof",
+  "docTypeTradeLicense": "Trade / FSSAI License",
+  "docTypeOther": "Other Supporting Document",
+  "addBusinessDocument": "Add Business Document",
+  "selectDocumentType": "Select Document Type:",
+  "documentNameOptional": "Document Name (Optional)",
+  "documentNumberOptional": "Document Number / ID (Optional)",
+  "selectFileAndUpload": "Select File & Upload",
+  "verificationDashboard": "Verification Dashboard",
+  "refreshStatusTooltip": "Refresh status",
+  "appIdPrefix": "Application ID: {id}",
+  "@appIdPrefix": {
+    "placeholders": {
+      "id": { "type": "String" }
+    }
+  },
+  "step1VerificationFee": "Step 1: Verification Fee",
+  "oneTimeFee149": "₹149.00 One-time Fee",
+  "pay149UnlockDesc": "Pay ₹149 processing fee to unlock business document uploads and premises video verification.",
+  "pay149ViaRazorpay": "Pay ₹149.00 via Razorpay",
+  "reviewerFeedback": "Reviewer Feedback",
+  "uploadingVerificationVideo": "Uploading verification video...",
+  "uploadingDocumentFile": "Uploading document file...",
+  "step2BusinessDocuments": "Step 2: Business Documents",
+  "addDocumentTooltip": "Add document",
+  "step2LockedDesc": "Step 2 Locked: Pay the ₹149 verification fee in Step 1 to unlock document uploads.",
+  "noDocumentsUploadedYet": "No documents uploaded yet.",
+  "uploadDocumentBtn": "Upload Document",
+  "step3VerificationVideo": "Step 3: Premises Video",
+  "verificationVideoUploaded": "Premises Video Uploaded",
+  "recordSelectShopVideo": "Record/Select a 15-30s Shop Video",
+  "shopVideoInstructions": "Show your physical storefront, shop name board, and owner/premises clearly in the video.",
+  "step3LockedFeeDesc": "Step 3 Locked: Pay the ₹149 verification fee in Step 1 first.",
+  "step3LockedDocsDesc": "Step 3 Locked: Upload required business documents in Step 2 above and wait for admin approval to unlock video verification.",
+  "verificationCompleteApprovedDesc": "Verification Complete & Approved 🛡️ No additional video or document uploads are required.",
+  "videoSubmittedUnderReviewDesc": "Video submitted and under admin review. You will be notified once verified.",
+  "rerecordLiveShopVideo": "Re-record & Submit Live Shop Video",
+  "record15to30sShopVideo": "🎥 Record 15-30s Live Shop Video",
+  "verifStatusApprovedDesc": "Congratulations! Your business identity is officially verified.",
+  "verifStatusRejectedDesc": "Your verification request was rejected. Please review the feedback below.",
+  "videoReuploadRequired": "Video Re-upload Required",
+  "videoReuploadRequiredDesc": "Reviewer has requested a new premises verification video.",
+  "videoUnderAdminReview": "Video Under Admin Review",
+  "videoUnderAdminReviewDesc": "Your submitted video is currently being verified by an admin.",
+  "videoSubmitted": "Video Submitted",
+  "videoSubmittedDesc": "Premises video submitted successfully. Waiting for admin review.",
+  "uploadVerificationVideoTitle": "Upload Verification Video",
+  "uploadVerificationVideoDesc": "Please record and submit a 15-30s shop premises video below.",
+  "verificationExpiredTitle": "Verification Expired",
+  "verificationExpiredDesc": "Your verification session expired. Please refresh to restart.",
+  "verificationStarted": "Verification Started",
+  "verificationStartedDesc": "Verification started. Record and submit your shop video below.",
+  "typePrefix": "Type: {type}",
+  "@typePrefix": {
+    "placeholders": {
+      "type": { "type": "String" }
+    }
+  },
+  "rejectionReasonPrefix": "Rejection Reason: {reason}",
+  "@rejectionReasonPrefix": {
+    "placeholders": {
+      "reason": { "type": "String" }
+    }
+  },
+  "paymentInitiated": "Payment Initiated",
+  "paymentCompleted": "Payment Completed",
+  "documentUploadRequired": "Document Upload Required",
+  "documentUploaded": "Document Uploaded",
+  "adminUnderReview": "Admin Under Review",
+  "documentApproved": "Document Approved",
+  "trackerStep1Title": "1. Verification Started",
+  "trackerStep1Sub": "Business identity process initiated.",
+  "trackerStep2Title": "2. Fee Paid - Upload Docs",
+  "trackerStep2Sub": "₹149.00 payment complete. Step 2 (Documents) unlocked.",
+  "trackerStep3Title": "3. Documents Submitted",
+  "trackerStep3Sub": "Documents uploaded, awaiting admin review and approval.",
+  "trackerStep4Title": "4. Documents Approved",
+  "trackerStep4Sub": "Documents approved! Step 3 (Video) unlocked.",
+  "trackerStep5Title": "5. Video Submitted",
+  "trackerStep5Sub": "Shop premises video submitted, in final admin review.",
+  "trackerStep6Title": "6. Business Verified",
+  "trackerStep6Sub": "Official Verified Merchant badge active.",
+  "verificationProgress": "Verification Progress",
+  "rejectedFallbackDesc": "Verification rejected by admin review. Please contact support.",
+  "reuploadFallbackDesc": "Re-upload required: Please record and submit a new premises video.",
+  "expiredFallbackDesc": "Verification session expired. Please refresh to restart verification.",
+  "youAreHere": "You are here",
+  "stateMismatchError": "State mismatch: Selected pin is in \"{detectedState}\", but you entered state \"{enteredState}\".",
+  "@stateMismatchError": {
+    "placeholders": {
+      "detectedState": { "type": "String" },
+      "enteredState": { "type": "String" }
+    }
+  },
+  "pincodeMismatchError": "Pincode mismatch: Pincode \"{enteredPin}\" belongs to a different postal region than the pinned location ({detectedPin}).",
+  "@pincodeMismatchError": {
+    "placeholders": {
+      "enteredPin": { "type": "String" },
+      "detectedPin": { "type": "String" }
+    }
+  },
+  "manualPinDriftWarning": "You placed the shop pin {distance} km away from your current GPS location. Please confirm this pin is your exact physical shop.",
+  "@manualPinDriftWarning": {
+    "placeholders": {
+      "distance": { "type": "String" }
+    }
+  },
+  "locationMismatchError": "Location mismatch: Entered address is ~{distance} km from detected GPS. Please use \"Pin on Map\" to verify your exact shop location.",
+  "@locationMismatchError": {
+    "placeholders": {
+      "distance": { "type": "String" }
+    }
+  },
+  "locationDistanceNotice": "Notice: Entered address is {distance} km from your GPS pin. Use Satellite Map Pin to fine-tune if needed.",
+  "@locationDistanceNotice": {
+    "placeholders": {
+      "distance": { "type": "String" }
+    }
+  },
+  "districtMismatchNotice": "Notice: Detected district is \"{detectedDistrict}\", but you entered \"{enteredDistrict}\". Please verify on map.",
+  "@districtMismatchNotice": {
+    "placeholders": {
+      "detectedDistrict": { "type": "String" },
+      "enteredDistrict": { "type": "String" }
+    }
+  }
 }

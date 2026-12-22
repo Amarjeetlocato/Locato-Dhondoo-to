@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geocoding/geocoding.dart' as native_geo;
 import 'package:geolocator/geolocator.dart';
 
+import 'package:locato/l10n/app_localizations.dart';
+
 final geocodingServiceProvider = Provider<GeocodingService>((ref) => GeocodingService());
 
 class GeocodedAddress {
@@ -461,7 +463,7 @@ class GeocodingService {
 
         final Options options = kIsWeb
             ? Options()
-            : Options(headers: {'User-Agent': 'LocatoApp/1.0'});
+            : Options(headers: {'User-Agent': 'DhondooToApp/1.0'});
 
         final res = await _dio.get(
           'https://nominatim.openstreetmap.org/search',
@@ -649,6 +651,7 @@ class GeocodingService {
   ///   due to inaccurate rural forward-geocoding; instead warns softly only if live GPS is
   ///   high-accuracy and >20 km away from the pin.
   Future<LocationValidationResult> validateAddressCoordinatesMatch({
+    required AppLocalizations l10n,
     required double gpsLat,
     required double gpsLng,
     required String enteredVillage,
@@ -674,8 +677,7 @@ class GeocodingService {
         return LocationValidationResult(
           isValid: false,
           severity: LocationMismatchSeverity.criticalMismatch,
-          message:
-              'State mismatch: Selected pin is in "${detected.state}", but you entered state "$enteredState".',
+          message: l10n.stateMismatchError(detected.state ?? '', enteredState),
           detectedAddress: detected,
         );
       }
@@ -691,8 +693,7 @@ class GeocodingService {
         return LocationValidationResult(
           isValid: false,
           severity: LocationMismatchSeverity.criticalMismatch,
-          message:
-              'Pincode mismatch: Pincode "$cleanEnteredPin" belongs to a different postal region than the pinned location ($cleanDetectedPin).',
+          message: l10n.pincodeMismatchError(cleanEnteredPin, cleanDetectedPin),
           detectedAddress: detected,
         );
       }
@@ -714,8 +715,7 @@ class GeocodingService {
             isValid: true,
             severity: LocationMismatchSeverity.minorWarning,
             distanceInKm: driftKm,
-            message:
-                'You placed the shop pin ${driftKm.toStringAsFixed(1)} km away from your current GPS location. Please confirm this pin is your exact physical shop.',
+            message: l10n.manualPinDriftWarning(driftKm.toStringAsFixed(1)),
             detectedAddress: detected,
           );
         }
@@ -750,8 +750,7 @@ class GeocodingService {
           isValid: false,
           severity: LocationMismatchSeverity.criticalMismatch,
           distanceInKm: distKm,
-          message:
-              'Location mismatch: Entered address is ~${distKm.toStringAsFixed(1)} km from detected GPS. Please use "Pin on Map" to verify your exact shop location.',
+          message: l10n.locationMismatchError(distKm.toStringAsFixed(1)),
           detectedAddress: detected,
           enteredAddressGeocoded: enteredGeocoded,
         );
@@ -760,8 +759,7 @@ class GeocodingService {
           isValid: true,
           severity: LocationMismatchSeverity.minorWarning,
           distanceInKm: distKm,
-          message:
-              'Notice: Entered address is ${distKm.toStringAsFixed(1)} km from your GPS pin. Use Satellite Map Pin to fine-tune if needed.',
+          message: l10n.locationDistanceNotice(distKm.toStringAsFixed(1)),
           detectedAddress: detected,
           enteredAddressGeocoded: enteredGeocoded,
         );
@@ -773,8 +771,7 @@ class GeocodingService {
         return LocationValidationResult(
           isValid: true,
           severity: LocationMismatchSeverity.minorWarning,
-          message:
-              'Notice: Detected district is "${detected.district}", but you entered "$enteredDistrict". Please verify on map.',
+          message: l10n.districtMismatchNotice(detected!.district!, enteredDistrict),
           detectedAddress: detected,
         );
       }

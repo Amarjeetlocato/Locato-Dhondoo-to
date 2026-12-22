@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/router/route_names.dart';
+import 'package:locato/core/utils/auto_semantics.dart';
 
 class DeveloperToolsPage extends StatelessWidget {
   const DeveloperToolsPage({super.key});
@@ -15,6 +16,13 @@ class DeveloperToolsPage extends StatelessWidget {
       ),
       body: ListView(
         children: [
+          _buildTile(
+            context,
+            icon: Icons.my_location_outlined,
+            title: '5-Tier Location Waterfall Test',
+            subtitle: 'Real device info, coordinates & reverse address (0% demo data)',
+            route: AppRoutes.devLocationTest,
+          ),
           _buildTile(
             context,
             icon: Icons.camera_alt_outlined,
@@ -52,6 +60,13 @@ class DeveloperToolsPage extends StatelessWidget {
           ),
           _buildTile(
             context,
+            icon: Icons.auto_awesome_outlined,
+            title: 'Story & Poster Editor Test',
+            subtitle: 'Test image/video/text overlay editing (WhatsApp, Grounded & Frosted themes)',
+            route: AppRoutes.devStoryEditorTest,
+          ),
+          _buildTile(
+            context,
             icon: Icons.biotech_outlined,
             title: l10n.mediaDiagnostics,
             subtitle: l10n.checkPermissionsInfo,
@@ -69,12 +84,16 @@ class DeveloperToolsPage extends StatelessWidget {
     required String subtitle,
     required String route,
   }) {
-    return ListTile(
-      leading: Icon(icon),
-      title: Text(title),
-      subtitle: Text(subtitle),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: () => context.push(route),
+    return AutoSemantics(
+      label: title,
+      isButton: true,
+      child: ListTile(
+        leading: Icon(icon),
+        title: Text(title),
+        subtitle: Text(subtitle),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push(route),
+      ),
     );
   }
 }

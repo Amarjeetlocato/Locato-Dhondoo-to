@@ -64,7 +64,7 @@ class _ProfileQrPageState extends State<ProfileQrPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error sharing QR code: $e')),
+          SnackBar(content: Text(context.l10n.errorSharingQr(e.toString()))),
         );
       }
     }
@@ -111,7 +111,7 @@ class _ProfileQrPageState extends State<ProfileQrPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error saving QR code: $e')),
+          SnackBar(content: Text(context.l10n.errorSavingQr(e.toString()))),
         );
       }
     }

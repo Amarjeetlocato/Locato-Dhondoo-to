@@ -19,11 +19,14 @@ class BusinessHeader extends StatelessWidget {
   final bool showQr;
   final String? verificationVideoUrl;
   final String? shopId;
+  final String? dailyStatus;
+  final bool? hasActiveStatus;
   final double? latitude;
   final double? longitude;
   final VoidCallback? onLogoTap;
   final VoidCallback? onBannerTap;
   final VoidCallback? onQrTap;
+  final VoidCallback? onAddStatusTap;
   final Widget? actionWidget;
 
   const BusinessHeader({
@@ -42,9 +45,12 @@ class BusinessHeader extends StatelessWidget {
     this.showQr = true,
     this.verificationVideoUrl,
     this.shopId,
+    this.dailyStatus,
+    this.hasActiveStatus,
     this.onLogoTap,
     this.onBannerTap,
     this.onQrTap,
+    this.onAddStatusTap,
     this.actionWidget,
   });
 
@@ -139,6 +145,8 @@ class BusinessHeader extends StatelessWidget {
                   shopName: name,
                   onLogoTap: onLogoTap,
                   shopId: shopId,
+                  dailyStatus: dailyStatus,
+                  hasActiveStatus: hasActiveStatus ?? (dailyStatus != null && dailyStatus!.trim().isNotEmpty && dailyStatus!.trim() != 'null'),
                 ),
                 const SizedBox(width: 14),
 
@@ -147,16 +155,58 @@ class BusinessHeader extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Primary Name (Customer or Shop Name)
-                      Text(
-                        name,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: -0.2,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                      // Primary Name (Customer or Shop Name) & Add Status Action Button
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              name,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: -0.2,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (onAddStatusTap != null) ...[
+                            const SizedBox(width: 8),
+                            InkWell(
+                              onTap: onAddStatusTap,
+                              borderRadius: BorderRadius.circular(12),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: Colors.orange.shade800,
+                                  borderRadius: BorderRadius.circular(12),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Colors.black12,
+                                      blurRadius: 3,
+                                      offset: Offset(0, 1),
+                                    ),
+                                  ],
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.add, size: 13, color: Colors.white),
+                                    SizedBox(width: 3),
+                                    Text(
+                                      'Status',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
 
                       // Distinct Shop Name badge/row (when showing personal name on Profile tab)

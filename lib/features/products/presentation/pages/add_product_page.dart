@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:locato/core/error/error_translator.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:locato/core/utils/auto_semantics.dart';
 import 'package:locato/core/media/widgets/media_source_bottom_sheet.dart';
 import 'package:locato/core/services/media_service.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
@@ -147,7 +148,7 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
 
     if (_imageUrls.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please upload at least one product image')),
+        SnackBar(content: Text(context.l10n.uploadAtLeastOneProductImage)),
       );
       return;
     }
@@ -161,36 +162,44 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
 
     if (currentBusinessId == null || currentBusinessId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Business ID is missing. Please create or select a shop first.')),
+        SnackBar(content: Text(context.l10n.businessIdMissing)),
       );
       return;
     }
 
-    final product = Product(
-      id: _editingProductId ?? '',
-      productId: _editingProductId ?? '',
-      businessId: currentBusinessId,
-      name: _nameController.text.trim(),
-      images: _imageUrls.take(4).toList(),
-      description: _descController.text.trim(),
-      price: double.tryParse(_priceController.text.trim()) ?? 0.0,
-      quantity: int.tryParse(_quantityController.text.trim()) ?? 0,
-      stock: _stockStatus,
-      quality: _quality,
-      orderType: _orderType,
-      visibility: _visibility,
-      badges: _badges,
-      category: _categoryController.text.trim(),
-    );
-
-    final payload = product.toBackendPayload();
-
     setState(() => _isSaving = true);
     try {
       if (_isEditMode) {
-        await ref.read(productRepositoryProvider).updateProduct(_editingProductId!, payload);
+        await ref.read(shopManagementControllerProvider.notifier).updateProduct(
+          id: _editingProductId!,
+          name: _nameController.text.trim(),
+          price: double.tryParse(_priceController.text.trim()) ?? 0.0,
+          imageUrls: _imageUrls.take(4).toList(),
+          description: _descController.text.trim(),
+          quantity: int.tryParse(_quantityController.text.trim()) ?? 0,
+          stockStatus: _stockStatus,
+          quality: _quality,
+          orderType: _orderType,
+          shopId: currentBusinessId,
+          visibility: _visibility,
+          badges: _badges,
+          category: _categoryController.text.trim(),
+        );
       } else {
-        await ref.read(productRepositoryProvider).addProduct(payload);
+        await ref.read(shopManagementControllerProvider.notifier).addProduct(
+          name: _nameController.text.trim(),
+          price: double.tryParse(_priceController.text.trim()) ?? 0.0,
+          imageUrls: _imageUrls.take(4).toList(),
+          description: _descController.text.trim(),
+          quantity: int.tryParse(_quantityController.text.trim()) ?? 0,
+          stockStatus: _stockStatus,
+          quality: _quality,
+          orderType: _orderType,
+          shopId: currentBusinessId,
+          visibility: _visibility,
+          badges: _badges,
+          category: _categoryController.text.trim(),
+        );
       }
 
       // Clean up removed R2 images only after successful save
@@ -219,7 +228,7 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to save product: ${ErrorTranslator.translate(context, e.toString())}')),
+          SnackBar(content: Text('${context.l10n.failedToSaveProduct}: ${ErrorTranslator.translate(context, e.toString())}')),
         );
       }
     } finally {
@@ -486,22 +495,26 @@ class _AddProductPageState extends ConsumerState<AddProductPage> {
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Description is required' : null,
               ),
               const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: (_isSaving || _isUploading) ? null : _submit,
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              AutoSemantics(
+                label: 'submit_product_button',
+                isButton: true,
+                child: ElevatedButton(
+                  onPressed: (_isSaving || _isUploading) ? null : _submit,
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  child: _isSaving
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(
+                          _isEditMode ? 'Update Product' : l10n.addProduct,
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                        ),
                 ),
-                child: _isSaving
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(
-                        _isEditMode ? 'Update Product' : l10n.addProduct,
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                      ),
               ),
             ],
           ),

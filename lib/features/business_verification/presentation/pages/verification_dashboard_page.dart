@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/config/environment_config.dart';
+import 'package:locato/core/widgets/common_network_image.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/business_verification/domain/models/business_verification.dart';
 import 'package:locato/features/business_verification/domain/models/business_document.dart';
 import 'package:locato/features/business_verification/presentation/controllers/verification_controller.dart';
 import 'package:locato/features/business_verification/presentation/widgets/verification_progress_tracker.dart';
 import 'package:locato/features/billing/presentation/controllers/billing_controller.dart';
+import 'package:locato/features/billing/presentation/controllers/billing_plan_price_controller.dart';
+import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 
 class VerificationDashboardPage extends ConsumerStatefulWidget {
   final String businessId;
@@ -109,7 +115,7 @@ class _VerificationDashboardPageState
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
+              child: Text(context.l10n.cancel),
             ),
             ElevatedButton.icon(
               onPressed: () {
@@ -125,7 +131,7 @@ class _VerificationDashboardPageState
                     );
               },
               icon: const Icon(Icons.upload_file),
-              label: const Text('Select File & Upload'),
+              label: Text(context.l10n.selectFileAndUpload),
             ),
           ],
         ),
@@ -137,6 +143,7 @@ class _VerificationDashboardPageState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final verificationPrice = ref.watch(billingPlanPricesProvider).value?['verification'] ?? 49.0;
 
     // Auto-listen to payment state to auto-reload dashboard on payment success!
     ref.listen<BusinessVerificationPaymentState>(
@@ -164,7 +171,48 @@ class _VerificationDashboardPageState
     );
 
     final verification = dashState.verification;
-    final appId = verification?.applicationId ?? widget.applicationId ?? 'APP_${widget.businessId}';
+    final application = dashState.application;
+    final String? appId = (verification?.applicationId != null && verification!.applicationId.isNotEmpty)
+        ? verification.applicationId
+        : ((application?.applicationId != null && application!.applicationId.isNotEmpty)
+            ? application.applicationId
+            : (widget.applicationId != null && widget.applicationId!.isNotEmpty
+                ? widget.applicationId
+                : null));
+
+    if (!dashState.isLoading && appId == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Business Verification')),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.warning_amber_rounded, size: 54, color: Colors.amber),
+                const SizedBox(height: 16),
+                const Text(
+                  'No Application Found',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'A valid business application is required before proceeding to verification. Please submit a business application first.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 13, color: Colors.grey),
+                ),
+                const SizedBox(height: 20),
+                ElevatedButton.icon(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.arrow_back),
+                  label: const Text('Go Back'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     final statusUpper = verification?.verificationStatus.toUpperCase() ?? 'VERIFICATION_STARTED';
 
@@ -218,40 +266,74 @@ class _VerificationDashboardPageState
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // Business & Application Badge Card
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: isDark ? Colors.grey[900] : Colors.blue.shade50,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.blue.shade200, width: 1.5),
-                      ),
-                      child: Row(
-                        children: [
-                          const CircleAvatar(
-                            backgroundColor: Colors.blue,
-                            child: Icon(Icons.verified_user, color: Colors.white),
+                    Builder(
+                      builder: (context) {
+                        final cachedShop = ref.watch(resolvedShopProfileProvider(widget.businessId)).value;
+                        final custProfile = ref.watch(customerProfileControllerProvider).value;
+                        final logoUrl = cachedShop?['logoUrl']?.toString() ??
+                            cachedShop?['logo_url']?.toString() ??
+                            custProfile?.logoUrl;
+
+                        return Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: isDark ? Colors.grey[900] : Colors.blue.shade50,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: Colors.blue.shade200, width: 1.5),
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  widget.businessName,
-                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                          child: Row(
+                            children: [
+                              if (logoUrl != null && logoUrl.trim().isNotEmpty && logoUrl != 'null')
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(25),
+                                  child: SizedBox(
+                                    width: 50,
+                                    height: 50,
+                                    child: CommonNetworkImage(
+                                      imageUrl: logoUrl,
+                                      width: 50,
+                                      height: 50,
+                                      fit: BoxFit.cover,
+                                      errorWidget: Container(
+                                        color: Colors.blue.shade100,
+                                        child: const Icon(Icons.store, color: Colors.blue, size: 28),
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              else
+                                const CircleAvatar(
+                                  radius: 25,
+                                  backgroundColor: Colors.blue,
+                                  child: Icon(Icons.store, color: Colors.white, size: 28),
                                 ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  'App ID: $appId',
-                                  style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      widget.businessName,
+                                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      'App ID: $appId',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
+                        );
+                      },
                     ),
                     const SizedBox(height: 16),
 
@@ -302,14 +384,14 @@ class _VerificationDashboardPageState
                               ],
                             ),
                             const SizedBox(height: 6),
-                            const Text(
-                              '₹149.00 One-time Fee',
-                              style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900),
+                            Text(
+                              '₹${verificationPrice.toStringAsFixed(2)} One-time Fee',
+                              style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900),
                             ),
                             const SizedBox(height: 4),
-                            const Text(
-                              'Pay the ₹149 processing fee to unlock business document upload & video verification.',
-                              style: TextStyle(color: Colors.white70, fontSize: 12),
+                            Text(
+                              'Pay the ₹${verificationPrice.toStringAsFixed(0)} processing fee to unlock business document upload & video verification.',
+                              style: const TextStyle(color: Colors.white70, fontSize: 12),
                             ),
                             const SizedBox(height: 14),
                             SizedBox(
@@ -331,9 +413,9 @@ class _VerificationDashboardPageState
                                   );
                                 },
                                 icon: const Icon(Icons.payment, color: Colors.black87),
-                                label: const Text(
-                                  'Pay ₹149.00 via Razorpay',
-                                  style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87),
+                                label: Text(
+                                  'Pay ₹${verificationPrice.toStringAsFixed(2)} via Razorpay',
+                                  style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black87),
                                 ),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.amber,
@@ -374,6 +456,34 @@ class _VerificationDashboardPageState
                             Text(
                               verification.reviewerComment!,
                               style: TextStyle(fontSize: 13, color: theme.colorScheme.onSurface),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                    // Success Banner
+                    if (dashState.successMessage != null)
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 16),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.green.shade100,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.green.shade400),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.check_circle, color: Colors.green),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                dashState.successMessage!,
+                                style: const TextStyle(color: Colors.green, fontSize: 12, fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.close, size: 18, color: Colors.green),
+                              onPressed: controller.resetSuccess,
                             ),
                           ],
                         ),
@@ -446,7 +556,7 @@ class _VerificationDashboardPageState
                           IconButton(
                             icon: const Icon(Icons.add_circle, color: Colors.blue),
                             tooltip: 'Add Document',
-                            onPressed: () => _showAddDocumentDialog(context, widget.businessId, appId),
+                            onPressed: () => _showAddDocumentDialog(context, widget.businessId, appId!),
                           ),
                       ],
                     ),
@@ -461,14 +571,14 @@ class _VerificationDashboardPageState
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(color: Colors.grey.shade300),
                         ),
-                        child: const Row(
+                        child: Row(
                           children: [
-                            Icon(Icons.lock_outline, color: Colors.amber, size: 22),
-                            SizedBox(width: 12),
+                            const Icon(Icons.lock_outline, color: Colors.amber, size: 22),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Text(
-                                'Step 2 Locked: Pay the ₹149 verification fee in Step 1 to unlock document upload.',
-                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87),
+                                'Step 2 Locked: Pay the ₹${verificationPrice.toStringAsFixed(0)} verification fee in Step 1 to unlock document upload.',
+                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87),
                               ),
                             ),
                           ],
@@ -492,14 +602,14 @@ class _VerificationDashboardPageState
                             ),
                             const SizedBox(height: 12),
                             OutlinedButton.icon(
-                              onPressed: () => _showAddDocumentDialog(context, widget.businessId, appId),
+                              onPressed: () => _showAddDocumentDialog(context, widget.businessId, appId!),
                               icon: const Icon(Icons.upload_file),
-                              label: const Text('Upload Document'),
+                              label: Text(context.l10n.uploadDocumentBtn),
                             ),
                           ],
                         ),
                       )
-                    else
+                    else ...[
                       ListView.builder(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
@@ -509,6 +619,30 @@ class _VerificationDashboardPageState
                           return _buildDocumentTile(context, doc);
                         },
                       ),
+                      if (!isDocApproved) ...[
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.amber.shade50,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: Colors.amber.shade300),
+                          ),
+                          child: const Row(
+                            children: [
+                              Icon(Icons.hourglass_bottom, color: Colors.amber, size: 20),
+                              SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  '📄 Document uploaded successfully. Admin approval required before video verification step unlocks.',
+                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
 
                     const SizedBox(height: 28),
 
@@ -555,14 +689,14 @@ class _VerificationDashboardPageState
                                 color: Colors.grey.shade200,
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: const Row(
+                              child: Row(
                                 children: [
-                                  Icon(Icons.lock, size: 18, color: Colors.grey),
-                                  SizedBox(width: 10),
+                                  const Icon(Icons.lock, size: 18, color: Colors.grey),
+                                  const SizedBox(width: 10),
                                   Expanded(
                                     child: Text(
-                                      'Step 3 Locked: Pay ₹149 verification fee in Step 1 first.',
-                                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey),
+                                      'Step 3 Locked: Pay ₹${verificationPrice.toStringAsFixed(0)} verification fee in Step 1 first.',
+                                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey),
                                     ),
                                   ),
                                 ],
@@ -640,7 +774,7 @@ class _VerificationDashboardPageState
                                     : () {
                                         controller.uploadAndSubmitVideo(
                                           businessId: widget.businessId,
-                                          applicationId: appId,
+                                          applicationId: appId!,
                                           context: context,
                                         );
                                       },
@@ -659,6 +793,68 @@ class _VerificationDashboardPageState
                                 ),
                               ),
                             ),
+                          if (verification?.verificationVideoUrl != null && verification!.verificationVideoUrl!.isNotEmpty) ...[
+                            const SizedBox(height: 16),
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: isDark ? Colors.blueGrey.shade900 : Colors.blue.shade50,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: Colors.blue.shade300),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Row(
+                                    children: [
+                                      Icon(Icons.video_library, color: Colors.blue, size: 20),
+                                      SizedBox(width: 8),
+                                      Text(
+                                        'Uploaded Verification Video URL:',
+                                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  SelectableText(
+                                    verification.verificationVideoUrl!,
+                                    style: const TextStyle(fontSize: 12, color: Colors.blue, decoration: TextDecoration.underline),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Row(
+                                    children: [
+                                      ElevatedButton.icon(
+                                        onPressed: () {
+                                          Clipboard.setData(ClipboardData(text: verification.verificationVideoUrl!));
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            const SnackBar(content: Text('Video URL copied to clipboard! 📋')),
+                                          );
+                                        },
+                                        icon: const Icon(Icons.copy, size: 16),
+                                        label: const Text('Copy URL', style: TextStyle(fontSize: 12)),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Colors.blue.shade700,
+                                          foregroundColor: Colors.white,
+                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      OutlinedButton.icon(
+                                        onPressed: () async {
+                                          final url = Uri.parse(verification.verificationVideoUrl!);
+                                          if (await canLaunchUrl(url)) {
+                                            await launchUrl(url, mode: LaunchMode.externalApplication);
+                                          }
+                                        },
+                                        icon: const Icon(Icons.open_in_new, size: 16),
+                                        label: const Text('Preview / Open', style: TextStyle(fontSize: 12)),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -827,6 +1023,18 @@ class _VerificationDashboardPageState
               style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: statusColor),
             ),
           ),
+          if (doc.documentId.isNotEmpty && status != 'APPROVED') ...[
+            const SizedBox(width: 4),
+            IconButton(
+              icon: const Icon(Icons.delete_outline, size: 20, color: Colors.red),
+              tooltip: 'Delete Document',
+              onPressed: () {
+                ref
+                    .read(verificationDashboardControllerProvider(widget.businessId).notifier)
+                    .deleteDocument(documentId: doc.documentId, businessId: widget.businessId);
+              },
+            ),
+          ],
         ],
       ),
     );

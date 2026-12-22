@@ -33,10 +33,13 @@ class ShopRepositoryImpl implements ShopRepository {
 
   static void invalidateShopCache(String id) {
     _shopDetailCache.remove(id);
+    _shopDetailCache.removeWhere((k, v) =>
+        k == id || v.data['shopId'] == id || v.data['businessId'] == id || v.data['id'] == id);
     _publicShopCache.remove(id);
+    _publicShopCache.removeWhere((k, v) =>
+        k == id || v.data.id == id || v.data.userId == id);
     _accessStateCache.remove(id);
-    _userShopCache.removeWhere((_, v) =>
-        v.data['shopId'] == id || v.data['businessId'] == id);
+    _userShopCache.clear();
   }
 
   static double? lastMatchedShopRadius;
@@ -316,9 +319,15 @@ class ShopRepositoryImpl implements ShopRepository {
   Future<List<Shop>> getNearbyShops({double? lat, double? lon, double? radiusKm, String? query, String? userId}) async {
     final isSearching = query != null && query.isNotEmpty;
     final hasCoords = lat != null && lon != null;
+
+    if (!hasCoords && !isSearching) {
+      debugPrint('📍 [BUSINESS REPO] Coordinates null & no search query; returning [] without global fallback');
+      return [];
+    }
+
     final url = isSearching 
         ? '/api/businesses/search/query' 
-        : (hasCoords ? '/api/nearby/shops' : '/api/businesses');
+        : '/api/nearby/shops';
     
     debugPrint('🌐 [BUSINESS REPO] GET $url (lat: $lat, lon: $lon, radiusKm: $radiusKm, query: $query)');
     
@@ -326,51 +335,17 @@ class ShopRepositoryImpl implements ShopRepository {
       final initialRadius = radiusKm ?? 1.0;
       final queryParams = isSearching 
           ? {'query': query} 
-          : (hasCoords 
-              ? {
-                  'latitude': lat,
-                  'longitude': lon,
-                  'radiusKm': initialRadius,
-                  'limit': 50,
-                }
-              : {'limit': 50});
+          : {
+              'latitude': lat,
+              'longitude': lon,
+              'radiusKm': initialRadius,
+              'limit': 50,
+            };
 
       var res = await _dio.get(url, queryParameters: queryParams);
       
       dynamic rawData = res.data;
       List dataList = _extractDataList(rawData);
-
-      // Progressive Radius Fallback: 1km -> 2km -> 3km -> 5km -> 10km -> 100km
-      if (dataList.isEmpty && !isSearching && hasCoords && (radiusKm == null || radiusKm <= 1.0)) {
-        const tiers = [2.0, 3.0, 5.0, 10.0, 100.0];
-        for (final tier in tiers) {
-          try {
-            final tierRes = await _dio.get(url, queryParameters: {
-              'latitude': lat,
-              'longitude': lon,
-              'radiusKm': tier,
-              'limit': 50,
-            });
-            final tierList = _extractDataList(tierRes.data);
-            if (tierList.isNotEmpty) {
-              dataList = tierList;
-              lastMatchedShopRadius = tier;
-              debugPrint('📍 [SHOP PROGRESSIVE RADIUS] Found ${tierList.length} shops at ${tier}km');
-              break;
-            }
-          } catch (_) {}
-        }
-      } else if (dataList.isNotEmpty) {
-        lastMatchedShopRadius = initialRadius;
-      }
-      
-      // Fallback only if user explicitly searches or requests nationwide/unbounded (>50km)
-      if (dataList.isEmpty && !isSearching && (radiusKm != null && radiusKm >= 100.0)) {
-        try {
-          final fallbackRes = await _dio.get('/api/businesses');
-          dataList = _extractDataList(fallbackRes.data);
-        } catch (_) {}
-      }
       
       return dataList.map((j) {
         try {
@@ -465,52 +440,31 @@ class ShopRepositoryImpl implements ShopRepository {
   Future<List<dynamic>> getProducts({double? lat, double? lon, double? radiusKm, String? category, String? query, String? channelEmail, String? userId}) async {
     final isSearching = query != null && query.isNotEmpty;
     final hasCoords = lat != null && lon != null;
+    final hasChannel = channelEmail != null && channelEmail.isNotEmpty;
+
+    if (!hasCoords && !isSearching && !hasChannel) {
+      return [];
+    }
+
     final url = isSearching 
         ? '/api/products/search/query' 
-        : (channelEmail != null ? '/api/products/business/$channelEmail' : (hasCoords ? '/api/nearby/products' : '/api/products'));
+        : (hasChannel ? '/api/products/business/$channelEmail' : '/api/nearby/products');
     try {
       final initialRadius = radiusKm ?? 1.0;
       final res = await _dio.get(
         url, 
         queryParameters: isSearching 
             ? {'query': query} 
-            : (channelEmail != null ? null : (hasCoords ? {
+            : (hasChannel ? null : {
                 'latitude': lat,
                 'longitude': lon,
                 'radiusKm': initialRadius,
                 'limit': 20,
-              } : {'limit': 20}))
+              })
       );
       List data = _extractDataList(res.data);
 
-      // Progressive Radius Fallback: 1km -> 2km -> 3km -> 5km -> 10km -> 100km
-      if (data.isEmpty && !isSearching && channelEmail == null && hasCoords && (radiusKm == null || radiusKm <= 1.0)) {
-        const tiers = [2.0, 3.0, 5.0, 10.0, 100.0];
-        for (final tier in tiers) {
-          try {
-            final tierRes = await _dio.get(url, queryParameters: {
-              'latitude': lat,
-              'longitude': lon,
-              'radiusKm': tier,
-              'limit': 20,
-            });
-            final tierList = _extractDataList(tierRes.data);
-            if (tierList.isNotEmpty) {
-              data = tierList;
-              break;
-            }
-          } catch (_) {}
-        }
-      }
-      
-      if (data.isEmpty && !isSearching && channelEmail == null && (radiusKm != null && radiusKm >= 100.0)) {
-        try {
-          final fb = await _dio.get('/api/products');
-          data = _extractDataList(fb.data);
-        } catch (_) {}
-      }
-
-      if (channelEmail != null && channelEmail.isNotEmpty) {
+      if (hasChannel) {
         data = data.where((item) {
           final m = item is Map ? item : {};
           final bId = (m['businessId'] ?? m['shopId'] ?? '').toString();
@@ -528,52 +482,31 @@ class ShopRepositoryImpl implements ShopRepository {
   Future<List<dynamic>> getReels({double? lat, double? lon, double? radiusKm, String? category, String? query, String? channelEmail, String? userId}) async {
     final isSearching = query != null && query.isNotEmpty;
     final hasCoords = lat != null && lon != null;
+    final hasChannel = channelEmail != null && channelEmail.isNotEmpty;
+
+    if (!hasCoords && !isSearching && !hasChannel) {
+      return [];
+    }
+
     final url = isSearching 
         ? '/api/reels/search/query' 
-        : (channelEmail != null ? '/api/reels/business/$channelEmail' : (hasCoords ? '/api/nearby/reels' : '/api/reels'));
+        : (hasChannel ? '/api/reels/business/$channelEmail' : '/api/nearby/reels');
     try {
       final initialRadius = radiusKm ?? 1.0;
       final res = await _dio.get(
         url, 
         queryParameters: isSearching 
             ? {'query': query} 
-            : (channelEmail != null ? null : (hasCoords ? {
+            : (hasChannel ? null : {
                 'latitude': lat,
                 'longitude': lon,
                 'radiusKm': initialRadius,
                 'limit': 20,
-              } : {'limit': 20}))
+              })
       );
       List data = _extractDataList(res.data);
 
-      // Progressive Radius Fallback: 1km -> 2km -> 3km -> 5km -> 10km -> 100km
-      if (data.isEmpty && !isSearching && channelEmail == null && hasCoords && (radiusKm == null || radiusKm <= 1.0)) {
-        const tiers = [2.0, 3.0, 5.0, 10.0, 100.0];
-        for (final tier in tiers) {
-          try {
-            final tierRes = await _dio.get(url, queryParameters: {
-              'latitude': lat,
-              'longitude': lon,
-              'radiusKm': tier,
-              'limit': 20,
-            });
-            final tierList = _extractDataList(tierRes.data);
-            if (tierList.isNotEmpty) {
-              data = tierList;
-              break;
-            }
-          } catch (_) {}
-        }
-      }
-
-      if (data.isEmpty && !isSearching && channelEmail == null && (radiusKm != null && radiusKm >= 100.0)) {
-        try {
-          final fb = await _dio.get('/api/reels');
-          data = _extractDataList(fb.data);
-        } catch (_) {}
-      }
-
-      if (channelEmail != null && channelEmail.isNotEmpty) {
+      if (hasChannel) {
         data = data.where((item) {
           final m = item is Map ? item : {};
           final bId = (m['businessId'] ?? m['shopId'] ?? '').toString();
@@ -591,52 +524,31 @@ class ShopRepositoryImpl implements ShopRepository {
   Future<List<dynamic>> getServices({double? lat, double? lon, double? radiusKm, String? category, String? query, String? channelEmail, String? userId}) async {
     final isSearching = query != null && query.isNotEmpty;
     final hasCoords = lat != null && lon != null;
+    final hasChannel = channelEmail != null && channelEmail.isNotEmpty;
+
+    if (!hasCoords && !isSearching && !hasChannel) {
+      return [];
+    }
+
     final url = isSearching 
         ? '/api/services/search/query' 
-        : (channelEmail != null ? '/api/services/business/$channelEmail' : (hasCoords ? '/api/nearby/services' : '/api/services'));
+        : (hasChannel ? '/api/services/business/$channelEmail' : '/api/nearby/services');
     try {
       final initialRadius = radiusKm ?? 1.0;
       final res = await _dio.get(
         url, 
         queryParameters: isSearching 
             ? {'query': query} 
-            : (channelEmail != null ? null : (hasCoords ? {
+            : (hasChannel ? null : {
                 'latitude': lat,
                 'longitude': lon,
                 'radiusKm': initialRadius,
                 'limit': 20,
-              } : {'limit': 20}))
+              })
       );
       List data = _extractDataList(res.data);
 
-      // Progressive Radius Fallback: 1km -> 2km -> 3km -> 5km -> 10km -> 100km
-      if (data.isEmpty && !isSearching && channelEmail == null && hasCoords && (radiusKm == null || radiusKm <= 1.0)) {
-        const tiers = [2.0, 3.0, 5.0, 10.0, 100.0];
-        for (final tier in tiers) {
-          try {
-            final tierRes = await _dio.get(url, queryParameters: {
-              'latitude': lat,
-              'longitude': lon,
-              'radiusKm': tier,
-              'limit': 20,
-            });
-            final tierList = _extractDataList(tierRes.data);
-            if (tierList.isNotEmpty) {
-              data = tierList;
-              break;
-            }
-          } catch (_) {}
-        }
-      }
-
-      if (data.isEmpty && !isSearching && channelEmail == null && (radiusKm != null && radiusKm >= 100.0)) {
-        try {
-          final fb = await _dio.get('/api/services');
-          data = _extractDataList(fb.data);
-        } catch (_) {}
-      }
-
-      if (channelEmail != null && channelEmail.isNotEmpty) {
+      if (hasChannel) {
         data = data.where((item) {
           final m = item is Map ? item : {};
           final bId = (m['businessId'] ?? m['shopId'] ?? '').toString();
@@ -844,9 +756,14 @@ class ShopRepositoryImpl implements ShopRepository {
   }
 
   void _updateCachedShop(String id, Map<String, dynamic> updates) {
-    if (_shopDetailCache.containsKey(id)) {
-      final old = _shopDetailCache[id]!.data;
-      _shopDetailCache[id] = _CacheEntry({...old, ...updates});
+    for (final key in _shopDetailCache.keys.toList()) {
+      final entry = _shopDetailCache[key];
+      if (entry != null) {
+        final old = entry.data;
+        if (key == id || old['id'] == id || old['shopId'] == id || old['businessId'] == id) {
+          _shopDetailCache[key] = _CacheEntry({...old, ...updates});
+        }
+      }
     }
     if (_publicShopCache.containsKey(id)) {
       final old = _publicShopCache[id]!.data;
@@ -861,7 +778,7 @@ class ShopRepositoryImpl implements ShopRepository {
         longitude: updates['longitude'] is num ? (updates['longitude'] as num).toDouble() : old.longitude,
       ));
     }
-    _userShopCache.removeWhere((_, v) => v.data['shopId'] == id || v.data['businessId'] == id);
+    _userShopCache.clear();
   }
 
   @override Future<void> patchShop(String id, Map<String, dynamic> d) async {
@@ -908,6 +825,9 @@ class ShopRepositoryImpl implements ShopRepository {
         if (d['paymentQrCode2Url'] != null) 'paymentQrCode2Url': d['paymentQrCode2Url'],
         if (d['paymentNotes'] != null) 'paymentNotes': d['paymentNotes'],
         if (d['socialLinks'] != null) 'socialLinks': d['socialLinks'],
+        if (d['dailyStatus'] != null) 'dailyStatus': d['dailyStatus'],
+        if (d['dailyStatusText'] != null) 'dailyStatusText': d['dailyStatusText'],
+        if (d['statusText'] != null) 'statusText': d['statusText'],
       };
       try {
         await _dio.patch('/api/businesses/$bid', data: updatePayload);
@@ -1037,12 +957,15 @@ class ShopRepositoryImpl implements ShopRepository {
   }
 
   @override
-  Future<Map<String, dynamic>> getBusinessAccessState(String businessId) async {
+  @override
+  Future<Map<String, dynamic>> getBusinessAccessState(String businessId, {bool forceRefresh = false}) async {
     if (businessId.isEmpty || businessId == 'null') {
-      return {'verified': false, 'subscriptionActive': false, 'paymentCompleted': false};
+      return {'verified': false, 'isVerified': false, 'subscriptionActive': false, 'paymentCompleted': false};
     }
-    final cached = getCachedAccessState(businessId);
-    if (cached != null) return cached;
+    if (!forceRefresh) {
+      final cached = getCachedAccessState(businessId);
+      if (cached != null) return cached;
+    }
 
     try {
       Response? res;
@@ -1053,7 +976,7 @@ class ShopRepositoryImpl implements ShopRepository {
         );
       } catch (_) {}
 
-      if (res == null || res.statusCode == 404) {
+      if (res == null || res.statusCode == 404 || res.statusCode! >= 400) {
         try {
           res = await _dio.get(
             '/internal/businesses/$businessId/access-state',
@@ -1062,25 +985,50 @@ class ShopRepositoryImpl implements ShopRepository {
         } catch (_) {}
       }
 
-      if (res != null && res.statusCode != 404 && res.data != null) {
+      if (res != null && res.statusCode != null && res.statusCode! < 400 && res.data != null) {
         final data = Map<String, dynamic>.from(res.data as Map);
+        final verifStatus = (data['verificationStatus'] ?? data['verification_status'] ?? '').toString().toUpperCase();
+        final isVerified = data['verified'] == true ||
+            data['isVerified'] == true ||
+            data['is_verified'] == true ||
+            verifStatus == 'VERIFICATION_APPROVED' ||
+            verifStatus == 'APPROVED' ||
+            verifStatus == 'VERIFIED';
+
+        final isSubActive = data['subscriptionActive'] == true ||
+            data['subscription_active'] == true ||
+            data['hasActiveSubscription'] == true ||
+            data['activeSubscription'] == true ||
+            data['active'] == true;
+
+        final isPayCompleted = data['paymentCompleted'] == true ||
+            data['payment_completed'] == true ||
+            verifStatus == 'PAYMENT_COMPLETED' ||
+            verifStatus == 'VIDEO_SUBMITTED' ||
+            verifStatus == 'VIDEO_ADMIN_UNDER_REVIEW' ||
+            verifStatus == 'ADMIN_UNDER_REVIEW';
+
         final state = {
-          'verified': data['verified'] == true,
-          'subscriptionActive': data['subscriptionActive'] == true,
-          'paymentCompleted': data['paymentCompleted'] == true,
+          'verified': isVerified,
+          'isVerified': isVerified,
+          'subscriptionActive': isSubActive,
+          'paymentCompleted': isPayCompleted,
+          'verificationStatus': verifStatus.isNotEmpty ? verifStatus : (isVerified ? 'VERIFICATION_APPROVED' : ''),
         };
         cacheAccessState(businessId, state);
         return state;
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('⚠️ [SHOP REPO] getBusinessAccessState Error: $e');
+    }
 
-    final defaultState = {
+    // Note: Do NOT cache fallback false state when request fails, so retry can fetch real status
+    return {
       'verified': false,
+      'isVerified': false,
       'subscriptionActive': false,
       'paymentCompleted': false,
     };
-    cacheAccessState(businessId, defaultState);
-    return defaultState;
   }
   @override Future<void> addProduct(Map<String, dynamic> d) async => await _dio.post('/api/products/create', data: d);
   @override Future<void> addService(Map<String, dynamic> d) async => await _dio.post('/api/services/create', data: d);

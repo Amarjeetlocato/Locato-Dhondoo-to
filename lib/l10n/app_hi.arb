@@ -9,13 +9,17 @@
   "mAgo": "{count} मिनट पहले",
   "@mAgo": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "hAgo": "{count} घंटे पहले",
   "@hAgo": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "buyNow": "अभी खरीदें",
@@ -28,7 +32,9 @@
   "saveSomething": "{name} सहेजें",
   "@saveSomething": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "search": "खोजें",
@@ -85,13 +91,18 @@
   "hello": "नमस्ते {name}",
   "@hello": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "followersCount": "{count, plural, =0{कोई फ़ॉलोअर नहीं} =1{1 फ़ॉलोअर} other{{count} फ़ॉलोअर्स}}",
   "@followersCount": {
     "placeholders": {
-      "count": { "type": "num", "format": "compact" }
+      "count": {
+        "type": "num",
+        "format": "compact"
+      }
     }
   },
   "productName": "उत्पाद का नाम",
@@ -143,7 +154,7 @@
   "notificationProduct": "उत्पाद",
   "notificationReel": "रील",
   "notificationService": "सेवा",
-  "notificationFollow": "फ़ॉलो",
+  "notificationFollow": "{name} ने आपको फ़ॉलो करना शुरू कर दिया है",
   "notificationAdmin": "एडमिन",
   "notificationSystem": "सिस्टम",
   "notificationPromotion": "प्रचार",
@@ -164,12 +175,16 @@
   "notificationOrderCreated": "ऑर्डर दिया गया",
   "notificationOrderAccepted": "ऑर्डर स्वीकार किया गया",
   "notificationOrderCompleted": "ऑर्डर पूरा हुआ",
-  "notificationOrderCancelled": "ऑर्डर रद्द कर दिया गया",
+  "notificationOrderCancelled": "ऑर्डर रद्द कर दिया गया है",
   "notificationNewProductMessage": "{productName} @ ₹{price}",
   "@notificationNewProductMessage": {
     "placeholders": {
-      "productName": { "type": "String" },
-      "price": { "type": "String" }
+      "productName": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
     }
   },
   "loginFailed": "लॉगिन विफल रहा",
@@ -203,7 +218,9 @@
   "priceDisplay": "₹{price}",
   "@priceDisplay": {
     "placeholders": {
-      "price": { "type": "String" }
+      "price": {
+        "type": "String"
+      }
     }
   },
   "errorPickingImage": "छवि चुनने में त्रुटि",
@@ -220,7 +237,9 @@
   "addedToCart": "{name} को कार्ट में जोड़ा गया",
   "@addedToCart": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "passwordsDoNotMatch": "पासवर्ड मेल नहीं खाते",
@@ -232,7 +251,9 @@
   "distanceKm": "{distance} किमी",
   "@distanceKm": {
     "placeholders": {
-      "distance": { "type": "String" }
+      "distance": {
+        "type": "String"
+      }
     }
   },
   "about": "के बारे में",
@@ -285,7 +306,9 @@
   "lastSeen": "पिछली बार देखा गया {time}",
   "@lastSeen": {
     "placeholders": {
-      "time": { "type": "String" }
+      "time": {
+        "type": "String"
+      }
     }
   },
   "seen": "देखा गया",
@@ -325,29 +348,35 @@
   "notificationNewMessage": "{name} का नया संदेश",
   "@notificationNewMessage": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "@notificationNewProduct": {
     "placeholders": {
-      "shopName": { "type": "String" }
+      "shopName": {
+        "type": "String"
+      }
     }
   },
   "notificationOrderReceived": "नया ऑर्डर मिला!",
   "notificationOrderConfirmed": "आपका ऑर्डर पक्का हो गया है",
-  "notificationOrderCancelled": "ऑर्डर रद्द कर दिया गया है",
   "notificationPaymentSuccess": "भुगतान सफल रहा",
-  "notificationFollow": "{name} ने आपको फ़ॉलो करना शुरू कर दिया है",
   "@notificationFollow": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "cameraNotSupportedOnWeb": "वेब पर कैमरा समर्थित नहीं है। कृपया भौतिक उपकरण पर परीक्षण करें।",
   "errorUsingCamera": "कैमरा उपयोग करने में त्रुटि: {error}",
   "@errorUsingCamera": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "scanner": "स्कैनर",
@@ -356,39 +385,51 @@
   "updateFailed": "अपडेट विफल रहा: {error}",
   "@updateFailed": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "errorWithDetails": "त्रुटि: {error}",
   "@errorWithDetails": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "confirmClearCart": "क्या आप वाकई सभी आइटम हटाना चाहते हैं?",
   "addedToCartSuccess": "{name} को कार्ट में जोड़ा गया!",
   "@addedToCartSuccess": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "failedToAddToCart": "कार्ट में जोड़ने में विफल: {error}",
   "@failedToAddToCart": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "failedToUpdateQuantity": "मात्रा अपडेट करने में विफल: {error}",
   "@failedToUpdateQuantity": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "downloadStarted": "डाउनलोड शुरू हुआ...",
   "sharedTo": "{name} को साझा किया गया",
   "@sharedTo": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "shareToChat": "चैट पर साझा करें",
@@ -464,27 +505,35 @@
   "failedToUpdateLogo": "लोगो अपडेट करने में विफल: {error}",
   "@failedToUpdateLogo": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "bannerUpdated": "बैनर सफलतापूर्वक अपडेट किया गया",
   "failedToUpdateBanner": "बैनर अपडेट करने में विफल: {error}",
   "@failedToUpdateBanner": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "themeModeSystem": "थीम मोड सिस्टम सेटिंग्स का पालन करता है",
   "errorLoadingAccount": "खाता लोड करने में त्रुटि: {error}",
   "@errorLoadingAccount": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "failedToUpdateEmail": "ईमेल अपडेट करने में विफल: {error}",
   "@failedToUpdateEmail": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "confirmDeleteAccount": "क्या आप वाकई अपना खाता हटाना चाहते हैं? यह कार्रवाई स्थायी है और इसे पूर्ववत नहीं किया जा सकता है।",
@@ -528,7 +577,9 @@
   "qrCodeSaved": "QR कोड {path} में सहेजा गया",
   "@qrCodeSaved": {
     "placeholders": {
-      "path": { "type": "String" }
+      "path": {
+        "type": "String"
+      }
     }
   },
   "download": "डाउनलोड",
@@ -559,8 +610,12 @@
   "shareProductText": "Dhondoo To पर ₹{price} में यह {title} देखें!",
   "@shareProductText": {
     "placeholders": {
-      "title": { "type": "String" },
-      "price": { "type": "String" }
+      "title": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
     }
   },
   "pleaseLoginToComment": "कृपया टिप्पणी करने के लिए लॉगिन करें",
@@ -572,7 +627,9 @@
   "bookingDisabledStoreClosed": "ऑर्डर देना अक्षम है। दुकान वर्तमान में {status} है",
   "@bookingDisabledStoreClosed": {
     "placeholders": {
-      "status": { "type": "String" }
+      "status": {
+        "type": "String"
+      }
     }
   },
   "stockStatus": "स्टॉक स्थिति",
@@ -585,7 +642,6 @@
   "public": "सार्वजनिक",
   "private": "निजी",
   "hidden": "छिपा हुआ",
-  "online": "ऑनलाइन",
   "preOrder": "प्री-ऑर्डर",
   "standard": "मानक",
   "premium": "प्रीमियम",
@@ -628,8 +684,12 @@
   "coordinates": "निर्देशांक: {lat}, {lng}",
   "@coordinates": {
     "placeholders": {
-      "lat": { "type": "Object" },
-      "lng": { "type": "Object" }
+      "lat": {
+        "type": "Object"
+      },
+      "lng": {
+        "type": "Object"
+      }
     }
   },
   "you": "आप",
@@ -694,14 +754,20 @@
   "shareLocationText": "यह स्थान देखें: {url}",
   "@shareLocationText": {
     "placeholders": {
-      "url": { "type": "String" }
+      "url": {
+        "type": "String"
+      }
     }
   },
   "shareProfileText": "Dhondoo To पर {name} के साथ चैट करें! आईडी: {id}",
   "@shareProfileText": {
     "placeholders": {
-      "name": { "type": "String" },
-      "id": { "type": "String" }
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      }
     }
   },
   "status": "स्थिति",
@@ -720,11 +786,6 @@
   "notificationProductOutOfStock": "स्टॉक समाप्त",
   "notificationProductBackInStock": "स्टॉक में वापस आ गया",
   "notificationNewProduct": "{shopName} ने एक नया उत्पाद जोड़ा है",
-  "@notificationNewProduct": {
-    "placeholders": {
-      "shopName": { "type": "String" }
-    }
-  },
   "account": "खाता",
   "preferences": "प्राथमिकताएं",
   "support": "सहायता",
@@ -752,7 +813,9 @@
   "upiIdCopied": "UPI आईडी कॉपी की गई: {upi}! 📋",
   "@upiIdCopied": {
     "placeholders": {
-      "upi": { "type": "String" }
+      "upi": {
+        "type": "String"
+      }
     }
   },
   "scanShopQrCode": "या दुकान का QR कोड स्कैन करें 📷",
@@ -785,5 +848,894 @@
   "effectiveDateLabel": "प्रभावी तिथि: नवंबर 2026",
   "lastUpdatedLabel": "अंतिम अपडेट: 30 नवंबर 2026",
   "jurisdictionLabel": "अधिकार क्षेत्र: भारत गणराज्य",
-  "allRightsReservedFooter": "© 2026 ढूंढो तो (Dhondoo To)। सर्वाधिकार सुरक्षित।"
+  "allRightsReservedFooter": "© 2026 Dhondoo To। सर्वाधिकार सुरक्षित।",
+  "channelChatName": "चैट संदेश",
+  "channelChatDesc": "रीयल-टाइम डायरेक्ट चैट संदेश",
+  "channelOrdersName": "ऑर्डर",
+  "channelOrdersDesc": "ऑर्डर की स्थिति और अपडेट",
+  "channelShopUpdatesName": "दुकान अपडेट",
+  "channelShopUpdatesDesc": "दुकान की स्थिति और घोषणाएं",
+  "channelProductUpdatesName": "उत्पाद अपडेट",
+  "channelProductUpdatesDesc": "नए उत्पाद, स्टॉक अपडेट और ऑफर",
+  "channelServiceUpdatesName": "सेवा अपडेट",
+  "channelServiceUpdatesDesc": "नई सेवाएं और उपलब्धता अपडेट",
+  "channelReelUpdatesName": "रील अपडेट",
+  "channelReelUpdatesDesc": "नई रील्स और फ़ीचर्ड वीडियो अपडेट",
+  "channelFollowUpdatesName": "फ़ॉलो अपडेट",
+  "channelFollowUpdatesDesc": "नए फ़ॉलोअर्स और सोशल गतिविधि",
+  "channelGeneralUpdatesName": "सामान्य अपडेट",
+  "channelGeneralUpdatesDesc": "ऐप सूचनाएं और घोषणाएं",
+  "brandBulletTime": "Dhondoo To • {time}",
+  "userNotLoggedIn": "उपयोगकर्ता लॉग इन नहीं है",
+  "shopIdRequiredUpdateOrder": "ऑर्डर की स्थिति अपडेट करने के लिए दुकान ID आवश्यक है",
+  "invalidResponseFormat": "अमान्य प्रतिक्रिया प्रारूप",
+  "otpVerificationFailed": "OTP सत्यापन विफल",
+  "failedToSendOtp": "OTP भेजने में विफल",
+  "passwordResetFailed": "पासवर्ड रीसेट विफल",
+  "googleUserDetailsFailed": "Google से उपयोगकर्ता विवरण प्राप्त करने में विफल",
+  "firebaseIdTokenFailed": "Firebase ID टोकन प्राप्त करने में विफल",
+  "googleAuthFailed": "Google प्रमाणीकरण विफल",
+  "failedToChangeEmail": "ईमेल बदलने में विफल",
+  "failedToDeleteAccount": "खाता हटाने में विफल",
+  "startupCheckingInternet": "इंटरनेट जांच रहा है...",
+  "startupNoInternet": "कोई इंटरनेट कनेक्शन नहीं",
+  "startupAuthenticating": "प्रमाणीकरण हो रहा है...",
+  "startupCheckingPermissions": "अनुमतियाँ जांच रहा है...",
+  "startupLoadingSystem": "सिस्टम डेटा लोड हो रहा है...",
+  "startupPreparingMarketplace": "बाज़ार तैयार हो रहा है...",
+  "startupLoadingProfile": "प्रोफ़ाइल लोड हो रही है...",
+  "startupAlmostReady": "लगभग तैयार है...",
+  "installPwaTitle": "Dhondoo To वेब ऐप इंस्टॉल करें",
+  "installPwaSubtitle": "तेज़, फ़ुलस्क्रीन एक्सेस के लिए होम स्क्रीन पर जोड़ें",
+  "installBtn": "इंस्टॉल करें",
+  "serverUnreachableRetrying": "सर्वर अभी उपलब्ध नहीं है। पुनः प्रयास कर रहा है...",
+  "newWebsiteDeploymentTitle": "नया वेबसाइट अपडेट उपलब्ध है!",
+  "deploymentCommitsCompare": "वर्तमान: {current} → नवीनतम: {latest}",
+  "moveToLatestDeployment": "नवीनतम संस्करण पर जाएं",
+  "selectLocation": "स्थान चुनें",
+  "confirmLocation": "स्थान की पुष्टि करें",
+  "pincodeLabel": "पिनकोड {pincode}",
+  "currentGpsLocation": "वर्तमान GPS स्थान",
+  "changeBtn": "बदलें",
+  "pinpointExactLocation": "सटीक स्थान चुनें",
+  "confirmExactPin": "सटीक पिन की पुष्टि करें",
+  "gpsSignalUnavailable": "GPS सिग्नल उपलब्ध नहीं है",
+  "gpsHardwareDisabledMsg": "डिवाइस का GPS बंद या ब्लॉक है। कृपया सेटिंग्स में लोकेशन सेवाएं चालू करें, या ऊपर खोज बार में अपना पिनकोड / शहर टाइप करें।",
+  "searchAreaExample": "जैसे 110001 या जयपुर",
+  "searchArea": "क्षेत्र खोजें",
+  "closeLocationMap": "स्थान मानचित्र बंद करें",
+  "satelliteOn": "सैटेलाइट चालू",
+  "satellite": "सैटेलाइट",
+  "moveMapToPlacePin": "पिन रखने के लिए मैप को घुमाएं",
+  "exactShopAreaPin": "दुकान / क्षेत्र का सटीक पिन",
+  "searchLocationHint": "6 अंकों का पिनकोड, शहर या लैंडमार्क टाइप करें...",
+  "liveGpsChip": "📍 लाइव GPS",
+  "enterPincodeChip": "📮 पिनकोड दर्ज करें",
+  "cityDelhiNcr": "दिल्ली NCR",
+  "cityMumbai": "मुंबई",
+  "cityBengaluru": "बेंगलुरु",
+  "cityKolkata": "कोलकाता",
+  "cityChennai": "चेन्नई",
+  "cityHyderabad": "हैदराबाद",
+  "cityPune": "पुणे",
+  "cityJaipur": "जयपुर",
+  "mapDragGuidance": "अपने क्षेत्र या दुकान पर लाल पिन लगाने के लिए मैप को खींचें। इमारतों को पहचानने के लिए सैटेलाइट व्यू का उपयोग करें।",
+  "mapTileSlowWarning": "नेटवर्क धीमा है — सैटेलाइट मानचित्र लोड हो रहा है। आप पिन को स्वतंत्र रूप से घुमा सकते हैं!",
+  "zoomIn": "ज़ूम इन",
+  "zoomOut": "ज़ूम आउट",
+  "recenterToLiveGps": "लाइव GPS पर केंद्रित करें",
+  "useAutoGps": "ऑटो GPS का उपयोग करें",
+  "detectingExactAddress": "सटीक पता खोजा जा रहा है...",
+  "pinnedMapLocation": "पिन किया गया मानचित्र स्थान",
+  "dragMapOrSearchHint": "ऊपर अपना क्षेत्र खोजें या मैप खींचें",
+  "adjustImage": "छवि समायोजित करें",
+  "adjustImageSub": "फ़्रेम के भीतर छवि को समायोजित करें। जो दिख रहा है वही स्पष्टता के साथ क्रॉप होगा।",
+  "adjustLogoCircle": "गोले में लोगो समायोजित करें",
+  "adjustLogoCircleSub": "गोले के अंदर लोगो रखें। आपकी दुकान प्रोफ़ाइल के लिए गोल हिस्सा साफ़ काटा जाएगा।",
+  "adjustShopBanner": "दुकान बैनर समायोजित करें (16:9)",
+  "adjustShopBannerSub": "सभी स्क्रीन पर स्पष्ट दिखने के लिए 16:9 फ़्रेम में अपना बैनर रखें।",
+  "adjustReelCover": "रील कवर समायोजित करें (9:16)",
+  "adjustReelCoverSub": "रील पूर्वावलोकन के लिए 9:16 फ़्रेम में वर्टिकल कवर रखें।",
+  "adjustSquare": "वर्ग में समायोजित करें (1:1)",
+  "adjustSquareSub": "चौकोर बॉक्स में छवि रखें। जो आप देखते हैं वही कटकर अपलोड होगा।",
+  "croppingProgress": "क्रॉप हो रहा है...",
+  "cropAndConfirm": "क्रॉप और पुष्टि करें",
+  "selectDiscoveryLocation": "खोज स्थान चुनें",
+  "searchAroundThisPin": "इस पिन के आस-पास खोजें",
+  "pinAreaPincodeOnMap": "मैप पर क्षेत्र / पिनकोड पिन करें",
+  "close": "बंद करें",
+  "pleaseLoginToContinue": "जारी रखने के लिए कृपया लॉगिन करें",
+  "cameraNotAccessible": "कैमरा डिवाइस उपलब्ध नहीं है",
+  "cameraPermissionDeniedBrowser": "कैमरा अनुमति अस्वीकार कर दी गई थी। कृपया ब्राउज़र सेटिंग्स में कैमरा एक्सेस की अनुमति दें।",
+  "couldNotConnectCamera": "कैमरे से कनेक्ट नहीं हो सका: {error}",
+  "tryAgain": "पुनः प्रयास करें",
+  "orDivider": "या",
+  "continueWithGoogle": "Google के साथ जारी रखें",
+  "accountVerifiedSuccess": "खाता सफलतापूर्वक सत्यापित हो गया! कृपया लॉगिन करें।",
+  "deploymentSystemVersion": "डिप्लॉयमेंट और सिस्टम संस्करण",
+  "checkForUpdates": "अपडेट जांचें",
+  "developerOptions": "डेवलपर विकल्प",
+  "updateAvailableTitle": "अपडेट उपलब्ध है 🚀",
+  "updateAvailableBody": "नया संस्करण तैयार है। नवीनतम सुविधाओं और सुधारों के लिए अभी अपडेट करें।",
+  "later": "बाद में",
+  "updateNow": "अभी अपडेट करें",
+  "runningLatestVersion": "आप नवीनतम संस्करण चला रहे हैं!",
+  "newDeploymentAvailable": "नया डिप्लॉयमेंट उपलब्ध",
+  "latestDeploymentActive": "नवीनतम डिप्लॉयमेंट सक्रिय",
+  "runningCommitLabel": "वर्तमान कमिट: {commit}",
+  "checkDeploymentUpdatesTooltip": "डिप्लॉयमेंट अपडेट जांचें",
+  "olderCommitBuildNotice": "आप एक पुराना बिल्ड चला रहे हैं।",
+  "commitComparisonLines": "वर्तमान कमिट: {current}\nनवीनतम कमिट: {latest}",
+  "latestCommitActiveDesc": "आपका ऐप/वेबसाइट नवीनतम संस्करण पर चल रहा है।",
+  "versionBuildLabel": "संस्करण {version} ({build})",
+  "commitHashLabel": "कमिट: {commit}",
+  "latestServerCommitLabel": "नवीनतम सर्वर कमिट: {commit}",
+  "buildDateLabel": "बिल्ड दिनांक: {date}",
+  "environmentLabel": "वातावरण: {env}",
+  "detectingGpsLanguage": "GPS स्थान खोजा जा रहा है और क्षेत्रीय भाषा अपडेट की जा रही है... 🌐",
+  "exactDeliveryGpsCaptured": "सटीक डिलीवरी GPS कैप्चर हो गया (±{accuracy}m) 📍",
+  "gpsWeakTapPin": "GPS कमजोर/बंद है। अपना सटीक डिलीवरी स्थान चुनने के लिए मैप पिन आइकन पर टैप करें।",
+  "backToExplore": "खोज पर वापस जाएं",
+  "shopSubtotal": "दुकान उप-योग:",
+  "homeDeliveryChip": "होम डिलीवरी 🚗💨",
+  "selfPickupChip": "सेल्फ़-पिकअप 🏪",
+  "itemsSubtotalLabel": "आइटम उप-योग:",
+  "deliveryChargeLabel": "डिलीवरी शुल्क",
+  "addedByShopkeeper": "दुकानदार द्वारा जोड़ा गया",
+  "deliveryChargeConfirmNotice": "डिलीवरी शुल्क दुकानदार द्वारा जोड़ा जाएगा। भुगतान से पहले कृपया पुष्टि करें।",
+  "itemsTotal": "आइटम कुल",
+  "pinDeliveryLocationOnMap": "मैप पर डिलीवरी स्थान पिन करें",
+  "useCurrentGpsLocation": "वर्तमान GPS स्थान उपयोग करें",
+  "selfPickupSelectedNotice": "सेल्फ़-पिकअप चुना गया: ऑर्डर लेने के लिए सीधे दुकान पर जाएं। कोई डिलीवरी शुल्क नहीं! 🏪",
+  "confirmAndPlaceOrderBtn": "पुष्टि करें और ऑर्डर दें 🚗💨",
+  "placePickupOrderBtn": "पिकअप ऑर्डर दें 🏪",
+  "gpsPrefixCoords": "GPS: {lat}, {lng}",
+  "removeAttachment": "अटैचमेंट हटाएं",
+  "unblockedUser": "{name} को अनब्लॉक किया गया",
+  "blockedUser": "{name} को ब्लॉक किया गया",
+  "blockUserQuestion": "{name} को ब्लॉक करें?",
+  "blockedContactsNotice": "ब्लॉक किए गए संपर्क अब आपको कॉल या संदेश नहीं भेज पाएंगे।",
+  "clearChatConfirm": "क्या आप वाकई इस बातचीत के सभी संदेश साफ़ करना चाहते हैं?",
+  "unblockUser": "{name} को अनब्लॉक करें",
+  "copiedPhoneClipboard": "{phone} क्लिपबोर्ड पर कॉपी हो गया",
+  "copyPhone": "फ़ोन कॉपी करें",
+  "muteNotificationsOn": "{label} (चालू)",
+  "muteNotificationsEnabled": "{label} सक्षम किया गया",
+  "muteNotificationsDisabled": "{label} अक्षम किया गया",
+  "deleteChatConfirm": "क्या आप वाकई इस बातचीत को हटाना चाहते हैं? आपकी चैट सूची से संदेश हट जाएंगे।",
+  "analyticsBetaNotice": "एनालिटिक्स वर्तमान में बीटा संस्करण में है 🚀",
+  "createReceipt": "रसीद बनाएं",
+  "feedSubtitleTagline": "स्थानीय खरीदारी और रील्स खोज",
+  "updateGpsLocationTooltip": "GPS स्थान अपडेट करें",
+  "yourLocation": "आपका स्थान",
+  "nearbyWithArea": "आस-पास ({area})",
+  "noShopsNearbyRadius": "आपके स्थान के {radius}km के भीतर कोई दुकान नहीं मिली",
+  "expandSearchRadiusHint": "खोज बढ़ाने के लिए ऊपर दूरी फ़िल्टर बढ़ाने का प्रयास करें।",
+  "checkBackLaterHint": "बाद में जांचें या किसी अन्य क्षेत्र को खोजें।",
+  "noItemsFound": "कोई आइटम नहीं मिला",
+  "tryAdjustingSearchOrCategory": "अपनी खोज या श्रेणी बदलने का प्रयास करें",
+  "verifyYourBusiness": "अपना व्यापार सत्यापित करें",
+  "loadingApplicationStatus": "आवेदन की स्थिति लोड हो रही है...",
+  "getVerifiedBadgeDesc": "Dhondoo To पर सत्यापित बैज, वीडियो प्रमाण और विश्वास प्राप्त करें",
+  "applicationSubmitted": "आवेदन जमा हुआ",
+  "applicationSubmittedDesc": "आगे बढ़ने के लिए व्यापार पंजीकरण या पहचान दस्तावेज़ अपलोड करें",
+  "documentsUnderReview": "दस्तावेज़ समीक्षाधीन हैं",
+  "documentsUnderReviewDesc": "हमारी टीम आपके दस्तावेज़ों की समीक्षा कर रही है (1–2 घंटे)",
+  "recordPremisesVideo": "परिसर का वीडियो रिकॉर्ड करें",
+  "recordPremisesVideoDesc": "दस्तावेज़ स्वीकृत! अंतिम स्वीकृति के लिए 30 सेकंड का दुकान/कार्यस्थल वीडियो रिकॉर्ड करें",
+  "videoUnderFinalReview": "वीडियो अंतिम समीक्षाधीन",
+  "videoUnderFinalReviewDesc": "हमारी टीम आपके परिसर के वीडियो की जांच कर रही है",
+  "verifiedBusinessStatus": "सत्यापित व्यापार",
+  "verifiedBusinessStatusDesc": "आधिकारिक Dhondoo To सत्यापन बैज और वीडियो प्रमाण सक्रिय!",
+  "reuploadRequired": "पुनः अपलोड आवश्यक",
+  "reuploadRequiredDesc": "कार्रवाई आवश्यक: कृपया अनुरोधित दस्तावेज़ या वीडियो पुनः अपलोड करें",
+  "verificationRejected": "सत्यापन अस्वीकृत",
+  "verificationRejectedDesc": "प्रतिक्रिया की समीक्षा करें और व्यापार सत्यापन के लिए पुनः आवेदन करें",
+  "subscriptionExpired": "सदस्यता समाप्त",
+  "subscriptionExpiredDesc": "अपना सत्यापन बैज पुनः सक्रिय करने के लिए योजना का नवीनीकरण करें",
+  "resumePrefix": "जारी रखें: ",
+  "verificationLabel": "सत्यापन",
+  "reuploadBadge": "पुनः अपलोड",
+  "uploadDocsBadge": "दस्तावेज़ अपलोड",
+  "recordVideoBadge": "वीडियो रिकॉर्ड",
+  "inReviewBadge": "समीक्षाधीन",
+  "viewStatusBadge": "स्थिति देखें",
+  "verifyNowBadge": "अभी सत्यापित करें",
+  "businessStatusUpdated": "व्यापार स्थिति {status} पर अपडेट की गई",
+  "failedToUpdateStatus": "स्थिति अपडेट करने में विफल: {error}",
+  "errorWithColon": "त्रुटि: {error}",
+  "editBusinessInfo": "व्यापार जानकारी संपादित करें",
+  "switchOrAddBusiness": "व्यापार बदलें या जोड़ें",
+  "noBusinessRegistered": "कोई व्यापार पंजीकृत नहीं",
+  "createShopPrompt": "Dhondoo To पर बिक्री शुरू करने के लिए दुकान या सेवा प्रोफ़ाइल बनाएं",
+  "createBusinessNow": "अभी व्यापार बनाएं",
+  "shopOperatingStatus": "दुकान संचालन स्थिति",
+  "autoBasedOnTimings": "ऑटो (समय के आधार पर)",
+  "openManuallyOpened": "खुला (मैन्युअल रूप से खोला गया)",
+  "closedManuallyClosed": "बंद (मैन्युअल रूप से बंद किया गया)",
+  "manualOverrideLabel": "मैन्युअल ओवरराइड",
+  "openLabel": "खुला",
+  "closedLabel": "बंद",
+  "autoScheduleLabel": "ऑटो शेड्यूल",
+  "acceptingOrdersStatus": "ऑर्डर स्वीकार कर रहा है ({status})",
+  "autoTimingsValue": "ऑटो ({open} - {close})",
+  "noPaymentQrNoteAdded": "कोई भुगतान QR या नोट नहीं जोड़ा गया",
+  "socialMediaLinks": "सोशल मीडिया लिंक",
+  "socialLinksCount": "{count} लिंक जोड़े गए",
+  "noSocialLinksAdded": "कोई सोशल लिंक नहीं जोड़ा गया",
+  "createBillingReceipt": "बिलिंग और रसीद बनाएं",
+  "createReceiptSubtitle": "आधिकारिक बिल बनाएं, कुल गणना करें और ऑर्डर ट्रैक करें",
+  "viewDashboardAndOrders": "डैशबोर्ड और ऑर्डर देखें",
+  "manageProductsAndServices": "उत्पाद, सेवाएं और ऑर्डर प्रबंधित करें",
+  "businessInfoSaved": "व्यापार जानकारी",
+  "businessNameLabel": "व्यापार का नाम",
+  "typeLabel": "प्रकार",
+  "slugLabel": "स्लग",
+  "statusLabel": "स्थिति",
+  "changeProfileLogo": "प्रोफ़ाइल लोगो बदलें",
+  "changeShopBanner": "दुकान का बैनर बदलें (16:9)",
+  "deleteBusiness": "व्यापार हटाएं",
+  "areYouSure": "क्या आप सुनिश्चित हैं?",
+  "deleteBusinessWarning": "यह \"{name}\" और उससे जुड़े सभी उत्पादों, सेवाओं और रील्स को स्थायी रूप से हटा देगा। इसे पूर्ववत नहीं किया जा सकता।",
+  "businessDeletedSuccess": "व्यापार सफलतापूर्वक हटाया गया",
+  "failedToDelete": "हटाने में विफल: {error}",
+  "primaryUpiRequiredForLink": "लिंक से QR कोड बनाने के लिए कृपया पहले अपना प्राथमिक UPI ID दर्ज करें।",
+  "qrGeneratedFromUpi": "आपकी UPI ID से QR कोड बन गया! अपलोड करने के लिए सहेजें पर टैप करें।",
+  "failedToGenerateQr": "QR बनाने में विफल: {error}",
+  "qr1Uploaded": "QR 1 सफलतापूर्वक अपलोड हो गया!",
+  "qr2Uploaded": "QR 2 सफलतापूर्वक अपलोड हो गया!",
+  "failedToUploadQr": "QR अपलोड करने में विफल: {error}",
+  "paymentDetailsSaved": "भुगतान विवरण सफलतापूर्वक सहेजा गया! 💰",
+  "failedToSavePayment": "भुगतान विवरण सहेजने में विफल: {error}",
+  "primaryQrLabel": "प्राथमिक QR कोड",
+  "primaryQrTitle": "प्राथमिक भुगतान QR समायोजित करें",
+  "secondaryQrTitle": "द्वितीयक भुगतान QR समायोजित करें",
+  "upiIdInvalidAt": "कृपया \"@\" वाली मान्य UPI ID दर्ज करें (जैसे name@okaxis)",
+  "paymentSetupHeaderDesc": "ऑर्डर का भुगतान करते समय ग्राहक आपके अपलोड किए गए QR कोड और UPI ID देखेंगे।",
+  "primaryUpiRequiredHint": "जैसे myshop@okicici या 9876543210@ybl",
+  "secondaryUpiOptionalLabel": "द्वितीयक UPI ID (वैकल्पिक)",
+  "secondaryUpiHint": "जैसे backup@paytm",
+  "qrCodesSectionTitle": "भुगतान QR कोड (अधिकतम 2)",
+  "qr1Label": "QR कोड 1 (प्राथमिक)",
+  "qr2Label": "QR कोड 2 (बैकअप / वैकल्पिक)",
+  "generateFromUpiBtn": "UPI से बनाएं",
+  "uploadQrBtn": "QR अपलोड करें",
+  "paymentInstructionsHint": "जैसे भुगतान के बाद चैट पर स्क्रीनशॉट भेजें, या कैश ऑन डिलीवरी के लिए कॉल करें।",
+  "socialLinksUpdated": "सोशल लिंक अपडेट किए गए!",
+  "failedToSaveSocialLinks": "सहेजने में विफल: {error}",
+  "manageSocialLinks": "सोशल लिंक प्रबंधित करें",
+  "socialLinksHeaderDesc": "अपने दुकान पेज के नीचे सीधे लिंक दिखाने के लिए अपने सोशल प्रोफ़ाइल जोड़ें।",
+  "instagramProfileUrl": "Instagram प्रोफ़ाइल URL",
+  "facebookPageUrl": "Facebook पेज URL",
+  "youtubeChannelUrl": "YouTube चैनल URL",
+  "whatsappNumberOrLink": "WhatsApp नंबर / लिंक",
+  "whatsappHint": "10 अंकों का नंबर या https://wa.me/...",
+  "snapchatProfileUrl": "Snapchat प्रोफ़ाइल URL",
+  "linkedinProfileUrl": "LinkedIn प्रोफ़ाइल URL",
+  "emailAddress": "ईमेल पता",
+  "emailHint": "contact@yourshop.com",
+  "saveSocialLinksBtn": "सोशल लिंक सहेजें",
+  "savingDots": "सहेज रहा है...",
+  "qrCodeDownloaded": "QR कोड डाउनलोड हो गया!",
+  "failedToSaveQr": "QR सहेजने में विफल: {error}",
+  "shareShopQrText": "Dhondoo To पर {name} को देखने के लिए स्कैन करें!\n{url}",
+  "copiedProfileUrl": "{url} कॉपी हो गया",
+  "verifiedMerchant": "सत्यापित व्यापारी",
+  "scanQrToOpenShop": "दुकान सीधे खोलने के लिए QR स्कैन करें",
+  "shareLink": "लिंक साझा करें",
+  "saveQr": "QR सहेजें",
+  "openShopUrl": "दुकान URL खोलें",
+  "selectYourRole": "अपनी भूमिका चुनें",
+  "roleCustomerTitle": "ग्राहक",
+  "roleCustomerSubtitle": "आस-पास की दुकानें देखें और सामान खरीदें",
+  "roleShopkeeperTitle": "दुकानदार / व्यापार",
+  "roleShopkeeperSubtitle": "अपनी डिजिटल दुकान बनाएं और प्रबंधित करें",
+  "businessTypeRetail": "रिटेल स्टोर",
+  "businessTypeGrocery": "किराना / ग्रोसरी",
+  "businessTypeRestaurant": "रेस्टोरेंट / कैफ़े",
+  "businessTypePharmacy": "फ़ार्मेसी / मेडिकल",
+  "businessTypeService": "सेवा प्रदाता",
+  "businessTypeB2b": "B2B आपूर्तिकर्ता / थोक",
+  "businessTypeOther": "अन्य",
+  "failedToPickBanner": "बैनर चुनने में विफल: {error}",
+  "gpsAcquiredHighAccuracy": "लाइव GPS प्राप्त हुआ (सटीकता: ±{accuracy}m)",
+  "gpsWeakIndoorNotice": "GPS कमजोर/इनडोर है। सैटेलाइट मैप पर सटीक स्थान चुनने के लिए \"मैप पर दुकान पिन करें\" पर टैप करें।",
+  "failedToGetGps": "GPS स्थान प्राप्त करने में विफल: {error}",
+  "failedToUploadBanner": "बैनर अपलोड करने में विफल: {error}",
+  "uploadShopBannerRequired": "कृपया दुकान का बैनर अपलोड करें (16:9 लैंडस्केप)",
+  "selectLocationRequired": "कृपया मैप पर अपनी दुकान का स्थान चुनें या लाइव GPS का उपयोग करें",
+  "shopUpdateRequestSubmitted": "एडमिन समीक्षा के लिए दुकान अपडेट अनुरोध भेजा गया!",
+  "failedToSaveShop": "दुकान सहेजने में विफल: {error}",
+  "locationAddressMismatch": "स्थान और पते में असमानता",
+  "locationMismatchDesc": "आपके द्वारा टाइप किया गया पता आपके चुने गए मैप पिन/GPS निर्देशांकों से मेल नहीं खाता।",
+  "editAddress": "पता संपादित करें",
+  "movePinToAddress": "पिन को पते पर ले जाएं",
+  "autoFillFromGps": "GPS से स्वतः भरें",
+  "noticeTitle": "सूचना",
+  "reviewBtn": "समीक्षा करें",
+  "proceedBtn": "आगे बढ़ें",
+  "mismatchState": "राज्य में अंतर: मैप पिन {expected} में है, {entered} में नहीं।",
+  "mismatchPincode": "पिनकोड में अंतर: पिन स्थान PIN {expected} है, {entered} नहीं।",
+  "mismatchManualPinDrift": "पिन स्थान ({expected}) आपके टाइप किए गए पते ({entered}) से मेल नहीं खाता। \"पिन को पते पर ले जाएं\" पर टैप करें या मैप पर पिन समायोजित करें।",
+  "mismatchDistanceCritical": "पता आपके वर्तमान GPS स्थान से {distance} km दूर है।",
+  "mismatchDistanceMinor": "टाइप किया गया पता GPS पिन से ~{distance} km दूर है। मैन्युअल पिन के साथ आगे बढ़ रहे हैं।",
+  "mismatchDistrict": "जिला में अंतर: पिन {expected} जिले में है, {entered} में नहीं।",
+  "uploadStorefrontBanner": "दुकान बैनर अपलोड करें *",
+  "required16by9": "आवश्यक (16:9 लैंडस्केप)",
+  "shopBanner16by9": "दुकान बैनर (16:9) *",
+  "shopNameMin3": "दुकान का नाम कम से कम 3 अक्षरों का होना चाहिए",
+  "valid10DigitMobile": "मान्य 10 अंकों का मोबाइल नंबर दर्ज करें",
+  "businessTypeRequired": "व्यापार प्रकार *",
+  "shopLocationAndAddress": "दुकान का स्थान और पता",
+  "autoDetectingAddress": "पता स्वतः खोजा जा रहा है...",
+  "pincode6DigitsRequired": "6 अंकों का पिनकोड आवश्यक है",
+  "hideProductsWhenClosed": "बंद होने पर उत्पाद छिपाएं",
+  "hideProductsWhenClosedSub": "दुकान बंद होने पर उत्पाद खोज में नहीं दिखेंगे",
+  "exactMapPin": "सटीक मैप पिन",
+  "gpsReady": "GPS तैयार",
+  "refreshLiveGps": "लाइव GPS रीफ़्रेश करें",
+  "indoorGpsWarning": "इनडोर GPS थोड़ा खिसक सकता है। नीचे सैटेलाइट मैप पर अपनी दुकान का सटीक निशान जांचें।",
+  "pinpointShopOnMap": "मैप पर दुकान पिन करें (सैटेलाइट)",
+  "adjustExactPinOnMap": "मैप पर सटीक पिन समायोजित करें (सैटेलाइट)",
+  "verifyingLocation": "स्थान सत्यापित हो रहा है...",
+  "savingShop": "दुकान सहेजी जा रही है...",
+  "editModeReviewNotice": "विवरण अपडेट करने से एडमिन को समीक्षा अनुरोध भेजा जाता है।",
+  "uploadAtLeastOneProductImage": "कृपया कम से कम एक उत्पाद छवि अपलोड करें",
+  "businessIdMissingCreateFirst": "व्यापार ID गुम है। कृपया पहले एक व्यापार बनाएं।",
+  "productUpdatedSuccess": "उत्पाद सफलतापूर्वक अपडेट हुआ",
+  "productAddedSuccess": "उत्पाद सफलतापूर्वक जोड़ा गया",
+  "photos1To4Required": "फ़ोटो (1–4) *",
+  "addPhoto": "फ़ोटो जोड़ें",
+  "productNameRequired": "उत्पाद का नाम *",
+  "productNameMin2": "उत्पाद का नाम कम से कम 2 अक्षरों का होना चाहिए",
+  "priceRupeesRequired": "कीमत (₹) *",
+  "validPriceRequired": "मान्य कीमत आवश्यक है",
+  "validQuantityRequired": "मान्य मात्रा आवश्यक है",
+  "categoryRequiredStar": "श्रेणी *",
+  "categoryRequired": "श्रेणी आवश्यक है",
+  "visibilityRequired": "दृश्यता *",
+  "qualityRequired": "गुणवत्ता *",
+  "orderTypeRequired": "ऑर्डर प्रकार *",
+  "badgeRequired": "बैज *",
+  "descriptionRequiredStar": "विवरण *",
+  "descriptionRequired": "विवरण आवश्यक है",
+  "updateProductBtn": "उत्पाद अपडेट करें",
+  "uploadServiceThumbnailRequired": "कृपया सेवा थंबनेल फ़ोटो अपलोड करें",
+  "serviceUpdatedSuccess": "सेवा सफलतापूर्वक अपडेट हुई",
+  "serviceAddedSuccess": "सेवा सफलतापूर्वक जोड़ी गई",
+  "serviceThumbnailPhotoRequired": "सेवा थंबनेल (फ़ोटो) *",
+  "uploadServicePhoto": "सेवा फ़ोटो अपलोड करें",
+  "servicePromoVideoOptional": "सेवा प्रोमो वीडियो (वैकल्पिक)",
+  "videoUploaded": "वीडियो अपलोड हो गया",
+  "addShortVideo": "छोटा वीडियो जोड़ें",
+  "serviceNameRequired": "सेवा का नाम *",
+  "serviceNameMin2": "सेवा का नाम कम से कम 2 अक्षरों का होना चाहिए",
+  "startingPriceRupeesRequired": "शुरुआती कीमत (₹) *",
+  "durationExampleRequired": "अवधि * (जैसे 1 घंटा)",
+  "durationRequired": "अवधि आवश्यक है",
+  "suggestionRequired": "सुझाव *",
+  "serviceDescriptionRequired": "सेवा विवरण *",
+  "updateServiceBtn": "सेवा अपडेट करें",
+  "uploadReelVideoRequired": "कृपया रील के लिए वीडियो अपलोड करें",
+  "uploadReelCoverRequired": "कृपया रील के लिए कवर थंबनेल (9:16) अपलोड करें",
+  "reelUpdatedSuccess": "रील सफलतापूर्वक अपडेट हुई",
+  "reelPublishedSuccess": "रील सफलतापूर्वक प्रकाशित हुई",
+  "failedToSaveReel": "रील सहेजने में विफल: {error}",
+  "reelVideoRequired": "रील वीडियो *",
+  "videoReady": "वीडियो तैयार है",
+  "uploadVideoRequired": "वीडियो अपलोड करें *",
+  "cover9by16Required": "कवर (9:16) *",
+  "uploadCoverRequired": "कवर अपलोड करें *",
+  "reelTitleRequired": "रील शीर्षक *",
+  "reelTitleMin2": "रील शीर्षक कम से कम 2 अक्षरों का होना चाहिए",
+  "descriptionCaptionRequired": "विवरण / कैप्शन *",
+  "updateReelBtn": "रील अपडेट करें",
+  "publishReelBtn": "रील प्रकाशित करें",
+  "enumRefurbished": "रीफर्बिश्ड",
+  "enumUsed": "प्रयुक्त (सेकंड-हैंड)",
+  "enumEconomy": "इकोनॉमी",
+  "enumCustom": "कस्टम",
+  "enumBulk": "थोक",
+  "enumRegular": "नियमित",
+  "enumFeatured": "फ़ीचर्ड",
+  "enumBestseller": "बेस्टसेलर",
+  "enumNewArrival": "नया आगमन",
+  "enumDiscount": "छूट",
+  "enumBooking": "बुकिंग",
+  "enumOnSite": "ऑन-साइट",
+  "enumRemote": "रिमोट",
+  "enumDefault": "डिफ़ॉल्ट",
+  "enumPopular": "लोकप्रिय",
+  "enumBestValue": "बेस्ट वैल्यू",
+  "enumTopRated": "टॉप रेटेड",
+  "scanQrShort": "QR स्कैन",
+  "yourBusiness": "आपका व्यापार",
+  "businessAlreadyVerified": "यह व्यापार पहले से ही सत्यापित है!",
+  "switchBusinessAccount": "व्यापार खाता बदलें",
+  "addBusiness": "व्यापार जोड़ें",
+  "switchedActiveBusiness": "सक्रिय व्यापार को {name} पर बदला गया",
+  "errorLoadingBusinesses": "व्यापार लोड करने में त्रुटि: {error}",
+  "addAnotherBusiness": "एक और व्यापार जोड़ें",
+  "businessDocuments": "व्यापार दस्तावेज़",
+  "businessDocsSubtitle": "व्यापार पंजीकरण और पता प्रमाण",
+  "verifiedOnPlatform": "Dhondoo To प्लेटफ़ॉर्म पर सत्यापित",
+  "manageYourAccount": "अपना खाता प्रबंधित करें",
+  "updateInfo": "जानकारी अपडेट करें",
+  "deleteAcc": "खाता हटाएं",
+  "verifyYourBusinessBeta": "अपना व्यापार सत्यापित करें (बीटा)",
+  "viewSubscriptionBeta": "सदस्यता देखें (बीटा)",
+  "viewYourDocument": "अपना दस्तावेज़ देखें",
+  "radiusLabel": "दायरा:",
+  "radiusMax": "100km (अधिकतम)",
+  "previewLabel": "पूर्वावलोकन",
+  "closeShop": "दुकान बंद करें",
+  "openShop": "दुकान खोलें",
+  "couldNotOpenLink": "लिंक नहीं खुल सका: {url}",
+  "connectWithName": "{name} से जुड़ें",
+  "connectWithUs": "हमसे जुड़ें",
+  "officialVerifiedMerchant": "आधिकारिक सत्यापित व्यापारी ✓",
+  "unavailableLabel": "अनुपलब्ध",
+  "businessVerificationPending": "व्यापार सत्यापन लंबित",
+  "officialPremisesVerificationVideo": "आधिकारिक परिसर सत्यापन वीडियो",
+  "failedToPlayVerificationVideo": "सत्यापन वीडियो चलाने में विफल",
+  "verifiedPremisesIdentity": "सत्यापित भौतिक परिसर और व्यापारी पहचान",
+  "createNewReceiptOrder": "नई रसीद और ऑर्डर बनाएं",
+  "itemsCount": "{count} आइटम",
+  "deliverToCustomer": "ग्राहक को डिलीवर करें:",
+  "deliveryAddressColon": "डिलीवरी पता:",
+  "mapsShort": "मैप",
+  "acceptOrderAction": "ऑर्डर स्वीकार करें 🟢",
+  "rejectOrderAction": "ऑर्डर अस्वीकार करें 🔴",
+  "confirmPaymentAction": "भुगतान की पुष्टि करें 🟢",
+  "cancelOrderAction": "ऑर्डर रद्द करें 🔴",
+  "markReadyAction": "तैयार चिह्नित करें 🟢",
+  "handedOverAction": "सौंप दिया गया 🟢",
+  "dispatchCourierAction": "कूरियर / डिस्पैच करें 🟢",
+  "trackOrderAction": "ऑर्डर ट्रैक करें 🛵",
+  "cancelCourierAction": "कूरियर रद्द करें 🔴",
+  "bookingCourierProgress": "कूरियर बुक हो रहा है / स्थिति अपडेट हो रही है... ⏳",
+  "bookingCourierLabel": "कूरियर बुक हो रहा है... ⏳",
+  "markDeliveredAction": "डिलीवर चिह्नित करें 🟢",
+  "createEditReceiptAction": "रसीद बनाएं / संपादित करें 📄",
+  "payShopViaUpiAction": "UPI (GPay/PhonePe/Paytm) से दुकान को भुगतान करें ⚡",
+  "viewDownloadReceiptAction": "रसीद देखें / डाउनलोड करें 📄",
+  "liveTrackDeliveryAction": "डिलीवरी लाइव ट्रैक करें 🛵",
+  "confirmParcelReceivedAction": "पार्सल प्राप्त होने की पुष्टि करें / डिलीवर चिह्नित करें ✅",
+  "cancelCourierTitle": "कूरियर रद्द करें?",
+  "cancelCourierConfirmBody": "क्या आप वाकई इस कूरियर बुकिंग को रद्द करना चाहते हैं? इससे ग्राहक को सूचना मिलेगी और ऑर्डर फिर से तैयार स्थिति में आ जाएगा।",
+  "noKeepBooking": "नहीं, बुकिंग रखें",
+  "courierBookingCancelled": "कूरियर बुकिंग रद्द हो गई ❌",
+  "failedToCancelCourier": "कूरियर रद्द करने में विफल: {error}",
+  "yesCancelCourier": "हाँ, कूरियर रद्द करें",
+  "couldNotOpenTrackingUrl": "ट्रैकिंग URL नहीं खुल सका: {url}",
+  "liveTrackingUnavailable": "लाइव ट्रैकिंग लिंक अभी उपलब्ध नहीं है। विक्रेता से संपर्क करें या कूरियर पिकअप की प्रतीक्षा करें।",
+  "statusPaymentConfirmed": "भुगतान की पुष्टि हुई",
+  "statusDispatched": "डिस्पैच हो गया",
+  "statusOutForDelivery": "डिलीवरी के लिए निकला",
+  "statusOrderCancelled": "ऑर्डर रद्द हुआ",
+  "statusOrderRejectedByShop": "दुकान द्वारा ऑर्डर अस्वीकृत",
+  "stepPlaced": "दिया गया",
+  "stepAccepted": "स्वीकृत",
+  "stepPreparing": "तैयार हो रहा",
+  "stepOnWay": "रास्ते में",
+  "stepDelivered": "डिलीवर",
+  "catalogEmptyNotice": "आपकी दुकान के कैटलॉग में अभी कोई उत्पाद नहीं है।",
+  "pickProductFromShop": "अपनी दुकान से उत्पाद चुनें",
+  "couldNotLoadShopProducts": "दुकान के उत्पाद लोड नहीं हो सके: {error}",
+  "enterItemNameIndex": "कृपया आइटम #{index} का नाम दर्ज करें",
+  "enterItemPricePositive": "कृपया \"{name}\" के लिए कीमत (> 0) दर्ज करें",
+  "failedToCreateReceiptOrder": "रसीद और ऑर्डर बनाने में विफल: {error}",
+  "noShopToCreateReceipt": "रसीद बनाने के लिए आपको पहले एक दुकान बनानी होगी।",
+  "createReceiptAndOrder": "रसीद और ऑर्डर बनाएं",
+  "customerDetails": "ग्राहक विवरण",
+  "customerNameRequired": "ग्राहक का नाम *",
+  "enterCustomerName": "ग्राहक का नाम दर्ज करें",
+  "customerPhoneRequired": "ग्राहक फ़ोन नंबर *",
+  "enterValidPhone": "मान्य फ़ोन नंबर दर्ज करें",
+  "counterPickup": "काउंटर / पिकअप",
+  "homeDelivery": "होम डिलीवरी",
+  "deliveryAddressRequired": "डिलीवरी पता *",
+  "deliveryChargeOptional": "डिलीवरी शुल्क (₹) (वैकल्पिक)",
+  "orderPaymentStatus": "ऑर्डर / भुगतान स्थिति",
+  "deliveredPaid": "डिलीवर / भुगतान पूर्ण",
+  "acceptedPending": "स्वीकृत / लंबित",
+  "noteOptional": "नोट (वैकल्पिक)",
+  "itemsParticulars": "आइटम / विवरण",
+  "catalogBtn": "कैटलॉग",
+  "itemIndexNameRequired": "आइटम #{index} नाम *",
+  "unitPriceRequired": "इकाई कीमत (₹) *",
+  "subtotalItemsCount": "उप-योग ({count} आइटम)",
+  "grandTotal": "कुल योग",
+  "creatingOrderAndReceipt": "ऑर्डर और रसीद बन रही है...",
+  "createOrderAndGenerateReceipt": "ऑर्डर बनाएं और रसीद जनरेट करें",
+  "orderReceiptUpdated": "ऑर्डर और रसीद सफलतापूर्वक अपडेट हो गई!",
+  "failedToUpdateReceipt": "रसीद अपडेट करने में विफल: {error}",
+  "shareOrderReceiptFromShop": "{shop} से ऑर्डर रसीद #{id}",
+  "shareOrderReceiptId": "ऑर्डर रसीद #{id}",
+  "couldNotShareReceipt": "रसीद साझा नहीं हो सकी: {error}",
+  "editOrderAndReceipt": "ऑर्डर और रसीद संपादित करें",
+  "orderReceiptPreview": "ऑर्डर रसीद पूर्वावलोकन",
+  "orderReceipt": "ऑर्डर रसीद",
+  "editItemsDetailsTooltip": "आइटम / विवरण संपादित करें",
+  "shareDownloadReceiptTooltip": "रसीद साझा / डाउनलोड करें",
+  "shareDownloadReceiptBtn": "रसीद साझा / डाउनलोड करें",
+  "editOrderReceiptDetails": "ऑर्डर और रसीद विवरण संपादित करें",
+  "deliveryAddressOptional": "डिलीवरी पता (वैकल्पिक)",
+  "saveAndUpdateReceipt": "सहेजें और रसीद अपडेट करें",
+  "officialOrderReceipt": "आधिकारिक ऑर्डर रसीद",
+  "phonePrefix": "फ़ोन: ",
+  "shopQr": "दुकान QR",
+  "orderIdPrefix": "ऑर्डर ID: ",
+  "counterPickupUpper": "काउंटर / पिकअप",
+  "homeDeliveryUpper": "होम डिलीवरी",
+  "customerNameUpper": "ग्राहक का नाम",
+  "customerPhoneUpper": "ग्राहक फ़ोन",
+  "addressUpper": "पता",
+  "particularsUpper": "विवरण",
+  "qtyUpper": "मात्रा",
+  "rateUpper": "दर",
+  "amountUpper": "राशि",
+  "totalUpper": "कुल",
+  "rupeesInWordsPrefix": "शब्दों में रुपये: ",
+  "notePrefix": "नोट: ",
+  "forShopUpper": "वास्ते {shop}",
+  "authorizedSignature": "अधिकृत हस्ताक्षर",
+  "orderPaymentTitle": "ऑर्डर भुगतान",
+  "orderShopSubtitle": "ऑर्डर #{id} • {shop}",
+  "shareQr": "QR साझा करें",
+  "downloadQr": "QR डाउनलोड करें",
+  "totalPayableUpper": "कुल देय राशि",
+  "noQrUploadedNotice": "इस दुकानदार द्वारा अभी कोई QR कोड अपलोड नहीं किया गया है।\nआप नीचे दी गई उनकी UPI ID से भुगतान कर सकते हैं।",
+  "scanAndPayAnyUpi": "किसी भी UPI ऐप (GPay, PhonePe, Paytm, BHIM) से स्कैन कर भुगतान करें",
+  "payViaUpiAppTitle": "UPI ऐप (GPay / PhonePe / Paytm) से भुगतान करें",
+  "payViaSecondaryUpiWithId": "द्वितीयक UPI ({upi}) से भुगतान करें",
+  "payViaSecondaryUpi": "द्वितीयक UPI से भुगतान करें",
+  "primaryUpiId": "प्राथमिक UPI ID",
+  "secondaryUpiId": "द्वितीयक UPI ID",
+  "shopPaymentNote": "दुकान भुगतान नोट",
+  "copied": "कॉपी किया गया",
+  "copiedPasteUpi": "{label} कॉपी हो गया! आप अपने UPI ऐप में पेस्ट कर सकते हैं।",
+  "couldNotOpenPaymentApp": "भुगतान ऐप स्वतः नहीं खुल सका। QR कोड का उपयोग करें या UPI ID कॉपी करें।",
+  "mainScannerQr": "मुख्य स्कैनर QR",
+  "scannerQr1TapFlip": "स्कैनर QR 1 (पलटने के लिए टैप करें 🔄)",
+  "scannerQr2TapFlip": "स्कैनर QR 2 (पलटने के लिए टैप करें 🔄)",
+  "noAddressStringProvided": "कोई पता नहीं दिया गया",
+  "gpsCoordinatesValue": "GPS निर्देशांक: {coords}",
+  "customTrackingLinkOptional": "कस्टम ट्रैकिंग लिंक / URL (वैकल्पिक)",
+  "customTrackingHint": "जैसे Uber/Porter/Dunzo ट्रैकिंग लिंक...",
+  "driverPartnerName": "ड्राइवर / पार्टनर का नाम",
+  "driverNameExample": "जैसे रमेश",
+  "driverPhoneNumber": "ड्राइवर फ़ोन नंबर",
+  "statusMessageDeliveryNote": "स्थिति संदेश / डिलीवरी नोट",
+  "statusMessageExample": "जैसे रास्ते में है! अनुमानित डिलीवरी 20 मिनट।",
+  "updatingStatusDots": "स्थिति अपडेट हो रही है...",
+  "liveDeliveryTrackingTitle": "लाइव डिलीवरी ट्रैकिंग 🛵",
+  "orderPartnerSubtitle": "ऑर्डर: #{id} • पार्टनर: {partner}",
+  "statusWithColon": "स्थिति: {status}",
+  "trackingIdEtaSubtitle": "ट्रैकिंग ID: {id} • अनुमानित समय: {eta}",
+  "storePickupLocation": "दुकान पिकअप स्थान",
+  "customerDropoffDestination": "ग्राहक डिलीवरी गंतव्य",
+  "callAgent": "एजेंट को कॉल करें",
+  "liveGpsMapSimulationActive": "लाइव GPS मैप सिमुलेशन सक्रिय 📍",
+  "riderPositionBroadcast": "राइडर स्थिति: लाइव GPS प्रसारण सक्रिय",
+  "openExternalTrackingWebsite": "बाहरी डिलीवरी पार्टनर ट्रैकिंग वेबसाइट खोलें 🌐",
+  "defaultPartnerSelf": "दुकान / स्व-डिलीवरी",
+  "defaultRiderAgent": "डिलीवरी एजेंट",
+  "defaultDeliveryNote": "ऑर्डर डिस्पैच हो गया और डिलीवरी के लिए निकल चुका है! 🛵",
+  "guidelinesRequiredError": "आगे बढ़ने से पहले कृपया सत्यापन दिशानिर्देश स्वीकार करें",
+  "paymentFailedCancelledError": "भुगतान विफल हुआ या रद्द कर दिया गया",
+  "paymentInitFailedError": "भुगतान प्रारंभ करने में विफल",
+  "documentUploadFailedError": "दस्तावेज़ अपलोड विफल",
+  "videoSubmissionFailedError": "वीडियो सबमिशन विफल",
+  "tomorrowAt2Pm": "कल दोपहर 2:00 बजे",
+  "requestEnterpriseAppointment": "एंटरप्राइज़ अपॉइंटमेंट का अनुरोध करें",
+  "contactPersonNameRequired": "संपर्क व्यक्ति का नाम *",
+  "mobilePhoneRequired": "मोबाइल / फ़ोन नंबर *",
+  "preferredMeetingDateTime": "पसंदीदा मीटिंग दिनांक और समय",
+  "businessSizeSpecialReq": "व्यापार का आकार और विशेष आवश्यकताएं",
+  "enterpriseRequirementsHint": "जैसे 5 स्टोर चेन एकीकरण, ERP सेटअप",
+  "fillNameAndPhoneError": "कृपया नाम और फ़ोन नंबर भरें।",
+  "appointmentRequestedTitle": "अपॉइंटमेंट का अनुरोध किया गया!",
+  "appointmentRequestedBody": "आपका एंटरप्राइज़ अपॉइंटमेंट अनुरोध सफलतापूर्वक जमा हो गया है। हमारी एंटरप्राइज़ टीम जल्द ही आपसे संपर्क करेगी।",
+  "submissionFailed": "सबमिशन विफल: {error}",
+  "submittingRequest": "अनुरोध जमा हो रहा है...",
+  "submitAppointmentRequest": "अपॉइंटमेंट अनुरोध जमा करें",
+  "subscriptionPlans": "सदस्यता योजनाएं",
+  "businessVerificationRequired": "व्यापार सत्यापन आवश्यक 🛡️",
+  "verificationRequiredForSubDesc": "सदस्यता योजना खरीदने या सक्रिय करने से पहले आपकी व्यापार पहचान आधिकारिक रूप से सत्यापित होनी चाहिए।",
+  "goToBusinessVerification": "व्यापार सत्यापन पर जाएं",
+  "mostPopular": "सबसे लोकप्रिय",
+  "premiumPlan": "प्रीमियम प्लान",
+  "perMonthSuffix": "/ माह",
+  "planFeatureUnlimitedListings": "असीमित उत्पाद, सेवा और रील लिस्टिंग",
+  "planFeaturePriorityGps": "प्राथमिकता GPS खोज और सत्यापित व्यापारी बैज",
+  "planFeatureAnalyticsOrders": "उन्नत एनालिटिक्स और सीधे ग्राहक ऑर्डर",
+  "planFeaturePrioritySupport": "24/7 प्राथमिकता सहायता",
+  "subscribePremiumBtn": "₹299.00 / माह के लिए सब्सक्राइब करें",
+  "enterpriseUpper": "एंटरप्राइज़",
+  "enterprisePlan": "एंटरप्राइज़ प्लान",
+  "customMultiStorePricing": "कस्टम मल्टी-स्टोर मूल्य निर्धारण",
+  "enterpriseFeatureMultiStore": "मल्टी-स्टोर और चेन व्यापार प्रबंधन",
+  "enterpriseFeatureAccountManager": "समर्पित खाता प्रबंधक और कस्टम ऑनबोर्डिंग",
+  "enterpriseFeatureApiErp": "कस्टम API, ERP और बिलिंग सिस्टम एकीकरण",
+  "enterpriseFeatureMarketing": "अनुकूलित मार्केटिंग और स्थानीय अभियान",
+  "businessVerificationTitle": "व्यापार सत्यापन",
+  "businessIdPrefix": "व्यापार ID: {id}",
+  "unverifiedLabel": "असत्यापित",
+  "selectVerificationPlan": "सत्यापन योजना चुनें",
+  "recommendedSave49": "अनुशंसित • ₹49 बचाएं",
+  "verificationComboTitle": "सत्यापन + 1-माह सदस्यता कॉम्बो",
+  "verificationComboBullets": "• आधिकारिक सत्यापन बैज समीक्षा\n• 1 माह पूर्ण पहुंच: असीमित उत्पाद, रील्स और डिलीवरी\n• रिफंड नीति: रद्द करने पर ₹250.00 वापस (₹149 सत्यापन शुल्क रखा जाएगा)",
+  "verificationOnly": "केवल सत्यापन",
+  "verificationOnlyBullets": "• एकमुश्त सत्यापन प्रोसेसिंग शुल्क\n• सत्यापित बैज के लिए एडमिन समीक्षा\n• पूर्णतः गैर-वापसी योग्य",
+  "benefitsOfVerification": "सत्यापन के लाभ",
+  "benefitVerifiedStatusDesc": "सफल एडमिन स्वीकृति के बाद आधिकारिक सत्यापित व्यापारी का दर्जा प्राप्त करें।",
+  "benefitIdentityValidationTitle": "पहचान और प्रमाण सत्यापन",
+  "benefitIdentityValidationDesc": "आपके व्यापार पंजीकरण, पता प्रमाण और दुकान के वीडियो को प्रमाणित करता है।",
+  "benefitSubscriptionGrowthTitle": "सदस्यता और विकास",
+  "benefitSubscriptionGrowthDesc": "असीमित उत्पाद, रील्स और डिलीवरी सुविधाओं का लाभ उठाएं।",
+  "comboRefundPolicyTitle": "कॉम्बो ऑफर रिफंड नीति",
+  "nonRefundablePolicyTitle": "गैर-वापसी योग्य नीति",
+  "comboRefundPolicyDesc": "यदि आप सदस्यता योजना रद्द करते हैं, तो आपके भुगतान माध्यम पर ₹250.00 वापस कर दिए जाएंगे। ₹149 सत्यापन प्रोसेसिंग शुल्क गैर-वापसी योग्य है और रोक लिया जाएगा।",
+  "nonRefundablePolicyDesc": "₹149 सत्यापन शुल्क गैर-वापसी योग्य है, भले ही आपका सत्यापन आवेदन अस्वीकार कर दिया जाए। यदि एडमिन सही प्रमाण मांगता है, तो आप बिना अतिरिक्त शुल्क के पुनः जमा कर सकते हैं।",
+  "verificationProcess": "सत्यापन प्रक्रिया",
+  "verifStep1": "दिशानिर्देश पढ़ें और अपनी योजना चुनें।",
+  "verifStep2Combo": "Razorpay के माध्यम से ₹399.00 (सत्यापन + 1 माह सदस्यता) का भुगतान करें।",
+  "verifStep2Standard": "Razorpay के माध्यम से ₹149.00 सत्यापन शुल्क का भुगतान करें।",
+  "verifStep3": "व्यापार दस्तावेज़ (GST/पंजीकरण/पहचान प्रमाण) जमा करें।",
+  "verifStep4": "दस्तावेज़ स्वीकृत होने पर, 15-30 सेकंड का दुकान वीडियो अपलोड करें।",
+  "verifStep5": "एडमिन समीक्षा और आधिकारिक व्यापार सत्यापन बैज!",
+  "guidelinesCheckboxCombo": "मैंने दिशानिर्देश पढ़ लिए हैं और उनसे सहमत हूं। मैं समझता हूं कि ₹399 में से सदस्यता रद्द करने पर ₹250 वापसी योग्य हैं, जबकि ₹149 सत्यापन शुल्क गैर-वापसी योग्य है।",
+  "guidelinesCheckboxStandard": "मैंने सत्यापन दिशानिर्देश पढ़ और समझ लिए हैं। मैं समझता हूं कि ₹149 सत्यापन शुल्क गैर-वापसी योग्य है, भले ही मेरा आवेदन स्वीकृत न हो।",
+  "processingBillingTransaction": "बिलिंग लेनदेन संसाधित हो रहा है...",
+  "pay399Continue": "₹399.00 भुगतान करें और आगे बढ़ें",
+  "pay149Continue": "₹149.00 भुगतान करें और आगे बढ़ें",
+  "paymentInitiationVerified": "भुगतान प्रारंभ सत्यापित",
+  "transactionIdLabel": "लेनदेन ID: {id}",
+  "createdStatus": "निर्मित",
+  "gatewayOrderIdLabel": "गेटवे ऑर्डर ID: {id}",
+  "paymentInitiatedNextPhaseDesc": "₹{amount} भुगतान प्रारंभ हुआ। अगले सत्यापन चरण में, आप एडमिन समीक्षा के लिए अपने व्यापार दस्तावेज़ और वीडियो प्रमाण जमा करेंगे।",
+  "continueToVerificationDashboard": "सत्यापन डैशबोर्ड पर आगे बढ़ें",
+  "backToBusinessManagement": "व्यापार प्रबंधन पर वापस जाएं",
+  "docTypeBusinessReg": "व्यापार पंजीकरण / लाइसेंस",
+  "docTypeTaxCert": "कर / GST प्रमाणपत्र",
+  "docTypeIdentityProof": "सरकारी पहचान प्रमाण",
+  "docTypeAddressProof": "व्यापार पता प्रमाण",
+  "docTypeTradeLicense": "ट्रेड / FSSAI लाइसेंस",
+  "docTypeOther": "अन्य सहायक दस्तावेज़",
+  "addBusinessDocument": "व्यापार दस्तावेज़ जोड़ें",
+  "selectDocumentType": "दस्तावेज़ प्रकार चुनें:",
+  "documentNameOptional": "दस्तावेज़ का नाम (वैकल्पिक)",
+  "documentNumberOptional": "दस्तावेज़ संख्या / ID (वैकल्पिक)",
+  "selectFileAndUpload": "फ़ाइल चुनें और अपलोड करें",
+  "verificationDashboard": "सत्यापन डैशबोर्ड",
+  "refreshStatusTooltip": "स्थिति रीफ़्रेश करें",
+  "appIdPrefix": "आवेदन ID: {id}",
+  "step1VerificationFee": "चरण 1: सत्यापन शुल्क",
+  "oneTimeFee149": "₹149.00 एकमुश्त शुल्क",
+  "pay149UnlockDesc": "व्यापार दस्तावेज़ अपलोड और वीडियो सत्यापन अनलॉक करने के लिए ₹149 प्रोसेसिंग शुल्क का भुगतान करें।",
+  "pay149ViaRazorpay": "Razorpay से ₹149.00 भुगतान करें",
+  "reviewerFeedback": "समीक्षक प्रतिक्रिया",
+  "uploadingVerificationVideo": "सत्यापन वीडियो अपलोड हो रहा है...",
+  "uploadingDocumentFile": "दस्तावेज़ फ़ाइल अपलोड हो रही है...",
+  "step2BusinessDocuments": "चरण 2: व्यापार दस्तावेज़",
+  "addDocumentTooltip": "दस्तावेज़ जोड़ें",
+  "step2LockedDesc": "चरण 2 लॉक है: दस्तावेज़ अपलोड अनलॉक करने के लिए चरण 1 में ₹149 सत्यापन शुल्क का भुगतान करें।",
+  "noDocumentsUploadedYet": "अभी तक कोई दस्तावेज़ अपलोड नहीं किया गया है।",
+  "uploadDocumentBtn": "दस्तावेज़ अपलोड करें",
+  "step3VerificationVideo": "चरण 3: सत्यापन वीडियो",
+  "verificationVideoUploaded": "सत्यापन वीडियो अपलोड हो गया",
+  "recordSelectShopVideo": "15-30 सेकंड का दुकान वीडियो रिकॉर्ड/चुनें",
+  "shopVideoInstructions": "वीडियो में अपनी वास्तविक दुकान के सामने का हिस्सा, दुकान नाम का बैनर और मालिक/परिसर दिखाएं।",
+  "step3LockedFeeDesc": "चरण 3 लॉक है: पहले चरण 1 में ₹149 सत्यापन शुल्क का भुगतान करें।",
+  "step3LockedDocsDesc": "चरण 3 लॉक है: ऊपर चरण 2 में आवश्यक व्यापार दस्तावेज़ अपलोड करें और वीडियो सत्यापन अनलॉक करने के लिए एडमिन स्वीकृति की प्रतीक्षा करें।",
+  "verificationCompleteApprovedDesc": "सत्यापन पूर्ण और स्वीकृत 🛡️ अब किसी अतिरिक्त वीडियो या दस्तावेज़ अपलोड की आवश्यकता नहीं है।",
+  "videoSubmittedUnderReviewDesc": "वीडियो जमा हो गया है और एडमिन की समीक्षा में है। सत्यापित होने पर आपको सूचित किया जाएगा।",
+  "rerecordLiveShopVideo": "लाइव दुकान वीडियो फिर से रिकॉर्ड करें और जमा करें",
+  "record15to30sShopVideo": "🎥 15-30 सेकंड का लाइव दुकान वीडियो रिकॉर्ड करें",
+  "verifStatusApprovedDesc": "बधाई हो! आपकी व्यापार पहचान आधिकारिक रूप से सत्यापित हो गई है।",
+  "verifStatusRejectedDesc": "आपका सत्यापन अनुरोध अस्वीकार कर दिया गया। कृपया नीचे प्रतिक्रिया देखें।",
+  "videoReuploadRequired": "वीडियो पुनः अपलोड आवश्यक",
+  "videoReuploadRequiredDesc": "समीक्षक ने नया सत्यापन वीडियो मांगा है।",
+  "videoUnderAdminReview": "वीडियो एडमिन समीक्षाधीन",
+  "videoUnderAdminReviewDesc": "आपका जमा किया गया वीडियो वर्तमान में एडमिन द्वारा जांचा जा रहा है।",
+  "videoSubmitted": "वीडियो जमा हुआ",
+  "videoSubmittedDesc": "सत्यापन वीडियो सफलतापूर्वक जमा हुआ। एडमिन समीक्षा की प्रतीक्षा है।",
+  "uploadVerificationVideoTitle": "सत्यापन वीडियो अपलोड करें",
+  "uploadVerificationVideoDesc": "कृपया नीचे 15-30 सेकंड का दुकान वीडियो रिकॉर्ड करके जमा करें।",
+  "verificationExpiredTitle": "सत्यापन समाप्त",
+  "verificationExpiredDesc": "आपका सत्यापन सत्र समाप्त हो गया। पुनः शुरू करने के लिए कृपया रीफ़्रेश करें।",
+  "verificationStarted": "सत्यापन शुरू हुआ",
+  "verificationStartedDesc": "सत्यापन शुरू हो गया। नीचे अपना दुकान वीडियो रिकॉर्ड करें और जमा करें।",
+  "typePrefix": "प्रकार: {type}",
+  "rejectionReasonPrefix": "अस्वीकृति कारण: {reason}",
+  "paymentInitiated": "भुगतान प्रारंभ",
+  "paymentCompleted": "भुगतान पूर्ण",
+  "documentUploadRequired": "दस्तावेज़ अपलोड आवश्यक",
+  "documentUploaded": "दस्तावेज़ अपलोड हुआ",
+  "adminUnderReview": "एडमिन समीक्षाधीन",
+  "documentApproved": "दस्तावेज़ स्वीकृत",
+  "trackerStep1Title": "1. सत्यापन प्रारंभ",
+  "trackerStep1Sub": "व्यापार पहचान प्रक्रिया शुरू हुई।",
+  "trackerStep2Title": "2. शुल्क भुगतान - दस्तावेज़ अपलोड करें",
+  "trackerStep2Sub": "₹149.00 भुगतान पूर्ण। चरण 2 (दस्तावेज़) अनलॉक।",
+  "trackerStep3Title": "3. दस्तावेज़ जमा किए गए",
+  "trackerStep3Sub": "दस्तावेज़ अपलोड किए गए, एडमिन समीक्षा और स्वीकृति की प्रतीक्षा।",
+  "trackerStep4Title": "4. दस्तावेज़ स्वीकृत",
+  "trackerStep4Sub": "दस्तावेज़ स्वीकृत! चरण 3 (वीडियो) अनलॉक।",
+  "trackerStep5Title": "5. वीडियो जमा किया गया",
+  "trackerStep5Sub": "दुकान वीडियो जमा हुआ, अंतिम एडमिन समीक्षा में।",
+  "trackerStep6Title": "6. व्यापार सत्यापित",
+  "trackerStep6Sub": "आधिकारिक सत्यापित व्यापारी बैज सक्रिय।",
+  "verificationProgress": "सत्यापन प्रगति",
+  "rejectedFallbackDesc": "एडमिन समीक्षा द्वारा सत्यापन अस्वीकृत। कृपया सहायता से संपर्क करें।",
+  "reuploadFallbackDesc": "पुनः अपलोड आवश्यक: कृपया नया सत्यापन वीडियो रिकॉर्ड करके जमा करें।",
+  "expiredFallbackDesc": "सत्यापन सत्र समाप्त हो गया। सत्यापन पुनः शुरू करने के लिए कृपया रीफ़्रेश करें।",
+  "youAreHere": "आप यहाँ हैं",
+  "businessIdMissing": "Business ID is missing. Please create or select a shop first.",
+  "gpsWeakIndoors": "Could not lock sharp GPS indoors. Tap \"Pin on Map\" & switch to Satellite view to pinpoint.",
+  "addressAutoDetectedGps": "Address auto-detected from physical GPS location.",
+  "tapGpsButtonToDetect": "Please tap the GPS button to detect your physical shop coordinates.",
+  "businessVerificationBetaNotice": "Business Verification is currently in Beta version 🔒🚀",
+  "subscriptionPlansBetaNotice": "Subscription plans are currently in Beta version 🔒🚀",
+  "storeOpenClosed": "Store Open / Closed",
+  "autoModeDesc": "Automate opening and closing based on store schedule",
+  "openingTimeLabel": "Opening: {time}",
+  "@openingTimeLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "closingTimeLabel": "Closing: {time}",
+  "@closingTimeLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "requestChange": "Request Change",
+  "regionState": "Region / State",
+  "retryConnection": "Retry Connection",
+  "idLabelPrefix": "ID: {id}",
+  "@idLabelPrefix": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "croppedQrUploadedSuccess": "Cropped QR code uploaded successfully! ✅",
+  "paymentDetailsUpdatedSuccess": "Payment details updated successfully! ✅",
+  "maxSocialLinksAllowed": "Maximum 5 social media links allowed.",
+  "socialLinksSavedSuccess": "Social media links saved successfully! ✅",
+  "errorSharingQr": "Error sharing QR code: {error}",
+  "@errorSharingQr": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSavingQr": "Error saving QR code: {error}",
+  "@errorSavingQr": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "courierBookingInProgress": "Courier booking in progress. Tracking link will appear shortly 🚗💨",
+  "pleaseEnterCustomerName": "Please enter Customer Name",
+  "pleaseEnterCustomerPhone": "Please enter Customer Phone Number",
+  "pleaseAddAtLeastOneItem": "Please add at least one item",
+  "noDeliveryAddressOrGps": "No delivery address or GPS coordinates available for this order.",
+  "deliveryLocationCopied": "Customer delivery location copied to clipboard! 📋",
+  "orderMarkedDispatched": "Order marked Dispatched & tracking details updated! 🛵",
+  "failedToUpdateDispatchStatus": "Failed to update dispatch status: {error}",
+  "@failedToUpdateDispatchStatus": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "callAgentBtn": "Call Agent",
+  "openExternalTrackingBtn": "Open External Delivery Partner Tracking Website 🌐",
+  "couldNotOpenPaymentAppError": "Could not open payment app: {error}. You can copy the UPI ID below.",
+  "@couldNotOpenPaymentAppError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "labelCopiedUpiHint": "{label} copied! You can paste in your UPI app.",
+  "@labelCopiedUpiHint": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentQrDownloadedSuccess": "Payment QR code downloaded successfully! 📥",
+  "paymentQrSavedPath": "Payment QR code saved to {path} 📥",
+  "@paymentQrSavedPath": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "pleaseFillNameAndPhone": "Please fill in Name and Phone Number.",
+  "appointmentRequested": "Appointment Requested!",
+  "noProductsInCatalogYet": "No products found in your shop catalog yet. Type item details manually.",
+  "pleaseEnterItemNamePrefix": "Please enter name for item #{index}",
+  "@pleaseEnterItemNamePrefix": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogLabel": "Catalog",
+  "stateMismatchError": "State mismatch: Selected pin is in \"{detectedState}\", but you entered state \"{enteredState}\".",
+  "@stateMismatchError": {
+    "placeholders": {
+      "detectedState": {
+        "type": "String"
+      },
+      "enteredState": {
+        "type": "String"
+      }
+    }
+  },
+  "pincodeMismatchError": "Pincode mismatch: Pincode \"{enteredPin}\" belongs to a different postal region than the pinned location ({detectedPin}).",
+  "@pincodeMismatchError": {
+    "placeholders": {
+      "enteredPin": {
+        "type": "String"
+      },
+      "detectedPin": {
+        "type": "String"
+      }
+    }
+  },
+  "manualPinDriftWarning": "You placed the shop pin {distance} km away from your current GPS location. Please confirm this pin is your exact physical shop.",
+  "@manualPinDriftWarning": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "locationMismatchError": "Location mismatch: Entered address is ~{distance} km from detected GPS. Please use \"Pin on Map\" to verify your exact shop location.",
+  "@locationMismatchError": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "locationDistanceNotice": "Notice: Entered address is {distance} km from your GPS pin. Use Satellite Map Pin to fine-tune if needed.",
+  "@locationDistanceNotice": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "districtMismatchNotice": "Notice: Detected district is \"{detectedDistrict}\", but you entered \"{enteredDistrict}\". Please verify on map.",
+  "@districtMismatchNotice": {
+    "placeholders": {
+      "detectedDistrict": {
+        "type": "String"
+      },
+      "enteredDistrict": {
+        "type": "String"
+      }
+    }
+  }
 }

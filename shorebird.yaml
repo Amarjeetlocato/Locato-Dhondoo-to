@@ -1,0 +1,5 @@
+# Shorebird Code Push Configuration
+# Learn more at https://docs.shorebird.dev
+
+app_id: "locato-dhondoo-to-app"
+auto_update: true

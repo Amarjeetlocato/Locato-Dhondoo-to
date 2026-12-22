@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:locato/core/utils/auto_semantics.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/auth/presentation/widgets/auth_widgets.dart';
 import 'package:locato/l10n/app_localizations.dart';
@@ -205,7 +206,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                 Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 12),
                                   child: Text(
-                                    'OR',
+                                    l10n.orDivider,
                                     style: TextStyle(
                                       color: Colors.white.withValues(alpha: 0.6),
                                       fontSize: 10,
@@ -298,66 +299,74 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     VoidCallback? onToggleVisibility,
     String? Function(String?)? validator,
   }) {
-    return TextFormField(
-      controller: controller,
-      obscureText: obscureText,
-      cursorColor: Colors.white,
-      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 2),
-        prefixIcon: Icon(icon, color: Colors.white, size: 20),
-        suffixIcon: onToggleVisibility != null 
-          ? IconButton(
-              icon: Icon(
-                obscureText ? Icons.visibility_off : Icons.visibility,
-                color: Colors.white70,
-                size: 20,
-              ),
-              onPressed: onToggleVisibility,
-            )
-          : null,
-        filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.05),
-        enabledBorder: const OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
-          borderSide: BorderSide(color: Colors.white, width: 1.5),
+    return AutoSemantics(
+      label: label,
+      isTextField: true,
+      child: TextFormField(
+        controller: controller,
+        obscureText: obscureText,
+        cursorColor: Colors.white,
+        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+        decoration: InputDecoration(
+          labelText: label,
+          labelStyle: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 2),
+          prefixIcon: Icon(icon, color: Colors.white, size: 20),
+          suffixIcon: onToggleVisibility != null 
+            ? IconButton(
+                icon: Icon(
+                  obscureText ? Icons.visibility_off : Icons.visibility,
+                  color: Colors.white70,
+                  size: 20,
+                ),
+                onPressed: onToggleVisibility,
+              )
+            : null,
+          filled: true,
+          fillColor: Colors.white.withValues(alpha: 0.05),
+          enabledBorder: const OutlineInputBorder(
+            borderRadius: BorderRadius.zero,
+            borderSide: BorderSide(color: Colors.white, width: 1.5),
+          ),
+          focusedBorder: const OutlineInputBorder(
+            borderRadius: BorderRadius.zero,
+            borderSide: BorderSide(color: Colors.white, width: 2.5),
+          ),
+          errorStyle: const TextStyle(color: Color(0xFFFFAB40), fontWeight: FontWeight.bold, fontSize: 11),
+          errorBorder: const OutlineInputBorder(
+            borderRadius: BorderRadius.zero,
+            borderSide: BorderSide(color: Color(0xFFFFAB40), width: 1.5),
+          ),
+          focusedErrorBorder: const OutlineInputBorder(
+            borderRadius: BorderRadius.zero,
+            borderSide: BorderSide(color: Color(0xFFFFAB40), width: 2.5),
+          ),
         ),
-        focusedBorder: const OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
-          borderSide: BorderSide(color: Colors.white, width: 2.5),
-        ),
-        errorStyle: const TextStyle(color: Color(0xFFFFAB40), fontWeight: FontWeight.bold, fontSize: 11),
-        errorBorder: const OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
-          borderSide: BorderSide(color: Color(0xFFFFAB40), width: 1.5),
-        ),
-        focusedErrorBorder: const OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
-          borderSide: BorderSide(color: Color(0xFFFFAB40), width: 2.5),
-        ),
+        validator: validator,
       ),
-      validator: validator,
     );
   }
 
   Widget _buildButton({required String text, required VoidCallback? onPressed, required Color color, required bool isLoading}) {
-    return SizedBox(
-      height: 55,
-      child: ElevatedButton(
-        onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: color,
-          foregroundColor: color == Colors.white ? Colors.black : Colors.white,
-          elevation: 0,
-          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+    return AutoSemantics(
+      label: text,
+      isButton: true,
+      child: SizedBox(
+        height: 55,
+        child: ElevatedButton(
+          onPressed: onPressed,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: color,
+            foregroundColor: color == Colors.white ? Colors.black : Colors.white,
+            elevation: 0,
+            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+          ),
+          child: isLoading
+            ? SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: color == Colors.white ? Colors.black : Colors.white, strokeWidth: 2))
+            : Text(
+                text, 
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 3),
+              ),
         ),
-        child: isLoading
-          ? SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: color == Colors.white ? Colors.black : Colors.white, strokeWidth: 2))
-          : Text(
-              text, 
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 3),
-            ),
       ),
     );
   }

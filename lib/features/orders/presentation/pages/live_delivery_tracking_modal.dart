@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/utils/navigation_launcher.dart';
@@ -99,7 +100,7 @@ class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No delivery address or GPS coordinates available for this order.')),
+        SnackBar(content: Text(context.l10n.noDeliveryAddressOrGps)),
       );
     }
   }
@@ -108,7 +109,7 @@ class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
     final text = 'Order ID: #${widget.orderId}\nAddress: ${widget.deliveryAddress ?? "N/A"}\nPhone: ${widget.customerPhone ?? "N/A"}\nGPS: ${widget.customerLat ?? ""}, ${widget.customerLng ?? ""}';
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Customer delivery location copied to clipboard! 📋')),
+      SnackBar(content: Text(context.l10n.deliveryLocationCopied)),
     );
   }
 
@@ -156,8 +157,8 @@ class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
         navigator.pop();
         widget.onDispatched();
         messenger.showSnackBar(
-          const SnackBar(
-            content: Text('Order marked Dispatched & tracking details updated! 🛵'),
+          SnackBar(
+            content: Text(context.l10n.orderMarkedDispatched),
             backgroundColor: Colors.green,
           ),
         );
@@ -166,7 +167,7 @@ class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
       if (mounted) {
         setState(() => _isDispatching = false);
         messenger.showSnackBar(
-          SnackBar(content: Text('Failed to update dispatch status: $e')),
+          SnackBar(content: Text(context.l10n.failedToUpdateDispatchStatus(e.toString()))),
         );
       }
     }
@@ -616,7 +617,7 @@ class _LiveDeliveryTrackingModalState extends State<LiveDeliveryTrackingModal> {
                     ElevatedButton.icon(
                       onPressed: () => _makeCall(agentPhone),
                       icon: const Icon(Icons.phone, size: 16),
-                      label: const Text('Call Agent'),
+                      label: Text(context.l10n.callAgentBtn),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.green,
                         foregroundColor: Colors.white,
@@ -663,7 +664,7 @@ class _LiveDeliveryTrackingModalState extends State<LiveDeliveryTrackingModal> {
                 OutlinedButton.icon(
                   onPressed: () => _openTrackingUrl(trackingUrl),
                   icon: const Icon(Icons.open_in_browser),
-                  label: const Text('Open External Delivery Partner Tracking Website 🌐'),
+                  label: Text(context.l10n.openExternalTrackingBtn),
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

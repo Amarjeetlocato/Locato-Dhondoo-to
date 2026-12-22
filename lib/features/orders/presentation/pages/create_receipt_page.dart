@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:locato/core/widgets/safe_back_button.dart';
 import 'package:locato/features/orders/presentation/controllers/order_controller.dart';
 import 'package:locato/features/orders/presentation/pages/order_receipt_dialog.dart';
 import 'package:locato/features/shop/data/repositories/shop_repository_impl.dart';
@@ -130,8 +132,8 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
 
       if (products.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No products found in your shop catalog yet. Type item details manually.'),
+          SnackBar(
+            content: Text(context.l10n.noProductsInCatalogYet),
           ),
         );
         return;
@@ -231,7 +233,7 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not load shop products: $e')),
+          SnackBar(content: Text(context.l10n.couldNotLoadShopProducts(e.toString()))),
         );
       }
     }
@@ -251,7 +253,7 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
       final item = _items[i];
       if (item.nameCtrl.text.trim().isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Please enter name for item #${i + 1}')),
+          SnackBar(content: Text(context.l10n.pleaseEnterItemNamePrefix(i + 1))),
         );
         return;
       }
@@ -301,7 +303,7 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
       if (mounted) {
         setState(() => _isSubmitting = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to create receipt & order: $e')),
+          SnackBar(content: Text(context.l10n.failedToCreateReceiptOrder(e.toString()))),
         );
       }
     }
@@ -360,7 +362,7 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
 
     if (businessId.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Create Receipt')),
+        appBar: AppBar(title: Text(context.l10n.createReceipt)),
         body: const Center(
           child: Padding(
             padding: EdgeInsets.all(24.0),
@@ -376,9 +378,10 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Create Receipt & Order',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        leading: const SafeBackButton(fallbackRoute: '/orders'),
+        title: Text(
+          context.l10n.createReceiptAndOrder,
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
       body: Form(
@@ -446,35 +449,35 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
             const SizedBox(height: 16),
 
             // Customer Details Section
-            const Text(
-              'Customer Details',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            Text(
+              context.l10n.customerDetails,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
             const SizedBox(height: 10),
             TextFormField(
               controller: _customerNameCtrl,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Customer Name *',
-                prefixIcon: Icon(Icons.person_outline),
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.l10n.customerNameRequired,
+                prefixIcon: const Icon(Icons.person_outline),
+                border: const OutlineInputBorder(),
               ),
               validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Enter customer name' : null,
+                  (v == null || v.trim().isEmpty) ? context.l10n.enterCustomerName : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _customerPhoneCtrl,
               keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(
-                labelText: 'Customer Phone Number *',
-                prefixIcon: Icon(Icons.phone_outlined),
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.l10n.customerPhoneRequired,
+                prefixIcon: const Icon(Icons.phone_outlined),
+                border: const OutlineInputBorder(),
               ),
               validator: (v) {
                 final clean = (v ?? '').replaceAll(RegExp(r'[^0-9]'), '');
                 if (clean.length < 10) {
-                  return 'Enter valid phone number';
+                  return context.l10n.enterValidPhone;
                 }
                 return null;
               },
@@ -486,9 +489,9 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
               children: [
                 Expanded(
                   child: ChoiceChip(
-                    label: const Center(
+                    label: Center(
                       child: Text(
-                        'Counter / Pickup',
+                        context.l10n.counterPickup,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -501,9 +504,9 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: ChoiceChip(
-                    label: const Center(
+                    label: Center(
                       child: Text(
-                        'Home Delivery',
+                        context.l10n.homeDelivery,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -519,15 +522,15 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
               const SizedBox(height: 12),
               TextFormField(
                 controller: _deliveryAddressCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Delivery Address *',
-                  prefixIcon: Icon(Icons.location_on_outlined),
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: context.l10n.deliveryAddressRequired,
+                  prefixIcon: const Icon(Icons.location_on_outlined),
+                  border: const OutlineInputBorder(),
                 ),
                 validator: (v) {
                   if (_fulfillmentType == 'HOME_DELIVERY' &&
                       (v == null || v.trim().isEmpty)) {
-                    return 'Enter delivery address';
+                    return context.l10n.deliveryAddressRequired;
                   }
                   return null;
                 },
@@ -537,10 +540,10 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
                 controller: _deliveryFeeCtrl,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'Delivery Charge (₹) (Optional)',
-                  prefixIcon: Icon(Icons.local_shipping_outlined),
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: context.l10n.deliveryChargeOptional,
+                  prefixIcon: const Icon(Icons.local_shipping_outlined),
+                  border: const OutlineInputBorder(),
                 ),
                 onChanged: (_) => setState(() {}),
               ),
@@ -548,28 +551,28 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
             const SizedBox(height: 12),
 
             // Order Status Selection
-            const Text(
-              'Order / Payment Status',
-              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+            Text(
+              context.l10n.orderPaymentStatus,
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
             ),
             const SizedBox(height: 6),
             Wrap(
               spacing: 8,
               children: [
                 ChoiceChip(
-                  label: const Text('Delivered / Paid'),
+                  label: Text(context.l10n.deliveredPaid),
                   selected: _selectedStatus == 'DELIVERED',
                   onSelected: (_) =>
                       setState(() => _selectedStatus = 'DELIVERED'),
                 ),
                 ChoiceChip(
-                  label: const Text('Payment Confirmed'),
+                  label: Text(context.l10n.statusPaymentConfirmed),
                   selected: _selectedStatus == 'PAYMENT_CONFIRMED',
                   onSelected: (_) =>
                       setState(() => _selectedStatus = 'PAYMENT_CONFIRMED'),
                 ),
                 ChoiceChip(
-                  label: const Text('Accepted / Pending'),
+                  label: Text(context.l10n.acceptedPending),
                   selected: _selectedStatus == 'ACCEPTED',
                   onSelected: (_) =>
                       setState(() => _selectedStatus = 'ACCEPTED'),
@@ -579,10 +582,10 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
             const SizedBox(height: 12),
             TextFormField(
               controller: _noteCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Note (Optional)',
-                prefixIcon: Icon(Icons.notes_outlined),
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.l10n.noteOptional,
+                prefixIcon: const Icon(Icons.notes_outlined),
+                border: const OutlineInputBorder(),
               ),
             ),
             const Divider(height: 28),
@@ -596,9 +599,9 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  const Text(
-                    'Items / Particulars',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  Text(
+                    context.l10n.itemsParticulars,
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                   Row(
                     mainAxisSize: MainAxisSize.min,
@@ -606,7 +609,7 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
                       TextButton.icon(
                         onPressed: () => _pickFromShopCatalog(businessId),
                         icon: const Icon(Icons.inventory_2_outlined, size: 16),
-                        label: const Text('Catalog'),
+                        label: Text(context.l10n.catalogLabel),
                         style: TextButton.styleFrom(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
@@ -620,7 +623,7 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
                       ElevatedButton.icon(
                         onPressed: _addBlankItem,
                         icon: const Icon(Icons.add, size: 16),
-                        label: const Text('Add Item'),
+                        label: Text(context.l10n.addItem),
                         style: ElevatedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
@@ -652,7 +655,7 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
                               controller: item.nameCtrl,
                               textCapitalization: TextCapitalization.words,
                               decoration: InputDecoration(
-                                labelText: 'Item #${idx + 1} Name *',
+                                labelText: context.l10n.itemIndexNameRequired(idx + 1),
                                 border: const OutlineInputBorder(),
                               ),
                               onChanged: (_) => setState(() {}),
@@ -680,9 +683,9 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
                                   const TextInputType.numberWithOptions(
                                 decimal: true,
                               ),
-                              decoration: const InputDecoration(
-                                labelText: 'Unit Price (₹) *',
-                                border: OutlineInputBorder(),
+                              decoration: InputDecoration(
+                                labelText: context.l10n.unitPriceRequired,
+                                border: const OutlineInputBorder(),
                               ),
                               onChanged: (_) => setState(() {}),
                             ),
@@ -761,7 +764,7 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Subtotal ($_totalQuantity items)'),
+                      Text(context.l10n.subtotalItemsCount(_totalQuantity)),
                       Text(
                         '₹${_subtotal.toStringAsFixed(2)}',
                         style: const TextStyle(fontWeight: FontWeight.w600),
@@ -773,7 +776,7 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Delivery Charge'),
+                        Text(context.l10n.deliveryChargeLabel),
                         Text(
                           '₹${_deliveryFee.toStringAsFixed(2)}',
                           style: const TextStyle(fontWeight: FontWeight.w600),
@@ -785,9 +788,9 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Grand Total',
-                        style: TextStyle(
+                      Text(
+                        context.l10n.grandTotal,
+                        style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                         ),
@@ -832,8 +835,8 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
                     : const Icon(Icons.receipt_long),
                 label: Text(
                   _isSubmitting
-                      ? 'Creating Order & Receipt...'
-                      : 'CREATE ORDER & GENERATE RECEIPT',
+                      ? context.l10n.creatingOrderAndReceipt
+                      : context.l10n.createOrderAndGenerateReceipt,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontWeight: FontWeight.bold),

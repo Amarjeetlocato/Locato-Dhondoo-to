@@ -118,9 +118,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       setState(() => _loading = false);
       if (err == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Account verified successfully! Please login.'),
-            backgroundColor: Color(0xFF2E7D32),
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.accountVerifiedSuccess),
+            backgroundColor: const Color(0xFF2E7D32),
           ),
         );
         context.go('/login');
@@ -190,7 +190,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
           ],
           
           if (!_otpSent) ...[
-            AuthTextField(controller: _fullNameCtrl, label: ((l10n as dynamic).fullName?.toString() ?? 'FULL NAME').toUpperCase(), icon: Icons.person, validator: (v) => (v == null || v.isEmpty) ? l10n.required.toUpperCase() : null),
+            AuthTextField(controller: _fullNameCtrl, label: l10n.fullName.toUpperCase(), icon: Icons.person, validator: (v) => (v == null || v.isEmpty) ? l10n.required.toUpperCase() : null),
             const SizedBox(height: 20),
             AuthTextField(controller: _emailCtrl, label: l10n.email.toUpperCase(), icon: Icons.email, keyboardType: TextInputType.emailAddress, validator: (v) => (v == null || !v.contains('@')) ? l10n.invalid.toUpperCase() : null),
             const SizedBox(height: 20),
@@ -265,7 +265,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: Text(
-                    'OR',
+                    l10n.orDivider,
                     style: TextStyle(
                       color: Colors.black.withValues(alpha: 0.6),
                       fontSize: 10,

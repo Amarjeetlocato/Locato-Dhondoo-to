@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/core/router/route_names.dart';
+import 'package:locato/l10n/app_localizations.dart';
 import '../../controller/splash_controller.dart';
 import '../widgets/bottom_branding.dart';
 import 'package:locato/features/notifications/services/notification_action_executor_impl.dart';
@@ -156,13 +157,38 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
           ),
 
           // Bottom Status Message
-          _buildBottomStatus(splashState),
+          _buildBottomStatus(context, splashState),
         ],
       ),
     );
   }
 
-  Widget _buildBottomStatus(SplashState state) {
+  String _translateStatus(AppLocalizations? l10n, String statusKey) {
+    switch (statusKey) {
+      case 'STARTUP_CHECKING_INTERNET':
+        return l10n?.startupCheckingInternet ?? 'Checking Internet...';
+      case 'STARTUP_NO_INTERNET':
+        return l10n?.startupNoInternet ?? 'No Internet Connection';
+      case 'STARTUP_AUTHENTICATING':
+        return l10n?.startupAuthenticating ?? 'Authenticating...';
+      case 'STARTUP_CHECKING_PERMISSIONS':
+        return l10n?.startupCheckingPermissions ?? 'Checking Permissions...';
+      case 'STARTUP_LOADING_SYSTEM':
+        return l10n?.startupLoadingSystem ?? 'Loading System Data...';
+      case 'STARTUP_PREPARING_MARKETPLACE':
+        return l10n?.startupPreparingMarketplace ?? 'Preparing Marketplace...';
+      case 'STARTUP_LOADING_PROFILE':
+        return l10n?.startupLoadingProfile ?? 'Loading Profile...';
+      case 'STARTUP_ALMOST_READY':
+        return l10n?.startupAlmostReady ?? 'Almost Ready...';
+      default:
+        return statusKey;
+    }
+  }
+
+  Widget _buildBottomStatus(BuildContext context, SplashState state) {
+    final l10n = AppLocalizations.of(context);
+    final translatedStatus = _translateStatus(l10n, state.statusMessage);
     if (state.status == SplashStatus.error) {
       return Align(
         alignment: Alignment.bottomCenter,
@@ -173,7 +199,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                state.statusMessage,
+                translatedStatus,
                 style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
               ),
@@ -184,7 +210,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
                   _controller.forward();
                   ref.read(splashControllerProvider.notifier).retry();
                 },
-                child: const Text('RETRY'),
+                child: Text(l10n?.retry.toUpperCase() ?? 'RETRY'),
               ),
             ],
           ),
@@ -197,7 +223,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
       child: Padding(
         padding: const EdgeInsets.only(bottom: 40.0),
         child: Text(
-          state.statusMessage.toUpperCase(),
+          translatedStatus.toUpperCase(),
           style: TextStyle(
             color: Colors.black.withValues(alpha: 0.3),
             fontSize: 10,

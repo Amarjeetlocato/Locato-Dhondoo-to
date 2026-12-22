@@ -65,14 +65,14 @@ if (data is Map) {
   if (data['success'] == true || data['success'] == 'true' || response.statusCode == 201 || response.statusCode == 200) {
     return null;
   }
-  return data['message']?.toString() ?? 'Registration failed';
+  return data['message']?.toString() ?? 'REGISTRATION_FAILED';
 }
 
 if (response.statusCode == 201 || response.statusCode == 200) {
   return null;
 }
 
-return 'Registration failed';
+return 'REGISTRATION_FAILED';
 } catch (e) {
 return _getErrorMessage(e);
 }
@@ -99,14 +99,14 @@ if (data is Map) {
   if (data['success'] == true || data['success'] == 'true' || response.statusCode == 200) {
     return null;
   }
-  return data['message']?.toString() ?? 'OTP verification failed';
+  return data['message']?.toString() ?? 'OTP_VERIFICATION_FAILED';
 }
 
 if (response.statusCode == 200) {
   return null;
 }
 
-return 'OTP verification failed';
+return 'OTP_VERIFICATION_FAILED';
 } catch (e) {
 return _getErrorMessage(e);
 }
@@ -136,7 +136,7 @@ if (data is Map && data['message'] != null) {
 return data['message'].toString();
 }
 
-return 'Failed to send OTP';
+return 'FAILED_TO_SEND_OTP';
 } catch (e) {
 return _getErrorMessage(e);
 }
@@ -168,7 +168,7 @@ if (data is Map && data['message'] != null) {
 return data['message'].toString();
 }
 
-return 'OTP verification failed';
+return 'OTP_VERIFICATION_FAILED';
 } catch (e) {
 return _getErrorMessage(e);
 }
@@ -200,7 +200,7 @@ if (data is Map && data['message'] != null) {
 return data['message'].toString();
 }
 
-return 'Password reset failed';
+return 'PASSWORD_RESET_FAILED';
 } catch (e) {
 return _getErrorMessage(e);
 }
@@ -254,7 +254,7 @@ return null;
 }
 }
 
-return rootData['message'] ?? 'Login failed';
+return rootData['message']?.toString() ?? 'LOGIN_FAILED';
 } catch (e) {
 return _getErrorMessage(e);
 }
@@ -289,6 +289,7 @@ if (kIsWeb) {
 } else {
   final GoogleSignIn googleSignIn = GoogleSignIn(
     scopes: ['email', 'profile'],
+    serverClientId: '1004247711648-dkobmd5ql79fb6vjhalmvsoba8f4eajq.apps.googleusercontent.com',
   );
   // Ensure previous cached account session is cleared so user always gets the Gmail account selection prompt
   try {
@@ -311,12 +312,12 @@ if (kIsWeb) {
 
 final fb.User? firebaseUser = userCredential.user;
 if (firebaseUser == null) {
-  return 'Failed to obtain user details from Google';
+  return 'GOOGLE_USER_DETAILS_FAILED';
 }
 
 final String? idToken = await firebaseUser.getIdToken();
 if (idToken == null || idToken.isEmpty) {
-  return 'Failed to retrieve Firebase ID token';
+  return 'FIREBASE_ID_TOKEN_FAILED';
 }
 
 debugPrint('🔐 [AUTH] Firebase Auth success: ${firebaseUser.email}. Calling backend /api/auth/google...');
@@ -366,10 +367,10 @@ if (rootData is Map) {
       }
     }
   }
-  return rootData['message']?.toString() ?? 'Google authentication failed';
+  return rootData['message']?.toString() ?? 'GOOGLE_AUTH_FAILED';
 }
 
-return 'Google authentication failed';
+return 'GOOGLE_AUTH_FAILED';
 } catch (e) {
 debugPrint('❌ [AUTH] Continue with Google error: $e');
 if (e is fb.FirebaseAuthException) {
@@ -437,7 +438,7 @@ if (data['success'] == true) {
 return null;
 }
 
-return data['message'] ?? 'Failed to change email';
+return data['message']?.toString() ?? 'FAILED_TO_CHANGE_EMAIL';
 } catch (e) {
 return _getErrorMessage(e);
 }
@@ -458,7 +459,7 @@ await logout();
 return null;
 }
 
-return data['message'] ?? 'Failed to delete account';
+return data['message']?.toString() ?? 'FAILED_TO_DELETE_ACCOUNT';
 } catch (e) {
 return _getErrorMessage(e);
 }

@@ -42,6 +42,16 @@
   <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png"/>
   <link rel="shortcut icon" href="favicon.ico"/>
 
+  <!-- Google Fonts Preconnect (Prevents font fetch timeouts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- Stable Firebase Web 10.12.0 JS SDK Preloads (Fixes invalid 12.15.0 dynamic import error) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-storage-compat.js"></script>
+
   <title>Dhondoo To - Local Shop Discovery & Services</title>
   <link rel="manifest" href="manifest.json?v=2">
   <style>
@@ -98,8 +108,26 @@
       return (window.matchMedia('(display-mode: standalone)').matches) || (window.navigator.standalone === true);
     };
   </script>
+  <!-- Auto-activate Flutter Web Semantics for Playwright Codegen -->
+  <script>
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        var placeholder = document.querySelector('flt-semantics-placeholder');
+        if (placeholder) {
+          placeholder.click();
+          console.log('✅ Flutter Semantics Auto-Activated for Playwright!');
+        }
+      }, 2500);
+    });
+  </script>
 </head>
 <body>
+  <script>
+    window._flutter = window._flutter || {};
+    window._flutter.buildConfig = {
+      renderer: "html"
+    };
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

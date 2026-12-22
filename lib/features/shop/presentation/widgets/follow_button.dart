@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import '../controllers/shop_follow_controller.dart';
@@ -18,6 +19,10 @@ class FollowButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (EnvironmentConfig.isProduction) {
+      return const SizedBox.shrink();
+    }
+
     final followState = ref.watch(shopFollowControllerProvider(shopId));
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
@@ -67,6 +72,10 @@ class FollowersCounter extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (EnvironmentConfig.isProduction) {
+      return const SizedBox.shrink();
+    }
+
     final followState = ref.watch(shopFollowControllerProvider(shopId));
     final theme = Theme.of(context);
     final l10n = context.l10n;

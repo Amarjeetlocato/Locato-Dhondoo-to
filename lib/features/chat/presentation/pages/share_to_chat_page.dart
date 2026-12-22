@@ -6,6 +6,7 @@ import 'package:locato/features/chat/domain/entities/message_enums.dart';
 import 'package:locato/features/chat/presentation/controllers/chat_provider.dart';
 import 'package:locato/features/chat/presentation/widgets/chat_ui_components.dart';
 import 'package:locato/core/widgets/common_circle_avatar.dart';
+import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class ShareToChatPage extends ConsumerStatefulWidget {
@@ -155,7 +156,12 @@ class _ShareTile extends ConsumerWidget {
       color: Colors.transparent,
       child: ListTile(
         onTap: onTap,
-        leading: CommonCircleAvatar(displayImage, radius: 24),
+        leading: VerifiedBadgeAvatar(
+          logoUrl: displayImage,
+          radius: 24,
+          shopId: resolvedAsync.value?['shopId'] ?? convo.shopId ?? convo.otherUserId,
+          shopName: displayName,
+        ),
         title: Text(displayName, style: const TextStyle(fontWeight: FontWeight.w600)),
         trailing: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),

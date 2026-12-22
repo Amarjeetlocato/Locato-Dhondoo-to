@@ -45,3 +45,9 @@ app.*.map.json
 /android/app/release
 # Widget Preview related
 .widget_preview/
+
+# Playwright E2E artifacts
+e2e/node_modules/
+e2e/reports/
+e2e/test-results/
+

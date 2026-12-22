@@ -1,6 +1,8 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:intl/intl.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:screenshot/screenshot.dart';
@@ -10,6 +12,9 @@ import 'package:locato/features/orders/domain/entities/order.dart';
 import 'package:locato/features/orders/presentation/controllers/order_controller.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
 import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
+import 'package:locato/features/shop/data/repositories/shop_repository_impl.dart';
+import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
+import 'package:locato/core/widgets/safe_back_button.dart';
 import 'package:locato/core/api/api_client.dart';
 
 class _EditableItemRow {
@@ -132,6 +137,14 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
       return '';
     }
     return trimmed;
+  }
+
+  String _firstNonEmpty(List<dynamic> candidates) {
+    for (final c in candidates) {
+      final cleaned = _cleanString(c?.toString());
+      if (cleaned.isNotEmpty) return cleaned;
+    }
+    return '';
   }
 
   String _formatNumber(double val) {
@@ -258,19 +271,19 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
 
     if (customerName.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter Customer Name')),
+        SnackBar(content: Text(context.l10n.pleaseEnterCustomerName)),
       );
       return;
     }
     if (customerPhone.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter Customer Phone Number')),
+        SnackBar(content: Text(context.l10n.pleaseEnterCustomerPhone)),
       );
       return;
     }
     if (_editableItems.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please add at least one item')),
+        SnackBar(content: Text(context.l10n.pleaseAddAtLeastOneItem)),
       );
       return;
     }
@@ -278,7 +291,7 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
       final row = _editableItems[i];
       if (row.nameCtrl.text.trim().isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Please enter a name for item #${i + 1}')),
+          SnackBar(content: Text(context.l10n.pleaseEnterItemNamePrefix(i + 1))),
         );
         return;
       }
@@ -331,8 +344,8 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
         widget.onReceiptSaved?.call();
         ref.read(shopOrdersProvider.notifier).fetchOrders(isBackground: true);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Order & Receipt updated successfully!'),
+          SnackBar(
+            content: Text(context.l10n.orderReceiptUpdated),
             backgroundColor: Colors.green,
           ),
         );
@@ -341,7 +354,7 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
       if (mounted) {
         setState(() => _isSaving = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to update receipt: $e')),
+          SnackBar(content: Text(context.l10n.failedToUpdateReceipt(e.toString()))),
         );
       }
     }
@@ -351,28 +364,38 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
     try {
       final imageBytes = await _screenshotController.capture(pixelRatio: 2.5);
       if (imageBytes != null) {
-        final tempDir = await getTemporaryDirectory();
-        final file =
-            await File('${tempDir.path}/Receipt_${_currentOrder.orderId}.png')
-                .create();
-        await file.writeAsBytes(imageBytes);
-
         final shopName = _cleanString(_currentOrder.businessName);
         final shareText = shopName.isNotEmpty
             ? 'Order Receipt #${_currentOrder.orderId} from $shopName'
             : 'Order Receipt #${_currentOrder.orderId}';
+        final fileName = 'Receipt_${_currentOrder.orderId}.png';
 
-        await SharePlus.instance.share(
-          ShareParams(
-            files: [XFile(file.path)],
+        if (kIsWeb) {
+          await Share.shareXFiles(
+            [
+              XFile.fromData(
+                imageBytes,
+                name: fileName,
+                mimeType: 'image/png',
+              ),
+            ],
             text: shareText,
-          ),
-        );
+          );
+        } else {
+          final tempDir = await getTemporaryDirectory();
+          final file = await File('${tempDir.path}/$fileName').create();
+          await file.writeAsBytes(imageBytes);
+
+          await Share.shareXFiles(
+            [XFile(file.path)],
+            text: shareText,
+          );
+        }
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not share receipt: $e')),
+          SnackBar(content: Text(context.l10n.couldNotShareReceipt(e.toString()))),
         );
       }
     }
@@ -428,26 +451,26 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
       appBar: AppBar(
         title: Text(
           widget.isOwner
-              ? (_isEditMode ? 'Edit Order & Receipt' : 'Order Receipt Preview')
-              : 'Order Receipt',
+              ? (_isEditMode ? context.l10n.editOrderAndReceipt : context.l10n.orderReceiptPreview)
+              : context.l10n.orderReceipt,
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
           if (widget.isOwner && !_isEditMode)
             IconButton(
               icon: const Icon(Icons.edit_note, size: 28, color: Colors.blue),
-              tooltip: 'Edit Items / Details',
+              tooltip: context.l10n.editItemsDetailsTooltip,
               onPressed: () => setState(() => _isEditMode = true),
             ),
           if (!_isEditMode)
             IconButton(
               icon: const Icon(Icons.share, color: Colors.green),
-              tooltip: 'Share / Download Receipt',
+              tooltip: context.l10n.shareDownloadReceiptTooltip,
               onPressed: _shareReceiptImage,
             ),
           IconButton(
             icon: const Icon(Icons.close),
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => context.safePop(fallback: '/orders'),
           ),
         ],
       ),
@@ -467,9 +490,9 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
                 child: ElevatedButton.icon(
                   onPressed: _shareReceiptImage,
                   icon: const Icon(Icons.download_rounded),
-                  label: const Text(
-                    'SHARE / DOWNLOAD RECEIPT',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                  label: Text(
+                    context.l10n.shareDownloadReceiptBtn,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.black,
@@ -498,43 +521,43 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Edit Order & Receipt Details',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          Text(
+            context.l10n.editOrderReceiptDetails,
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _customerNameCtrl,
             textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(
-              labelText: 'Customer Name *',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: context.l10n.customerNameRequired,
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 10),
           TextField(
             controller: _customerPhoneCtrl,
             keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(
-              labelText: 'Customer Phone Number *',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: context.l10n.customerPhoneRequired,
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 10),
           TextField(
             controller: _deliveryAddressCtrl,
-            decoration: const InputDecoration(
-              labelText: 'Delivery Address (Optional)',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: context.l10n.deliveryAddressOptional,
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 10),
           TextField(
             controller: _deliveryFeeCtrl,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
-              labelText: 'Delivery Charge (₹) (Optional)',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: context.l10n.deliveryChargeOptional,
+              border: const OutlineInputBorder(),
             ),
             onChanged: (_) => setState(() {}),
           ),
@@ -547,14 +570,14 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                const Text(
-                  'Items / Particulars',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                Text(
+                  context.l10n.itemsParticulars,
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                 ),
                 ElevatedButton.icon(
                   onPressed: _addNewItem,
                   icon: const Icon(Icons.add, size: 16),
-                  label: const Text('Add Item'),
+                  label: Text(context.l10n.addItem),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.blue.shade50,
                     foregroundColor: Colors.blue.shade900,
@@ -690,7 +713,7 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Grand Total ($_totalQuantity items)',
+                  '${context.l10n.grandTotal} ($_totalQuantity items)',
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 Text(
@@ -715,8 +738,8 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
-                  child: const Text(
-                    'CANCEL',
+                  child: Text(
+                    context.l10n.cancel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -738,7 +761,7 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
                         )
                       : const Icon(Icons.save),
                   label: Text(
-                    _isSaving ? 'Updating...' : 'SAVE & UPDATE RECEIPT',
+                    _isSaving ? 'Updating...' : context.l10n.saveAndUpdateReceipt,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.bold),
@@ -765,7 +788,24 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
     final shopLogo = _cleanString(order.businessLogo);
     final shopBanner = _cleanString(order.businessBanner);
     final shopId = _cleanString(order.businessId);
-    final qrData = shopId.isNotEmpty ? '$qrBaseUrl/s/$shopId' : '';
+
+    final cachedShop =
+        shopId.isNotEmpty ? ShopRepositoryImpl.getCachedShop(shopId) : null;
+    final shopAsync =
+        shopId.isNotEmpty ? ref.watch(shopDetailControllerProvider(shopId)) : null;
+    final resolvedShopData = shopAsync?.value;
+
+    final rawSlug = _firstNonEmpty([
+      resolvedShopData?['slug'],
+      resolvedShopData?['shopSlug'],
+      cachedShop?['slug'],
+      cachedShop?['shopSlug'],
+    ]);
+
+    final cleanSlug = rawSlug.isNotEmpty
+        ? rawSlug
+        : (shopId.isNotEmpty ? shopId : _cleanString(order.shopId));
+    final qrData = cleanSlug.isNotEmpty ? '$qrBaseUrl/s/$cleanSlug' : '';
 
     final customerName = _customerNameCtrl.text.trim();
     final customerPhone = _customerPhoneCtrl.text.trim();
@@ -799,7 +839,7 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Top Left: Shop Owner Logo
+              // Top Left: Real Shop Owner Logo
               Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -870,7 +910,7 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
                 ),
               ),
 
-              // Top Right: Shop QR Code (linked directly to shopkeeper's store)
+              // Top Right: Shop QR Code (with @slug below so users can search by slug)
               if (qrData.isNotEmpty)
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -889,9 +929,9 @@ class _OrderReceiptDialogState extends ConsumerState<OrderReceiptDialog> {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    const Text(
-                      'SHOP QR',
-                      style: TextStyle(
+                    Text(
+                      rawSlug.isNotEmpty ? '@$rawSlug' : 'SHOP QR',
+                      style: const TextStyle(
                         fontSize: 8,
                         fontWeight: FontWeight.bold,
                         color: Colors.black,

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:locato/core/widgets/safe_back_button.dart';
 import 'package:locato/core/services/media_service.dart';
 import 'package:locato/features/chat/presentation/controllers/chat_provider.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
@@ -9,6 +10,7 @@ import 'package:locato/features/auth/presentation/controllers/auth_controller.da
 import 'package:locato/core/router/route_names.dart';
 import 'package:locato/features/shop/presentation/widgets/discovery_components.dart';
 import 'package:locato/features/shop/presentation/widgets/business_header.dart';
+import 'package:locato/features/shop/presentation/widgets/quick_status_composer_modal.dart';
 import 'package:locato/features/shop/presentation/widgets/shop_social_footer.dart';
 import 'package:locato/features/shop/presentation/widgets/profile_widgets.dart';
 import 'package:locato/features/shop/presentation/widgets/follow_button.dart';
@@ -36,6 +38,14 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
   void initState() {
     super.initState();
     _tabController = TabController(length: 4, vsync: this, initialIndex: widget.initialTab);
+  }
+
+  @override
+  void didUpdateWidget(covariant ShopPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialTab != widget.initialTab && widget.initialTab < _tabController.length) {
+      _tabController.animateTo(widget.initialTab);
+    }
   }
 
   @override
@@ -210,7 +220,7 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
           if (isOwner && data['shopId'] == null) {
             return Scaffold(
               backgroundColor: theme.scaffoldBackgroundColor,
-              appBar: AppBar(backgroundColor: theme.scaffoldBackgroundColor, elevation: 0, leading: IconButton(icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface), onPressed: () => context.pop())),
+              appBar: AppBar(backgroundColor: theme.scaffoldBackgroundColor, elevation: 0, leading: IconButton(icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface), onPressed: () => context.safePop(fallback: '/explore'))),
               body: Center(
                 child: GrowthHookWidget(
                   text: l10n.beFirstInArea,
@@ -436,6 +446,10 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
         onPressed: () {
           if (Navigator.of(context).canPop()) {
             context.pop();
+          } else if (context.canPop()) {
+            context.pop();
+          } else {
+            context.go('/explore');
           }
         }
       ),
@@ -526,6 +540,7 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
         showBanner: false,
         verificationVideoUrl: verificationVideoUrl,
         shopId: shopId,
+        dailyStatus: (data['dailyStatus'] ?? data['statusText'] ?? data['dailyStatusText'] ?? '').toString(),
         onBannerTap: isOwner
             ? () => context.push(
                   '${AppRoutes.account}/${AppRoutes.createShop}',
@@ -538,6 +553,7 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
                   extra: data,
                 )
             : null,
+        onAddStatusTap: null,
         onQrTap: () {
           final qrSlug = slug.isNotEmpty ? slug : shopId;
           Navigator.push(

@@ -8,6 +8,9 @@ import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/localization/locale_provider.dart';
 import 'package:locato/core/services/geocoding_service.dart';
 import 'package:locato/core/storage/storage_service.dart';
+import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
+import 'package:locato/location_test.dart';
 
 enum LocationSource {
   gpsHighPrecision,
@@ -197,7 +200,7 @@ class LocationService extends AsyncNotifier<Position?> {
   Future<Position?> getCurrentLocation({
     bool fallbackToDefault = false,
     LocationAccuracy accuracy = LocationAccuracy.bestForNavigation,
-    double targetAccuracyMeters = 25.0,
+    double targetAccuracyMeters = 20.0,
     bool forceGps = false,
     Duration maxWait = const Duration(seconds: 7),
   }) async {
@@ -333,17 +336,63 @@ class LocationService extends AsyncNotifier<Position?> {
     return pos;
   }
 
-  /// Clears manual pin override and switches back to live weighted GPS
+  /// Clears manual pin override and switches back to live 3-layer precision GPS
   Future<Position?> switchToLiveGps() async {
     final prefs = await SharedPreferences.getInstance();
     if (prefs.getString(_kSource) == LocationSource.manualPin.name) {
       await prefs.setString(_kSource, LocationSource.verifiedCache.name);
     }
-    return await getCurrentLocation(
+
+    // 1. FIRST: Attempt high-precision live hardware GPS fix (target accuracy <= 20.0m)
+    final gpsPos = await getCurrentLocation(
       forceGps: true,
       fallbackToDefault: false,
       targetAccuracyMeters: 20.0,
-    );
+      maxWait: kIsWeb ? const Duration(seconds: 4) : const Duration(seconds: 7));
+    if (gpsPos != null && isValidCoordinate(gpsPos.latitude, gpsPos.longitude)) {
+      return gpsPos;
+    }
+
+    try {
+      final resolved = await SmartLocationService.getExactLocation();
+      final pos = _makePosition(resolved.latitude, resolved.longitude, 15.0);
+
+      await _commitLocation(
+        latitude: resolved.latitude,
+        longitude: resolved.longitude,
+        accuracyMeters: 15.0,
+        source: LocationSource.gpsHighPrecision,
+        areaLabel: resolved.fullAddress,
+        resolveLabel: false,
+      );
+
+      // Persist to backend server API
+      try {
+        final userId = await ref.read(storageServiceProvider).getUserId();
+        if (userId != null && userId.isNotEmpty) {
+          ref.read(dioProvider).post('/api/locations/user/$userId', data: {
+            'latitude': resolved.latitude,
+            'longitude': resolved.longitude,
+            'address': resolved.fullAddress,
+            'source': resolved.methodUsed,
+          });
+        }
+      } catch (e) {
+        debugPrint('⚠️ [LOCATION] Background server sync error: $e');
+      }
+
+      if (ref.mounted) {
+        state = AsyncData(pos);
+      }
+      return pos;
+    } catch (e) {
+      debugPrint('⚠️ [LOCATION] SmartLocationService error: $e');
+      return await getCurrentLocation(
+        forceGps: true,
+        fallbackToDefault: false,
+        targetAccuracyMeters: 20.0,
+      );
+    }
   }
 
   /// Core Weighted GPS Acquisition Algorithm:
@@ -354,7 +403,7 @@ class LocationService extends AsyncNotifier<Position?> {
   ///   Inverse-Variance Weighted Centroid (w_i = 1 / max(accuracy_i, 5)^2)
   Future<Position?> _acquireWeightedGps({
     LocationAccuracy accuracy = LocationAccuracy.bestForNavigation,
-    double targetAccuracyMeters = 25.0,
+    double targetAccuracyMeters = 20.0,
     Duration maxWait = const Duration(seconds: 7),
   }) async {
     try {
@@ -533,6 +582,7 @@ class LocationService extends AsyncNotifier<Position?> {
     }
 
     await _savePersistedMeta(meta);
+    _syncLocationToBackendServer(latitude, longitude);
 
     if (resolveLabel && (areaLabel == null || areaLabel.trim().isEmpty)) {
       Future.microtask(() async {
@@ -607,5 +657,23 @@ class LocationService extends AsyncNotifier<Position?> {
     } catch (_) {
       return null;
     }
+  }
+
+  void _syncLocationToBackendServer(double lat, double lng) {
+    Future.microtask(() async {
+      try {
+        final user = ref.read(authControllerProvider).value;
+        if (user != null && user.userId != null && user.userId!.isNotEmpty) {
+          await ref.read(shopRepositoryProvider).updateCustomerLocation(
+            latitude: lat,
+            longitude: lng,
+            userId: user.userId!,
+          );
+          debugPrint('✅ [LOCATION] Synced active location ($lat, $lng) to backend DB for user ${user.userId}');
+        }
+      } catch (e) {
+        debugPrint('⚠️ [LOCATION] Backend location sync note: $e');
+      }
+    });
   }
 }

@@ -17,6 +17,76 @@ import 'package:locato/features/social/domain/entities/report.dart';
 import 'package:locato/features/social/presentation/widgets/report_bottom_sheet.dart';
 import '../../../chat/presentation/controllers/chat_provider.dart';
 
+class ProductStockRibbon extends StatelessWidget {
+  final String? stockStatus;
+  final int? quantity;
+
+  const ProductStockRibbon({
+    super.key,
+    this.stockStatus,
+    this.quantity,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final status = (stockStatus ?? 'AVAILABLE').toUpperCase().trim();
+    if (status == 'HIDDEN' || status == 'NONE') {
+      return const SizedBox.shrink();
+    }
+
+    String label = 'In Stock';
+    Color bgColor = const Color(0xFF2E7D32); // Deep Green
+    Color textColor = Colors.white;
+    IconData icon = Icons.check_circle;
+
+    if (status == 'OUT_OF_STOCK' || (quantity != null && quantity! <= 0)) {
+      label = 'Out of Stock';
+      bgColor = const Color(0xFFD32F2F); // Bright Red
+      icon = Icons.cancel;
+    } else if (status == 'LOW_STOCK' || (quantity != null && quantity! > 0 && quantity! <= 5)) {
+      label = 'Low Stock';
+      bgColor = const Color(0xFFE65100); // Amber/Orange
+      icon = Icons.error_outline;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+      decoration: BoxDecoration(
+        color: bgColor.withValues(alpha: 0.92),
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(10),
+          bottomRight: Radius.circular(8),
+          topRight: Radius.circular(4),
+          bottomLeft: Radius.circular(4),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.25),
+            blurRadius: 4,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: textColor, size: 10),
+          const SizedBox(width: 3),
+          Text(
+            label.toUpperCase(),
+            style: TextStyle(
+              color: textColor,
+              fontSize: 8.5,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 0.3,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 // --- Base Interface for Discovery Cards ---
 
 abstract class BaseDiscoveryCard extends ConsumerWidget {
@@ -41,6 +111,8 @@ abstract class BaseDiscoveryCard extends ConsumerWidget {
     VoidCallback? onChat,
     bool isOwner = false,
     String? visibility,
+    String? stockStatus,
+    int? quantity,
     VoidCallback? onEdit,
     VoidCallback? onDelete,
     VoidCallback? onToggleVisibility,
@@ -70,6 +142,15 @@ abstract class BaseDiscoveryCard extends ConsumerWidget {
                     child: mediaWidget,
                   ),
                 ),
+                if (badge == 'product' || stockStatus != null)
+                  Positioned(
+                    top: 6,
+                    left: 6,
+                    child: ProductStockRibbon(
+                      stockStatus: stockStatus,
+                      quantity: quantity,
+                    ),
+                  ),
                 Positioned(
                   top: 6,
                   right: 6,
@@ -316,20 +397,37 @@ class DiscoveryShopCard extends ConsumerWidget {
                 Positioned(
                   bottom: 0,
                   right: 0,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: isDark ? Colors.deepPurple : Colors.black,
-                      borderRadius: const BorderRadius.only(topLeft: Radius.circular(8)),
-                    ),
-                    child: const Text(
-                      'Shop',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 10,
-                      ),
-                    ),
+                  child: Builder(
+                    builder: (context) {
+                      final bType = (shop['businessType'] ?? shop['type'] ?? '').toString().toUpperCase();
+                      final isStreetVendor = bType == 'STREET_VENDOR';
+                      return Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: isStreetVendor
+                              ? Colors.orange[900]
+                              : (isDark ? Colors.deepPurple : Colors.black),
+                          borderRadius: const BorderRadius.only(topLeft: Radius.circular(8)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (isStreetVendor) ...[
+                              const Icon(Icons.directions_walk_rounded, size: 10, color: Colors.white),
+                              const SizedBox(width: 3),
+                            ],
+                            Text(
+                              isStreetVendor ? 'Tehla / Cart' : 'Shop',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 10,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
                   ),
                 ),
               ],
@@ -498,6 +596,9 @@ class DiscoveryProductCard extends BaseDiscoveryCard {
       );
     }
 
+    final stockStatus = (product['stockStatus'] ?? product['stock'] ?? 'AVAILABLE').toString();
+    final qty = (product['quantity'] as num?)?.toInt();
+
     return buildCardFrame(
       context: context,
       ref: ref,
@@ -513,6 +614,8 @@ class DiscoveryProductCard extends BaseDiscoveryCard {
       shopName: sName?.toString(),
       isOwner: isOwner,
       visibility: product['visibility']?.toString().toUpperCase(),
+      stockStatus: stockStatus,
+      quantity: qty,
       onEdit: onEdit,
       onDelete: onDelete,
       onToggleVisibility: onToggleVisibility,

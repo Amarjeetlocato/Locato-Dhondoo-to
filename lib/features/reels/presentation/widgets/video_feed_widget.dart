@@ -25,6 +25,7 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
   bool _isScreenVisible = true;
   bool _isAppActive = true;
   bool _userPausedManually = false;
+  bool _isMuted = false;
 
   bool _controllerInitialized = false;
 
@@ -130,6 +131,21 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
     });
   }
 
+  void _toggleMute() {
+    if (!_initialized) return;
+
+    setState(() {
+      _isMuted = !_isMuted;
+      _controller.setVolume(_isMuted ? 0.0 : 1.0);
+    });
+  }
+
+  String _formatDuration(Duration duration) {
+    final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
+
   @override
   Widget build(BuildContext context) {
     return VisibilityDetector(
@@ -209,6 +225,104 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
                       size: 64,
                       color: Colors.white,
                     ),
+                  ),
+                ),
+
+              // 🔊 Mute / Unmute Button (Top Right Overlay)
+              if (_initialized && _error == null)
+                Positioned(
+                  top: MediaQuery.of(context).padding.top + 56,
+                  right: 16,
+                  child: GestureDetector(
+                    onTap: _toggleMute,
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.5),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white24, width: 1),
+                      ),
+                      child: Icon(
+                        _isMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                ),
+
+              // ⏯️ Video Controller & Scrubber Bar (Bottom Overlay)
+              if (_initialized && _error == null)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: ValueListenableBuilder<VideoPlayerValue>(
+                    valueListenable: _controller,
+                    builder: (context, value, child) {
+                      return Container(
+                        padding: const EdgeInsets.only(top: 8),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.transparent,
+                              Colors.black.withValues(alpha: 0.7),
+                            ],
+                          ),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Row(
+                                    children: [
+                                      GestureDetector(
+                                        onTap: _togglePlayPause,
+                                        child: Icon(
+                                          value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                                          color: Colors.white,
+                                          size: 22,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        '${_formatDuration(value.position)} / ${_formatDuration(value.duration)}',
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          shadows: [Shadow(color: Colors.black, blurRadius: 4)],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            SizedBox(
+                              height: 8,
+                              child: VideoProgressIndicator(
+                                _controller,
+                                allowScrubbing: true,
+                                padding: EdgeInsets.zero,
+                                colors: VideoProgressColors(
+                                  playedColor: Theme.of(context).colorScheme.primary,
+                                  bufferedColor: Colors.white30,
+                                  backgroundColor: Colors.white12,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
                   ),
                 ),
             ],

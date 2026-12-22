@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:locato/core/utils/auto_semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/features/cart/presentation/controllers/cart_provider.dart';
@@ -11,7 +13,7 @@ import 'package:locato/core/api/api_client.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:locato/core/services/geocoding_service.dart';
 import 'package:locato/core/services/location_service.dart';
-import 'package:locato/core/widgets/modular_location_selector.dart';
+import 'package:locato/location_test.dart';
 import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
 import 'package:locato/l10n/app_localizations.dart';
 
@@ -55,11 +57,11 @@ class _CartPageState extends ConsumerState<CartPage> {
           }
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Exact Delivery GPS Captured (±${pos.accuracy.round()}m) 📍')),
+          SnackBar(content: Text(context.l10n.exactDeliveryGpsCaptured(pos.accuracy.round()))),
         );
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('GPS weak/off. Tap the Map Pin icon to mark your exact delivery location.')),
+          SnackBar(content: Text(context.l10n.gpsWeakTapPin)),
         );
       }
     } catch (_) {
@@ -69,22 +71,25 @@ class _CartPageState extends ConsumerState<CartPage> {
   }
 
   Future<void> _pickDeliveryLocationOnMap() async {
-    await ModularLocationSelector.showLocationPickerModal(
+    final res = await LocationTestScreen.showModalPicker(
       context,
-      ref,
-      onLocationChanged: () {
-        final meta = ref.read(activeLocationMetaProvider);
-        if (meta != null && mounted) {
-          setState(() {
-            _selectedLat = meta.latitude;
-            _selectedLng = meta.longitude;
-            if (meta.areaLabel != null && meta.areaLabel!.isNotEmpty) {
-              _addressController.text = meta.areaLabel!;
-            }
-          });
-        }
-      },
+      initialLat: _selectedLat,
+      initialLng: _selectedLng,
     );
+    if (res != null && mounted) {
+      setState(() {
+        _selectedLat = res.latitude;
+        _selectedLng = res.longitude;
+        if (res.fullAddress.isNotEmpty) {
+          _addressController.text = res.fullAddress;
+        }
+      });
+      ref.read(locationServiceProvider.notifier).setManualLocation(
+        latitude: res.latitude,
+        longitude: res.longitude,
+        areaLabel: res.fullAddress,
+      );
+    }
   }
 
   @override
@@ -576,20 +581,24 @@ class _CartPageState extends ConsumerState<CartPage> {
               ),
             ),
             const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: _isPlacingOrder ? null : _handlePlaceOrder,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.black,
-                foregroundColor: Colors.white,
-                minimumSize: const Size(double.infinity, 56),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            AutoSemantics(
+              label: 'place_order_button',
+              isButton: true,
+              child: ElevatedButton(
+                onPressed: _isPlacingOrder ? null : _handlePlaceOrder,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.black,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size(double.infinity, 56),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                ),
+                child: _isPlacingOrder 
+                  ? const CircularProgressIndicator(color: Colors.white)
+                  : Text(
+                      isHomeDelivery ? 'CONFIRM & PLACE ORDER 🚗💨' : 'PLACE PICKUP ORDER 🏪',
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
               ),
-              child: _isPlacingOrder 
-                ? const CircularProgressIndicator(color: Colors.white)
-                : Text(
-                    isHomeDelivery ? 'CONFIRM & PLACE ORDER 🚗💨' : 'PLACE PICKUP ORDER 🏪',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
             ),
           ],
         ),

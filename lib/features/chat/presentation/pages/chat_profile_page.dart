@@ -235,7 +235,7 @@ class ChatProfilePage extends ConsumerWidget {
                               await Clipboard.setData(ClipboardData(text: cleanPhone));
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('Copied $cleanPhone to clipboard')),
+                                  SnackBar(content: Text(l10n.copiedPhoneClipboard(cleanPhone))),
                                 );
                               }
                             }
@@ -316,7 +316,7 @@ class ChatProfilePage extends ConsumerWidget {
                               onPressed: () {
                                 Clipboard.setData(ClipboardData(text: cleanPhone));
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('Copied $cleanPhone to clipboard')),
+                                  SnackBar(content: Text(l10n.copiedPhoneClipboard(cleanPhone))),
                                 );
                               },
                             ),
@@ -489,7 +489,7 @@ class ChatProfilePage extends ConsumerWidget {
     if (isCurrentlyBlocked) {
       ref.read(blockedUsersProvider.notifier).toggle(targetUserId);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Unblocked $targetName')),
+        SnackBar(content: Text(l10n.unblockedUser(targetName))),
       );
       return;
     }
@@ -497,8 +497,8 @@ class ChatProfilePage extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text('${l10n.blockUser} $targetName?'),
-        content: Text('Blocked contacts will no longer be able to call you or send you messages.'),
+        title: Text(l10n.blockUserQuestion(targetName)),
+        content: Text(l10n.blockedContactsNotice),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c), child: Text(l10n.cancel)),
           TextButton(
@@ -506,7 +506,7 @@ class ChatProfilePage extends ConsumerWidget {
               Navigator.pop(c);
               ref.read(blockedUsersProvider.notifier).toggle(targetUserId);
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Blocked $targetName')),
+                SnackBar(content: Text(l10n.blockedUser(targetName))),
               );
             },
             child: Text(l10n.blockUser, style: const TextStyle(color: Colors.red)),
@@ -526,7 +526,7 @@ class ChatProfilePage extends ConsumerWidget {
       context: context,
       builder: (c) => AlertDialog(
         title: Text(l10n.deleteChat),
-        content: const Text('Are you sure you want to delete this conversation? Messages will be cleared from your chat list.'),
+        content: Text(l10n.deleteChatConfirm),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c), child: Text(l10n.cancel)),
           TextButton(

@@ -31,6 +31,16 @@ class ChatRepositoryImpl implements ChatRepository {
   }
 
   @override
+  Future<void> deleteConversation(String conversationId, {String? otherUserId, String? currentUserId}) {
+    return _apiService.deleteConversation(conversationId, otherUserId: otherUserId, currentUserId: currentUserId);
+  }
+
+  @override
+  Future<void> deleteMessage(String messageId, {String? conversationId}) {
+    return _apiService.deleteMessage(messageId, conversationId: conversationId);
+  }
+
+  @override
   void initSocket(String userId, {String? token}) {
     _socketService.init(userId, token: token);
   }

@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class StickyShopSocialBottomBar extends StatelessWidget {
@@ -144,7 +145,7 @@ class ShopSocialFooter extends StatelessWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not open link: $cleanUrl')),
+          SnackBar(content: Text(context.l10n.couldNotOpenLink(cleanUrl))),
         );
       }
     }

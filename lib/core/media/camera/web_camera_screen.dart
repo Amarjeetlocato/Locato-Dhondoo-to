@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:locato/core/media/camera/camera_controller.dart';
 import 'package:locato/core/media/camera/camera_result.dart';
 import 'package:locato/core/media/enums/media_type.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 
 class WebCameraScreen extends StatefulWidget {
   final CameraMode initialMode;
@@ -29,7 +30,8 @@ class _WebCameraScreenState extends State<WebCameraScreen> {
 
   bool _isInitialized = false;
   bool _hasError = false;
-  String _errorMessage = '';
+  String _errorCode = '';
+  String _errorDetail = '';
   bool _isUsingFrontCamera = false;
   bool _isRecording = false;
   int _recordingSeconds = 0;
@@ -75,7 +77,13 @@ class _WebCameraScreenState extends State<WebCameraScreen> {
 
       final stream = await html.window.navigator.mediaDevices?.getUserMedia(constraints);
       if (stream == null) {
-        throw Exception('Camera device not accessible');
+        if (mounted) {
+          setState(() {
+            _hasError = true;
+            _errorCode = 'NOT_ACCESSIBLE';
+          });
+        }
+        return;
       }
 
       _mediaStream = stream;
@@ -93,9 +101,12 @@ class _WebCameraScreenState extends State<WebCameraScreen> {
       if (mounted) {
         setState(() {
           _hasError = true;
-          _errorMessage = e.toString().contains('NotAllowedError')
-              ? 'Camera permission was denied. Please allow camera access in your browser settings.'
-              : 'Could not connect to camera: $e';
+          if (e.toString().contains('NotAllowedError')) {
+            _errorCode = 'PERMISSION_DENIED';
+          } else {
+            _errorCode = 'CONNECT_ERROR';
+            _errorDetail = e.toString();
+          }
         });
       }
     }
@@ -241,7 +252,11 @@ class _WebCameraScreenState extends State<WebCameraScreen> {
                     const Icon(Icons.videocam_off_outlined, color: Colors.white70, size: 64),
                     const SizedBox(height: 16),
                     Text(
-                      _errorMessage,
+                      _errorCode == 'NOT_ACCESSIBLE'
+                          ? context.l10n.cameraNotAccessible
+                          : (_errorCode == 'PERMISSION_DENIED'
+                              ? context.l10n.cameraPermissionDeniedBrowser
+                              : context.l10n.couldNotConnectCamera(_errorDetail)),
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: Colors.white, fontSize: 16),
                     ),
@@ -249,7 +264,7 @@ class _WebCameraScreenState extends State<WebCameraScreen> {
                     ElevatedButton.icon(
                       onPressed: _initWebCamera,
                       icon: const Icon(Icons.refresh),
-                      label: const Text('Try Again'),
+                      label: Text(context.l10n.tryAgain),
                     ),
                   ],
                 ),

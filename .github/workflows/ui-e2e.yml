@@ -1,0 +1,72 @@
+name: UI E2E Playwright Tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_mode:
+        description: 'Target Environment (development or production)'
+        required: true
+        default: 'development'
+        type: choice
+        options:
+          - development
+          - production
+      custom_web_url:
+        description: 'Optional Custom Web URL Override'
+        required: false
+        default: ''
+        type: string
+  push:
+    branches:
+      - development
+      - main
+
+jobs:
+  run-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Resolve Web URL
+        run: |
+          WEB_URL="${{ github.event.inputs.custom_web_url }}"
+          if [ -z "$WEB_URL" ]; then
+            if [ "${{ github.event.inputs.target_mode }}" = "production" ] || [ "${{ github.ref_name }}" = "main" ]; then
+              WEB_URL="https://dhondoo.to"
+            else
+              WEB_URL="https://development.locato-web.pages.dev"
+            fi
+          fi
+          echo "Target Web URL: $WEB_URL"
+          echo "RESOLVED_WEB_URL=$WEB_URL" >> $GITHUB_ENV
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright & Dependencies
+        working-directory: e2e
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E Suite
+        working-directory: e2e
+        env:
+          BASE_URL: ${{ env.RESOLVED_WEB_URL }}
+        run: |
+          npx playwright test
+
+      - name: Upload Test Artifacts & Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-e2e-report-${{ github.run_number }}
+          path: |
+            e2e/reports/
+            e2e/screenshots/
+          retention-days: 14

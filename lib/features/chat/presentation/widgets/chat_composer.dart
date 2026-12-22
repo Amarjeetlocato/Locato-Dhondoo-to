@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:locato/core/utils/auto_semantics.dart';
 import 'package:locato/features/chat/domain/entities/chat_message.dart';
 import 'package:locato/features/chat/domain/entities/message_enums.dart';
 import 'package:locato/l10n/app_localizations.dart';
@@ -136,17 +137,21 @@ class _ChatComposerState extends State<ChatComposer> {
                     color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(24),
                   ),
-                  child: TextField(
-                    controller: _controller,
-                    focusNode: _focusNode,
-                    maxLines: 5,
-                    minLines: 1,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: InputDecoration(
-                      hintText: '${l10n.messages}...',
-                      border: InputBorder.none,
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                  child: AutoSemantics(
+                    hint: 'chat_message_input',
+                    isTextField: true,
+                    child: TextField(
+                      controller: _controller,
+                      focusNode: _focusNode,
+                      maxLines: 5,
+                      minLines: 1,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: InputDecoration(
+                        hintText: '${l10n.messages}...',
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                      ),
                     ),
                   ),
                 ),
@@ -155,13 +160,17 @@ class _ChatComposerState extends State<ChatComposer> {
               AnimatedScale(
                 duration: const Duration(milliseconds: 200),
                 scale: canSend ? 1.0 : 0.8,
-                child: IconButton(
-                  onPressed: canSend ? _onSend : null,
-                  icon: Icon(
-                    Icons.send_rounded,
-                    color: canSend ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.38),
+                child: AutoSemantics(
+                  label: 'send_chat_message_button',
+                  isButton: true,
+                  child: IconButton(
+                    onPressed: canSend ? _onSend : null,
+                    icon: Icon(
+                      Icons.send_rounded,
+                      color: canSend ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.38),
+                    ),
+                    padding: const EdgeInsets.all(10),
                   ),
-                  padding: const EdgeInsets.all(10),
                 ),
               ),
             ],

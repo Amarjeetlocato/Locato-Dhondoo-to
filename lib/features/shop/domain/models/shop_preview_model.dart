@@ -14,6 +14,7 @@ class ShopPreviewModel {
   final bool isOpen;
   final bool isVerified;
   final String? verificationVideoUrl;
+  final String? dailyStatus;
 
   ShopPreviewModel({
     required this.shopId,
@@ -29,6 +30,7 @@ class ShopPreviewModel {
     required this.isOpen,
     required this.isVerified,
     this.verificationVideoUrl,
+    this.dailyStatus,
   });
 
   factory ShopPreviewModel.fromShop(Shop shop) {
@@ -109,6 +111,7 @@ class ShopPreviewModel {
           json['videoUrl']?.toString() ??
           json['video']?.toString() ??
           json['verificationVideo']?.toString(),
+      dailyStatus: (json['dailyStatus'] ?? json['statusText'] ?? json['dailyStatusText'])?.toString(),
     );
   }
 }

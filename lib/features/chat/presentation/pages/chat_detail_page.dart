@@ -51,6 +51,128 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
   late ChatPresenceController _presenceController;
   Map<String, dynamic>? _pendingAttachment;
 
+  bool _isSelectionMode = false;
+  final Set<String> _selectedMessageIds = {};
+
+  void _enterSelectionMode(String initialMessageId) {
+    if (initialMessageId.isEmpty) return;
+    setState(() {
+      _isSelectionMode = true;
+      _selectedMessageIds.add(initialMessageId);
+    });
+    HapticFeedback.mediumImpact();
+  }
+
+  void _exitSelectionMode() {
+    setState(() {
+      _isSelectionMode = false;
+      _selectedMessageIds.clear();
+    });
+  }
+
+  void _toggleMessageSelection(String messageId) {
+    if (messageId.isEmpty) return;
+    setState(() {
+      if (_selectedMessageIds.contains(messageId)) {
+        _selectedMessageIds.remove(messageId);
+        if (_selectedMessageIds.isEmpty) {
+          _isSelectionMode = false;
+        }
+      } else {
+        _selectedMessageIds.add(messageId);
+      }
+    });
+  }
+
+  Future<void> _deleteSelectedMessages() async {
+    if (_selectedMessageIds.isEmpty) return;
+
+    final l10n = AppLocalizations.of(context)!;
+    final count = _selectedMessageIds.length;
+
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        title: Text(l10n.delete),
+        content: Text('Are you sure you want to delete $count selected message(s)?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx, false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx, true),
+            child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true && mounted) {
+      final idsToDelete = _selectedMessageIds.toList();
+      _exitSelectionMode();
+
+      for (final msgId in idsToDelete) {
+        await ref.read(chatControllerProvider(widget.conversationId).notifier).deleteMessage(msgId);
+      }
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Deleted $count message(s) successfully!')),
+        );
+      }
+    }
+  }
+
+  void _copySelectedMessages(List<ChatMessage> allMessages) {
+    if (_selectedMessageIds.isEmpty) return;
+    final l10n = AppLocalizations.of(context)!;
+
+    final selectedMsgs = allMessages
+        .where((m) => _selectedMessageIds.contains(m.id))
+        .toList();
+
+    selectedMsgs.sort((a, b) => a.createdAt.compareTo(b.createdAt));
+
+    final combinedText = selectedMsgs.map((m) => m.content).join('\n');
+    Clipboard.setData(ClipboardData(text: combinedText));
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.copiedToClipboard)),
+    );
+    _exitSelectionMode();
+  }
+
+  PreferredSizeWidget _buildSelectionAppBar(List<ChatMessage> messages) {
+    return AppBar(
+      backgroundColor: Colors.blue.shade900,
+      foregroundColor: Colors.white,
+      leading: IconButton(
+        icon: const Icon(Icons.close),
+        onPressed: _exitSelectionMode,
+      ),
+      title: Text(
+        '${_selectedMessageIds.length} Selected',
+        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+      ),
+      actions: [
+        if (_selectedMessageIds.isNotEmpty) ...[
+          IconButton(
+            icon: const Icon(Icons.copy),
+            tooltip: 'Copy Selected Messages',
+            onPressed: () => _copySelectedMessages(messages),
+          ),
+          IconButton(
+            icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+            tooltip: 'Delete Selected Messages',
+            onPressed: _deleteSelectedMessages,
+          ),
+        ],
+        const SizedBox(width: 8),
+      ],
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -394,9 +516,11 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: _isSearching 
-          ? _buildSearchAppBar(chatAsync.value ?? [])
-          : _buildAppBar(context, displayName, displayImage, isSelf ? false : isOnline, isSelf ? false : typingStatus.isTyping, rId, isShop: isShop),
+      appBar: _isSelectionMode
+          ? _buildSelectionAppBar(chatAsync.value ?? [])
+          : (_isSearching
+              ? _buildSearchAppBar(chatAsync.value ?? [])
+              : _buildAppBar(context, displayName, displayImage, isSelf ? false : isOnline, isSelf ? false : typingStatus.isTyping, rId, isShop: isShop)),
       body: Column(
         children: [
           Expanded(
@@ -436,7 +560,10 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
                         
                         final msgItem = item as _MessageItem;
                         final m = msgItem.message;
-                        final isMe = (user != null) && (idsMatch(m.senderId, user.userId) || m.senderId == user.email);
+                        final isMe = user != null && (
+                          (user.userId != null && idsMatch(m.senderId, user.userId)) ||
+                          (user.email.isNotEmpty && idsMatch(m.senderId, user.email))
+                        );
                         
                         final repliedMessage = m.replyToMessageId != null 
                             ? msgs.firstWhere((element) => element.id == m.replyToMessageId, orElse: () => ChatMessage(id: 'deleted', senderId: '', receiverId: '', content: l10n.messageDeleted, createdAt: DateTime.now()))
@@ -450,21 +577,29 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
                           content: _buildMessageContent(m, isMe),
                           repliedMessage: repliedMessage,
                           isHighlighted: m.id == highlightedId,
+                          isSelected: _selectedMessageIds.contains(m.id),
+                          isSelectionMode: _isSelectionMode,
+                          onTap: _isSelectionMode ? () => _toggleMessageSelection(m.id) : null,
                           onReply: () {
                             ref.read(replyingToProvider(widget.conversationId).notifier).update(m);
                           },
                           onReplyTap: m.replyToMessageId != null ? () => _scrollToMessage(m.replyToMessageId!) : null,
                           contextMenuItems: [
+                            const PopupMenuItem(value: 'select', child: Row(children: [Icon(Icons.checklist, size: 18), SizedBox(width: 8), Text('Select Messages')])),
                             PopupMenuItem(value: 'reply', child: Row(children: [const Icon(Icons.reply, size: 18), const SizedBox(width: 8), Text(l10n.reply)])),
                             PopupMenuItem(value: 'copy', child: Row(children: [const Icon(Icons.copy, size: 18), const SizedBox(width: 8), Text(l10n.copy)])),
                             if (isMe) PopupMenuItem(value: 'delete', child: Row(children: [const Icon(Icons.delete_outline, color: Colors.red, size: 18), const SizedBox(width: 8), Text(l10n.delete, style: const TextStyle(color: Colors.red))])),
                           ],
-                          onContextMenuItemSelected: (value) {
-                            if (value == 'reply') {
+                          onContextMenuItemSelected: (value) async {
+                            if (value == 'select') {
+                              _enterSelectionMode(m.id);
+                            } else if (value == 'reply') {
                               ref.read(replyingToProvider(widget.conversationId).notifier).update(m);
                             } else if (value == 'copy') {
                               Clipboard.setData(ClipboardData(text: m.content));
                               ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.copiedToClipboard), duration: const Duration(seconds: 1)));
+                            } else if (value == 'delete') {
+                              _enterSelectionMode(m.id);
                             }
                           },
                         );
@@ -822,14 +957,14 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
           if (isBlocked) {
             ref.read(blockedUsersProvider.notifier).toggle(targetUserId);
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Unblocked $targetName')),
+              SnackBar(content: Text(l10n.unblockedUser(targetName))),
             );
           } else {
             showDialog(
               context: context,
               builder: (c) => AlertDialog(
-                title: Text('${l10n.blockUser} $targetName?'),
-                content: const Text('Blocked contacts will no longer be able to call you or send you messages.'),
+                title: Text(l10n.blockUserQuestion(targetName)),
+                content: Text(l10n.blockedContactsNotice),
                 actions: [
                   TextButton(onPressed: () => Navigator.pop(c), child: Text(l10n.cancel)),
                   TextButton(
@@ -837,7 +972,7 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
                       Navigator.pop(c);
                       ref.read(blockedUsersProvider.notifier).toggle(targetUserId);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Blocked $targetName')),
+                        SnackBar(content: Text(l10n.blockedUser(targetName))),
                       );
                     },
                     child: Text(l10n.blockUser, style: const TextStyle(color: Colors.red)),
@@ -851,7 +986,7 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
             context: context,
             builder: (c) => AlertDialog(
               title: Text(l10n.clearChat),
-              content: const Text('Are you sure you want to clear all messages in this conversation?'),
+              content: Text(l10n.clearChatConfirm),
               actions: [
                 TextButton(onPressed: () => Navigator.pop(c), child: Text(l10n.cancel)),
                 TextButton(

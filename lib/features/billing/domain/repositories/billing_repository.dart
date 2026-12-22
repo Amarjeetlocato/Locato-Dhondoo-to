@@ -11,6 +11,7 @@ abstract class BillingRepository {
     String purpose = 'VERIFICATION_FEE',
     double amount = 149.00,
     String currency = 'INR',
+    String? referenceType,
   });
 
   Future<PaymentResponse> createPayment({
