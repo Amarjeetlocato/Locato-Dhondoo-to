@@ -14,6 +14,7 @@ import 'package:locato/features/shop/presentation/widgets/quick_status_composer_
 import 'package:locato/features/shop/presentation/widgets/shop_social_footer.dart';
 import 'package:locato/features/shop/presentation/widgets/profile_widgets.dart';
 import 'package:locato/features/shop/presentation/widgets/follow_button.dart';
+import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/social/domain/entities/report.dart';
 import 'package:locato/features/social/presentation/widgets/report_bottom_sheet.dart';
@@ -588,9 +589,10 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
               const SizedBox(height: 12),
               Row(
                 children: [
-                  if (shopId.isNotEmpty)
+                  if (shopId.isNotEmpty && !EnvironmentConfig.isProduction) ...[
                     Expanded(child: FollowButton(shopId: shopId, userId: currentUserId)),
-                  const SizedBox(width: 12),
+                    const SizedBox(width: 12),
+                  ],
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: () async {

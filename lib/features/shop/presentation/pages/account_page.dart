@@ -618,11 +618,12 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                   ),
                 ProfileMenuItem(icon: Icons.inventory_2_outlined, title: l10n.yourProducts, onTap: () => openOwnerShopTab(1)),
                 ProfileMenuItem(icon: Icons.build_circle_outlined, title: l10n.yourServices, onTap: () => openOwnerShopTab(2)),
-                ProfileMenuItem(
-                  icon: Icons.bug_report_outlined,
-                  title: l10n.developerTools,
-                  onTap: () => context.push(AppRoutes.devTools),
-                ),
+                if (!EnvironmentConfig.isProduction)
+                  ProfileMenuItem(
+                    icon: Icons.bug_report_outlined,
+                    title: l10n.developerTools,
+                    onTap: () => context.push(AppRoutes.devTools),
+                  ),
 
                 if (parsedSocials.isNotEmpty) ...[
                   const SizedBox(height: 20),
