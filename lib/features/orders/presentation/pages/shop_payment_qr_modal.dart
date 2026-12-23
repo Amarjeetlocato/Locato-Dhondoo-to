@@ -202,12 +202,22 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
     final upi = targetUpi.trim();
     if (upi.isEmpty) return;
 
-    final amountStr = widget.amount.toStringAsFixed(2);
-    final cleanShopName = widget.shopName.replaceAll(RegExp(r'[^a-zA-Z0-9 ]'), '');
-    final shortOrderId = widget.orderId.length > 6 ? widget.orderId.substring(widget.orderId.length - 6) : widget.orderId;
+    final Uri upiUri;
+    if (upi.toLowerCase().startsWith('upi://')) {
+      var uriStr = upi;
+      final amountStr = widget.amount.toStringAsFixed(2);
+      if (!uriStr.contains('&am=') && !uriStr.contains('?am=')) {
+        uriStr += (uriStr.contains('?') ? '&' : '?') + 'am=$amountStr&cu=INR';
+      }
+      upiUri = Uri.parse(uriStr);
+    } else {
+      final amountStr = widget.amount.toStringAsFixed(2);
+      final cleanShopName = widget.shopName.replaceAll(RegExp(r'[^a-zA-Z0-9 ]'), '');
+      final shortOrderId = widget.orderId.length > 6 ? widget.orderId.substring(widget.orderId.length - 6) : widget.orderId;
 
-    final upiUriString = 'upi://pay?pa=$upi&pn=${Uri.encodeComponent(cleanShopName)}&am=$amountStr&cu=INR&tn=${Uri.encodeComponent('Order_$shortOrderId')}';
-    final Uri upiUri = Uri.parse(upiUriString);
+      final upiUriString = 'upi://pay?pa=$upi&pn=${Uri.encodeComponent(cleanShopName)}&am=$amountStr&cu=INR&tn=${Uri.encodeComponent('Order_$shortOrderId')}';
+      upiUri = Uri.parse(upiUriString);
+    }
 
     try {
       final launched = await launchUrl(upiUri, mode: LaunchMode.externalApplication);
@@ -654,17 +664,6 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
 
                     const SizedBox(height: 16),
 
-                    // ============================================================
-                    // 3. COPY UPI ID DETAILS (Gentle & refined card design)
-                    // ============================================================
-                    if (_upiId != null && _upiId!.isNotEmpty)
-                      _buildUpiCard(context, label: 'Primary UPI ID', value: _upiId!, isDark: isDark),
-
-                    if (_upiId2 != null && _upiId2!.isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      _buildUpiCard(context, label: 'Secondary UPI ID', value: _upiId2!, isDark: isDark),
-                    ],
-
                     // 4. Payment Notes / Instructions
                     if (_paymentNotes != null && _paymentNotes!.isNotEmpty) ...[
                       const SizedBox(height: 16),
@@ -701,104 +700,7 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
     );
   }
 
-  Widget _buildUpiCard(BuildContext context, {required String label, required String value, required bool isDark}) {
-    final bool isCopied = _copiedUpi == value;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isCopied
-              ? const Color(0xFF22C55E)
-              : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
-          width: isCopied ? 1.5 : 1,
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: isDark ? Colors.blue.shade900.withValues(alpha: 0.3) : Colors.blue.shade50,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Icon(Icons.account_balance_wallet_outlined, size: 20, color: Color(0xFF2563EB)),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label.toUpperCase(),
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.6,
-                    color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                SelectableText(
-                  value,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.3,
-                    color: isDark ? Colors.white : const Color(0xFF0F172A),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () => _copyToClipboard(value, label),
-              borderRadius: BorderRadius.circular(10),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: isCopied
-                      ? const Color(0xFFDCFCE7)
-                      : (isDark ? Colors.grey.shade800 : Colors.white),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: isCopied
-                        ? const Color(0xFF86EFAC)
-                        : (isDark ? Colors.grey.shade700 : const Color(0xFFCBD5E1)),
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      isCopied ? Icons.check_rounded : Icons.copy_rounded,
-                      size: 14,
-                      color: isCopied ? const Color(0xFF15803D) : const Color(0xFF2563EB),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      isCopied ? 'Copied' : 'Copy',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: isCopied ? const Color(0xFF15803D) : const Color(0xFF2563EB),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _build3DFlipScannerCard({
     required String frontUrl,

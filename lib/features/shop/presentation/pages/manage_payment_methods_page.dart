@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:google_mlkit_barcode_scanning/google_mlkit_barcode_scanning.dart';
 import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/utils/auto_semantics.dart';
@@ -138,6 +139,33 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
     // Read picked image bytes
     final rawBytes = await XFile(media.path).readAsBytes();
     if (!mounted) return;
+
+    // Auto-scan QR Code from picked image to extract exact payment payload
+    if (!kIsWeb) {
+      try {
+        final inputImage = InputImage.fromFilePath(media.path);
+        final barcodeScanner = BarcodeScanner(formats: [BarcodeFormat.qrCode]);
+        final barcodes = await barcodeScanner.processImage(inputImage);
+        await barcodeScanner.close();
+
+        for (final barcode in barcodes) {
+          final rawVal = barcode.rawValue;
+          if (rawVal != null && rawVal.trim().isNotEmpty) {
+            final payloadStr = rawVal.trim();
+            setState(() {
+              if (index == 0) {
+                _upiIdController.text = payloadStr;
+              } else {
+                _upiId2Controller.text = payloadStr;
+              }
+            });
+            break;
+          }
+        }
+      } catch (e) {
+        debugPrint('QR auto-scan error: $e');
+      }
+    }
 
     // Show Square Cropper dialog (Drag, Pinch & Zoom within square)
     final croppedBytes = await InteractiveSquareCropperDialog.show(context, rawBytes);
@@ -296,7 +324,7 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
                   SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Configure your shop\'s UPI ID and QR codes. Customers placing orders will be able to launch GPay/PhonePe or scan your QR code directly.',
+                      'Upload your PhonePe, Google Pay, or Paytm QR code images below. Our scanner auto-detects the exact payment payload directly from your QR photo.',
                       style: TextStyle(fontSize: 12, color: Colors.black87, height: 1.3),
                     ),
                   ),
@@ -305,51 +333,7 @@ class _ManagePaymentMethodsPageState extends ConsumerState<ManagePaymentMethodsP
             ),
             const SizedBox(height: 24),
 
-            // 2. UPI ID Input Field
-            Text(
-              l10n.shopUpiId,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              'Enables 1-Tap payment launch in Google Pay, PhonePe, Paytm, or BHIM.',
-              style: TextStyle(fontSize: 12, color: Colors.grey),
-            ),
-            const SizedBox(height: 10),
-            AutoSemantics(
-              label: 'primary_upi_id',
-              isTextField: true,
-              child: TextField(
-                controller: _upiIdController,
-                decoration: InputDecoration(
-                  labelText: 'Primary UPI ID',
-                  hintText: 'e.g. yourshopname@ybl or 9876543210@paytm',
-                  prefixIcon: const Icon(Icons.account_balance_wallet_outlined, color: Colors.blue),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                  filled: true,
-                  fillColor: Colors.grey.shade50,
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            AutoSemantics(
-              label: 'secondary_upi_id',
-              isTextField: true,
-              child: TextField(
-                controller: _upiId2Controller,
-                decoration: InputDecoration(
-                  labelText: 'Secondary UPI ID (Optional)',
-                  hintText: 'e.g. backup@upi or 9876543210@gpay',
-                  prefixIcon: const Icon(Icons.account_balance_wallet_rounded, color: Colors.indigo),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                  filled: true,
-                  fillColor: Colors.grey.shade50,
-                ),
-              ),
-            ),
-            const SizedBox(height: 28),
-
-            // 3. QR Codes Upload (Max 2)
+            // 2. QR Codes Upload (Max 2)
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
