@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:locato/core/api/api_client.dart';
 import 'package:locato/features/orders/presentation/pages/shop_payment_qr_modal.dart';
-import 'package:locato/features/shop/data/repositories/shop_repository_impl.dart';
 
 class NavigationLauncher {
   NavigationLauncher._();

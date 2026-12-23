@@ -11,7 +11,6 @@ import 'package:locato/core/media/widgets/media_source_bottom_sheet.dart';
 import 'package:locato/core/services/media_service.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
 import 'package:locato/core/widgets/interactive_square_cropper_dialog.dart';
-import 'package:locato/features/products/data/repositories/product_repository_impl.dart';
 import 'package:locato/features/products/domain/entities/product.dart';
 import 'package:locato/features/shop/data/repositories/shop_repository_impl.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';

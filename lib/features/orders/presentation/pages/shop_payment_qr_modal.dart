@@ -86,7 +86,6 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
   List<String> _qrCodes = [];
   String? _paymentNotes;
   String? _resolvedLogo;
-  String? _copiedUpi;
 
   late AnimationController _flipController;
   late Animation<double> _flipAnimation;
@@ -236,31 +235,7 @@ class _ShopPaymentQrModalState extends ConsumerState<ShopPaymentQrModal>
     }
   }
 
-  void _copyToClipboard(String text, String label) {
-    Clipboard.setData(ClipboardData(text: text));
-    HapticFeedback.lightImpact();
-    setState(() => _copiedUpi = text);
-    Future.delayed(const Duration(seconds: 2), () {
-      if (mounted && _copiedUpi == text) {
-        setState(() => _copiedUpi = null);
-      }
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Icon(Icons.check_circle_rounded, color: Colors.white, size: 18),
-            const SizedBox(width: 8),
-            Expanded(child: Text(context.l10n.labelCopiedUpiHint(label))),
-          ],
-        ),
-        backgroundColor: const Color(0xFF15803D),
-        duration: const Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-    );
-  }
+
 
   Future<void> _shareQr() async {
     try {

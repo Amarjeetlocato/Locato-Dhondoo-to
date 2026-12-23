@@ -12,7 +12,6 @@ import 'package:visibility_detector/visibility_detector.dart';
 import 'package:locato/core/router/route_names.dart';
 import 'package:locato/l10n/app_localizations.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
-import 'package:locato/core/error/error_translator.dart';
 import 'package:locato/features/cart/presentation/controllers/cart_provider.dart';
 import 'package:locato/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
@@ -620,25 +619,7 @@ class ModularSearchHeader extends ConsumerWidget {
     );
   }
 
-  Widget _icon(BuildContext context, IconData i, String l, VoidCallback o, ThemeData theme) => 
-    InkWell(
-      onTap: o, 
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4), 
-        child: Column(
-          children: [
-            Icon(i, size: 22, color: theme.colorScheme.onSurface),
-            const SizedBox(height: 2),
-            Text(
-              l, 
-              style: const TextStyle(fontSize: 8, color: Colors.grey),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
-      ),
-    );
+
 }
 
 class _ListScannerIconButton extends StatelessWidget {

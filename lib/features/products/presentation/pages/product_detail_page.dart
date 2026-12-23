@@ -12,7 +12,6 @@ import 'package:locato/features/shop/presentation/widgets/detail_page_components
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/cart/presentation/controllers/cart_provider.dart';
 import 'package:locato/features/social/domain/entities/review.dart';
-import 'package:locato/features/shop/presentation/widgets/discovery_components.dart';
 import 'package:locato/features/social/domain/entities/report.dart';
 import 'package:locato/features/social/presentation/widgets/report_bottom_sheet.dart';
 import 'package:locato/core/utils/seo_helper.dart';
@@ -26,7 +25,6 @@ class ProductDetailPage extends ConsumerStatefulWidget {
 }
 
 class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
-  bool _isFollowing = false;
   bool _isNavigating = false;
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _reviewsKey = GlobalKey();
@@ -34,7 +32,6 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
   @override
   void initState() {
     super.initState();
-    _isFollowing = widget.product['isFollowing'] ?? false;
   }
 
   @override

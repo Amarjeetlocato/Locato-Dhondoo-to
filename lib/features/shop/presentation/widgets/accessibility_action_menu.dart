@@ -266,7 +266,7 @@ class _AccessibilityActionMenuState
         },
       ),
       _RadialActionSpec(
-        label: 'Create Receipt',
+        label: l10n.createReceipt,
         colors: const [Color(0xFFA855F7), Color(0xFF7E22CE)],
         iconBuilder: (_) => const _BadgeIconWrapper(
           icon: Icons.receipt_long_rounded,

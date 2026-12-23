@@ -613,7 +613,7 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                 if (hasShop)
                   ProfileMenuItem(
                     icon: Icons.receipt_long_outlined,
-                    title: 'Create Receipt',
+                    title: l10n.createReceipt,
                     onTap: () => context.push('${AppRoutes.orders}/create-receipt'),
                   ),
                 ProfileMenuItem(icon: Icons.inventory_2_outlined, title: l10n.yourProducts, onTap: () => openOwnerShopTab(1)),

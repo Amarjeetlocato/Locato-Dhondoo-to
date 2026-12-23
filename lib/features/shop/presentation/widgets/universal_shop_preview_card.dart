@@ -7,7 +7,6 @@ import 'package:locato/core/services/location_service.dart';
 import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 import 'package:locato/features/shop/presentation/widgets/shop_details_summary_bar.dart';
 import 'package:locato/features/business_verification/presentation/controllers/verification_controller.dart';
-import 'package:locato/core/l10n/l10n_extension.dart';
 import '../../domain/models/shop_preview_model.dart';
 import '../controllers/shop_provider.dart';
 

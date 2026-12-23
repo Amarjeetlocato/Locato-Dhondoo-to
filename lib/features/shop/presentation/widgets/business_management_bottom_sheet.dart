@@ -8,7 +8,6 @@ import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/billing/presentation/pages/subscription_plans_page.dart';
 import 'package:locato/l10n/app_localizations.dart';
-import 'package:locato/core/l10n/l10n_extension.dart';
 
 class BusinessManagementBottomSheet extends ConsumerStatefulWidget {
   final Map<String, dynamic> dashboard;
@@ -35,7 +34,6 @@ class BusinessManagementBottomSheet extends ConsumerStatefulWidget {
 class _BusinessManagementBottomSheetState
     extends ConsumerState<BusinessManagementBottomSheet> {
   bool _isAccountExpanded = true;
-  bool _isSubmittingVerification = false;
 
   String get _businessId =>
       (widget.dashboard['businessId'] ?? widget.dashboard['shopId'] ?? '')

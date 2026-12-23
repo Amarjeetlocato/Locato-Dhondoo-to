@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:locato/features/shop/domain/repositories/shop_repository.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import '../controllers/shop_provider.dart';
 

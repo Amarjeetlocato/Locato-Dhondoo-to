@@ -25,7 +25,6 @@ class ServiceDetailPage extends ConsumerStatefulWidget {
 }
 
 class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
-  bool _isFollowing = false;
   bool _isNavigating = false;
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _reviewsKey = GlobalKey();
@@ -33,7 +32,6 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
   @override
   void initState() {
     super.initState();
-    _isFollowing = widget.service['isFollowing'] ?? false;
   }
 
   @override

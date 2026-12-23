@@ -547,7 +547,6 @@ Future<Map<String, dynamic>> _fetchIdentity(Ref ref, String id) async {
     final data = res.data['data'] ?? res.data;
     if (data != null && data is Map) {
       final fullName = data['fullName'] ?? data['username'];
-      final username = data['username'] ?? data['email']?.toString().split('@')[0];
       final phone = data['phoneNumber'] ?? data['mobileNumber'] ?? data['phone'];
       final address = data['address'];
       final banner = data['bannerUrl'];

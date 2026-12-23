@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'package:locato/core/media/camera/camera_screen.dart';
 import 'package:locato/core/media/camera/camera_controller.dart';
-import 'package:locato/core/media/enums/media_type.dart';
 import 'package:locato/core/media/camera/camera_result.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 

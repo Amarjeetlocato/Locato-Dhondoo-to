@@ -10,7 +10,6 @@ import 'package:locato/features/reels/presentation/widgets/video_feed_widget.dar
 import 'package:locato/features/reels/presentation/widgets/reel_info_overlay.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
-import 'package:locato/l10n/app_localizations.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/core/utils/seo_helper.dart';

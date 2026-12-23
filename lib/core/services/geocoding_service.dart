@@ -234,7 +234,7 @@ class GeocodingService {
   Future<GeocodedAddress?> _reverseViaNative(double lat, double lng) async {
     if (kIsWeb || _nativeGeocoder == null) return null;
     try {
-      final placemarks = await _nativeGeocoder!
+      final placemarks = await _nativeGeocoder
           .placemarkFromCoordinates(lat, lng)
           .timeout(const Duration(seconds: 4));
       if (placemarks.isEmpty) return null;
@@ -509,7 +509,7 @@ class GeocodingService {
     // 1. Native forward geocoding (fast on Android/iOS)
     if (!kIsWeb && _nativeGeocoder != null) {
       try {
-        final locs = await _nativeGeocoder!
+        final locs = await _nativeGeocoder
             .locationFromAddress(effectiveQuery)
             .timeout(const Duration(seconds: 4));
         for (final l in locs.take(3)) {
@@ -771,7 +771,7 @@ class GeocodingService {
         return LocationValidationResult(
           isValid: true,
           severity: LocationMismatchSeverity.minorWarning,
-          message: l10n.districtMismatchNotice(detected!.district!, enteredDistrict),
+          message: l10n.districtMismatchNotice(detected.district!, enteredDistrict),
           detectedAddress: detected,
         );
       }

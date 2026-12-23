@@ -16,7 +16,7 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
     
     final data = response.data;
     if (data is Map) {
-      return AnalyticsSummary.fromJson(Map<String, dynamic>.from(data as Map));
+      return AnalyticsSummary.fromJson(Map<String, dynamic>.from(data));
     }
     return AnalyticsSummary.empty();
   }

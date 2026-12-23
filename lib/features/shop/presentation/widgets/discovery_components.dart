@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:locato/core/utils/navigation_launcher.dart';
 import 'package:locato/core/router/route_helpers.dart';
 import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
@@ -442,7 +441,7 @@ class DiscoveryShopCard extends ConsumerWidget {
                   shopName: sName,
                   logoUrl: logoUrl ?? '',
                   rating: (shop['rating'] as num?)?.toDouble() ?? 4.5,
-                  followersCount: (shop['followerCount'] ?? shop['followersCount'] as num?)?.toInt() ?? 0,
+                  followersCount: (shop['followerCount'] as num?)?.toInt() ?? (shop['followersCount'] as num?)?.toInt() ?? 0,
                   distance: (shop['distanceKm'] ?? shop['distance'] as num?)?.toDouble() ?? 0.0,
                   latitude: (lat is num) ? lat.toDouble() : double.tryParse(lat?.toString() ?? ''),
                   longitude: (lon is num) ? lon.toDouble() : double.tryParse(lon?.toString() ?? ''),
@@ -1143,7 +1142,6 @@ class DiscoveryActionMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     
     final List<String> options = [];
     if (isOwner) {

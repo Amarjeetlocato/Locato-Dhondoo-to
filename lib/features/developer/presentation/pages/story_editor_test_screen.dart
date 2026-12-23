@@ -139,7 +139,6 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
 
   String? _selectedLayerId;
   final Color _selectedBrushColor = Colors.green;
-  bool _isDrawingMode = false;
   bool _isCanvasZoomMode = false;
   bool _isExporting = false;
 

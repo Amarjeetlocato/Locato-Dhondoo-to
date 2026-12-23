@@ -5,11 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/router/route_names.dart';
-import 'package:locato/core/utils/auto_semantics.dart';
 import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/core/theme/app_theme.dart';
 import 'package:locato/features/business_verification/domain/models/business_verification.dart';
-import 'package:locato/features/business_verification/domain/models/business_document.dart';
 import 'package:locato/features/business_verification/presentation/controllers/verification_controller.dart';
 import 'package:locato/features/billing/domain/models/subscription_response.dart';
 import 'package:locato/features/billing/presentation/controllers/subscription_controller.dart';
@@ -75,9 +73,8 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
     final liveVerif = await ref.read(verificationRepositoryProvider).getVerificationStatus(businessId);
 
     // 3️⃣ Step 3: GET /api/business-operations/documents/business/{businessId} (Document status check)
-    List<BusinessDocument> docs = [];
     if (liveVerif != null || application != null) {
-      docs = await ref.read(verificationRepositoryProvider).getDocuments(businessId);
+      await ref.read(verificationRepositoryProvider).getDocuments(businessId);
     }
 
     // 4️⃣ Step 4: GET verification history & business access state
@@ -329,74 +326,6 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
       final formattedTime = '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
       await _updateBusinessField(businessId, {fieldName: formattedTime});
     }
-  }
-
-  void _showDailyStatusModal(BuildContext context, String businessId, String currentStatus) {
-    final statusCtrl = TextEditingController(text: currentStatus);
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.only(
-          left: 20, right: 20, top: 20,
-          bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.bolt, color: Colors.orange, size: 24),
-                const SizedBox(width: 8),
-                const Text('Daily Status / Location Update', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                const Spacer(),
-                IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(ctx)),
-              ],
-            ),
-            const Text(
-              'Share a daily morning offer or location update for nearby customers. '
-              'An animated breathing status ring will appear around your shop logo to draw attention!',
-              style: TextStyle(fontSize: 12, color: Colors.grey),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: statusCtrl,
-              maxLines: 2,
-              decoration: const InputDecoration(
-                hintText: 'e.g. Fresh Samosas available at Sector 62 Gate 2!',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                if (currentStatus.isNotEmpty)
-                  OutlinedButton(
-                    onPressed: () async {
-                      Navigator.pop(ctx);
-                      await _updateBusinessField(businessId, {'dailyStatus': ''});
-                    },
-                    child: const Text('Clear Status', style: TextStyle(color: Colors.red)),
-                  ),
-                const Spacer(),
-                ElevatedButton(
-                  onPressed: () async {
-                    final text = statusCtrl.text.trim();
-                    Navigator.pop(ctx);
-                    await _updateBusinessField(businessId, {'dailyStatus': text});
-                  },
-                  child: const Text('Publish Daily Status'),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   void _showChangeRequestBottomSheet(BuildContext context, String businessId, Map<String, dynamic> data) {
