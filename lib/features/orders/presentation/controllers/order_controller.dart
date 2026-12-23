@@ -333,6 +333,29 @@ class OrderActions {
     return data.whereType<Map>().map((e) => Order.fromJson(Map<String, dynamic>.from(e))).toList();
   }
 
+  String _resolveCustomerPhone(String? explicitPhone) {
+    if (explicitPhone != null && explicitPhone.trim().isNotEmpty) {
+      return explicitPhone.trim();
+    }
+    final userChannel = _ref.read(userChannelControllerProvider).value;
+    final dashboard = _ref.read(shopkeeperDashboardControllerProvider).value;
+
+    final candidates = [
+      userChannel?['mobileNumber'],
+      userChannel?['phone'],
+      dashboard?['mobileNumber'],
+      dashboard?['phone'],
+    ];
+
+    for (final c in candidates) {
+      if (c != null) {
+        final s = c.toString().trim();
+        if (s.isNotEmpty && s != 'null') return s;
+      }
+    }
+    return '';
+  }
+
   Future<List<Order>> placeOrder({
     required String deliveryAddress,
     String? customerNote,
@@ -340,8 +363,11 @@ class OrderActions {
     double? longitude,
     String fulfillmentType = 'HOME_DELIVERY',
     double deliveryFee = 0.0,
+    String? customerPhone,
   }) async {
     if (_userId == null) throw Exception('User not logged in');
+
+    final phone = _resolveCustomerPhone(customerPhone);
 
     final payload = {
       'deliveryAddress': deliveryAddress,
@@ -350,6 +376,7 @@ class OrderActions {
       'deliveryFee': deliveryFee,
       if (latitude != null) 'customerLat': latitude,
       if (longitude != null) 'customerLng': longitude,
+      if (phone.isNotEmpty) 'customerPhone': phone,
     };
 
     final response = await _dio.post(
