@@ -30,6 +30,24 @@ class NotificationApiService {
     } catch (_) {}
   }
 
+  Future<DeviceTokenSyncResponseModel?> syncDeviceToken(String userId, String token, String deviceType) async {
+    if (userId.isEmpty || userId == 'null' || token.isEmpty) return null;
+    try {
+      final response = await _dio.post('/api/device-tokens/sync', queryParameters: {
+        'userId': userId,
+        'deviceToken': token,
+        'deviceType': deviceType,
+      });
+      final data = response.data?['data'] ?? response.data;
+      if (data is Map) {
+        return DeviceTokenSyncResponseModel.fromJson(Map<String, dynamic>.from(data));
+      }
+    } catch (e) {
+      // Fallback or ignore exception
+    }
+    return null;
+  }
+
   Future<List<DeviceTokenModel>> getDeviceTokens(String userId) async {
     final response = await _dio.get('/api/device-tokens/user/$userId');
     return (response.data['data'] as List).map((e) => DeviceTokenModel.fromJson(e)).toList();

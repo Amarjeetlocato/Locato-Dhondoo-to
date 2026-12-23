@@ -342,13 +342,30 @@ class FirebaseNotificationService {
     if (user != null && user.userId != null) {
       final deviceType = kIsWeb ? 'WEB' : (Platform.isIOS ? 'IOS' : 'ANDROID');
       try {
-        await _ref.read(notificationRepositoryProvider).registerDeviceToken(
+        final syncResult = await _ref.read(notificationRepositoryProvider).syncDeviceToken(
               user.userId!,
               token,
               deviceType,
             );
+        if (syncResult != null && syncResult.isActive) {
+          debugPrint('✅ [FCM] Token smart-synced with backend! ID: ${syncResult.deviceTokenId}');
+        } else {
+          // Fallback to register if sync endpoint is unavailable
+          await _ref.read(notificationRepositoryProvider).registerDeviceToken(
+                user.userId!,
+                token,
+                deviceType,
+              );
+        }
       } catch (e) {
-        debugPrint('❌ [FCM] Error registering token: $e');
+        debugPrint('❌ [FCM] Error syncing token, using register fallback: $e');
+        try {
+          await _ref.read(notificationRepositoryProvider).registerDeviceToken(
+                user.userId!,
+                token,
+                deviceType,
+              );
+        } catch (_) {}
       }
     }
   }

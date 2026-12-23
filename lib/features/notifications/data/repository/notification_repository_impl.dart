@@ -34,6 +34,21 @@ class NotificationRepositoryImpl implements NotificationRepository {
   }
 
   @override
+  Future<DeviceTokenSyncResponseModel?> syncDeviceToken(String userId, String token, String deviceType) async {
+    int retries = 3;
+    while (retries > 0) {
+      try {
+        return await _apiService.syncDeviceToken(userId, token, deviceType);
+      } catch (e) {
+        retries--;
+        if (retries == 0) rethrow;
+        await Future.delayed(Duration(seconds: 2 * (3 - retries)));
+      }
+    }
+    return null;
+  }
+
+  @override
   Future<List<DeviceTokenModel>> getDeviceTokens(String userId) async {
     return _apiService.getDeviceTokens(userId);
   }

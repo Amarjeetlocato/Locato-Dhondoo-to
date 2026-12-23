@@ -8,6 +8,7 @@ import 'package:locato/features/notifications/data/models/unread_count_model.dar
 abstract class NotificationRepository {
   // Device Token Management
   Future<void> registerDeviceToken(String userId, String token, String deviceType);
+  Future<DeviceTokenSyncResponseModel?> syncDeviceToken(String userId, String token, String deviceType);
   Future<List<DeviceTokenModel>> getDeviceTokens(String userId);
   Future<void> deactivateDeviceToken(String tokenId);
   Future<void> removeDeviceToken(String userId, String token);

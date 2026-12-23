@@ -68,3 +68,51 @@ class DeviceTokenModel {
       deviceType.hashCode ^
       isActive.hashCode;
 }
+
+class DeviceTokenSyncResponseModel {
+  final String? deviceTokenId;
+  final String userId;
+  final String deviceToken;
+  final String deviceType;
+  final bool isRegistered;
+  final bool isActive;
+  final String? lastSyncedAt;
+  final String? message;
+
+  const DeviceTokenSyncResponseModel({
+    this.deviceTokenId,
+    required this.userId,
+    required this.deviceToken,
+    required this.deviceType,
+    this.isRegistered = true,
+    this.isActive = true,
+    this.lastSyncedAt,
+    this.message,
+  });
+
+  factory DeviceTokenSyncResponseModel.fromJson(Map<String, dynamic> json) {
+    return DeviceTokenSyncResponseModel(
+      deviceTokenId: (json['deviceTokenId'] ?? json['id'])?.toString(),
+      userId: json['userId']?.toString() ?? '',
+      deviceToken: json['deviceToken']?.toString() ?? '',
+      deviceType: json['deviceType']?.toString() ?? 'ANDROID',
+      isRegistered: json['isRegistered'] == true,
+      isActive: json['isActive'] == true,
+      lastSyncedAt: json['lastSyncedAt']?.toString(),
+      message: json['message']?.toString(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'deviceTokenId': deviceTokenId,
+      'userId': userId,
+      'deviceToken': deviceToken,
+      'deviceType': deviceType,
+      'isRegistered': isRegistered,
+      'isActive': isActive,
+      'lastSyncedAt': lastSyncedAt,
+      'message': message,
+    };
+  }
+}
