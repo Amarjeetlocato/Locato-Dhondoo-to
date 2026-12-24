@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/widgets/safe_back_button.dart';
+import 'package:go_router/go_router.dart';
+import 'package:locato/core/api/api_client.dart';
+import 'package:locato/core/router/route_names.dart';
+import 'package:locato/core/error/error_translator.dart';
 import 'package:locato/features/orders/presentation/controllers/order_controller.dart';
 import 'package:locato/features/orders/presentation/pages/order_receipt_dialog.dart';
 import 'package:locato/features/shop/data/repositories/shop_repository_impl.dart';
@@ -302,8 +306,25 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
     } catch (e) {
       if (mounted) {
         setState(() => _isSubmitting = false);
+        final errText = getDioError(e);
+        final lower = errText.toLowerCase();
+        final isLimitError = lower.contains('limit') ||
+            lower.contains('subscrib') ||
+            lower.contains('plan') ||
+            errText.toUpperCase().contains('LIMIT');
+
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.failedToCreateReceiptOrder(e.toString()))),
+          SnackBar(
+            content: Text(context.l10n.failedToCreateReceiptOrder(ErrorTranslator.translate(context, errText))),
+            backgroundColor: isLimitError ? Colors.amber.shade900 : null,
+            action: isLimitError
+                ? SnackBarAction(
+                    label: 'UPGRADE PLAN ⚡',
+                    textColor: Colors.amber.shade100,
+                    onPressed: () => context.push(AppRoutes.subscriptionPlans),
+                  )
+                : null,
+          ),
         );
       }
     }

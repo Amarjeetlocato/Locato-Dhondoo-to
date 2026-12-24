@@ -63,6 +63,12 @@ class ErrorTranslator {
         return l10n.failedToDeleteAccount;
       case 'GUIDELINES_REQUIRED':
         return l10n.guidelinesRequiredError;
+      case 'LIMIT_REACHED':
+      case 'DAILY_LIMIT_EXCEEDED':
+      case 'POSTING_LIMIT_REACHED':
+      case 'FREE_TIER_LIMIT_REACHED':
+      case 'SUBSCRIPTION_REQUIRED':
+        return 'Limit reached for your current plan. Please subscribe to unlock unlimited creation.';
       case 'PAYMENT_FAILED_CANCELLED':
         return l10n.paymentFailedCancelledError;
       case 'PAYMENT_INIT_FAILED':

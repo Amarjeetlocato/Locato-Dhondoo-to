@@ -59,6 +59,7 @@ class AppRoutes {
   // Legal & Compliance
   static const terms = '/terms';
   static const privacy = '/privacy';
+  static const helpSupport = '/help-support';
 
   // Shopping List
   static const shoppingListManual = '/shopping-list/manual';

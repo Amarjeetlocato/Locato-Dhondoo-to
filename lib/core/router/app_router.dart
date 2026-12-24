@@ -42,6 +42,7 @@ import 'package:locato/features/notifications/presentation/screens/notification_
 import 'package:locato/features/notifications/presentation/screens/activity_feed_screen.dart';
 import 'package:locato/features/settings/presentation/pages/language_selection_screen.dart';
 import 'package:locato/features/settings/presentation/pages/settings_page.dart';
+import 'package:locato/features/settings/presentation/pages/help_support_page.dart';
 import 'package:locato/features/legal/presentation/pages/terms_of_service_page.dart';
 import 'package:locato/features/legal/presentation/pages/privacy_policy_page.dart';
 import 'package:locato/location_test.dart';
@@ -651,6 +652,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.languageSelection,
         name: 'language-selection',
         builder: (context, state) => const LanguageSelectionScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.helpSupport,
+        name: 'help-support',
+        builder: (context, state) => const HelpSupportPage(),
       ),
       // Developer Tools Routes
       GoRoute(

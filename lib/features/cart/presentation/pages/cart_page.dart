@@ -8,6 +8,7 @@ import 'package:locato/features/cart/presentation/controllers/cart_provider.dart
 import 'package:locato/features/cart/domain/entities/cart_item.dart';
 import 'package:locato/features/orders/presentation/controllers/order_controller.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:locato/core/router/route_names.dart';
 import 'package:locato/core/error/error_translator.dart';
 import 'package:locato/core/api/api_client.dart';
 import 'package:geolocator/geolocator.dart';
@@ -673,7 +674,26 @@ class _CartPageState extends ConsumerState<CartPage> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${l10n.orderFailed}: ${ErrorTranslator.translate(context, getDioError(e))}')));
+        final errText = getDioError(e);
+        final lower = errText.toLowerCase();
+        final isLimitError = lower.contains('limit') ||
+            lower.contains('subscrib') ||
+            lower.contains('plan') ||
+            errText.toUpperCase().contains('LIMIT');
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${l10n.orderFailed}: ${ErrorTranslator.translate(context, errText)}'),
+            backgroundColor: isLimitError ? Colors.amber.shade900 : null,
+            action: isLimitError
+                ? SnackBarAction(
+                    label: 'UPGRADE PLAN ⚡',
+                    textColor: Colors.amber.shade100,
+                    onPressed: () => context.push(AppRoutes.subscriptionPlans),
+                  )
+                : null,
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _isPlacingOrder = false);

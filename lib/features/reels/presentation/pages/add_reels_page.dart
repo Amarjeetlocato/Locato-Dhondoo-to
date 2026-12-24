@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:go_router/go_router.dart';
+import 'package:locato/core/api/api_client.dart';
+import 'package:locato/core/router/route_names.dart';
 import 'package:locato/core/error/error_translator.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/media/models/media_file.dart';
@@ -249,8 +252,25 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
       }
     } catch (e) {
       if (mounted) {
+        final errText = getDioError(e);
+        final lower = errText.toLowerCase();
+        final isLimitError = lower.contains('limit') ||
+            lower.contains('subscrib') ||
+            lower.contains('plan') ||
+            errText.toUpperCase().contains('LIMIT');
+
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${context.l10n.failedToPostReel}: ${ErrorTranslator.translate(context, e.toString())}')),
+          SnackBar(
+            content: Text('${context.l10n.failedToPostReel}: ${ErrorTranslator.translate(context, errText)}'),
+            backgroundColor: isLimitError ? Colors.amber.shade900 : null,
+            action: isLimitError
+                ? SnackBarAction(
+                    label: 'UPGRADE PLAN ⚡',
+                    textColor: Colors.amber.shade100,
+                    onPressed: () => context.push(AppRoutes.subscriptionPlans),
+                  )
+                : null,
+          ),
         );
       }
     } finally {

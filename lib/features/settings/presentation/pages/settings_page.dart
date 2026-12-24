@@ -78,9 +78,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               const Divider(),
               _buildSectionHeader(l10n.support),
               ListTile(
-                leading: const Icon(Icons.help_outline),
+                leading: const Icon(Icons.help_outline, color: Colors.blue),
                 title: Text(l10n.helpSupport),
-                onTap: () {},
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(AppRoutes.helpSupport),
               ),
               ListTile(
                 leading: const Icon(Icons.gavel_outlined),
