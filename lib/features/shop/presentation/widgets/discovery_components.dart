@@ -7,6 +7,7 @@ import 'package:locato/features/shop/presentation/widgets/universal_shop_preview
 import 'package:locato/features/shop/domain/models/shop_preview_model.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/shop/data/repositories/shop_repository_impl.dart';
+import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/cart/presentation/controllers/cart_provider.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
@@ -1153,7 +1154,7 @@ class DiscoveryActionMenu extends ConsumerWidget {
         'DELETE',
       ]);
     } else {
-      options.addAll(['DIRECTION', 'SHOPS', 'SHARE', 'CHAT', 'RATINGS', 'REPORT']);
+      options.addAll(['DIRECTION', 'SHOPS', 'SHARE', 'CHAT', if (!EnvironmentConfig.isProduction) 'RATINGS', 'REPORT']);
     }
 
     return Container(

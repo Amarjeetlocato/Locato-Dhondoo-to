@@ -96,8 +96,8 @@ class ShopDetailsSummaryBar extends ConsumerWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // 1. Rating
-            if (showRating && rating > 0) ...[
+            // 1. Rating (Hidden in production)
+            if (showRating && rating > 0 && !EnvironmentConfig.isProduction) ...[
               const Icon(Icons.star_rounded, color: Colors.amber, size: 14),
               const SizedBox(width: 2),
               Text(
@@ -172,8 +172,8 @@ class ShopDetailsSummaryBar extends ConsumerWidget {
       runSpacing: 6,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        // 1. Rating Pill
-        if (showRating && rating > 0)
+        // 1. Rating Pill (Hidden in production)
+        if (showRating && rating > 0 && !EnvironmentConfig.isProduction)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
