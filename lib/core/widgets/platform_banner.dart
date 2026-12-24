@@ -66,11 +66,8 @@ class _PlatformBannerState extends State<PlatformBanner> {
     final platform = getDetectedWebPlatform();
 
     if (platform == 'android') {
-      // Android: Directly download & install the Android APK
-      final String origin = (kIsWeb && Uri.base.origin.isNotEmpty && !Uri.base.origin.startsWith('file://'))
-          ? Uri.base.origin
-          : 'https://dhondoo.to';
-      final Uri apkUrl = Uri.parse('$origin/app-release.apk');
+      // Android: Directly download & install the Android APK from Cloudflare R2 CDN
+      final Uri apkUrl = Uri.parse('https://media.dhondooto.com/apk/app-release.apk');
       try {
         if (await canLaunchUrl(apkUrl)) {
           await launchUrl(apkUrl, mode: LaunchMode.externalApplication);

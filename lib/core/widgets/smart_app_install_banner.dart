@@ -171,12 +171,9 @@ class _SmartAppInstallBannerState extends State<SmartAppInstallBanner> {
       return;
     }
 
-    // 3. On Android: Try downloading official Android APK from site if available
+    // 3. On Android: Try downloading official Android APK from Cloudflare R2 CDN
     if (platform == 'android') {
-      final String origin = (kIsWeb && Uri.base.origin.isNotEmpty && !Uri.base.origin.startsWith('file://'))
-          ? Uri.base.origin
-          : 'https://dhondoto.com';
-      final Uri apkUrl = Uri.parse('$origin/app-release.apk');
+      final Uri apkUrl = Uri.parse('https://media.dhondooto.com/apk/app-release.apk');
       try {
         if (await canLaunchUrl(apkUrl)) {
           await launchUrl(apkUrl, mode: LaunchMode.externalApplication);

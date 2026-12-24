@@ -173,10 +173,7 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
       reloadPage();
     } else {
       try {
-        final String origin = EnvironmentConfig.apiUrl.isNotEmpty 
-            ? EnvironmentConfig.apiUrl 
-            : 'https://dhondoo.to';
-        final Uri apkUrl = Uri.parse('$origin/app-release.apk');
+        final Uri apkUrl = Uri.parse('https://media.dhondooto.com/apk/app-release.apk');
         if (await canLaunchUrl(apkUrl)) {
           await launchUrl(apkUrl, mode: LaunchMode.externalApplication);
         }
