@@ -625,6 +625,19 @@ class LocationService extends AsyncNotifier<Position?> {
     } catch (_) {}
   }
 
+  static Future<void> clearPersistedLocation() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_kLat);
+      await prefs.remove(_kLng);
+      await prefs.remove(_kAcc);
+      await prefs.remove(_kSource);
+      await prefs.remove(_kLabel);
+      await prefs.remove(_kPin);
+      await prefs.remove(_kTs);
+    } catch (_) {}
+  }
+
   Future<ActiveLocationMeta?> _loadPersistedMeta() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -644,6 +657,14 @@ class LocationService extends AsyncNotifier<Position?> {
       final pin = prefs.getString(_kPin);
       final tsMs = prefs.getInt(_kTs);
       final ts = tsMs != null ? DateTime.fromMillisecondsSinceEpoch(tsMs) : DateTime.now();
+
+      // Auto-expire manual pins after 6 hours to prevent stale location lock bugs
+      final age = DateTime.now().difference(ts);
+      if (source == LocationSource.manualPin && age > const Duration(hours: 6)) {
+        debugPrint('⏰ [LOCATION] Manual pin expired after 6 hours. Clearing stale cache.');
+        await clearPersistedLocation();
+        return null;
+      }
 
       return ActiveLocationMeta(
         latitude: lat!,

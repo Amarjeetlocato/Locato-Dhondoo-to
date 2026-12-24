@@ -8,6 +8,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/storage/storage_service.dart';
+import 'package:locato/core/services/location_service.dart';
 import 'package:locato/features/auth/domain/entities/user.dart';
 
 final isLoggedInProvider =
@@ -471,6 +472,7 @@ final storage = ref.read(storageServiceProvider);
 await storage.deleteToken();
 await storage.setUserId('');
 await storage.setUserEmail('');
+await LocationService.clearPersistedLocation();
 
 try {
   final GoogleSignIn googleSignIn = GoogleSignIn(
