@@ -81,8 +81,12 @@ class _ShellPageState extends ConsumerState<ShellPage> {
   @override
   Widget build(BuildContext context) {
     final currentTab = widget.navigationShell.currentIndex;
-    final isReels = currentTab == 1;
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final navBgColor = isDark ? const Color(0xFF1E293B) : Colors.white;
+    final iconColor = isDark ? Colors.grey.shade400 : Colors.black87;
+    final selectedIconColor = isDark ? theme.colorScheme.primary : Colors.black;
 
     // Sync active tab with Riverpod so nested views (like Reels) pause videos on tab switch
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -90,7 +94,7 @@ class _ShellPageState extends ConsumerState<ShellPage> {
         ref.read(activeTabProvider.notifier).setTab(currentTab);
       }
     });
-    
+
     return PopScope(
       canPop: _history.length <= 1,
       onPopInvokedWithResult: (didPop, result) {
@@ -106,45 +110,36 @@ class _ShellPageState extends ConsumerState<ShellPage> {
       },
       child: Scaffold(
         body: widget.navigationShell,
-        bottomNavigationBar: Theme(
-          data: Theme.of(context).copyWith(
-            navigationBarTheme: NavigationBarThemeData(
-              labelTextStyle: WidgetStateProperty.resolveWith((states) {
-                final color = isReels ? Colors.white : Colors.black;
-                return TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w500);
-              }),
+        bottomNavigationBar: NavigationBar(
+          backgroundColor: navBgColor,
+          elevation: 8,
+          selectedIndex: widget.navigationShell.currentIndex,
+          onDestinationSelected: _onDestinationSelected,
+          destinations: [
+            NavigationDestination(
+              icon: Icon(Icons.explore_outlined, color: iconColor),
+              selectedIcon: Icon(Icons.explore, color: selectedIconColor),
+              label: l10n.explore,
             ),
-          ),
-          child: NavigationBar(
-            backgroundColor: isReels ? Colors.black.withValues(alpha: 0.7) : Colors.white,
-            indicatorColor: isReels ? Colors.white24 : null,
-            selectedIndex: widget.navigationShell.currentIndex,
-            onDestinationSelected: _onDestinationSelected,
-            destinations: [
-              NavigationDestination(
-                icon: Icon(Icons.explore_outlined, color: isReels ? Colors.white70 : Colors.black87),
-                selectedIcon: Icon(Icons.explore, color: isReels ? Colors.white : Colors.black),
-                label: l10n.explore,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.video_library_outlined, color: isReels ? Colors.white70 : Colors.black87),
-                selectedIcon: Icon(Icons.video_library, color: isReels ? Colors.white : Colors.black),
-                label: l10n.reels,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.chat_outlined, color: isReels ? Colors.white70 : Colors.black87),
-                selectedIcon: Icon(Icons.chat, color: isReels ? Colors.white : Colors.black),
-                label: l10n.chat,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.person_outline, color: isReels ? Colors.white70 : Colors.black87),
-                selectedIcon: Icon(Icons.person, color: isReels ? Colors.white : Colors.black),
-                label: l10n.profile,
-              ),
-            ],
-          ),
+            NavigationDestination(
+              icon: Icon(Icons.video_library_outlined, color: iconColor),
+              selectedIcon: Icon(Icons.video_library, color: selectedIconColor),
+              label: l10n.reels,
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.chat_outlined, color: iconColor),
+              selectedIcon: Icon(Icons.chat, color: selectedIconColor),
+              label: l10n.chat,
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person_outline, color: iconColor),
+              selectedIcon: Icon(Icons.person, color: selectedIconColor),
+              label: l10n.profile,
+            ),
+          ],
         ),
       ),
     );
+  }
   }
 }
