@@ -12,6 +12,7 @@ import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/shop/presentation/widgets/business_header.dart';
 import 'package:locato/features/shop/presentation/widgets/profile_widgets.dart';
 import 'package:locato/features/shop/presentation/widgets/shop_social_footer.dart';
+import 'package:locato/core/widgets/app_footer.dart';
 
 import 'package:locato/core/services/media_service.dart';
 import 'package:locato/core/widgets/interactive_square_cropper_dialog.dart';
@@ -633,6 +634,8 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                   ),
                 ],
 
+                const SizedBox(height: 20),
+                const AppFooter(),
                 const SizedBox(height: 32),
               ],
             ),

@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:locato/core/widgets/app_footer.dart';
 import 'package:locato/core/utils/navigation_launcher.dart';
 import 'package:locato/features/orders/presentation/controllers/order_controller.dart';
 import 'package:locato/features/orders/domain/entities/order.dart';
@@ -231,6 +232,7 @@ class _OrdersList extends ConsumerWidget {
           ));
           entries.addAll(dayOrders);
         }
+        entries.add(const AppFooter());
 
         return RefreshIndicator(
           onRefresh: () => ref.read(provider.notifier).fetchOrders(),
@@ -243,6 +245,9 @@ class _OrdersList extends ConsumerWidget {
               }
               final index = canCreateReceipt ? rawIndex - 1 : rawIndex;
               final entry = entries[index];
+              if (entry is AppFooter) {
+                return entry;
+              }
               if (entry is _OrderDateHeader) {
                 final String dateLabel;
                 if (entry.day == today) {

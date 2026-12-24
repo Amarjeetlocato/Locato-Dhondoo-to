@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/utils/auto_semantics.dart';
+import 'package:locato/core/widgets/app_footer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/features/cart/presentation/controllers/cart_provider.dart';
@@ -601,6 +602,8 @@ class _CartPageState extends ConsumerState<CartPage> {
                     ),
               ),
             ),
+            const SizedBox(height: 20),
+            const AppFooter(),
           ],
         ),
       ),

@@ -15,6 +15,7 @@ import 'package:locato/features/shop/presentation/widgets/profile_widgets.dart';
 import 'package:locato/features/shop/presentation/widgets/follow_button.dart';
 import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/core/widgets/modular_components.dart';
+import 'package:locato/core/widgets/app_footer.dart';
 import 'package:locato/features/social/domain/entities/report.dart';
 import 'package:locato/features/social/presentation/widgets/report_bottom_sheet.dart';
 import 'package:locato/l10n/app_localizations.dart';
@@ -656,6 +657,7 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
             child: ShopSocialFooter(socialLinks: socialLinks, shopName: shopName),
           ),
+        const AppFooter(),
       ],
     );
   }

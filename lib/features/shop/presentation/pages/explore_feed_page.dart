@@ -7,6 +7,7 @@ import 'package:locato/location_test.dart';
 import 'package:locato/features/shop/presentation/widgets/discovery_components.dart';
 import 'package:locato/features/shop/presentation/widgets/distance_filter_bar.dart';
 import 'package:locato/core/widgets/modular_components.dart';
+import 'package:locato/core/widgets/app_footer.dart';
 import 'package:locato/features/shop/presentation/widgets/accessibility_action_menu.dart';
 import 'package:locato/l10n/app_localizations.dart';
 import 'package:locato/core/utils/seo_helper.dart';
@@ -88,6 +89,7 @@ class _ExploreFeedPageState extends ConsumerState<ExploreFeedPage> {
                     // MISC CONTENT: Products, Services, Reels (Vertical)
                     _buildMiscellaneousVerticalFeed(),
 
+                    const SliverToBoxAdapter(child: AppFooter()),
                     const SliverToBoxAdapter(child: SizedBox(height: 40)),
                   ],
                 ),

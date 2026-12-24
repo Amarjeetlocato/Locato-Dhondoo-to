@@ -7,6 +7,7 @@ import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/router/route_names.dart';
 import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/core/theme/app_theme.dart';
+import 'package:locato/core/widgets/app_footer.dart';
 import 'package:locato/features/business_verification/domain/models/business_verification.dart';
 import 'package:locato/features/business_verification/presentation/controllers/verification_controller.dart';
 import 'package:locato/features/billing/domain/models/subscription_response.dart';
@@ -1132,6 +1133,8 @@ class _ManageBusinessPageState extends ConsumerState<ManageBusinessPage>
                   ),
                 ),
 
+                const SizedBox(height: 16),
+                const AppFooter(),
                 const SizedBox(height: 24),
               ],
             ),

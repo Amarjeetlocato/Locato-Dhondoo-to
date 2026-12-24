@@ -9,6 +9,7 @@ import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../shop/presentation/controllers/shop_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/config/environment_config.dart';
+import '../../../../core/widgets/app_footer.dart';
 
 class SettingsPage extends ConsumerStatefulWidget {
   const SettingsPage({super.key});
@@ -130,6 +131,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               ],
               const Divider(),
               _buildVersionInfo(deploymentState),
+              const SizedBox(height: 20),
+              const AppFooter(),
               const SizedBox(height: 40),
             ],
           ),
