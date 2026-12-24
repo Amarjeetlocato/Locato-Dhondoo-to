@@ -141,5 +141,4 @@ class _ShellPageState extends ConsumerState<ShellPage> {
       ),
     );
   }
-  }
 }

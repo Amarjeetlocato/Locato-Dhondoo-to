@@ -28,14 +28,21 @@ class CartUpdatingNotifier extends Notifier<Set<String>> {
 final cartUpdatingItemsProvider = NotifierProvider<CartUpdatingNotifier, Set<String>>(CartUpdatingNotifier.new);
 
 class CartController extends AsyncNotifier<List<CartItem>> {
+  String _resolveCustomerId() {
+    final user = ref.read(authControllerProvider).value;
+    if (user == null) return '';
+    final uid = user.userId?.trim();
+    if (uid != null && uid.isNotEmpty && uid != 'null') return uid;
+    return user.email.trim();
+  }
+
   @override
   FutureOr<List<CartItem>> build() async {
     final isLoggedIn = ref.watch(isLoggedInProvider);
     if (!isLoggedIn) return [];
     
-    final user = ref.watch(authControllerProvider).value;
-    final customerId = user?.userId;
-    if (customerId == null || customerId.trim().isEmpty || customerId == 'null') return [];
+    final customerId = _resolveCustomerId();
+    if (customerId.isEmpty) return [];
     
     try {
       final dio = ref.watch(dioProvider);
@@ -73,11 +80,12 @@ class CartController extends AsyncNotifier<List<CartItem>> {
     if (updater.isUpdating(productId)) return;
     updater.startUpdating(productId);
 
+    final currentList = state.value ?? [];
+
     try {
-      final user = ref.read(authControllerProvider).value;
-      if (user == null || user.userId == null) throw Exception('User not authenticated');
+      final customerId = _resolveCustomerId();
+      if (customerId.isEmpty) throw Exception('User not authenticated');
       
-      final currentList = state.value ?? [];
       final existingIndex = currentList.indexWhere((i) => i.productId == productId);
       
       // Optimistic UI update
@@ -102,8 +110,8 @@ class CartController extends AsyncNotifier<List<CartItem>> {
 
       final dio = ref.read(dioProvider);
       final payload = {
-        'customerId': user.userId,
-        'userId': user.userId,
+        'customerId': customerId,
+        'userId': customerId,
         'productId': productId,
         'businessId': shopId,
         'shopId': shopId,
@@ -121,21 +129,26 @@ class CartController extends AsyncNotifier<List<CartItem>> {
         await dio.post(
           '/api/cart/add', 
           data: payload,
-          queryParameters: {'customerId': user.userId, 'userId': user.userId},
+          queryParameters: {'customerId': customerId, 'userId': customerId},
         );
       } catch (e) {
         try {
           await dio.post(
             '/api/cart',
             data: payload,
-            queryParameters: {'customerId': user.userId, 'userId': user.userId},
+            queryParameters: {'customerId': customerId, 'userId': customerId},
           );
-        } catch (_) {
+        } catch (innerErr) {
+          // Revert optimistic UI on backend failure so UI never lies to user
+          state = AsyncValue.data(currentList);
           rethrow;
         }
       }
       
       await fetchCart(isBackground: true);
+    } catch (e) {
+      state = AsyncValue.data(currentList);
+      rethrow;
     } finally {
       updater.stopUpdating(productId);
     }
@@ -155,11 +168,12 @@ class CartController extends AsyncNotifier<List<CartItem>> {
     if (updater.isUpdating(itemId, targetProductId)) return;
     updater.startUpdating(itemId, targetProductId);
 
+    final currentList = state.value ?? [];
+
     try {
-      final user = ref.read(authControllerProvider).value;
-      if (user == null || user.userId == null) return;
+      final customerId = _resolveCustomerId();
+      if (customerId.isEmpty) return;
       
-      final currentList = state.value ?? [];
       final cartItem = currentList.where((i) => i.id == itemId || i.productId == itemId || i.productId == targetProductId).firstOrNull;
 
       final pId = productId ?? cartItem?.productId ?? itemId;
@@ -204,7 +218,7 @@ class CartController extends AsyncNotifier<List<CartItem>> {
             'id': realCartId,
             'quantity': newQuantity,
           },
-          queryParameters: {'customerId': user.userId},
+          queryParameters: {'customerId': customerId},
         );
       } else {
         if (delta != 0) {
@@ -219,12 +233,15 @@ class CartController extends AsyncNotifier<List<CartItem>> {
               'price': pr,
               'quantity': delta,
             },
-            queryParameters: {'customerId': user.userId},
+            queryParameters: {'customerId': customerId},
           );
         }
       }
 
       await fetchCart(isBackground: true);
+    } catch (e) {
+      state = AsyncValue.data(currentList);
+      rethrow;
     } finally {
       updater.stopUpdating(itemId, targetProductId);
     }
@@ -236,11 +253,12 @@ class CartController extends AsyncNotifier<List<CartItem>> {
     if (updater.isUpdating(itemId, targetProductId)) return;
     updater.startUpdating(itemId, targetProductId);
 
+    final currentList = state.value ?? [];
+
     try {
-      final user = ref.read(authControllerProvider).value;
-      if (user == null || user.userId == null) return;
+      final customerId = _resolveCustomerId();
+      if (customerId.isEmpty) return;
       
-      final currentList = state.value ?? [];
       final cartItem = currentList.where((i) => i.id == itemId || i.productId == itemId || i.productId == targetProductId).firstOrNull;
       var realCartId = (cartItem != null && cartItem.id.isNotEmpty) ? cartItem.id : itemId;
 
@@ -259,26 +277,29 @@ class CartController extends AsyncNotifier<List<CartItem>> {
         final dio = ref.read(dioProvider);
         await dio.delete(
           '/api/cart/remove/$realCartId',
-          queryParameters: {'customerId': user.userId},
+          queryParameters: {'customerId': customerId},
         );
       }
 
       await fetchCart(isBackground: true);
+    } catch (e) {
+      state = AsyncValue.data(currentList);
+      rethrow;
     } finally {
       updater.stopUpdating(itemId, targetProductId);
     }
   }
 
   Future<void> clearCart() async {
-    final user = ref.read(authControllerProvider).value;
-    if (user == null || user.userId == null) return;
+    final customerId = _resolveCustomerId();
+    if (customerId.isEmpty) return;
     
     state = const AsyncValue.data([]);
 
     final dio = ref.read(dioProvider);
     await dio.delete(
       '/api/cart/clear',
-      queryParameters: {'customerId': user.userId},
+      queryParameters: {'customerId': customerId},
     );
     await fetchCart(isBackground: true);
   }

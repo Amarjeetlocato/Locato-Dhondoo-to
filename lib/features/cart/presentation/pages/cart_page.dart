@@ -645,20 +645,25 @@ class _CartPageState extends ConsumerState<CartPage> {
     setState(() => _isPlacingOrder = true);
     try {
       if (isHomeDelivery && (_selectedLat == null || _selectedLng == null)) {
-        try {
-          final pos = await ref.read(locationServiceProvider.notifier).getCurrentLocation(
-            fallbackToDefault: false,
-            forceGps: true,
-            accuracy: LocationAccuracy.bestForNavigation,
-            targetAccuracyMeters: 25.0,
-          );
-          if (pos != null &&
-              LocationService.isValidCoordinate(pos.latitude, pos.longitude) &&
-              !LocationService.isDefaultLocation(pos.latitude, pos.longitude)) {
-            _selectedLat = pos.latitude;
-            _selectedLng = pos.longitude;
-          }
-        } catch (_) {}
+        final meta = ref.read(activeLocationMetaProvider);
+        if (meta != null && LocationService.isValidCoordinate(meta.latitude, meta.longitude)) {
+          _selectedLat = meta.latitude;
+          _selectedLng = meta.longitude;
+        } else {
+          try {
+            final pos = await ref.read(locationServiceProvider.notifier).getCurrentLocation(
+              fallbackToDefault: false,
+              forceGps: false,
+              maxWait: const Duration(seconds: 2),
+            );
+            if (pos != null &&
+                LocationService.isValidCoordinate(pos.latitude, pos.longitude) &&
+                !LocationService.isDefaultLocation(pos.latitude, pos.longitude)) {
+              _selectedLat = pos.latitude;
+              _selectedLng = pos.longitude;
+            }
+          } catch (_) {}
+        }
       }
 
       await ref.read(orderActionProvider).placeOrder(
