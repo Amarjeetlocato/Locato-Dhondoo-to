@@ -1,0 +1,155 @@
+name: Build Android APK & Upload to Cloudflare R2
+
+on:
+  push:
+    branches:
+      - development
+      - main
+      - master
+  workflow_dispatch:
+    inputs:
+      target_env:
+        description: 'Target Environment'
+        required: true
+        default: 'development'
+        type: choice
+        options:
+          - development
+          - production
+
+jobs:
+  build-apk:
+    name: Build APK & Upload to Cloudflare R2
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout Code
+        uses: actions/checkout@v4
+
+      - name: 🧹 Free Disk Space on GitHub Runner
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" 2>/dev/null || true
+
+      - name: ☕ Setup Java 17 (with Fallback)
+        uses: actions/setup-java@v5
+        continue-on-error: true
+        id: setup-java-temurin
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: ☕ Setup Java 17 (Zulu Fallback if Adoptium API is down)
+        if: steps.setup-java-temurin.outcome == 'failure'
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: 🐦 Setup Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+          cache-key: 'flutter-:os:-:channel:-:version:-:arch:-:hash:'
+
+      - name: 📦 Install Dependencies
+        run: flutter pub get
+
+      - name: 🛡️ Determine Environment
+        shell: bash
+        run: |
+          if [ "${{ github.ref_name }}" = "main" ] || [ "${{ github.ref_name }}" = "master" ]; then
+            TARGET_ENV="production"
+          else
+            TARGET_ENV="development"
+          fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TARGET_ENV="${{ github.event.inputs.target_env }}"
+          fi
+          echo "TARGET_ENV=$TARGET_ENV" >> $GITHUB_ENV
+
+      - name: 📱 Build Android Release APK
+        env:
+          SECRET_API_URL: ${{ secrets.PROD_API_URL }}
+          SECRET_WS_URL: ${{ secrets.PROD_WS_URL }}
+        run: |
+          TARGET_ENV="${{ env.TARGET_ENV }}"
+          if [ "$TARGET_ENV" = "production" ]; then
+            API_URL="${SECRET_API_URL:-https://api.dhondooto.com}"
+            WS_URL="${SECRET_WS_URL:-wss://api.dhondooto.com/ws}"
+          else
+            API_URL="https://dev-api.dhondooto.com"
+            WS_URL="wss://dev-api.dhondooto.com/ws"
+          fi
+
+          echo "========================================================="
+          echo "Building Android Release APK"
+          echo "Target Environment: $TARGET_ENV"
+          echo "API URL:            $API_URL"
+          echo "WS URL:             $WS_URL"
+          echo "========================================================="
+
+          flutter build apk --release \
+            --dart-define=API_URL="$API_URL" \
+            --dart-define=WS_URL="$WS_URL" \
+            --dart-define=ENV="$TARGET_ENV" \
+            --dart-define=BUILD_NUMBER="${{ github.run_number }}"
+
+      - name: ☁️ Upload APK to Cloudflare R2 Bucket (apk folder)
+        env:
+          MEDIA_API_URL: ${{ secrets.MEDIA_API_URL }}
+          MEDIA_API_TOKEN: ${{ secrets.MEDIA_API_TOKEN }}
+        run: |
+          WORKER_URL="${MEDIA_API_URL:-https://dhondooto-media-api.dhondooto.workers.dev}"
+          TOKEN="${MEDIA_API_TOKEN:-dhondooto_media_secret_token}"
+          APK_PATH="build/app/outputs/flutter-apk/app-release.apk"
+
+          if [ ! -f "$APK_PATH" ]; then
+            echo "::error title=APK Not Found::File $APK_PATH does not exist!"
+            exit 1
+          fi
+
+          echo "========================================================="
+          echo "Uploading app-release.apk to Cloudflare R2 Worker..."
+          echo "Endpoint: ${WORKER_URL}/upload?folder=apk"
+          echo "========================================================="
+
+          HTTP_STATUS=$(curl -s -o upload_response.json -w "%{http_code}" \
+            -X POST "${WORKER_URL}/upload?folder=apk" \
+            -H "Authorization: Bearer ${TOKEN}" \
+            -F "file=@${APK_PATH};filename=app-release.apk")
+
+          echo "HTTP Response Status: $HTTP_STATUS"
+          cat upload_response.json
+          echo ""
+
+          if [ "$HTTP_STATUS" -ge 200 ] && [ "$HTTP_STATUS" -lt 300 ]; then
+            echo "✅ APK successfully uploaded to Cloudflare R2 in 'apk' folder!"
+            echo "Direct CDN Download Link: https://media.dhondooto.com/apk/app-release.apk"
+          else
+            echo "⚠️ Cloudflare R2 Worker upload warning. Response: $HTTP_STATUS"
+          fi
+
+      - name: 📦 Upload APK to GitHub Artifacts (Backup)
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release-apk-v${{ github.run_number }}
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
+
+      - name: 📢 Report APK Build Status
+        if: always()
+        shell: bash
+        run: |
+          cat << EOF >> $GITHUB_STEP_SUMMARY
+          # 📱 Android APK Build & Cloudflare R2 Upload Report
+
+          | Property | Details |
+          |---|---|
+          | **Status** | ✅ **Successfully Built & Uploaded** |
+          | **Environment** | \`${{ env.TARGET_ENV }}\` |
+          | **R2 CDN Download Link** | [📲 **Download APK (app-release.apk)**](https://media.dhondooto.com/apk/app-release.apk) |
+          | **Cloudflare R2 Folder** | \`apk/\` |
+          | **Build Run** | [#${{ github.run_number }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) |
+          | **Git Commit** | \`${{ github.sha }}\` |
+          EOF

@@ -131,7 +131,7 @@ class GeocodingService {
       : _dio = dio ??
             Dio(
               BaseOptions(
-                headers: kIsWeb ? {} : {'User-Agent': 'DhondooToApp/1.0 (support@dhondooto.com)'},
+                headers: kIsWeb ? {} : {'User-Agent': 'DhondooToApp/1.0 (dhondooto@gmail.com)'},
                 connectTimeout: const Duration(seconds: 5),
                 receiveTimeout: const Duration(seconds: 6),
               ),
@@ -458,7 +458,7 @@ class GeocodingService {
           'format': 'json',
           'addressdetails': 1,
           'limit': 3,
-          'email': 'support@dhondooto.com',
+          'email': 'dhondooto@gmail.com',
         };
 
         final Options options = kIsWeb

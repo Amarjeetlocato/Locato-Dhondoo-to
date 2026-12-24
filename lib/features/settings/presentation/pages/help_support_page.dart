@@ -41,7 +41,7 @@ class HelpSupportPage extends ConsumerWidget {
       'User ID: $userId\nEmail: $email\nApp Version: ${EnvironmentConfig.appVersion} (${EnvironmentConfig.buildNumber})\nPlatform: $devicePlatform\n-----------------------------------\nPlease describe your issue here:\n\n',
     );
 
-    final mailUrl = 'mailto:support@dhondooto.com?subject=$subject&body=$body';
+    final mailUrl = 'mailto:dhondooto@gmail.com?subject=$subject&body=$body';
     await _launchUrlString(context, mailUrl);
   }
 
@@ -146,7 +146,7 @@ class HelpSupportPage extends ConsumerWidget {
             _buildSupportCard(
               context,
               title: 'Email Support',
-              subtitle: 'Send us a detailed message at support@dhondooto.com',
+              subtitle: 'Send us a detailed message at dhondooto@gmail.com',
               icon: Icons.mark_email_read_rounded,
               iconColor: const Color(0xFF2563EB),
               badgeColor: const Color(0xFFDBEAFE),

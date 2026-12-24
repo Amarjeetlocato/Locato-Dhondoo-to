@@ -77,12 +77,6 @@ jobs:
           echo "TARGET_ENV=$TARGET_ENV" >> $GITHUB_ENV
           echo "✅ Strict Environment Validation Passed: TARGET_ENV=$TARGET_ENV"
 
-      - name: ☕ Setup Java
-        uses: actions/setup-java@v5
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-
       - name: 🐦 Setup Flutter SDK
         uses: subosito/flutter-action@v2
         with:
@@ -135,37 +129,6 @@ jobs:
           echo "Ensuring Cloudflare headers and redirects files are present in build artifact..."
           cp web/_headers build/web/_headers 2>/dev/null || true
           cp web/_redirects build/web/_redirects 2>/dev/null || true
-
-      - name: 📱 Build Android Release APK Artifact
-        env:
-          SECRET_API_URL: ${{ secrets.PROD_API_URL }}
-          SECRET_WS_URL: ${{ secrets.PROD_WS_URL }}
-        run: |
-          TARGET_ENV="${{ env.TARGET_ENV }}"
-          if [ "$TARGET_ENV" = "production" ]; then
-            API_URL="${SECRET_API_URL:-https://api.dhondooto.com}"
-            WS_URL="${SECRET_WS_URL:-wss://api.dhondooto.com/ws}"
-          else
-            API_URL="https://dev-api.dhondooto.com"
-            WS_URL="wss://dev-api.dhondooto.com/ws"
-          fi
-          
-          echo "========================================================="
-          echo "Building Android Release APK for Cloudflare CDN Hosting"
-          echo "========================================================="
-          
-          flutter build apk --release \
-            --dart-define=API_URL="$API_URL" \
-            --dart-define=WS_URL="$WS_URL" \
-            --dart-define=ENV="$TARGET_ENV" \
-            --dart-define=BUILD_NUMBER="${{ github.run_number }}"
-
-      - name: 📦 Upload Android Release APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-release-apk-v${{ github.run_number }}
-          path: build/app/outputs/flutter-apk/app-release.apk
-          retention-days: 30
 
       - name: 🔍 Verify Cloudflare Credentials & Configuration
         env:

@@ -32,7 +32,7 @@ const Map<String, List<LegalSection>> termsContentPart3 = {
       content:
           '• સાચી માહિતી: OTP અથવા Google Sign-In દ્વારા સાચું નામ, ઇમેઇલ અને ફોન નંબર આપવો ફરજિયાત છે. નકલી પ્રોફાઇલ પર પ્રતિબંધ છે.\n'
           '• વ્યક્તિ દીઠ એક એકાઉન્ટ: દરેક વ્યક્તિને માત્ર એક જ વ્યક્તિગત એકાઉન્ટ રાખવાની મંજૂરી છે; એકથી વધુ કે નકલી એકાઉન્ટ બનાવવા પર સખત પ્રતિબંધ છે.\n'
-          '• સુરક્ષા: લોગિન વિગતો સુરક્ષિત રાખવાની જવાબદારી તમારી છે. અનધિકૃત વપરાશ અંગે support@dhondooto.com પર જાણ કરો.\n'
+          '• સુરક્ષા: લોગિન વિગતો સુરક્ષિત રાખવાની જવાબદારી તમારી છે. અનધિકૃત વપરાશ અંગે dhondooto@gmail.com પર જાણ કરો.\n'
           '• બોટ્સ દ્વારા ડેટા સ્ક્રેપિંગ સખત વર્જિત છે.',
     ),
     LegalSection(
@@ -122,7 +122,7 @@ const Map<String, List<LegalSection>> termsContentPart3 = {
           'IT નિયમો 2021 નિયમ 3(2) હેઠળ:\n'
           '• હોદ્દો: Legal & Grievance Officer, Dhondoo To (WhoAmI Technologies)\n'
           '• સરનામું: નવી દિલ્હી, ભારત ગણરાજ્ય (New Delhi, Republic of India)\n'
-          '• ઇમેઇલ: grievance@dhondooto.com / support@dhondooto.com\n'
+          '• ઇમેઇલ: grievance@dhondooto.com / dhondooto@gmail.com\n'
           '• સમયમર્યાદા: 24 કલાકમાં પહોંચ અને 15 દિવસમાં નિવારણ.\n\n'
           'કાયદો: ભારતના કાયદાઓ અને ભારતીય અદાલતોનું ન્યાયક્ષેત્ર લાગુ પડશે.',
     ),
@@ -159,7 +159,7 @@ const Map<String, List<LegalSection>> termsContentPart3 = {
       content:
           '• ਸਹੀ ਜਾਣਕਾਰੀ: OTP ਜਾਂ Google Sign-In ਰਾਹੀਂ ਅਸਲ ਨਾਮ, ਈਮੇਲ ਅਤੇ ਫ਼ੋਨ ਨੰਬਰ ਦੇਣਾ ਲਾਜ਼ਮੀ ਹੈ। ਨਕਲੀ ਖਾਤਿਆਂ \'ਤੇ ਪਾਬੰਦੀ ਹੈ।\n'
           '• ਪ੍ਰਤੀ ਵਿਅਕਤੀ ਇੱਕ ਖਾਤਾ: ਹਰ ਵਿਅਕਤੀ ਨੂੰ ਸਿਰਫ਼ ਇੱਕ ਨਿੱਜੀ ਖਾਤਾ ਰੱਖਣ ਦੀ ਇਜਾਜ਼ਤ ਹੈ; ਇੱਕ ਤੋਂ ਵੱਧ ਜਾਂ ਨਕਲੀ ਖਾਤੇ ਬਣਾਉਣ \'ਤੇ ਸਖ਼ਤ ਪਾਬੰਦੀ ਹੈ।\n'
-          '• ਸੁਰੱਖਿਆ: ਲੌਗਇਨ ਵੇਰਵਿਆਂ ਦੀ ਸੁਰੱਖਿਆ ਤੁਹਾਡੀ ਜ਼ਿੰਮੇਵਾਰੀ ਹੈ। ਅਣਅਧਿਕਾਰਤ ਵਰਤੋਂ ਬਾਰੇ support@dhondooto.com \'ਤੇ ਸੂਚਿਤ ਕਰੋ।\n'
+          '• ਸੁਰੱਖਿਆ: ਲੌਗਇਨ ਵੇਰਵਿਆਂ ਦੀ ਸੁਰੱਖਿਆ ਤੁਹਾਡੀ ਜ਼ਿੰਮੇਵਾਰੀ ਹੈ। ਅਣਅਧਿਕਾਰਤ ਵਰਤੋਂ ਬਾਰੇ dhondooto@gmail.com \'ਤੇ ਸੂਚਿਤ ਕਰੋ।\n'
           '• ਬੋਟਸ ਰਾਹੀਂ ਡੇਟਾ ਸਕ੍ਰੈਪਿੰਗ ਸਖ਼ਤ ਮਨਾਹੀ ਹੈ।',
     ),
     LegalSection(
@@ -249,7 +249,7 @@ const Map<String, List<LegalSection>> termsContentPart3 = {
           'IT ਨਿਯਮ 2021 ਨਿਯਮ 3(2) ਦੇ ਅਧੀਨ:\n'
           '• ਅਹੁਦਾ: Legal & Grievance Officer, Dhondoo To (WhoAmI Technologies)\n'
           '• ਪਤਾ: ਨਵੀਂ ਦਿੱਲੀ, ਭਾਰਤ ਗਣਰਾਜ (New Delhi, Republic of India)\n'
-          '• ਈਮੇਲ: grievance@dhondooto.com / support@dhondooto.com\n'
+          '• ਈਮੇਲ: grievance@dhondooto.com / dhondooto@gmail.com\n'
           '• ਸਮਾਂ-ਸੀਮਾ: 24 ਘੰਟਿਆਂ ਵਿੱਚ ਰਸੀਦ ਅਤੇ 15 ਦਿਨਾਂ ਵਿੱਚ ਹੱਲ।\n\n'
           'ਕਾਨੂੰਨ: ਭਾਰਤ ਗਣਰਾਜ ਦੇ ਕਾਨੂੰਨ ਅਤੇ ਭਾਰਤੀ ਅਦਾਲਤਾਂ ਦਾ ਅਧਿਕਾਰ ਖੇਤਰ ਲਾਗੂ ਹੋਵੇਗਾ।',
     ),
@@ -286,7 +286,7 @@ const Map<String, List<LegalSection>> termsContentPart3 = {
       content:
           '• ସଠିକ୍ ତଥ୍ୟ: OTP କିମ୍ବା Google Sign-In ମାଧ୍ୟମରେ ପ୍ରକୃତ ନାମ, ଇମେଲ୍ ଓ ଫୋନ୍ ନମ୍ବର ଦେବା ବାଧ୍ୟତାମୂଳକ। ନକଲି ଖାତା ନିଷିଦ୍ଧ।\n'
           '• ପ୍ରତି ବ୍ୟକ୍ତି ଗୋଟିଏ ଖାତା: ପ୍ରତ୍ୟେକ ବ୍ୟକ୍ତିଙ୍କୁ କେବଳ ଗୋଟିଏ ବ୍ୟକ୍ତିଗତ ଖାତା ରଖିବାକୁ ଅନୁମତି ଅଛି; ଏକାଧିକ ବା ନକଲି ଖାତା ଖୋଲିବା ସମ୍ପୂର୍ଣ୍ଣ ନିଷିଦ୍ଧ।\n'
-          '• ସୁରକ୍ଷା: ଲଗଇନ୍ ତଥ୍ୟ ସୁରକ୍ଷିତ ରଖିବା ଆପଣଙ୍କ ଦାୟିତ୍ୱ। ସନ୍ଦେହଜନକ ବ୍ୟବହାର ବିଷୟରେ support@dhondooto.com ରେ ଜଣାନ୍ତୁ।\n'
+          '• ସୁରକ୍ଷା: ଲଗଇନ୍ ତଥ୍ୟ ସୁରକ୍ଷିତ ରଖିବା ଆପଣଙ୍କ ଦାୟିତ୍ୱ। ସନ୍ଦେହଜନକ ବ୍ୟବହାର ବିଷୟରେ dhondooto@gmail.com ରେ ଜଣାନ୍ତୁ।\n'
           '• ବଟ୍ ମାଧ୍ୟମରେ ତଥ୍ୟ ସଂଗ୍ରହ ସମ୍ପୂର୍ଣ୍ଣ ନିଷିଦ୍ଧ।',
     ),
     LegalSection(
@@ -376,7 +376,7 @@ const Map<String, List<LegalSection>> termsContentPart3 = {
           'IT ନିୟମ ୨୦୨୧ ନିୟମ ୩(୨) ଅନୁଯାୟୀ:\n'
           '• ପଦବୀ: Legal & Grievance Officer, Dhondoo To (WhoAmI Technologies)\n'
           '• ଠିକଣା: ନୂଆଦିଲ୍ଲୀ, ଭାରତୀୟ ଗଣରାଜ୍ୟ (New Delhi, Republic of India)\n'
-          '• ଇମେଲ୍: grievance@dhondooto.com / support@dhondooto.com\n'
+          '• ଇମେଲ୍: grievance@dhondooto.com / dhondooto@gmail.com\n'
           '• ସମୟସୀମା: ୨୪ ଘଣ୍ଟାରେ ପ୍ରାପ୍ତିସ୍ୱୀକାର ଏବଂ ୧୫ ଦିନରେ ସମାଧାନ।\n\n'
           'ଆଇନ: ଭାରତୀୟ ଗଣରାଜ୍ୟର ଆଇନ ଏବଂ ଭାରତୀୟ ଅଦାଲତର ଅଧିକାର କ୍ଷେତ୍ର ଲାଗୁ ହେବ।',
     ),
@@ -413,7 +413,7 @@ const Map<String, List<LegalSection>> termsContentPart3 = {
       content:
           '• সঠিক তথ্য: OTP বা Google Sign-In-ৰ জৰিয়তে প্ৰকৃত নাম, ইমেইল আৰু ফোন নম্বৰ দিয়াটো বাধ্যতামূলক। ভুৱা একাউণ্ট নিষিদ্ধ।\n'
           '• প্ৰতিজন ব্যক্তিৰ বাবে এটা একাউণ্ট: প্ৰতিজন ব্যক্তিক কেৱল এটা ব্যক্তিগত একাউণ্ট ৰাখিবলৈহে অনুমতি দিয়া হয়; একাধিক বা নকল একাউণ্ট সৃষ্টি কৰা সম্পূৰ্ণ নিষিদ্ধ।\n'
-          '• সুৰক্ষা: লগইন তথ্য সুৰক্ষিত ৰখাটো আপোনাৰ দায়িত্ব। অননুমোদিত ব্যৱহাৰৰ বিষয়ে support@dhondooto.com-ত জনাওক।\n'
+          '• সুৰক্ষা: লগইন তথ্য সুৰক্ষিত ৰখাটো আপোনাৰ দায়িত্ব। অননুমোদিত ব্যৱহাৰৰ বিষয়ে dhondooto@gmail.com-ত জনাওক।\n'
           '• বটৰ জৰিয়তে তথ্য সংগ্ৰহ সম্পূৰ্ণ নিষিদ্ধ।',
     ),
     LegalSection(
@@ -503,7 +503,7 @@ const Map<String, List<LegalSection>> termsContentPart3 = {
           'IT বিধি ২০২১ বিধি ৩(২) অনুসৰি:\n'
           '• পদবী: Legal & Grievance Officer, Dhondoo To (WhoAmI Technologies)\n'
           '• ঠিকনা: নতুন দিল্লী, ভাৰত গণৰাজ্য (New Delhi, Republic of India)\n'
-          '• ইমেইল: grievance@dhondooto.com / support@dhondooto.com\n'
+          '• ইমেইল: grievance@dhondooto.com / dhondooto@gmail.com\n'
           '• সময়সীমা: ২৪ ঘণ্টাত প্ৰাপ্তিস্বীকাৰ আৰু ১৫ দিনত সমাধান।\n\n'
           'আইন: ভাৰত গণৰাজ্যৰ আইন আৰু ভাৰতীয় আদালতৰ অধিকাৰ ক্ষেত্ৰ প্ৰযোজ্য হ\'ব।',
     ),
@@ -540,7 +540,7 @@ const Map<String, List<LegalSection>> termsContentPart3 = {
       content:
           '• درست معلومات: OTP یا Google Sign-In کے ذریعے اصل نام، ای میل اور فون نمبر دینا لازمی ہے۔ جعلی اکاؤنٹس ممنوع ہیں۔\n'
           '• فی فرد ایک اکاؤنٹ: ہر شخص کو صرف ایک ذاتی اکاؤنٹ رکھنے کی اجازت ہے؛ ایک سے زیادہ یا جعلی اکاؤنٹس بنانا سختی سے ممنوع ہے۔\n'
-          '• تحفظ: لاگ ان تفصیلات محفوظ رکھنا آپ کی ذمہ داری ہے۔ غیر مجاز رسائی کی صورت میں support@dhondooto.com پر اطلاع دیں۔\n'
+          '• تحفظ: لاگ ان تفصیلات محفوظ رکھنا آپ کی ذمہ داری ہے۔ غیر مجاز رسائی کی صورت میں dhondooto@gmail.com پر اطلاع دیں۔\n'
           '• بوٹس کے ذریعے ڈیٹا اسکریپنگ سختی سے ممنوع ہے۔',
     ),
     LegalSection(
@@ -630,7 +630,7 @@ const Map<String, List<LegalSection>> termsContentPart3 = {
           'IT قواعد 2021 قاعدہ 3(2) کے تحت:\n'
           '• عہدہ: Legal & Grievance Officer, Dhondoo To (WhoAmI Technologies)\n'
           '• پتہ: نئی دہلی، جمہوریہ بھارت (New Delhi, Republic of India)\n'
-          '• ای میل: grievance@dhondooto.com / support@dhondooto.com\n'
+          '• ای میل: grievance@dhondooto.com / dhondooto@gmail.com\n'
           '• مدت: 24 گھنٹوں میں رسید اور 15 دنوں میں حل۔\n\n'
           'قانون: جمہوریہ بھارت کے قوانین اور بھارتی عدالتوں کا دائرہ اختیار لاگو ہوگا۔',
     ),

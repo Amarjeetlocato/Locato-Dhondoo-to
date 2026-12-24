@@ -34,7 +34,7 @@ const Map<String, List<LegalSection>> termsContentPart1 = {
       content:
           '• Accurate Credentials: Users must provide truthful, current information (full name, verified email/phone via OTP or authorized Google Sign-In). Impersonation or false identities are strictly prohibited.\n'
           '• One Account Per Person: Each individual is strictly limited to one personal account; creating multiple, duplicate, or fake accounts is prohibited.\n'
-          '• Account Security: You are solely responsible for maintaining the confidentiality of your login credentials and all activity conducted under your account. Report suspected unauthorized access immediately to support@dhondooto.com.\n'
+          '• Account Security: You are solely responsible for maintaining the confidentiality of your login credentials and all activity conducted under your account. Report suspected unauthorized access immediately to dhondooto@gmail.com.\n'
           '• Single-User Accountability: Users shall not transfer, sell, or share accounts or scrape Platform data via automated bots or crawlers.',
     ),
     LegalSection(
@@ -147,7 +147,7 @@ const Map<String, List<LegalSection>> termsContentPart1 = {
           '• Designation: Legal & Grievance Redressal Officer, Dhondoo To\n'
           '• Entity: Dhondoo To (WhoAmI Technologies)\n'
           '• Correspondence Address: New Delhi, Republic of India\n'
-          '• Email: grievance@dhondooto.com / support@dhondooto.com\n'
+          '• Email: grievance@dhondooto.com / dhondooto@gmail.com\n'
           '• Timeline: Acknowledgment within 24 hours; resolution within 15 days.\n\n'
           'Governing Law & Jurisdiction: These Terms are governed strictly by the laws of the Republic of India, and competent courts in New Delhi / India shall hold exclusive jurisdiction.',
     ),
@@ -186,7 +186,7 @@ const Map<String, List<LegalSection>> termsContentPart1 = {
       content:
           '• सही जानकारी: पंजीकरण के समय सही नाम, ईमेल और मोबाइल नंबर (OTP या Google Sign-In द्वारा) देना अनिवार्य है। नकली पहचान सख्त वर्जित है।\n'
           '• प्रति व्यक्ति एक खाता: प्रत्येक व्यक्ति को केवल एक व्यक्तिगत खाता रखने की अनुमति है; एक से अधिक या डुप्लिकेट फर्जी खाते बनाना सख्त वर्जित है।\n'
-          '• पासवर्ड सुरक्षा: अपने लॉगिन विवरण की गोपनीयता बनाए रखने की जिम्मेदारी आपकी है। किसी अनधिकृत गतिविधि की सूचना तुरंत support@dhondooto.com पर दें।\n'
+          '• पासवर्ड सुरक्षा: अपने लॉगिन विवरण की गोपनीयता बनाए रखने की जिम्मेदारी आपकी है। किसी अनधिकृत गतिविधि की सूचना तुरंत dhondooto@gmail.com पर दें।\n'
           '• स्वचालित दुरुपयोग निषेध: बॉट्स या स्क्रैपर्स के माध्यम से प्लेटफ़ॉर्म डेटा निकालना गैर-कानूनी है।',
     ),
     LegalSection(
@@ -296,7 +296,7 @@ const Map<String, List<LegalSection>> termsContentPart1 = {
           '• पद: विधिक एवं शिकायत अधिकारी (Legal & Grievance Officer), Dhondoo To\n'
           '• संस्था: Dhondoo To (WhoAmI Technologies)\n'
           '• पत्राचार पता: नई दिल्ली, भारत गणराज्य (New Delhi, Republic of India)\n'
-          '• ईमेल: grievance@dhondooto.com / support@dhondooto.com\n'
+          '• ईमेल: grievance@dhondooto.com / dhondooto@gmail.com\n'
           '• समय-सीमा: 24 घंटे में पावती और 15 दिनों के भीतर समाधान।\n\n'
           'लागू कानून: ये शर्तें भारत गणराज्य के कानूनों द्वारा शासित हैं और विवादों का अधिकार क्षेत्र भारत के सक्षम न्यायालयों के अधीन होगा।',
     ),
@@ -334,7 +334,7 @@ const Map<String, List<LegalSection>> termsContentPart1 = {
       content:
           '• সঠিক তথ্য: OTP বা Google Sign-In-এর মাধ্যমে প্রকৃত নাম, ইমেল ও ফোন নম্বর প্রদান বাধ্যতামূলক। ভুয়া অ্যাকাউন্ট নিষিদ্ধ।\n'
           '• প্রতি ব্যক্তির জন্য একটি অ্যাকাউন্ট: একজন ব্যক্তি কেবল একটি ব্যক্তিগত অ্যাকাউন্ট রাখতে পারবেন; একাধিক বা নকল অ্যাকাউন্ট তৈরি করা নিষিদ্ধ।\n'
-          '• নিরাপত্তা: লগইন তথ্যের গোপনীয়তা রক্ষা আপনার দায়িত্ব। অননুমোদিত অ্যাক্সেসের বিষয়ে অবিলম্বে support@dhondooto.com-এ জানান।\n'
+          '• নিরাপত্তা: লগইন তথ্যের গোপনীয়তা রক্ষা আপনার দায়িত্ব। অননুমোদিত অ্যাক্সেসের বিষয়ে অবিলম্বে dhondooto@gmail.com-এ জানান।\n'
           '• বট বা স্বয়ংক্রিয় স্ক্র্যাপিং সম্পূর্ণরূপে নিষিদ্ধ।',
     ),
     LegalSection(
@@ -424,7 +424,7 @@ const Map<String, List<LegalSection>> termsContentPart1 = {
           'IT বিধি ২০২১-এর বিধি ৩(২) অনুযায়ী:\n'
           '• পদবি: Legal & Grievance Officer, Dhondoo To (WhoAmI Technologies)\n'
           '• যোগাযোগের ঠিকানা: নয়াদিল্লি, ভারতীয় প্রজাতন্ত্র (New Delhi, Republic of India)\n'
-          '• ইমেল: grievance@dhondooto.com / support@dhondooto.com\n'
+          '• ইমেল: grievance@dhondooto.com / dhondooto@gmail.com\n'
           '• সময়সীমা: ২৪ ঘণ্টার মধ্যে প্রাপ্তিস্বীকার এবং ১৫ দিনের মধ্যে সমাধান।\n\n'
           'প্রযোজ্য আইন: এই শর্তাবলী ভারতের আইন দ্বারা পরিচালিত এবং ভারতের উপযুক্ত আদালতের একচেটিয়া এখতিয়ারভুক্ত।',
     ),
@@ -461,7 +461,7 @@ const Map<String, List<LegalSection>> termsContentPart1 = {
       content:
           '• अचूक माहिती: OTP किंवा Google Sign-In द्वारे खरे नाव, ईमेल व फोन नंबर देणे बंधनकारक आहे. बनावट ओळख वर्ज्य आहे.\n'
           '• प्रति व्यक्ती एक खाते: एका व्यक्तीला केवळ एकच वैयक्तिक खाते ठेवता येईल; अनेक किंवा बनावट खाती तयार करण्यास मनाई आहे.\n'
-          '• सुरक्षा: लॉगिन तपशील सुरक्षित ठेवणे तुमची जबाबदारी आहे. संशयास्पद वापराबाबत support@dhondooto.com वर कळवा.\n'
+          '• सुरक्षा: लॉगिन तपशील सुरक्षित ठेवणे तुमची जबाबदारी आहे. संशयास्पद वापराबाबत dhondooto@gmail.com वर कळवा.\n'
           '• स्वयंचलित बॉट्सद्वारे डेटा स्क्रॅपिंग सक्त मनाई आहे.',
     ),
     LegalSection(
@@ -551,7 +551,7 @@ const Map<String, List<LegalSection>> termsContentPart1 = {
           'IT नियम २०२१ च्या नियम ३(२) अंतर्गत:\n'
           '• पदनाम: Legal & Grievance Officer, Dhondoo To (WhoAmI Technologies)\n'
           '• पत्रव्यवहाराचा पत्ता: नवी दिल्ली, भारत गणराज्य (New Delhi, Republic of India)\n'
-          '• ईमेल: grievance@dhondooto.com / support@dhondooto.com\n'
+          '• ईमेल: grievance@dhondooto.com / dhondooto@gmail.com\n'
           '• कालावधी: २४ तासांत पोचपावती आणि १५ दिवसांत निवारण.\n\n'
           'लागू कायदा: या अटी भारतीय कायद्यांच्या अधीन आहेत आणि सक्षम भारतीय न्यायालयांचे अनन्य अधिकारक्षेत्र राहील.',
     ),
