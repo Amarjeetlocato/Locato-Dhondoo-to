@@ -677,7 +677,7 @@ class _CartPageState extends ConsumerState<CartPage> {
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.orderPlacedSuccess)));
-        ref.read(cartControllerProvider.notifier).clearCart();
+        ref.read(cartControllerProvider.notifier).fetchCart(isBackground: true);
         context.pushReplacement('/orders');
       }
     } catch (e) {
