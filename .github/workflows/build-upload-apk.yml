@@ -68,7 +68,7 @@ jobs:
           fi
           echo "TARGET_ENV=$TARGET_ENV" >> $GITHUB_ENV
 
-      - name: 📱 Build Android Release APK
+      - name: 📱 Build Android Release APK (Slim Split-ABI)
         env:
           SECRET_API_URL: ${{ secrets.PROD_API_URL }}
           SECRET_WS_URL: ${{ secrets.PROD_WS_URL }}
@@ -83,13 +83,13 @@ jobs:
           fi
 
           echo "========================================================="
-          echo "Building Android Release APK"
+          echo "Building Android Release APK (Slim Split-ABI)"
           echo "Target Environment: $TARGET_ENV"
           echo "API URL:            $API_URL"
           echo "WS URL:             $WS_URL"
           echo "========================================================="
 
-          flutter build apk --release \
+          flutter build apk --release --split-per-abi \
             --dart-define=API_URL="$API_URL" \
             --dart-define=WS_URL="$WS_URL" \
             --dart-define=ENV="$TARGET_ENV" \
@@ -102,15 +102,21 @@ jobs:
         run: |
           WORKER_URL="${MEDIA_API_URL:-https://dhondooto-media-api.dhondooto.workers.dev}"
           TOKEN="${MEDIA_API_TOKEN:-dhondooto_media_secret_token}"
-          APK_PATH="build/app/outputs/flutter-apk/app-release.apk"
+          
+          # Select slim ARM64 APK (~25MB) to prevent 413 Payload Too Large error
+          APK_PATH="build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
+          if [ ! -f "$APK_PATH" ]; then
+            APK_PATH="build/app/outputs/flutter-apk/app-release.apk"
+          fi
 
           if [ ! -f "$APK_PATH" ]; then
             echo "::error title=APK Not Found::File $APK_PATH does not exist!"
             exit 1
           fi
 
+          FILE_SIZE=$(du -h "$APK_PATH" | cut -f1)
           echo "========================================================="
-          echo "Uploading app-release.apk to Cloudflare R2 Worker..."
+          echo "Uploading $APK_PATH ($FILE_SIZE) to Cloudflare R2 Worker..."
           echo "Endpoint: ${WORKER_URL}/upload?folder=apk"
           echo "========================================================="
 
@@ -127,14 +133,15 @@ jobs:
             echo "✅ APK successfully uploaded to Cloudflare R2 in 'apk' folder!"
             echo "Direct CDN Download Link: https://media.dhondooto.com/apk/app-release.apk"
           else
-            echo "⚠️ Cloudflare R2 Worker upload warning. Response: $HTTP_STATUS"
+            echo "::error title=Upload Failed::Cloudflare R2 upload returned HTTP $HTTP_STATUS"
+            exit 1
           fi
 
       - name: 📦 Upload APK to GitHub Artifacts (Backup)
         uses: actions/upload-artifact@v4
         with:
           name: android-release-apk-v${{ github.run_number }}
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: build/app/outputs/flutter-apk/
           retention-days: 30
 
       - name: 📢 Report APK Build Status
