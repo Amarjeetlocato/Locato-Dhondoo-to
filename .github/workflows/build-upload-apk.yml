@@ -123,15 +123,24 @@ jobs:
           HTTP_STATUS=$(curl -s -o upload_response.json -w "%{http_code}" \
             -X POST "${WORKER_URL}/upload?folder=apk" \
             -H "Authorization: Bearer ${TOKEN}" \
-            -F "file=@${APK_PATH};filename=app-release.apk")
+            -F "file=@${APK_PATH};filename=app-release.apk" \
+            -F "folder=apk" \
+            -F "filename=app-release.apk" \
+            -F "key=apk/app-release.apk")
 
           echo "HTTP Response Status: $HTTP_STATUS"
           cat upload_response.json
           echo ""
 
+          UPLOADED_URL=$(jq -r '.url // empty' upload_response.json)
+          if [ -z "$UPLOADED_URL" ] || [ "$UPLOADED_URL" = "null" ]; then
+            UPLOADED_URL="https://media.dhondooto.com/apk/app-release.apk"
+          fi
+          echo "UPLOADED_URL=$UPLOADED_URL" >> $GITHUB_ENV
+
           if [ "$HTTP_STATUS" -ge 200 ] && [ "$HTTP_STATUS" -lt 300 ]; then
-            echo "✅ APK successfully uploaded to Cloudflare R2 in 'apk' folder!"
-            echo "Direct CDN Download Link: https://media.dhondooto.com/apk/app-release.apk"
+            echo "✅ APK successfully uploaded to Cloudflare R2!"
+            echo "Direct CDN Download Link: $UPLOADED_URL"
           else
             echo "::error title=Upload Failed::Cloudflare R2 upload returned HTTP $HTTP_STATUS"
             exit 1
@@ -155,7 +164,7 @@ jobs:
           |---|---|
           | **Status** | ✅ **Successfully Built & Uploaded** |
           | **Environment** | \`${{ env.TARGET_ENV }}\` |
-          | **R2 CDN Download Link** | [📲 **Download APK (app-release.apk)**](https://media.dhondooto.com/apk/app-release.apk) |
+          | **R2 CDN Download Link** | [📲 **Download APK (Direct URL)**](${{ env.UPLOADED_URL }}) |
           | **Cloudflare R2 Folder** | \`apk/\` |
           | **Build Run** | [#${{ github.run_number }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) |
           | **Git Commit** | \`${{ github.sha }}\` |

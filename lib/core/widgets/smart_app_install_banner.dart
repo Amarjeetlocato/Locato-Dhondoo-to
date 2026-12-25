@@ -173,14 +173,18 @@ class _SmartAppInstallBannerState extends State<SmartAppInstallBanner> {
 
     // 3. On Android: Try downloading official Android APK from Cloudflare R2 CDN
     if (platform == 'android') {
-      final Uri apkUrl = Uri.parse('https://media.dhondooto.com/apk/app-release.apk');
-      try {
-        if (await canLaunchUrl(apkUrl)) {
-          await launchUrl(apkUrl, mode: LaunchMode.externalApplication);
-          return;
-        }
-      } catch (e) {
-        debugPrint('⚠️ Failed to launch Android APK URL: $e');
+      final List<String> candidateUrls = [
+        'https://media.dhondooto.com/apk/app-release.apk',
+        'https://media.dhondooto.com/Product/app-release.apk',
+      ];
+      for (final urlStr in candidateUrls) {
+        try {
+          final Uri apkUrl = Uri.parse(urlStr);
+          if (await canLaunchUrl(apkUrl)) {
+            await launchUrl(apkUrl, mode: LaunchMode.externalApplication);
+            return;
+          }
+        } catch (_) {}
       }
     }
 
