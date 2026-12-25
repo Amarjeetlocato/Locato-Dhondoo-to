@@ -38,16 +38,19 @@ class _SmartAppInstallBannerState extends State<SmartAppInstallBanner> {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 child: Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: Colors.white24,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(
-                        Icons.get_app_rounded,
-                        color: Colors.white,
-                        size: 20,
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.asset(
+                        'assets/images/app_logo.png',
+                        width: 32,
+                        height: 32,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) => Container(
+                          width: 32,
+                          height: 32,
+                          color: Colors.white24,
+                          child: const Icon(Icons.get_app_rounded, color: Colors.white, size: 20),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -171,20 +174,14 @@ class _SmartAppInstallBannerState extends State<SmartAppInstallBanner> {
       return;
     }
 
-    // 3. On Android: Try downloading official Android APK from Cloudflare R2 CDN
+    // 3. On Android: Direct 1-Click APK Download from Cloudflare R2 CDN
     if (platform == 'android') {
-      final List<String> candidateUrls = [
-        'https://media.dhondooto.com/apk/app-release.apk',
-        'https://media.dhondooto.com/Product/app-release.apk',
-      ];
-      for (final urlStr in candidateUrls) {
-        try {
-          final Uri apkUrl = Uri.parse(urlStr);
-          if (await canLaunchUrl(apkUrl)) {
-            await launchUrl(apkUrl, mode: LaunchMode.externalApplication);
-            return;
-          }
-        } catch (_) {}
+      final Uri apkUrl = Uri.parse('https://media.dhondooto.com/apk/app-release.apk');
+      try {
+        await launchUrl(apkUrl, mode: LaunchMode.externalApplication);
+        return;
+      } catch (e) {
+        debugPrint('⚠️ Failed to launch Android APK URL: $e');
       }
     }
 

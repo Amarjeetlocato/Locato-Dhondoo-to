@@ -69,11 +69,9 @@ class _PlatformBannerState extends State<PlatformBanner> {
       // Android: Directly download & install the Android APK from Cloudflare R2 CDN
       final Uri apkUrl = Uri.parse('https://media.dhondooto.com/apk/app-release.apk');
       try {
-        if (await canLaunchUrl(apkUrl)) {
-          await launchUrl(apkUrl, mode: LaunchMode.externalApplication);
-          if (mounted) setState(() => _showPwaPrompt = false);
-          return;
-        }
+        await launchUrl(apkUrl, mode: LaunchMode.externalApplication);
+        if (mounted) setState(() => _showPwaPrompt = false);
+        return;
       } catch (_) {}
     }
 
@@ -108,13 +106,20 @@ class _PlatformBannerState extends State<PlatformBanner> {
           ),
           child: Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.15),
-                  shape: BoxShape.circle,
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.asset(
+                  'assets/images/app_logo.png',
+                  width: 32,
+                  height: 32,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    width: 32,
+                    height: 32,
+                    color: Colors.white24,
+                    child: const Icon(Icons.install_mobile_rounded, color: Colors.white, size: 20),
+                  ),
                 ),
-                child: const Icon(Icons.install_mobile_rounded, color: Colors.white, size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(
