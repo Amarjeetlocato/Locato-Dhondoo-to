@@ -9,6 +9,7 @@ import 'package:locato/features/notifications/presentation/widgets/notification_
 import 'package:locato/features/notifications/presentation/widgets/notification_router.dart';
 import 'package:locato/l10n/app_localizations.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:locato/core/config/environment_config.dart';
 
 class NotificationScreen extends ConsumerStatefulWidget {
   final NotificationType? initialType;
@@ -234,7 +235,7 @@ class _NotificationListViewState extends ConsumerState<NotificationListView> {
               NotificationCardFactory.shimmer(context),
         ),
         error: (Object err, StackTrace stack) =>
-            Center(child: Text('${l10n.somethingWentWrong}: $err')),
+            Center(child: Text(EnvironmentConfig.isProduction ? l10n.somethingWentWrong : '${l10n.somethingWentWrong}: $err')),
       ),
     );
   }

@@ -1,11 +1,20 @@
 import 'package:flutter/widgets.dart';
+import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 
 class ErrorTranslator {
   static String translate(BuildContext context, String errorCode) {
     final l10n = context.l10n;
-    
-    switch (errorCode) {
+    final trimmed = errorCode.trim();
+
+    // In Production environment, sanitize technical stack traces or backend internal error dumps
+    if (EnvironmentConfig.isProduction) {
+      if (trimmed.startsWith('SERVER_ERROR_') || _isTechnicalOrRawBackendError(trimmed)) {
+        return l10n.somethingWentWrong;
+      }
+    }
+
+    switch (trimmed) {
       case 'USER_NOT_FOUND':
         return l10n.errorUserNotFound;
       case 'INVALID_CREDENTIALS':
@@ -19,7 +28,7 @@ class ErrorTranslator {
       case 'NOT_FOUND':
         return l10n.errorNotFound;
       case 'INTERNAL_SERVER_ERROR':
-        return l10n.errorInternal;
+        return l10n.somethingWentWrong;
       case 'INVALID_OTP':
         return l10n.errorInvalidOtp;
       case 'SHOP_CLOSED':
@@ -90,10 +99,34 @@ class ErrorTranslator {
       case 'FAILED_TO_POST_REEL':
         return l10n.failedToPostReel;
       default:
-        // If it's not a known code, try to see if it's a message we can partially match
-        // or just return the original if it doesn't look like a code.
-        if (errorCode.contains(' ')) return errorCode;
+        if (EnvironmentConfig.isProduction) {
+          // If it's not a recognized user-friendly code in Production, show somethingWentWrong
+          if (!trimmed.contains(' ') || _isTechnicalOrRawBackendError(trimmed)) {
+            return l10n.somethingWentWrong;
+          }
+        }
+        if (trimmed.contains(' ')) return trimmed;
         return l10n.somethingWentWrong;
     }
+  }
+
+  static bool _isTechnicalOrRawBackendError(String msg) {
+    final lower = msg.toLowerCase();
+    return lower.contains('exception') ||
+        lower.contains('nullpointer') ||
+        lower.contains('sqlstate') ||
+        lower.contains('psqlexception') ||
+        lower.contains('jdbc') ||
+        lower.contains('hibernate') ||
+        lower.contains('springframework') ||
+        lower.contains('internal server error') ||
+        lower.contains('stack trace') ||
+        lower.contains('syntax error') ||
+        lower.contains('java.lang') ||
+        lower.contains('org.postgresql') ||
+        lower.contains('500 internal') ||
+        lower.contains('bad response') ||
+        lower.contains('dioexception') ||
+        lower.contains('com.whoami');
   }
 }

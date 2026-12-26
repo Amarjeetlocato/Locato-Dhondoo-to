@@ -370,10 +370,10 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Center(child: Text('${l10n.somethingWentWrong}: $err')),
+        error: (err, _) => Center(child: Text(EnvironmentConfig.isProduction ? l10n.somethingWentWrong : '${l10n.somethingWentWrong}: $err')),
       ),
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (err, _) => Center(child: Text('${l10n.somethingWentWrong}: $err')),
+      error: (err, _) => Center(child: Text(EnvironmentConfig.isProduction ? l10n.somethingWentWrong : '${l10n.somethingWentWrong}: $err')),
     );
   }
 

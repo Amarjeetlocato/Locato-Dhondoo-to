@@ -21,6 +21,7 @@ import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/core/utils/navigation_launcher.dart';
 import 'package:locato/features/chat/presentation/pages/chat_profile_page.dart';
+import 'package:locato/core/config/environment_config.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class ChatDetailPage extends ConsumerStatefulWidget {
@@ -607,7 +608,7 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
                     );
                   },
                   loading: () => const Center(child: CircularProgressIndicator()),
-                  error: (e, _) => Center(child: Text('${l10n.somethingWentWrong}: $e')),
+                  error: (e, _) => Center(child: Text(EnvironmentConfig.isProduction ? l10n.somethingWentWrong : '${l10n.somethingWentWrong}: $e')),
                 ),
               ],
             ),

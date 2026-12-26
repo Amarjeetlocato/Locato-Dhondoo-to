@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'api_config.dart';
+import '../config/environment_config.dart';
 import '../storage/storage_service.dart';
 import '../services/connectivity_service.dart';
 import '../services/crash_reporter.dart';
@@ -33,6 +34,13 @@ String getDioError(Object e) {
       case DioExceptionType.sendTimeout:
         return "TIMEOUT_ERROR";
       case DioExceptionType.badResponse:
+        final statusCode = e.response?.statusCode ?? 500;
+        
+        // In Production environment, do not expose raw 5xx server crash details
+        if (EnvironmentConfig.isProduction && statusCode >= 500) {
+          return "INTERNAL_SERVER_ERROR";
+        }
+
         final data = e.response?.data;
         if (data is Map) {
           final msg = data['message'] ??
@@ -44,7 +52,11 @@ String getDioError(Object e) {
               (data['data'] is Map ? data['data']['message'] ?? data['data']['error'] ?? data['data']['mobileNumber'] : null) ??
               (data['errors'] is Map ? data['errors'].values.first : null);
           if (msg != null && msg.toString().trim().isNotEmpty) {
-            return msg.toString().trim();
+            final rawMsg = msg.toString().trim();
+            if (EnvironmentConfig.isProduction && _isTechnicalError(rawMsg)) {
+              return "INTERNAL_SERVER_ERROR";
+            }
+            return rawMsg;
           }
         } else if (data is String && data.trim().isNotEmpty) {
           try {
@@ -52,20 +64,47 @@ String getDioError(Object e) {
             if (decoded is Map) {
               final msg = decoded['message'] ?? decoded['error'] ?? decoded['mobileNumber'] ?? decoded['details'];
               if (msg != null && msg.toString().trim().isNotEmpty) {
-                return msg.toString().trim();
+                final rawMsg = msg.toString().trim();
+                if (EnvironmentConfig.isProduction && _isTechnicalError(rawMsg)) {
+                  return "INTERNAL_SERVER_ERROR";
+                }
+                return rawMsg;
               }
             }
           } catch (_) {}
+          if (EnvironmentConfig.isProduction) {
+            return "INTERNAL_SERVER_ERROR";
+          }
           return data.trim();
         }
-        return "SERVER_ERROR_${e.response?.statusCode}";
+        return "SERVER_ERROR_$statusCode";
       case DioExceptionType.cancel:
         return "REQUEST_CANCELLED";
       default:
         return "UNABLE_TO_CONNECT";
     }
   }
+  if (EnvironmentConfig.isProduction) {
+    return "INTERNAL_SERVER_ERROR";
+  }
   return e.toString();
+}
+
+bool _isTechnicalError(String msg) {
+  final lower = msg.toLowerCase();
+  return lower.contains('exception') ||
+      lower.contains('nullpointer') ||
+      lower.contains('sqlstate') ||
+      lower.contains('psqlexception') ||
+      lower.contains('jdbc') ||
+      lower.contains('hibernate') ||
+      lower.contains('springframework') ||
+      lower.contains('internal server error') ||
+      lower.contains('stacktrace') ||
+      lower.contains('syntax error') ||
+      lower.contains('java.lang') ||
+      lower.contains('org.postgresql') ||
+      lower.contains('com.whoami');
 }
 
 // Manually defining providers instead of using generated code

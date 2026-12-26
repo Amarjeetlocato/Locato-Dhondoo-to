@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/notifications_provider.dart';
 import 'package:locato/features/notifications/data/models/notification_preference_model.dart';
 
+import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 
 class NotificationSettingsScreen extends ConsumerWidget {
@@ -82,7 +83,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
           ],
         ),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Center(child: Text('${l10n.somethingWentWrong}: $err')),
+        error: (err, _) => Center(child: Text(EnvironmentConfig.isProduction ? l10n.somethingWentWrong : '${l10n.somethingWentWrong}: $err')),
       ),
     );
   }

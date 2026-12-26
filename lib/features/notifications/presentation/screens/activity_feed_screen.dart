@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:locato/features/notifications/presentation/providers/notifications_provider.dart';
-
+import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 
 class ActivityFeedScreen extends ConsumerStatefulWidget {
@@ -80,7 +80,7 @@ class _ActivityFeedScreenState extends ConsumerState<ActivityFeedScreen> {
             );
           },
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (err, _) => Center(child: Text('${l10n.somethingWentWrong}: $err')),
+          error: (err, _) => Center(child: Text(EnvironmentConfig.isProduction ? l10n.somethingWentWrong : '${l10n.somethingWentWrong}: $err')),
         ),
       ),
     );

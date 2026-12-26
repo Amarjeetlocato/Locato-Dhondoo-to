@@ -165,7 +165,7 @@ class _ReelsPageState extends ConsumerState<ReelsPage> {
                   child: Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: Text(
-                      '${l10n.somethingWentWrong}: $err',
+                      EnvironmentConfig.isProduction ? l10n.somethingWentWrong : '${l10n.somethingWentWrong}: $err',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: theme.colorScheme.error),
                     ),
