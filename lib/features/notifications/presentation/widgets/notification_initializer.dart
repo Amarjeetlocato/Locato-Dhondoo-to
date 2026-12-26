@@ -4,9 +4,12 @@ import 'package:locato/features/notifications/services/notification_service_init
 import 'package:locato/features/chat/presentation/controllers/chat_presence_controller.dart';
 import 'package:locato/features/chat/data/repositories/chat_repository_impl.dart';
 import 'package:locato/features/notifications/presentation/providers/notifications_provider.dart';
-
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/core/storage/storage_service.dart';
+import 'package:locato/features/cart/presentation/controllers/cart_provider.dart';
+import 'package:locato/features/chat/presentation/controllers/chat_provider.dart';
+import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
+import 'package:locato/core/services/location_service.dart';
 
 class NotificationInitializer extends ConsumerStatefulWidget {
   final Widget child;
@@ -42,8 +45,11 @@ class _NotificationInitializerState extends ConsumerState<NotificationInitialize
     ref.read(chatPresenceProvider.notifier).setLifecycleState(state);
 
     if (state == AppLifecycleState.resumed) {
-      // Refresh unread count when app comes to foreground
+      // Refresh unread count, cart, and location when app comes to foreground
       ref.invalidate(unreadCountProvider);
+      ref.invalidate(notificationListProvider(null));
+      ref.read(cartControllerProvider.notifier).fetchCart(isBackground: true);
+      ref.read(locationServiceProvider.notifier).getCurrentLocation(fallbackToDefault: true);
       final user = ref.read(authControllerProvider).value;
       if (user?.userId != null && user!.userId!.isNotEmpty) {
         ref.read(storageServiceProvider).getToken().then((token) {
@@ -55,18 +61,33 @@ class _NotificationInitializerState extends ConsumerState<NotificationInitialize
 
   @override
   Widget build(BuildContext context) {
-    // Listen for login/logout to manage device token registration
+    // Listen for login/logout to manage device token registration & data sync
     ref.listen(isLoggedInProvider, (previous, next) {
       if (previous == next) return;
       if (next == true) {
-        // Register token after login safely after current frame
-        WidgetsBinding.instance.addPostFrameCallback((_) {
+        // Synchronize all user data (Cart, Notifications, Location, Chat, Profile & Dashboard) after login
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
           ref.read(firebaseNotificationServiceProvider).registerAfterLogin();
+
+          // Refresh user data across app
+          ref.invalidate(customerProfileControllerProvider);
+          ref.invalidate(shopkeeperDashboardControllerProvider);
+          ref.invalidate(cartControllerProvider);
+          ref.invalidate(unreadCountProvider);
+          ref.invalidate(notificationListProvider(null));
+          ref.invalidate(conversationControllerProvider);
+          ref.invalidate(shopControllerProvider);
+          ref.invalidate(nearbyProductsControllerProvider);
+          ref.invalidate(nearbyServicesControllerProvider);
+          ref.invalidate(nearbyReelsControllerProvider);
+
+          // Get location & init socket
+          ref.read(locationServiceProvider.notifier).getCurrentLocation(fallbackToDefault: true);
+
           final user = ref.read(authControllerProvider).value;
           if (user?.userId != null && user!.userId!.isNotEmpty) {
-            ref.read(storageServiceProvider).getToken().then((token) {
-              ref.read(chatRepositoryProvider).initSocket(user.userId!, token: token);
-            });
+            final token = await ref.read(storageServiceProvider).getToken();
+            ref.read(chatRepositoryProvider).initSocket(user.userId!, token: token);
           }
         });
       } else if (next == false) {

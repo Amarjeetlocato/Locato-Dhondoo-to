@@ -229,27 +229,23 @@ class _CartPageState extends ConsumerState<CartPage> {
             // Group items by shopId
             final Map<String, List<CartItem>> groupedItems = {};
             for (var item in items) {
-              groupedItems.putIfAbsent(item.shopId, () => []).add(item);
+              final rawShopId = item.shopId.trim();
+              final validShopId = (rawShopId.isNotEmpty && rawShopId != 'null') ? rawShopId : 'GENERAL_SHOP';
+              groupedItems.putIfAbsent(validShopId, () => []).add(item);
             }
 
-            final total = items.fold(0.0, (sum, item) => sum + (item.price * item.quantity));
-
-            return Column(
-              children: [
-                Expanded(
-                  child: ListView.builder(
-                    physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-                    padding: const EdgeInsets.all(16),
-                    itemCount: groupedItems.keys.length,
-                    itemBuilder: (context, index) {
-                      final shopId = groupedItems.keys.elementAt(index);
-                      final shopItems = groupedItems[shopId]!;
-                      return _buildShopSection(shopId, shopItems);
-                    },
-                  ),
-                ),
-                _buildCheckoutSection(total),
-              ],
+            return ListView.builder(
+              physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+              padding: const EdgeInsets.all(16),
+              itemCount: groupedItems.keys.length + 1,
+              itemBuilder: (context, index) {
+                if (index == groupedItems.keys.length) {
+                  return const AppFooter();
+                }
+                final shopId = groupedItems.keys.elementAt(index);
+                final shopItems = groupedItems[shopId]!;
+                return _buildShopSection(shopId, shopItems);
+              },
             );
           },
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -317,8 +313,287 @@ class _CartPageState extends ConsumerState<CartPage> {
               ],
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            child: SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () => _openCheckoutBottomSheet(shopId, items),
+                icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                label: Text('PROCEED TO CHECKOUT (₹${shopTotal.toStringAsFixed(2)})', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.black,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
+    );
+  }
+
+  void _openCheckoutBottomSheet(String shopId, List<CartItem> shopItems) {
+    final l10n = AppLocalizations.of(context)!;
+    final double shopTotal = shopItems.fold(0.0, (sum, item) => sum + (item.price * item.quantity));
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (modalContext, setModalState) {
+            final isHomeDelivery = _fulfillmentType == 'HOME_DELIVERY';
+
+            Future<void> modalUseCurrentLocation() async {
+              setModalState(() => _isGettingLocation = true);
+              try {
+                final pos = await ref.read(locationServiceProvider.notifier).getCurrentLocation(
+                  fallbackToDefault: false,
+                  forceGps: true,
+                  accuracy: LocationAccuracy.bestForNavigation,
+                  targetAccuracyMeters: 20.0,
+                );
+                if (pos != null &&
+                    LocationService.isValidCoordinate(pos.latitude, pos.longitude) &&
+                    !LocationService.isDefaultLocation(pos.latitude, pos.longitude)) {
+                  _selectedLat = pos.latitude;
+                  _selectedLng = pos.longitude;
+                  final addr = await ref.read(geocodingServiceProvider).reverseGeocode(pos.latitude, pos.longitude);
+                  if (modalContext.mounted) {
+                    setModalState(() {
+                      if (_addressController.text.trim().isEmpty || _addressController.text.startsWith('GPS:')) {
+                        _addressController.text = (addr?.formattedAddress.isNotEmpty == true)
+                            ? addr!.formattedAddress
+                            : 'GPS: ${pos.latitude.toStringAsFixed(6)}, ${pos.longitude.toStringAsFixed(6)}';
+                      }
+                    });
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(context.l10n.exactDeliveryGpsCaptured(pos.accuracy.round()))),
+                    );
+                  }
+                }
+              } catch (_) {
+              } finally {
+                if (modalContext.mounted) setModalState(() => _isGettingLocation = false);
+              }
+            }
+
+            Future<void> modalPickLocationOnMap() async {
+              final res = await LocationTestScreen.showModalPicker(
+                context,
+                initialLat: _selectedLat,
+                initialLng: _selectedLng,
+              );
+              if (res != null && modalContext.mounted) {
+                setModalState(() {
+                  _selectedLat = res.latitude;
+                  _selectedLng = res.longitude;
+                  if (res.fullAddress.isNotEmpty) {
+                    _addressController.text = res.fullAddress;
+                  }
+                });
+              }
+            }
+
+            return Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              ),
+              padding: EdgeInsets.only(
+                left: 20,
+                right: 20,
+                top: 16,
+                bottom: MediaQuery.of(modalContext).viewInsets.bottom + 20,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Colors.grey[300],
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Checkout Order',
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close),
+                          onPressed: () => Navigator.pop(modalContext),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    UniversalShopPreviewCard(
+                      shopId: shopId,
+                      compact: true,
+                      disableTap: true,
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Fulfillment Mode Toggle
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ChoiceChip(
+                            label: const Text('Home Delivery 🚗💨', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                            selected: isHomeDelivery,
+                            onSelected: (val) {
+                              if (val) setModalState(() => _fulfillmentType = 'HOME_DELIVERY');
+                            },
+                            selectedColor: Colors.blue.shade100,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: ChoiceChip(
+                            label: const Text('Self-Pickup 🏪', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                            selected: !isHomeDelivery,
+                            onSelected: (val) {
+                              if (val) setModalState(() => _fulfillmentType = 'SELF_PICKUP');
+                            },
+                            selectedColor: Colors.amber.shade100,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Address Input (Only required for Home Delivery)
+                    if (isHomeDelivery) ...[
+                      TextField(
+                        controller: _addressController,
+                        decoration: InputDecoration(
+                          hintText: '${l10n.deliveryAddress} *',
+                          prefixIcon: const Icon(Icons.location_on_outlined),
+                          suffixIcon: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                icon: Icon(
+                                  Icons.pin_drop_outlined,
+                                  color: _selectedLat != null ? Colors.deepOrange : Colors.blueGrey,
+                                ),
+                                tooltip: 'Pin Delivery Location on Map',
+                                onPressed: modalPickLocationOnMap,
+                              ),
+                              IconButton(
+                                icon: _isGettingLocation
+                                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                                    : Icon(
+                                        _selectedLat != null ? Icons.my_location : Icons.location_searching,
+                                        color: _selectedLat != null ? Colors.green : Colors.blue,
+                                      ),
+                                tooltip: 'Use Current GPS Location',
+                                onPressed: modalUseCurrentLocation,
+                              ),
+                            ],
+                          ),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                          filled: true,
+                          fillColor: Colors.grey[50],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ] else ...[
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.amber.shade50,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.amber.shade300),
+                        ),
+                        child: const Row(
+                          children: [
+                            Icon(Icons.storefront, color: Colors.amber),
+                            SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                'Self-Pickup Selected: Visit store directly to collect your order. No delivery fee! 🏪',
+                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.black87),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+
+                    TextField(
+                      controller: _noteController,
+                      decoration: InputDecoration(
+                        hintText: l10n.addNote,
+                        prefixIcon: const Icon(Icons.note_alt_outlined),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                        filled: true,
+                        fillColor: Colors.grey[50],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Price Summary
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          isHomeDelivery ? 'Items Total' : l10n.totalAmount,
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                        ),
+                        Text(
+                          '₹${shopTotal.toStringAsFixed(2)}',
+                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.red),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+
+                    AutoSemantics(
+                      label: 'place_order_button',
+                      isButton: true,
+                      child: ElevatedButton(
+                        onPressed: _isPlacingOrder
+                            ? null
+                            : () async {
+                                Navigator.pop(modalContext);
+                                await _handlePlaceOrder();
+                              },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.black,
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size(double.infinity, 54),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                        child: _isPlacingOrder
+                            ? const CircularProgressIndicator(color: Colors.white)
+                            : Text(
+                                isHomeDelivery ? 'CONFIRM & PLACE ORDER 🚗💨' : 'PLACE PICKUP ORDER 🏪',
+                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                              ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 
@@ -406,206 +681,6 @@ class _CartPageState extends ConsumerState<CartPage> {
           borderRadius: BorderRadius.circular(8),
         ),
         child: Icon(icon, size: 18, color: isUpdating ? Colors.grey : Colors.black87),
-      ),
-    );
-  }
-
-  Widget _buildCheckoutSection(double subtotal) {
-    final l10n = AppLocalizations.of(context)!;
-    final isHomeDelivery = _fulfillmentType == 'HOME_DELIVERY';
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 20, offset: const Offset(0, -5))],
-      ),
-      child: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Fulfillment Mode Toggle
-            Row(
-              children: [
-                Expanded(
-                  child: ChoiceChip(
-                    label: const Text('Home Delivery 🚗💨', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                    selected: isHomeDelivery,
-                    onSelected: (val) {
-                      if (val) setState(() => _fulfillmentType = 'HOME_DELIVERY');
-                    },
-                    selectedColor: Colors.blue.shade100,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: ChoiceChip(
-                    label: const Text('Self-Pickup 🏪', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                    selected: !isHomeDelivery,
-                    onSelected: (val) {
-                      if (val) setState(() => _fulfillmentType = 'SELF_PICKUP');
-                    },
-                    selectedColor: Colors.amber.shade100,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // Price Summary
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Items Subtotal:', style: TextStyle(fontSize: 14, color: Colors.grey)),
-                Text('₹${subtotal.toStringAsFixed(2)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              ],
-            ),
-            if (isHomeDelivery) ...[
-              const SizedBox(height: 6),
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('Delivery Charge:', style: TextStyle(fontSize: 14, color: Colors.grey)),
-                  Text(
-                    'Added by shopkeeper',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.deepOrange),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                decoration: BoxDecoration(
-                  color: Colors.blue.shade50,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.blue.shade200),
-                ),
-                child: const Row(
-                  children: [
-                    Icon(Icons.info_outline, size: 17, color: Colors.blue),
-                    SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'The delivery charge will be added by the shopkeeper. Please confirm before payment.',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.black87),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-            const Divider(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  isHomeDelivery ? 'Items Total' : l10n.totalAmount,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-                Text(
-                  '₹${subtotal.toStringAsFixed(2)}',
-                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.red),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // Address Input (Only required for Home Delivery)
-            if (isHomeDelivery) ...[
-              TextField(
-                controller: _addressController,
-                decoration: InputDecoration(
-                  hintText: '${l10n.deliveryAddress} *',
-                  prefixIcon: const Icon(Icons.location_on_outlined),
-                  suffixIcon: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        icon: Icon(
-                          Icons.pin_drop_outlined,
-                          color: _selectedLat != null ? Colors.deepOrange : Colors.blueGrey,
-                        ),
-                        tooltip: 'Pin Delivery Location on Map',
-                        onPressed: _pickDeliveryLocationOnMap,
-                      ),
-                      IconButton(
-                        icon: _isGettingLocation
-                            ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                            : Icon(
-                                _selectedLat != null ? Icons.my_location : Icons.location_searching,
-                                color: _selectedLat != null ? Colors.green : Colors.blue,
-                              ),
-                        tooltip: 'Use Current GPS Location',
-                        onPressed: _useCurrentLocation,
-                      ),
-                    ],
-                  ),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                  filled: true,
-                  fillColor: Colors.grey[50],
-                ),
-              ),
-              const SizedBox(height: 12),
-            ] else ...[
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.amber.shade50,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.amber.shade300),
-                ),
-                child: const Row(
-                  children: [
-                    Icon(Icons.storefront, color: Colors.amber),
-                    SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Self-Pickup Selected: Visit store directly to collect your order. No delivery fee! 🏪',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.black87),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-            ],
-
-            TextField(
-              controller: _noteController,
-              decoration: InputDecoration(
-                hintText: l10n.addNote,
-                prefixIcon: const Icon(Icons.note_alt_outlined),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                filled: true,
-                fillColor: Colors.grey[50],
-              ),
-            ),
-            const SizedBox(height: 20),
-            AutoSemantics(
-              label: 'place_order_button',
-              isButton: true,
-              child: ElevatedButton(
-                onPressed: _isPlacingOrder ? null : _handlePlaceOrder,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.black,
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size(double.infinity, 56),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                ),
-                child: _isPlacingOrder 
-                  ? const CircularProgressIndicator(color: Colors.white)
-                  : Text(
-                      isHomeDelivery ? 'CONFIRM & PLACE ORDER 🚗💨' : 'PLACE PICKUP ORDER 🏪',
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                    ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const AppFooter(),
-          ],
-        ),
       ),
     );
   }

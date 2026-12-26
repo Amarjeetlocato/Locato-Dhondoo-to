@@ -420,8 +420,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
-        path: '${AppRoutes.account}/subscription-plans',
+        path: AppRoutes.subscriptionPlans,
         name: 'subscription-plans',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? {};
+          return SubscriptionPlansPage(
+            dashboard: extra,
+          );
+        },
+      ),
+      GoRoute(
+        path: '${AppRoutes.account}/subscription-plans',
+        name: 'account-subscription-plans',
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) {
           final extra = state.extra as Map<String, dynamic>? ?? {};

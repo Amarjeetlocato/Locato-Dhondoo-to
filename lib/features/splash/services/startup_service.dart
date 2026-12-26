@@ -3,6 +3,8 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
+import 'package:locato/features/cart/presentation/controllers/cart_provider.dart';
+import 'package:locato/core/services/location_service.dart';
 
 class StartupService {
   final Ref ref;
@@ -28,6 +30,8 @@ class StartupService {
       // Trigger background provider fetches asynchronously without blocking splash navigation!
       unawaited(ref.read(customerProfileControllerProvider.future).then((_) => null, onError: (_, __) {}));
       unawaited(ref.read(shopkeeperDashboardControllerProvider.future).then((_) => null, onError: (_, __) {}));
+      unawaited(ref.read(cartControllerProvider.notifier).fetchCart(isBackground: true));
+      unawaited(ref.read(locationServiceProvider.notifier).getCurrentLocation(fallbackToDefault: true));
     }
 
     onStatusChange("STARTUP_ALMOST_READY");

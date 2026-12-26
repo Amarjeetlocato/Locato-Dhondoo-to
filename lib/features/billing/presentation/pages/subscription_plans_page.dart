@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/core/utils/auto_semantics.dart';
+import 'package:locato/core/router/route_names.dart';
+import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/billing/domain/models/subscription_response.dart';
 import 'package:locato/features/billing/presentation/controllers/billing_controller.dart';
 import 'package:locato/features/billing/presentation/controllers/billing_plan_price_controller.dart';
@@ -22,11 +24,26 @@ class SubscriptionPlansPage extends ConsumerStatefulWidget {
 }
 
 class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
-  String get _businessId =>
-      (widget.dashboard['businessId'] ?? widget.dashboard['shopId'] ?? '').toString();
+  String get _businessId {
+    final explicit = (widget.dashboard['businessId'] ?? widget.dashboard['shopId'] ?? widget.dashboard['id'] ?? '').toString();
+    if (explicit.isNotEmpty && explicit != 'null') return explicit;
+    final dashboard = ref.watch(shopkeeperDashboardControllerProvider).value;
+    final bId = (dashboard?['businessId'] ?? dashboard?['shopId'] ?? dashboard?['id'])?.toString();
+    if (bId != null && bId.isNotEmpty && bId != 'null') return bId;
+    final userChannel = ref.watch(userChannelControllerProvider).value;
+    final cId = (userChannel?['businessId'] ?? userChannel?['shopId'] ?? userChannel?['id'])?.toString();
+    if (cId != null && cId.isNotEmpty && cId != 'null') return cId;
+    return '';
+  }
 
-  String get _businessName =>
-      (widget.dashboard['businessName'] ?? widget.dashboard['shopName'] ?? 'Your Business').toString();
+  String get _businessName {
+    final explicit = (widget.dashboard['businessName'] ?? widget.dashboard['shopName'] ?? widget.dashboard['name'] ?? '').toString();
+    if (explicit.isNotEmpty && explicit != 'null') return explicit;
+    final dashboard = ref.watch(shopkeeperDashboardControllerProvider).value;
+    final bName = (dashboard?['businessName'] ?? dashboard?['shopName'] ?? dashboard?['name'])?.toString();
+    if (bName != null && bName.isNotEmpty && bName != 'null') return bName;
+    return 'Your Business';
+  }
 
   bool get _isVerified =>
       widget.dashboard['isVerified'] == true ||
@@ -59,6 +76,57 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+
+    final activeBusinessId = _businessId;
+    if (activeBusinessId.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Merchant Subscriptions', style: TextStyle(fontWeight: FontWeight.bold)),
+          centerTitle: true,
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(28.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.amber.shade50,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(Icons.storefront_rounded, size: 56, color: Colors.amber.shade900),
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  'Merchant Feature Only',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'Subscription plans are designed for Shopkeepers & Business Owners to post unlimited products, reels, and services.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.grey, fontSize: 13, height: 1.4),
+                ),
+                const SizedBox(height: 24),
+                ElevatedButton.icon(
+                  onPressed: () => context.push('${AppRoutes.account}/${AppRoutes.createShop}'),
+                  icon: const Icon(Icons.add_business_rounded),
+                  label: const Text('Create Business / Register Shop', style: TextStyle(fontWeight: FontWeight.bold)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.black,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     // ⚡ Single GET fetch for server plan prices (No retries or hardcoded fallbacks)
     final pricesAsync = ref.watch(billingPlanPricesProvider);
