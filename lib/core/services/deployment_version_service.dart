@@ -252,6 +252,13 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
   }
 
   Future<void> _downloadAndOpenWithDio(String urlStr) async {
+    debugPrint('📍 [STEP 1] Starting Dio In-App Downloader...');
+    state = state.copyWith(
+      isDownloading: true,
+      downloadProgress: 0.01,
+      downloadStatus: '📍 STEP 1: Preparing storage...',
+    );
+
     try {
       Directory? storageDir;
       if (!kIsWeb && Platform.isAndroid) {
@@ -267,6 +274,7 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
         } catch (_) {}
       }
 
+      debugPrint('📍 [STEP 2] Downloading file to $apkPath...');
       final dio = Dio();
       await dio.download(
         urlStr,
@@ -277,33 +285,67 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
             state = state.copyWith(
               isDownloading: true,
               downloadProgress: progress,
-              downloadStatus: 'Downloading update... ${(progress * 100).toInt()}%',
+              downloadStatus: '📍 STEP 2: Downloading ${(progress * 100).toInt()}%',
             );
           }
         },
       );
 
+      debugPrint('📍 [STEP 3] Verifying downloaded APK file size...');
+      final downloadedFile = File(apkPath);
+      if (!await downloadedFile.exists()) {
+        final err = 'FAIL AT STEP 3: Downloaded file does not exist at $apkPath';
+        debugPrint('❌ [DIAGNOSTIC] $err');
+        state = state.copyWith(
+          isDownloading: false,
+          downloadStatus: '❌ $err',
+          error: err,
+        );
+        return;
+      }
+
+      final fileSizeMb = (downloadedFile.lengthSync() / (1024 * 1024)).toStringAsFixed(1);
+      debugPrint('📍 [STEP 3] File verified! Path: $apkPath, Size: $fileSizeMb MB');
+
       state = state.copyWith(
         isDownloading: false,
         downloadProgress: 1.0,
-        downloadStatus: 'Installing update...',
+        downloadStatus: '📍 STEP 4: Launching Installer ($fileSizeMb MB)...',
       );
 
+      debugPrint('📍 [STEP 4] Calling OpenFilex.open($apkPath)...');
       try {
         final result = await OpenFilex.open(
           apkPath,
           type: 'application/vnd.android.package-archive',
         );
-        debugPrint('📲 [OpenFilex] Result type: ${result.type}, message: ${result.message}');
-      } catch (e) {
-        debugPrint('❌ OpenFilex failed: $e');
+        debugPrint('📲 [STEP 4 RESULT] Type: ${result.type}, Message: ${result.message}');
+
+        if (result.type != ResultType.done) {
+          final err = 'FAIL AT STEP 4: OpenFilex ${result.type.name} - ${result.message} ($fileSizeMb MB)';
+          debugPrint('❌ [DIAGNOSTIC] $err');
+          state = state.copyWith(
+            isDownloading: false,
+            downloadStatus: '❌ $err',
+            error: err,
+          );
+        }
+      } catch (openErr) {
+        final err = 'FAIL AT STEP 4 EXCEPTION: $openErr';
+        debugPrint('❌ [DIAGNOSTIC] $err');
+        state = state.copyWith(
+          isDownloading: false,
+          downloadStatus: '❌ $err',
+          error: err,
+        );
       }
     } catch (e) {
-      debugPrint('❌ [DeploymentVersion] Dio download / OpenFilex failed: $e');
+      final err = 'FAIL AT STEP 2/3 EXCEPTION: $e';
+      debugPrint('❌ [DIAGNOSTIC] $err');
       state = state.copyWith(
         isDownloading: false,
-        downloadStatus: 'Update failed',
-        error: 'Failed to install update package',
+        downloadStatus: '❌ $err',
+        error: err,
       );
     }
   }

@@ -12,48 +12,62 @@ class VersionCheckListener extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final versionState = ref.watch(deploymentVersionProvider);
 
-    if (!versionState.hasNewDeployment && !versionState.isDownloading) return child;
+    final showBanner = versionState.hasNewDeployment ||
+        versionState.isDownloading ||
+        versionState.error != null ||
+        (versionState.downloadStatus != null && versionState.downloadStatus!.contains('STEP'));
+
+    if (!showBanner) return child;
+
+    final isError = versionState.error != null ||
+        (versionState.downloadStatus != null && versionState.downloadStatus!.startsWith('❌'));
 
     return Stack(
       children: [
         child,
         Positioned(
           bottom: 20,
-          left: 16,
-          right: 16,
+          left: 12,
+          right: 12,
           child: Material(
-            elevation: 12,
+            elevation: 16,
             borderRadius: BorderRadius.circular(16),
-            color: const Color(0xFF0F172A), // Deep Slate theme
+            color: isError ? const Color(0xFF450A0A) : const Color(0xFF0F172A), // Red for error, slate for update
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.amber.shade400, width: 1.5),
+                border: Border.all(
+                  color: isError ? Colors.redAccent : Colors.amber.shade400,
+                  width: 2,
+                ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.3),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
+                    color: Colors.black.withValues(alpha: 0.5),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
                   ),
                 ],
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: Colors.amber.shade400.withValues(alpha: 0.2),
+                          color: (isError ? Colors.redAccent : Colors.amber.shade400).withValues(alpha: 0.2),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
-                          versionState.isDownloading
-                              ? Icons.download_for_offline_rounded
-                              : Icons.rocket_launch_rounded,
-                          color: Colors.amber.shade400,
+                          isError
+                              ? Icons.bug_report_rounded
+                              : (versionState.isDownloading
+                                  ? Icons.download_for_offline_rounded
+                                  : Icons.rocket_launch_rounded),
+                          color: isError ? Colors.redAccent : Colors.amber.shade400,
                           size: 24,
                         ),
                       ),
@@ -64,32 +78,35 @@ class VersionCheckListener extends ConsumerWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              versionState.isDownloading
-                                  ? (versionState.downloadStatus ?? 'Downloading Update...')
-                                  : (kIsWeb ? context.l10n.newWebsiteDeploymentTitle : 'New App Update Available!'),
-                              style: const TextStyle(
-                                color: Colors.white,
+                              versionState.downloadStatus ??
+                                  (kIsWeb
+                                      ? context.l10n.newWebsiteDeploymentTitle
+                                      : 'New App Update Available!'),
+                              style: TextStyle(
+                                color: isError ? Colors.red.shade100 : Colors.white,
                                 fontWeight: FontWeight.bold,
-                                fontSize: 14,
+                                fontSize: 13,
                               ),
                             ),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: 4),
                             Text(
-                              versionState.isDownloading
-                                  ? 'Downloading in background... Please wait'
-                                  : context.l10n.deploymentCommitsCompare(
-                                      versionState.shortCurrentCommit,
-                                      versionState.shortServerCommit,
-                                    ),
+                              versionState.error != null
+                                  ? 'Diagnostic Failure: ${versionState.error}'
+                                  : (versionState.isDownloading
+                                      ? 'Downloading update... Please wait'
+                                      : context.l10n.deploymentCommitsCompare(
+                                          versionState.shortCurrentCommit,
+                                          versionState.shortServerCommit,
+                                        )),
                               style: TextStyle(
-                                color: Colors.grey.shade400,
+                                color: isError ? Colors.red.shade200 : Colors.grey.shade400,
                                 fontSize: 11,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      if (!versionState.isDownloading) ...[
+                      if (!versionState.isDownloading && !isError) ...[
                         const SizedBox(width: 8),
                         ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
@@ -108,6 +125,15 @@ class VersionCheckListener extends ConsumerWidget {
                             kIsWeb ? context.l10n.moveToLatestDeployment : 'UPDATE NOW',
                             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
                           ),
+                        ),
+                      ],
+                      if (isError) ...[
+                        const SizedBox(width: 8),
+                        IconButton(
+                          icon: const Icon(Icons.close, color: Colors.white70),
+                          onPressed: () {
+                            ref.read(deploymentVersionProvider.notifier).checkForUpdates();
+                          },
                         ),
                       ],
                     ],
