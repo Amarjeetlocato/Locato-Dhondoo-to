@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../services/deployment_version_service.dart';
@@ -40,7 +41,7 @@ class VersionCheckListener extends ConsumerWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          context.l10n.newWebsiteDeploymentTitle,
+                          kIsWeb ? context.l10n.newWebsiteDeploymentTitle : 'New App Update Available!',
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
@@ -76,7 +77,7 @@ class VersionCheckListener extends ConsumerWidget {
                     },
                     icon: const Icon(Icons.refresh, size: 16, color: Colors.black),
                     label: Text(
-                      context.l10n.moveToLatestDeployment,
+                      kIsWeb ? context.l10n.moveToLatestDeployment : 'UPDATE APP',
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
                     ),
                   ),

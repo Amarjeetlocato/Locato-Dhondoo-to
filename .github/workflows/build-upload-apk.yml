@@ -132,6 +132,7 @@ jobs:
           echo "========================================================="
 
           flutter build apk --release --split-per-abi \
+            --build-number=${{ github.run_number }} \
             --dart-define=API_URL="$API_URL" \
             --dart-define=WS_URL="$WS_URL" \
             --dart-define=ENV="$TARGET_ENV" \
@@ -150,8 +151,22 @@ jobs:
         run: |
           WORKER_URL="${MEDIA_API_URL:-https://dhondooto-media-api.dhondooto.workers.dev}"
           TOKEN="${MEDIA_API_TOKEN:-dhondooto_media_secret_token}"
-          
-          # Select slim ARM64 APK (~25MB) to prevent 413 Payload Too Large error
+
+          # 1. Upload version.json FIRST so it never overwrites the main APK file
+          VERSION_JSON_PATH="build/app/outputs/flutter-apk/version.json"
+          if [ -f "$VERSION_JSON_PATH" ]; then
+            echo "Uploading version.json to Cloudflare R2 Worker..."
+            curl -s -o version_upload_response.json -w "%{http_code}" \
+              -X POST "${WORKER_URL}/upload?folder=apk&filename=version.json&key=apk/version.json" \
+              -H "Authorization: Bearer ${TOKEN}" \
+              -F "file=@${VERSION_JSON_PATH};filename=version.json" \
+              -F "folder=apk" \
+              -F "filename=version.json" \
+              -F "key=apk/version.json" || true
+            echo "✅ version.json processed for update detection!"
+          fi
+
+          # 2. Select slim ARM64 APK (~25MB)
           APK_PATH="build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
           if [ ! -f "$APK_PATH" ]; then
             APK_PATH="build/app/outputs/flutter-apk/app-release.apk"
@@ -165,11 +180,12 @@ jobs:
           FILE_SIZE=$(du -h "$APK_PATH" | cut -f1)
           echo "========================================================="
           echo "Uploading $APK_PATH ($FILE_SIZE) to Cloudflare R2 Worker..."
-          echo "Endpoint: ${WORKER_URL}/upload?folder=apk"
+          echo "Endpoint: ${WORKER_URL}/upload?folder=apk&filename=app-release.apk"
           echo "========================================================="
 
+          # 3. Upload app-release.apk LAST to ensure app-release.apk is the final 25MB file stored
           HTTP_STATUS=$(curl -s -o upload_response.json -w "%{http_code}" \
-            -X POST "${WORKER_URL}/upload?folder=apk" \
+            -X POST "${WORKER_URL}/upload?folder=apk&filename=app-release.apk&key=apk/app-release.apk" \
             -H "Authorization: Bearer ${TOKEN}" \
             -F "file=@${APK_PATH};filename=app-release.apk" \
             -F "folder=apk" \
@@ -180,18 +196,6 @@ jobs:
           cat upload_response.json
           echo ""
 
-          echo "Uploading version.json to Cloudflare R2 Worker (apk folder)..."
-          VERSION_JSON_PATH="build/app/outputs/flutter-apk/version.json"
-          if [ -f "$VERSION_JSON_PATH" ]; then
-            curl -s -X POST "${WORKER_URL}/upload?folder=apk" \
-              -H "Authorization: Bearer ${TOKEN}" \
-              -F "file=@${VERSION_JSON_PATH};filename=version.json" \
-              -F "folder=apk" \
-              -F "filename=version.json" \
-              -F "key=apk/version.json" || true
-            echo "✅ version.json processed for update detection!"
-          fi
-
           UPLOADED_URL=$(jq -r '.url // empty' upload_response.json)
           if [ -z "$UPLOADED_URL" ] || [ "$UPLOADED_URL" = "null" ]; then
             UPLOADED_URL="https://media.dhondooto.com/apk/app-release.apk"
@@ -199,7 +203,7 @@ jobs:
           echo "UPLOADED_URL=$UPLOADED_URL" >> $GITHUB_ENV
 
           if [ "$HTTP_STATUS" -ge 200 ] && [ "$HTTP_STATUS" -lt 300 ]; then
-            echo "✅ APK successfully uploaded to Cloudflare R2!"
+            echo "✅ APK successfully uploaded to Cloudflare R2 ($FILE_SIZE)!"
             echo "Direct CDN Download Link: $UPLOADED_URL"
           else
             echo "::error title=Upload Failed::Cloudflare R2 upload returned HTTP $HTTP_STATUS"
