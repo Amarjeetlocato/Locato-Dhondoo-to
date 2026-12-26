@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:open_filex/open_filex.dart';
 import 'package:ota_update/ota_update.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:path_provider/path_provider.dart';
 import '../config/environment_config.dart';
 import '../utils/platform_utils.dart';
 
@@ -193,25 +195,25 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
 
     state = state.copyWith(
       isDownloading: true,
-      downloadProgress: 0.0,
-      downloadStatus: 'Starting download...',
+      downloadProgress: 0.01,
+      downloadStatus: 'Downloading update...',
     );
 
-    try {
-      final String apkUrl = 'https://media.dhondooto.com/apk/app-release.apk';
+    const String apkUrl = 'https://media.dhondooto.com/apk/app-release.apk';
 
+    try {
       OtaUpdate().execute(
         apkUrl,
         destinationFilename: 'app-release.apk',
       ).listen(
-        (OtaEvent event) {
+        (OtaEvent event) async {
           debugPrint('📱 [OTA_UPDATE] Status: ${event.status}, Value: ${event.value}');
 
           if (event.status == OtaStatus.DOWNLOADING) {
             final double progress = double.tryParse(event.value ?? '0') ?? 0.0;
             state = state.copyWith(
               isDownloading: true,
-              downloadProgress: (progress / 100.0).clamp(0.0, 1.0),
+              downloadProgress: (progress / 100.0).clamp(0.01, 1.0),
               downloadStatus: 'Downloading update... ${progress.toInt()}%',
             );
           } else if (event.status == OtaStatus.INSTALLING) {
@@ -220,51 +222,70 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
               downloadProgress: 1.0,
               downloadStatus: 'Installing update...',
             );
-          } else if (event.status == OtaStatus.ALREADY_RUNNING_ERROR) {
-            state = state.copyWith(
-              isDownloading: false,
-              downloadStatus: 'Update process already running',
-            );
-          } else if (event.status == OtaStatus.PERMISSION_NOT_GRANTED_ERROR) {
-            state = state.copyWith(
-              isDownloading: false,
-              downloadStatus: 'Storage permission required for update',
-            );
-            _fallbackToBrowserDownload(apkUrl);
-          } else if (event.status == OtaStatus.INTERNAL_ERROR || event.status == OtaStatus.DOWNLOAD_ERROR) {
-            state = state.copyWith(
-              isDownloading: false,
-              downloadStatus: 'Download failed. Opening browser fallback...',
-            );
-            _fallbackToBrowserDownload(apkUrl);
+          } else if (event.status == OtaStatus.PERMISSION_NOT_GRANTED_ERROR ||
+                     event.status == OtaStatus.INTERNAL_ERROR ||
+                     event.status == OtaStatus.DOWNLOAD_ERROR) {
+            debugPrint('⚠️ OTA Update status error: ${event.status}. Switching to In-App Downloader...');
+            await _downloadAndOpenWithDio(apkUrl);
           }
         },
-        onError: (e) {
-          debugPrint('⚠️ [OTA_UPDATE] Stream error: $e');
-          state = state.copyWith(
-            isDownloading: false,
-            downloadStatus: 'Update failed',
-          );
-          _fallbackToBrowserDownload(apkUrl);
+        onError: (e) async {
+          debugPrint('⚠️ [OTA_UPDATE] Stream error: $e. Switching to In-App Downloader...');
+          await _downloadAndOpenWithDio(apkUrl);
         },
       );
     } catch (e) {
-      debugPrint('⚠️ [DeploymentVersion] OTA Update execution failed: $e');
-      state = state.copyWith(
-        isDownloading: false,
-        downloadStatus: 'OTA update failed',
-      );
-      _fallbackToBrowserDownload('https://media.dhondooto.com/apk/app-release.apk');
+      debugPrint('⚠️ [DeploymentVersion] OTA Update execution failed: $e. Switching to In-App Downloader...');
+      await _downloadAndOpenWithDio(apkUrl);
     }
   }
 
-  Future<void> _fallbackToBrowserDownload(String urlStr) async {
+  Future<void> _downloadAndOpenWithDio(String urlStr) async {
     try {
-      final Uri uri = Uri.parse(urlStr);
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      final tempDir = await getTemporaryDirectory();
+      final apkPath = '${tempDir.path}/app-release.apk';
+      final file = File(apkPath);
+      if (await file.exists()) {
+        try {
+          await file.delete();
+        } catch (_) {}
       }
-    } catch (_) {}
+
+      final dio = Dio();
+      await dio.download(
+        urlStr,
+        apkPath,
+        onReceiveProgress: (received, total) {
+          if (total > 0) {
+            final double progress = (received / total).clamp(0.01, 1.0);
+            state = state.copyWith(
+              isDownloading: true,
+              downloadProgress: progress,
+              downloadStatus: 'Downloading update... ${(progress * 100).toInt()}%',
+            );
+          }
+        },
+      );
+
+      state = state.copyWith(
+        isDownloading: false,
+        downloadProgress: 1.0,
+        downloadStatus: 'Installing update...',
+      );
+
+      final result = await OpenFilex.open(
+        apkPath,
+        type: 'application/vnd.android.package-archive',
+      );
+      debugPrint('📲 [OpenFilex] Result type: ${result.type}, message: ${result.message}');
+    } catch (e) {
+      debugPrint('❌ [DeploymentVersion] Dio download / OpenFilex failed: $e');
+      state = state.copyWith(
+        isDownloading: false,
+        downloadStatus: 'Update failed',
+        error: 'Failed to install update package',
+      );
+    }
   }
 }
 
