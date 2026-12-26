@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:locato/core/router/route_names.dart';
 import 'package:locato/l10n/app_localizations.dart';
 import '../../controller/splash_controller.dart';
+import 'package:locato/core/services/deployment_version_service.dart';
 import 'package:locato/features/notifications/services/notification_action_executor_impl.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
