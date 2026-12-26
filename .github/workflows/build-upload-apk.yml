@@ -11,10 +11,9 @@ on:
       target_env:
         description: 'Target Environment'
         required: true
-        default: 'development'
+        default: 'production'
         type: choice
         options:
-          - development
           - production
 
 jobs:
@@ -58,14 +57,7 @@ jobs:
       - name: 🛡️ Determine Environment
         shell: bash
         run: |
-          if [ "${{ github.ref_name }}" = "main" ] || [ "${{ github.ref_name }}" = "master" ]; then
-            TARGET_ENV="production"
-          else
-            TARGET_ENV="development"
-          fi
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            TARGET_ENV="${{ github.event.inputs.target_env }}"
-          fi
+          TARGET_ENV="production"
           echo "TARGET_ENV=$TARGET_ENV" >> $GITHUB_ENV
 
       - name: 📱 Build Android Release APK (Slim Split-ABI)

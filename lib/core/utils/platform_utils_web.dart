@@ -50,3 +50,18 @@ bool checkPwaStandalone() {
     return false;
   }
 }
+
+void downloadFileDirectly(String url, {String? fileName}) {
+  try {
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute('download', fileName ?? 'app-release.apk')
+      ..style.display = 'none';
+    html.document.body?.children.add(anchor);
+    anchor.click();
+    anchor.remove();
+  } catch (e) {
+    try {
+      html.window.location.href = url;
+    } catch (_) {}
+  }
+}

@@ -174,11 +174,16 @@ class _SmartAppInstallBannerState extends State<SmartAppInstallBanner> {
       return;
     }
 
-    // 3. On Android: Direct 1-Click APK Download from Cloudflare R2 CDN
+    // 3. On Android: Direct 1-Click APK Download from Cloudflare R2 CDN without opening new tab
     if (platform == 'android') {
-      final Uri apkUrl = Uri.parse('https://media.dhondooto.com/apk/app-release.apk');
+      const String apkString = 'https://media.dhondooto.com/apk/app-release.apk';
       try {
-        await launchUrl(apkUrl, mode: LaunchMode.externalApplication);
+        if (kIsWeb) {
+          downloadFileDirectly(apkString, fileName: 'app-release.apk');
+        } else {
+          final Uri apkUrl = Uri.parse(apkString);
+          await launchUrl(apkUrl, mode: LaunchMode.externalApplication);
+        }
         return;
       } catch (e) {
         debugPrint('⚠️ Failed to launch Android APK URL: $e');
