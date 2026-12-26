@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ota_update/ota_update.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../config/environment_config.dart';
 import '../utils/platform_utils.dart';
@@ -16,6 +17,9 @@ class DeploymentVersionState {
   final String? serverBuildDate;
   final bool isChecking;
   final bool hasNewDeployment;
+  final bool isDownloading;
+  final double downloadProgress;
+  final String? downloadStatus;
   final DateTime? lastChecked;
   final String? error;
 
@@ -29,6 +33,9 @@ class DeploymentVersionState {
     this.serverBuildDate,
     this.isChecking = false,
     this.hasNewDeployment = false,
+    this.isDownloading = false,
+    this.downloadProgress = 0.0,
+    this.downloadStatus,
     this.lastChecked,
     this.error,
   });
@@ -55,6 +62,9 @@ class DeploymentVersionState {
     String? serverBuildDate,
     bool? isChecking,
     bool? hasNewDeployment,
+    bool? isDownloading,
+    double? downloadProgress,
+    String? downloadStatus,
     DateTime? lastChecked,
     String? error,
   }) {
@@ -68,6 +78,9 @@ class DeploymentVersionState {
       serverBuildDate: serverBuildDate ?? this.serverBuildDate,
       isChecking: isChecking ?? this.isChecking,
       hasNewDeployment: hasNewDeployment ?? this.hasNewDeployment,
+      isDownloading: isDownloading ?? this.isDownloading,
+      downloadProgress: downloadProgress ?? this.downloadProgress,
+      downloadStatus: downloadStatus ?? this.downloadStatus,
       lastChecked: lastChecked ?? this.lastChecked,
       error: error,
     );
@@ -95,12 +108,13 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
 
   void _startPolling() {
     _pollingTimer?.cancel();
-    _pollingTimer = Timer.periodic(const Duration(minutes: 5), (_) {
+    _pollingTimer = Timer.periodic(const Duration(minutes: 3), (_) {
       checkForUpdates();
     });
   }
 
   Future<void> checkForUpdates() async {
+    if (state.isDownloading) return;
     state = state.copyWith(isChecking: true, error: null);
 
     try {
@@ -172,16 +186,85 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
     debugPrint('🚀 [DeploymentVersion] Moving to latest deployment...');
     if (kIsWeb) {
       reloadPage();
-    } else {
-      try {
-        final Uri apkUrl = Uri.parse('https://media.dhondooto.com/apk/app-release.apk');
-        if (await canLaunchUrl(apkUrl)) {
-          await launchUrl(apkUrl, mode: LaunchMode.externalApplication);
-        }
-      } catch (e) {
-        debugPrint('⚠️ [DeploymentVersion] Failed to trigger mobile update: $e');
-      }
+      return;
     }
+
+    if (state.isDownloading) return;
+
+    state = state.copyWith(
+      isDownloading: true,
+      downloadProgress: 0.0,
+      downloadStatus: 'Starting download...',
+    );
+
+    try {
+      final String apkUrl = 'https://media.dhondooto.com/apk/app-release.apk';
+
+      OtaUpdate().execute(
+        apkUrl,
+        destinationFilename: 'app-release.apk',
+      ).listen(
+        (OtaEvent event) {
+          debugPrint('📱 [OTA_UPDATE] Status: ${event.status}, Value: ${event.value}');
+
+          if (event.status == OtaStatus.DOWNLOADING) {
+            final double progress = double.tryParse(event.value ?? '0') ?? 0.0;
+            state = state.copyWith(
+              isDownloading: true,
+              downloadProgress: (progress / 100.0).clamp(0.0, 1.0),
+              downloadStatus: 'Downloading update... ${progress.toInt()}%',
+            );
+          } else if (event.status == OtaStatus.INSTALLING) {
+            state = state.copyWith(
+              isDownloading: false,
+              downloadProgress: 1.0,
+              downloadStatus: 'Installing update...',
+            );
+          } else if (event.status == OtaStatus.ALREADY_RUNNING_ERROR) {
+            state = state.copyWith(
+              isDownloading: false,
+              downloadStatus: 'Update process already running',
+            );
+          } else if (event.status == OtaStatus.PERMISSION_NOT_GRANTED_ERROR) {
+            state = state.copyWith(
+              isDownloading: false,
+              downloadStatus: 'Storage permission required for update',
+            );
+            _fallbackToBrowserDownload(apkUrl);
+          } else if (event.status == OtaStatus.INTERNAL_ERROR || event.status == OtaStatus.DOWNLOAD_ERROR) {
+            state = state.copyWith(
+              isDownloading: false,
+              downloadStatus: 'Download failed. Opening browser fallback...',
+            );
+            _fallbackToBrowserDownload(apkUrl);
+          }
+        },
+        onError: (e) {
+          debugPrint('⚠️ [OTA_UPDATE] Stream error: $e');
+          state = state.copyWith(
+            isDownloading: false,
+            downloadStatus: 'Update failed',
+          );
+          _fallbackToBrowserDownload(apkUrl);
+        },
+      );
+    } catch (e) {
+      debugPrint('⚠️ [DeploymentVersion] OTA Update execution failed: $e');
+      state = state.copyWith(
+        isDownloading: false,
+        downloadStatus: 'OTA update failed',
+      );
+      _fallbackToBrowserDownload('https://media.dhondooto.com/apk/app-release.apk');
+    }
+  }
+
+  Future<void> _fallbackToBrowserDownload(String urlStr) async {
+    try {
+      final Uri uri = Uri.parse(urlStr);
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+    } catch (_) {}
   }
 }
 

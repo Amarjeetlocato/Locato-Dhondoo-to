@@ -45,6 +45,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(splashControllerProvider.notifier).init();
+      ref.read(deploymentVersionProvider.notifier).checkForUpdates();
       _fadeController.forward();
     });
 
