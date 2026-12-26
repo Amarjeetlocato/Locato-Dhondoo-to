@@ -243,8 +243,13 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
 
   Future<void> _downloadAndOpenWithDio(String urlStr) async {
     try {
-      final tempDir = await getTemporaryDirectory();
-      final apkPath = '${tempDir.path}/app-release.apk';
+      Directory? storageDir;
+      if (!kIsWeb && Platform.isAndroid) {
+        storageDir = await getExternalStorageDirectory();
+      }
+      storageDir ??= await getTemporaryDirectory();
+
+      final apkPath = '${storageDir.path}/app-release.apk';
       final file = File(apkPath);
       if (await file.exists()) {
         try {
@@ -258,7 +263,7 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
         apkPath,
         onReceiveProgress: (received, total) {
           if (total > 0) {
-            final double progress = (received / total).clamp(0.01, 1.0);
+            final double progress = (received / total).clamp(0.01, 0.99);
             state = state.copyWith(
               isDownloading: true,
               downloadProgress: progress,
