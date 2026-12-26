@@ -26,12 +26,62 @@ class CommonNetworkImage extends StatelessWidget {
     if (value == null) return null;
     var s = value.toString().trim();
     if (s.isEmpty || s == 'null' || s == 'undefined' || s == '[]' || s == '""') return null;
+
+    // Handle JSON array string format like ["https://..."] or ["assets/..."]
+    if (s.startsWith('["') && s.endsWith('"]')) {
+      s = s.substring(2, s.length - 2).replaceAll(r'\"', '').trim();
+    } else if (s.startsWith('[') && s.endsWith(']')) {
+      s = s.substring(1, s.length - 1).replaceAll('"', '').replaceAll("'", '').trim();
+      if (s.contains(',')) {
+        s = s.split(',').first.trim();
+      }
+    }
+    s = s.replaceAll('"', '').replaceAll("'", '').trim();
+    if (s.isEmpty || s == 'null' || s == 'undefined') return null;
+
+    if (s.startsWith('assets/')) {
+      return s;
+    }
+    if (s.startsWith('blob:') || s.startsWith('data:') || s.startsWith('file:')) {
+      return s;
+    }
+
     if (s.startsWith('//')) {
       s = 'https:$s';
+    } else if (s.startsWith('http://') || s.startsWith('https://')) {
+      if (s.startsWith('http://') &&
+          !s.contains('localhost') &&
+          !s.contains('127.0.0.1') &&
+          !s.contains('10.0.2.2')) {
+        s = s.replaceFirst('http://', 'https://');
+      }
+    } else if (s.startsWith('/uploads/') ||
+        s.startsWith('/media/') ||
+        s.startsWith('/images/') ||
+        s.startsWith('/logos/') ||
+        s.startsWith('/avatars/') ||
+        s.startsWith('/products/') ||
+        s.startsWith('/services/') ||
+        s.startsWith('/reels/') ||
+        s.startsWith('/banners/')) {
+      final base = EnvironmentConfig.mediaCdnUrl.replaceAll(RegExp(r'/+$'), '');
+      s = '$base$s';
+    } else if (s.startsWith('uploads/') ||
+        s.startsWith('media/') ||
+        s.startsWith('images/') ||
+        s.startsWith('logos/') ||
+        s.startsWith('avatars/') ||
+        s.startsWith('products/') ||
+        s.startsWith('services/') ||
+        s.startsWith('reels/') ||
+        s.startsWith('banners/')) {
+      final base = EnvironmentConfig.mediaCdnUrl.replaceAll(RegExp(r'/+$'), '');
+      s = '$base/$s';
     } else if (s.startsWith('/')) {
-      final base = EnvironmentConfig.apiUrl;
+      final base = EnvironmentConfig.apiUrl.replaceAll(RegExp(r'/+$'), '');
       s = '$base$s';
     }
+
     if (s.contains(':808')) {
       s = s.replaceAll(RegExp(r'http://[^:/]+:808\d'), EnvironmentConfig.apiUrl);
     }

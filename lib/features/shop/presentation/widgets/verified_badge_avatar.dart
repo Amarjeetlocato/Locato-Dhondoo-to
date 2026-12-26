@@ -165,19 +165,28 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
           verified = true;
         }
         resolvedVideo ??= data['verificationVideoUrl']?.toString();
-        if (resolvedLogo == null || resolvedLogo.isEmpty) {
-          resolvedLogo = data['logoUrl']?.toString() ?? data['imageUrl']?.toString();
+        if (resolvedLogo == null || resolvedLogo.isEmpty || resolvedLogo == 'null') {
+          resolvedLogo = data['logoUrl']?.toString() ??
+              data['imageUrl']?.toString() ??
+              data['logo']?.toString() ??
+              data['avatarUrl']?.toString() ??
+              data['customerLogo']?.toString() ??
+              data['shopLogo']?.toString();
         }
         if (shopName == null || shopName!.isEmpty) {
           resolvedName = (data['shopName'] ?? data['name'] ?? 'Verified Business').toString();
         }
       }
 
-      if (resolvedLogo == null || resolvedLogo.isEmpty) {
+      if (resolvedLogo == null || resolvedLogo.isEmpty || resolvedLogo == 'null') {
         final profileAsync = ref.watch(resolvedShopProfileProvider(shopId!));
         if (profileAsync.hasValue && profileAsync.value != null) {
           final profData = profileAsync.value!;
-          resolvedLogo = profData['logoUrl']?.toString() ?? profData['image']?.toString();
+          resolvedLogo = profData['logoUrl']?.toString() ??
+              profData['image']?.toString() ??
+              profData['logo']?.toString() ??
+              profData['avatarUrl']?.toString() ??
+              profData['imageUrl']?.toString();
         }
       }
     }

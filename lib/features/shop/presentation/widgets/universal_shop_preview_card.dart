@@ -63,9 +63,11 @@ class UniversalShopPreviewCard extends ConsumerWidget {
     if (shop.logoUrl.isNotEmpty && shop.logoUrl != 'null') {
       resolvedLogo = shop.logoUrl;
     } else if (shop.userId != null && shop.userId!.isNotEmpty) {
-      resolvedLogo = ref.watch(resolvedShopProfileProvider(shop.userId!)).value?['logoUrl'];
+      final prof = ref.watch(resolvedShopProfileProvider(shop.userId!)).value;
+      resolvedLogo = prof?['logoUrl'] ?? prof?['imageUrl'] ?? prof?['logo'];
     } else if (shop.shopId.isNotEmpty) {
-      resolvedLogo = ref.watch(resolvedShopProfileProvider(shop.shopId)).value?['logoUrl'];
+      final prof = ref.watch(resolvedShopProfileProvider(shop.shopId)).value;
+      resolvedLogo = prof?['logoUrl'] ?? prof?['imageUrl'] ?? prof?['logo'];
     }
 
     // Dynamic distance calculation:
