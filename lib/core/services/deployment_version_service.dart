@@ -8,7 +8,6 @@ import 'package:ota_update/ota_update.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../config/environment_config.dart';
-import '../utils/platform_utils.dart';
 
 class DeploymentVersionState {
   final String currentCommit;
@@ -187,9 +186,20 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
 
   Future<void> moveToLatestDeployment() async {
     debugPrint('🚀 [DeploymentVersion] Moving to latest deployment...');
-    if (kIsWeb) {
-      reloadPage();
-      return;
+    if (!kIsWeb && Platform.isAndroid) {
+      final status = await Permission.requestInstallPackages.status;
+      if (!status.isGranted) {
+        final reqStatus = await Permission.requestInstallPackages.request();
+        if (!reqStatus.isGranted) {
+          state = state.copyWith(
+            isDownloading: false,
+            downloadStatus: 'Please enable "Install Unknown Apps" in Settings to update.',
+            error: 'Install permission required',
+          );
+          await openAppSettings();
+          return;
+        }
+      }
     }
 
     if (state.isDownloading) return;
@@ -214,7 +224,7 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
             final double progress = double.tryParse(event.value ?? '0') ?? 0.0;
             state = state.copyWith(
               isDownloading: true,
-              downloadProgress: (progress / 100.0).clamp(0.01, 1.0),
+              downloadProgress: (progress / 100.0).clamp(0.01, 0.99),
               downloadStatus: 'Downloading update... ${progress.toInt()}%',
             );
           } else if (event.status == OtaStatus.INSTALLING) {
@@ -279,26 +289,15 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
         downloadStatus: 'Installing update...',
       );
 
-      if (!kIsWeb && Platform.isAndroid) {
-        var status = await Permission.requestInstallPackages.status;
-        if (!status.isGranted) {
-          status = await Permission.requestInstallPackages.request();
-          if (!status.isGranted) {
-            state = state.copyWith(
-              isDownloading: false,
-              downloadStatus: 'Install permission required',
-            );
-            await openAppSettings();
-            return;
-          }
-        }
+      try {
+        final result = await OpenFilex.open(
+          apkPath,
+          type: 'application/vnd.android.package-archive',
+        );
+        debugPrint('📲 [OpenFilex] Result type: ${result.type}, message: ${result.message}');
+      } catch (e) {
+        debugPrint('❌ OpenFilex failed: $e');
       }
-
-      final result = await OpenFilex.open(
-        apkPath,
-        type: 'application/vnd.android.package-archive',
-      );
-      debugPrint('📲 [OpenFilex] Result type: ${result.type}, message: ${result.message}');
     } catch (e) {
       debugPrint('❌ [DeploymentVersion] Dio download / OpenFilex failed: $e');
       state = state.copyWith(
