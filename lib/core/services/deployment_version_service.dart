@@ -106,9 +106,10 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
     try {
       final dio = Dio();
       final timestamp = DateTime.now().millisecondsSinceEpoch;
+      final cdn = EnvironmentConfig.mediaCdnUrl.replaceAll(RegExp(r'/+$'), '');
       final url = kIsWeb
           ? '/version.json?t=$timestamp'
-          : '${EnvironmentConfig.apiUrl}/version.json?t=$timestamp';
+          : '$cdn/apk/version.json?t=$timestamp';
 
       final response = await dio.get(
         url,

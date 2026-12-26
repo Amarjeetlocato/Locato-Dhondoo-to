@@ -3,7 +3,6 @@ name: Build Android APK & Upload to Cloudflare R2
 on:
   push:
     branches:
-      - development
       - main
       - master
   workflow_dispatch:
@@ -60,10 +59,13 @@ jobs:
           TARGET_ENV="production"
           echo "TARGET_ENV=$TARGET_ENV" >> $GITHUB_ENV
 
-      - name: 🔐 Validate & Setup Android Release Keystore
+      - name: 🔐 Validate & Setup Android Secrets & Keystore
         shell: bash
         run: |
           MISSING_SECRETS=""
+          if [ -z "${{ secrets.RAZORPAY_KEY_ID }}" ]; then
+            MISSING_SECRETS="$MISSING_SECRETS RAZORPAY_KEY_ID"
+          fi
           if [ -z "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
             MISSING_SECRETS="$MISSING_SECRETS ANDROID_KEYSTORE_BASE64"
           fi
@@ -79,17 +81,18 @@ jobs:
 
           if [ -n "$MISSING_SECRETS" ]; then
             echo "========================================================="
-            echo "::error title=Missing Keystore Secrets::Workflow stopped! Required GitHub Secrets are missing:$MISSING_SECRETS"
-            echo "Please add these 4 secrets in GitHub Repo Settings -> Secrets and variables -> Actions:"
-            echo "  1. ANDROID_KEYSTORE_BASE64"
-            echo "  2. ANDROID_KEYSTORE_PASSWORD"
-            echo "  3. ANDROID_KEY_ALIAS"
-            echo "  4. ANDROID_KEY_PASSWORD"
+            echo "::error title=Missing GitHub Secrets::Workflow stopped! Required GitHub Secrets are missing:$MISSING_SECRETS"
+            echo "Please add these secrets in GitHub Repo Settings -> Secrets and variables -> Actions:"
+            echo "  1. RAZORPAY_KEY_ID"
+            echo "  2. ANDROID_KEYSTORE_BASE64"
+            echo "  3. ANDROID_KEYSTORE_PASSWORD"
+            echo "  4. ANDROID_KEY_ALIAS"
+            echo "  5. ANDROID_KEY_PASSWORD"
             echo "========================================================="
             exit 1
           fi
 
-          echo "✅ All Keystore GitHub Secrets validated successfully!"
+          echo "✅ All GitHub Secrets validated successfully!"
 
           # Decode base64 keystore
           mkdir -p android/app
@@ -106,6 +109,7 @@ jobs:
         env:
           SECRET_API_URL: ${{ secrets.PROD_API_URL }}
           SECRET_WS_URL: ${{ secrets.PROD_WS_URL }}
+          SECRET_RAZORPAY_KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
           ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android/app/upload-keystore.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -131,9 +135,15 @@ jobs:
             --dart-define=API_URL="$API_URL" \
             --dart-define=WS_URL="$WS_URL" \
             --dart-define=ENV="$TARGET_ENV" \
-            --dart-define=BUILD_NUMBER="${{ github.run_number }}"
+            --dart-define=RAZORPAY_KEY_ID="${{ secrets.RAZORPAY_KEY_ID }}" \
+            --dart-define=GIT_COMMIT="${{ github.sha }}" \
+            --dart-define=BUILD_NUMBER="${{ github.run_number }}" \
+            --dart-define=BUILD_DATE="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
 
-      - name: ☁️ Upload APK to Cloudflare R2 Bucket (apk folder)
+          echo "Generating version.json artifact for update detection..."
+          echo "{\"version\": \"1.0.0\", \"buildNumber\": \"${{ github.run_number }}\", \"gitCommit\": \"${{ github.sha }}\", \"buildDate\": \"$(date -u +'%Y-%m-%dT%H:%M:%SZ')\"}" > build/app/outputs/flutter-apk/version.json
+
+      - name: ☁️ Upload APK & version.json to Cloudflare R2 Bucket (apk folder)
         env:
           MEDIA_API_URL: ${{ secrets.MEDIA_API_URL }}
           MEDIA_API_TOKEN: ${{ secrets.MEDIA_API_TOKEN }}
@@ -169,6 +179,18 @@ jobs:
           echo "HTTP Response Status: $HTTP_STATUS"
           cat upload_response.json
           echo ""
+
+          echo "Uploading version.json to Cloudflare R2 Worker (apk folder)..."
+          VERSION_JSON_PATH="build/app/outputs/flutter-apk/version.json"
+          if [ -f "$VERSION_JSON_PATH" ]; then
+            curl -s -X POST "${WORKER_URL}/upload?folder=apk" \
+              -H "Authorization: Bearer ${TOKEN}" \
+              -F "file=@${VERSION_JSON_PATH};filename=version.json" \
+              -F "folder=apk" \
+              -F "filename=version.json" \
+              -F "key=apk/version.json" || true
+            echo "✅ version.json processed for update detection!"
+          fi
 
           UPLOADED_URL=$(jq -r '.url // empty' upload_response.json)
           if [ -z "$UPLOADED_URL" ] || [ "$UPLOADED_URL" = "null" ]; then

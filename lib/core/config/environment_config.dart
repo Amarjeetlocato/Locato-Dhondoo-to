@@ -65,18 +65,14 @@ class EnvironmentConfig {
     defaultValue: '',
   );
 
-  // Default Test key for Development & Staging
+  // Default Test key for fallback if live key is not injected
   static const String _devRazorpayKeyId = 'rzp_test_U4RYKm3Ca8RLrZ';
 
   static String get razorpayKeyId {
     if (_rawRazorpayKeyId.isNotEmpty) {
       return _rawRazorpayKeyId;
     }
-    // Agar development ya staging environment ho to automatically test key use kare
-    if (isDevelopment || isStaging) {
-      return _devRazorpayKeyId;
-    }
-    return '';
+    return _devRazorpayKeyId;
   }
 
   // --- Media & Cloudflare R2 Storage Config ---
