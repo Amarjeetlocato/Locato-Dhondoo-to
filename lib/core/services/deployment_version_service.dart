@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:ota_update/ota_update.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 import '../config/environment_config.dart';
 import '../utils/platform_utils.dart';
 
@@ -272,6 +273,21 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
         downloadProgress: 1.0,
         downloadStatus: 'Installing update...',
       );
+
+      if (!kIsWeb && Platform.isAndroid) {
+        var status = await Permission.requestInstallPackages.status;
+        if (!status.isGranted) {
+          status = await Permission.requestInstallPackages.request();
+          if (!status.isGranted) {
+            state = state.copyWith(
+              isDownloading: false,
+              downloadStatus: 'Install permission required',
+            );
+            await openAppSettings();
+            return;
+          }
+        }
+      }
 
       final result = await OpenFilex.open(
         apkPath,
