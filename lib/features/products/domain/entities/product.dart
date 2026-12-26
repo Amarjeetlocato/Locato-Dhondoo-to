@@ -7,7 +7,7 @@ class Product {
   final String description;
   final double price;
   final int quantity;
-  final String stock; // AVAILABLE, OUT_OF_STOCK
+  final String stock; // AVAILABLE, LOW_STOCK, OUT_OF_STOCK
   final String quality;
   final String orderType;
   final String visibility; // PUBLIC, PRIVATE
@@ -23,7 +23,7 @@ class Product {
     required this.description,
     required this.price,
     required this.quantity,
-    this.stock = 'AVAILABLE',
+    required this.stock,
     required this.quality,
     required this.orderType,
     this.visibility = 'PUBLIC',
@@ -33,6 +33,15 @@ class Product {
 
   /// First/primary display image helper
   String get imageUrl => images.isNotEmpty ? images.first : '';
+
+  /// True if stock status is OUT_OF_STOCK or quantity <= 0
+  bool get isOutOfStock => stock == 'OUT_OF_STOCK' || quantity <= 0;
+
+  /// True if stock status is LOW_STOCK or quantity between 1 and 5
+  bool get isLowStock => stock == 'LOW_STOCK' || (!isOutOfStock && quantity <= 5);
+
+  /// True if product is in stock and available for purchase
+  bool get isAvailable => !isOutOfStock;
 
   factory Product.fromJson(Map<String, dynamic> json) {
     final pid = (json['productId'] ?? json['id'] ?? '').toString();
@@ -69,6 +78,21 @@ class Product {
         ? rawQty.toInt()
         : (int.tryParse(rawQty?.toString() ?? '') ?? 1);
 
+    final rawStock = json['stock'] ??
+        json['stockStatus'] ??
+        json['stock_status'] ??
+        json['availability'] ??
+        json['status'];
+
+    String parsedStock;
+    if (rawStock != null && rawStock.toString().trim().isNotEmpty && rawStock != 'null') {
+      parsedStock = rawStock.toString().trim().toUpperCase();
+    } else if (parsedQty <= 0) {
+      parsedStock = 'OUT_OF_STOCK';
+    } else {
+      parsedStock = 'AVAILABLE';
+    }
+
     return Product(
       id: pid,
       productId: pid,
@@ -78,7 +102,7 @@ class Product {
       description: (json['description'] ?? json['productDescription'] ?? '').toString(),
       price: parsedPrice,
       quantity: parsedQty,
-      stock: (json['stock'] ?? json['stockStatus'] ?? 'AVAILABLE').toString().toUpperCase(),
+      stock: parsedStock,
       quality: (json['quality'] ?? 'NEW').toString(),
       orderType: (json['orderType'] ?? 'STANDARD').toString(),
       visibility: (json['visibility'] ?? 'PUBLIC').toString().toUpperCase(),
@@ -98,6 +122,7 @@ class Product {
       'price': price,
       'quantity': quantity,
       'stock': stock,
+      'stockStatus': stock,
       'quality': quality,
       'orderType': orderType,
       'visibility': visibility,
