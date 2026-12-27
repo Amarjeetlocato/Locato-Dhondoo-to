@@ -119,7 +119,18 @@
         <receiver android:name="me.carda.awesome_notifications.receivers.ActionReceiver" android:exported="false" />
         <receiver android:name="me.carda.awesome_notifications.receivers.ScheduledNotificationReceiver" android:exported="false" />
 
-        <!-- FileProvider for installing downloaded APK updates securely without FileUriExposedException -->
+        <!-- FileProvider for ota_update plugin -->
+        <provider
+            android:name="sk.n22.ota_update.OtaUpdateFileProvider"
+            android:authorities="${applicationId}.ota_update_provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!-- General FileProvider for installing downloaded APK updates -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
