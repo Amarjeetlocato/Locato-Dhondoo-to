@@ -7,7 +7,9 @@ import 'package:open_filex/open_filex.dart';
 import 'package:ota_update/ota_update.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../config/environment_config.dart';
+import '../utils/platform_utils.dart';
 
 class DeploymentVersionState {
   final String currentCommit;
@@ -142,21 +144,28 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
         final serverVer = data['version']?.toString();
         final serverDate = data['buildDate']?.toString();
 
+        final prefs = await SharedPreferences.getInstance();
+        final dismissedBuild = prefs.getString('dismissed_build_number');
+        final dismissedCommit = prefs.getString('dismissed_git_commit');
+
         bool hasUpdate = false;
 
         if (serverCommit != null &&
             serverCommit.isNotEmpty &&
             serverCommit != 'unknown' &&
             state.currentCommit != 'unknown' &&
-            serverCommit != state.currentCommit) {
+            serverCommit != state.currentCommit &&
+            serverCommit != dismissedCommit) {
           hasUpdate = true;
         } else if (serverBuild != null &&
             serverBuild.isNotEmpty &&
-            serverBuild != state.currentBuildNumber) {
+            serverBuild != state.currentBuildNumber &&
+            serverBuild != dismissedBuild) {
           hasUpdate = true;
         } else if (serverVer != null &&
             serverVer.isNotEmpty &&
-            serverVer != state.currentAppVersion) {
+            serverVer != state.currentAppVersion &&
+            serverBuild != dismissedBuild) {
           hasUpdate = true;
         }
 
@@ -184,8 +193,28 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
     }
   }
 
+  Future<void> dismissUpdate() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (state.serverBuildNumber != null) {
+        await prefs.setString('dismissed_build_number', state.serverBuildNumber!);
+      }
+      if (state.serverCommit != null) {
+        await prefs.setString('dismissed_git_commit', state.serverCommit!);
+      }
+    } catch (_) {}
+    state = state.copyWith(hasNewDeployment: false);
+  }
+
   Future<void> moveToLatestDeployment() async {
     debugPrint('🚀 [DeploymentVersion] Moving to latest deployment...');
+    await dismissUpdate();
+
+    if (kIsWeb) {
+      reloadPage();
+      return;
+    }
+
     if (!kIsWeb && Platform.isAndroid) {
       final status = await Permission.requestInstallPackages.status;
       if (!status.isGranted) {
@@ -201,8 +230,6 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
         }
       }
     }
-
-    if (state.isDownloading) return;
 
     state = state.copyWith(
       isDownloading: true,
