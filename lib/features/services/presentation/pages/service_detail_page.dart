@@ -5,10 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/chat/presentation/controllers/chat_provider.dart';
 import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
-import 'package:locato/features/shop/presentation/widgets/content_media_preview.dart';
-import 'package:locato/features/notifications/domain/entities/notification_type.dart';
+import 'package:locato/features/notifications/notification/domain/entities/notification_type.dart';
 import 'package:locato/features/shop/presentation/widgets/discovery_components.dart';
-import 'package:locato/features/shop/presentation/widgets/detail_page_components.dart';
+import 'package:locato/features/shell/presentation/detail/detail_page_components.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/social/domain/entities/review.dart';
 import 'package:locato/features/social/domain/entities/report.dart';
@@ -195,7 +194,7 @@ class _ServiceDetailPageState extends ConsumerState<ServiceDetailPage> {
 
   Widget _buildServiceInfoSection() {
     final l10n = context.l10n;
-    final shopId = (widget.service['shopId'] ?? widget.service['shop']?['shopId'] ?? widget.service['channel']?['email'] ?? '').toString();
+    final shopId = (widget.service['businessId'] ?? widget.service['shopId'] ?? widget.service['shop']?['businessId'] ?? widget.service['shop']?['shopId'] ?? widget.service['channel']?['email'] ?? '').toString();
 
     return Padding(
       padding: const EdgeInsets.all(16.0),

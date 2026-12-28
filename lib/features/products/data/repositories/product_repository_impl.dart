@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/api/api_client.dart';
 import 'package:locato/features/products/domain/entities/product.dart';
@@ -31,11 +32,14 @@ class ProductRepositoryImpl implements ProductRepository {
       url = '/api/products/business/$businessId';
     } else if (lat != null && lon != null) {
       url = '/api/nearby/products';
-      params['lat'] = lat;
-      params['lon'] = lon;
-      if (radiusKm != null) params['radius'] = radiusKm;
+      params['latitude'] = lat;
+      params['longitude'] = lon;
+      params['radiusKm'] = radiusKm ?? 1.0;
+      params['limit'] = 50;
     } else {
-      url = '/api/products';
+      // Hyperlocal integrity: Do not fetch global catalog fallback when location is missing
+      debugPrint('📍 [PRODUCT REPO] Coordinates null & no search query; returning [] to preserve local integrity');
+      return [];
     }
 
     final res = await _dio.get(url, queryParameters: params.isNotEmpty ? params : null);

@@ -222,7 +222,7 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
       if (_isEditMode) {
         await ref.read(reelsRepositoryProvider).updateReel(_editingReelId!, payload);
       } else {
-        await ref.read(reelsRepositoryProvider).addReel(payload);
+        await ref.read(reelsRepositoryProvider).createReel(currentBusinessId, payload);
       }
 
       // Clean up replaced media from R2 after successful save

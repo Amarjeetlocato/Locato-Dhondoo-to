@@ -285,7 +285,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: isDark ? Colors.amber.shade900.withOpacity(0.3) : Colors.amber.shade50,
+                  color: isDark ? Colors.amber.shade900.withValues(alpha: 0.3) : Colors.amber.shade50,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: Colors.amber.shade400),
                 ),

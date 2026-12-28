@@ -6,8 +6,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/router/route_names.dart';
-import '../domain/models/notification_action.dart';
-import '../presentation/widgets/notification_router.dart';
+import '../notification/domain/models/notification_action.dart';
+import '../notification/presentation/widgets/notification_router.dart';
 import 'notification_action_executor.dart';
 
 class NotificationActionExecutorImpl implements NotificationActionExecutor {

@@ -8,19 +8,21 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
-import 'package:locato/features/notifications/data/repository/notification_repository_impl.dart';
-import 'package:locato/features/notifications/presentation/providers/notifications_provider.dart';
-import 'package:locato/features/notifications/presentation/widgets/notification_router.dart';
+import 'package:locato/features/notifications/notification/data/repositories/notification_repository_impl.dart';
+import 'package:locato/features/notifications/notification/presentation/controllers/notification_controller.dart';
+import 'package:locato/features/notifications/device_token/presentation/controllers/device_token_controller.dart';
+import 'package:locato/features/notifications/notification/presentation/widgets/notification_router.dart';
 import 'package:locato/features/chat/presentation/controllers/chat_presence_controller.dart';
 import 'package:locato/core/router/app_router.dart';
 import 'package:locato/core/router/route_names.dart';
 import 'package:locato/features/orders/presentation/controllers/order_controller.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
+import 'package:locato/features/products/data/repositories/product_repository_impl.dart';
+import 'package:locato/features/services/data/repositories/service_repository_impl.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/firebase_options.dart';
 import 'package:awesome_notifications/awesome_notifications.dart';
-import '../domain/models/notification_action.dart';
-import '../presentation/providers/notification_action_provider.dart';
+import '../notification/domain/models/notification_action.dart';
 import 'awesome_notification_service.dart';
 import 'notification_action_executor_impl.dart';
 import 'notification_action_handler.dart';
@@ -342,28 +344,28 @@ class FirebaseNotificationService {
     if (user != null && user.userId != null) {
       final deviceType = kIsWeb ? 'WEB' : (Platform.isIOS ? 'IOS' : 'ANDROID');
       try {
-        final syncResult = await _ref.read(notificationRepositoryProvider).syncDeviceToken(
-              user.userId!,
-              token,
-              deviceType,
+        final syncResult = await _ref.read(deviceTokenRepositoryProvider).syncDeviceToken(
+              userId: user.userId!,
+              deviceToken: token,
+              deviceType: deviceType,
             );
-        if (syncResult != null && syncResult.isActive) {
+        if (syncResult != null && syncResult.deviceTokenId.isNotEmpty) {
           debugPrint('✅ [FCM] Token smart-synced with backend! ID: ${syncResult.deviceTokenId}');
         } else {
           // Fallback to register if sync endpoint is unavailable
-          await _ref.read(notificationRepositoryProvider).registerDeviceToken(
-                user.userId!,
-                token,
-                deviceType,
+          await _ref.read(deviceTokenRepositoryProvider).registerDeviceToken(
+                userId: user.userId!,
+                deviceToken: token,
+                deviceType: deviceType,
               );
         }
       } catch (e) {
         debugPrint('❌ [FCM] Error syncing token, using register fallback: $e');
         try {
-          await _ref.read(notificationRepositoryProvider).registerDeviceToken(
-                user.userId!,
-                token,
-                deviceType,
+          await _ref.read(deviceTokenRepositoryProvider).registerDeviceToken(
+                userId: user.userId!,
+                deviceToken: token,
+                deviceType: deviceType,
               );
         } catch (_) {}
       }
@@ -376,8 +378,8 @@ class FirebaseNotificationService {
     if (token != null && user != null && user.userId != null) {
       try {
         await _ref
-            .read(notificationRepositoryProvider)
-            .removeDeviceToken(user.userId!, token);
+            .read(deviceTokenRepositoryProvider)
+            .removeDeviceToken(userId: user.userId!, deviceToken: token);
       } catch (e) {
         debugPrint('❌ [FCM] Error removing token: $e');
       }
@@ -503,11 +505,11 @@ class FirebaseNotificationService {
     if (targetId != null && targetId.isNotEmpty) {
       if (type.contains('PRODUCT')) {
         _ref
-            .read(shopRepositoryProvider)
+            .read(productRepositoryProvider)
             .getProductDetail(targetId)
             .then((product) {
           rootNavigatorKey.currentContext
-              ?.goNamed('product-detail', extra: product);
+              ?.goNamed('product-detail', extra: product.toJson());
         }).catchError((_) {
           _ref
               .read(notificationActionHandlerProvider)
@@ -517,11 +519,11 @@ class FirebaseNotificationService {
         return;
       } else if (type.contains('SERVICE')) {
         _ref
-            .read(shopRepositoryProvider)
+            .read(serviceRepositoryProvider)
             .getServiceDetail(targetId)
             .then((service) {
           rootNavigatorKey.currentContext
-              ?.goNamed('product-detail', extra: service);
+              ?.goNamed('product-detail', extra: service.toJson());
         }).catchError((_) {
           _ref
               .read(notificationActionHandlerProvider)

@@ -13,11 +13,12 @@ import 'package:locato/core/router/route_names.dart';
 import 'package:locato/l10n/app_localizations.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/features/cart/presentation/controllers/cart_provider.dart';
-import 'package:locato/features/notifications/presentation/providers/notifications_provider.dart';
+import 'package:locato/features/notifications/notification/presentation/controllers/notification_controller.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/shopping_list/presentation/widgets/list_scanner_bottom_sheet.dart';
 import 'package:locato/core/services/location_service.dart';
+import 'package:locato/features/shell/presentation/special/validation/create_shop_platform_validator.dart';
 export 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 export 'package:locato/features/shop/presentation/widgets/shop_details_summary_bar.dart';
 export 'package:locato/features/shop/presentation/widgets/discovery_components.dart' show ProductStockRibbon;
@@ -522,7 +523,7 @@ class ModularSearchHeader extends ConsumerWidget {
     final cartCount = cartItems.fold<int>(0, (sum, item) => sum + item.quantity);
 
     return InkWell(
-      onTap: () => context.push('/cart'),
+      onTap: () => context.push(AppRoutes.cart),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Column(
@@ -984,7 +985,8 @@ class ModularLogic {
   /// Validates shop ownership and displays a modular SnackBar if shop is missing.
   static bool validateShopOwnership(BuildContext context, WidgetRef ref, {String? guideUrl}) {
     final dashboard = ref.read(shopkeeperDashboardControllerProvider).value;
-    final hasShop = dashboard != null && dashboard['shopId'] != null;
+    final bId = (dashboard?['businessId'] ?? dashboard?['shopId'] ?? dashboard?['id'])?.toString();
+    final hasShop = bId != null && bId.isNotEmpty && bId != 'null';
 
     if (!hasShop) {
       final l10n = context.l10n;
@@ -997,7 +999,12 @@ class ModularLogic {
         iconColor: Colors.orangeAccent,
         youtubeUrl: url,
         actionLabel: l10n.createShop,
-        onActionPressed: () => GoRouter.of(context).push('/account/create-shop'),
+        onActionPressed: () {
+          if (!CreateShopPlatformValidator.validateMobileForShopCreation(context)) {
+            return;
+          }
+          GoRouter.of(context).push('/account/create-shop');
+        },
       );
       return false;
     }

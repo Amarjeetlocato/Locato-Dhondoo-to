@@ -203,7 +203,11 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
         await prefs.setString('dismissed_git_commit', state.serverCommit!);
       }
     } catch (_) {}
-    state = state.copyWith(hasNewDeployment: false);
+    state = state.copyWith(hasNewDeployment: false, error: null);
+  }
+
+  void clearError() {
+    state = state.copyWith(error: null);
   }
 
   Future<void> moveToLatestDeployment() async {

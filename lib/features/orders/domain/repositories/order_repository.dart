@@ -9,6 +9,7 @@ abstract class OrderRepository {
     String? customerNote,
     double? customerLat,
     double? customerLng,
+    String? customerPhone,
   });
 
   Future<List<Order>> getCustomerOrders(String customerId);
@@ -25,10 +26,31 @@ abstract class OrderRepository {
     required String orderId,
     required String status,
     required String businessId,
+    String? dispatchApiUrl,
+    String? deliveryPartner,
+    String? trackingId,
+  });
+
+  Future<Order> createReceiptOrder({
+    required String businessId,
+    required String customerName,
+    required String customerPhone,
+    required List<Map<String, dynamic>> items,
+    required String fulfillmentType,
+    String? deliveryAddress,
+    double deliveryFee = 0.0,
+    String status = 'DELIVERED',
+    String? note,
+    String? businessName,
+    String? businessLogo,
+    String? businessBanner,
+    String? businessPhone,
+    String? businessAddress,
   });
 
   Future<Order> updateOrderDetails({
     required String orderId,
+    required String businessId,
     required Map<String, dynamic> updateDetails,
   });
 

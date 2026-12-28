@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/features/shop/domain/entities/shop.dart';
-import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
+import 'package:locato/features/shop/data/repositories/public_shop_repository_impl.dart';
 
 class PageResponse<T> {
   final List<T> content;
@@ -57,7 +57,7 @@ class PageResponse<T> {
 }
 
 final publicShopProvider = FutureProvider.family<Shop, String>((ref, slug) async {
-  return ref.watch(shopRepositoryProvider).getPublicShop(slug);
+  return ref.watch(publicShopRepositoryProvider).getPublicShop(slug);
 });
 
 class PaginatedNotifier extends AsyncNotifier<PageResponse<Map<String, dynamic>>> {
@@ -76,7 +76,7 @@ class PaginatedNotifier extends AsyncNotifier<PageResponse<Map<String, dynamic>>
   }
 
   Future<PageResponse<Map<String, dynamic>>> _fetch(String slug, String type, int page) async {
-    final repo = ref.read(shopRepositoryProvider);
+    final repo = ref.read(publicShopRepositoryProvider);
     if (type == 'products') {
       final res = await repo.getPublicProducts(slug, page: page);
       return PageResponse(

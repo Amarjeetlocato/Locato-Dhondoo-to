@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:locato/features/chat/domain/entities/chat_message.dart';
 import 'package:locato/features/chat/domain/entities/message_enums.dart';
 
@@ -28,48 +27,28 @@ class Conversation {
   });
 
   factory Conversation.fromJson(Map<String, dynamic> json, {String? currentUserId, String? currentUserEmail}) {
-    // Extract ID
     final id = (json['conversationId'] ?? json['id'] ?? '').toString();
-    
-    debugPrint("===== CONVERSATION PARSE START =====");
-    debugPrint("conversationId=$id");
-    debugPrint("currentUserId=$currentUserId");
-    debugPrint("currentUserEmail=$currentUserEmail");
-
-    // Extract participants list
     final List<dynamic> participants = json['participants'] ?? [];
-    
-    debugPrint("participants=$participants");
-    
+
     String otherId = 'Unknown';
     String otherName = '';
     String otherImage = '';
     dynamic otherParticipant;
 
-    // Robust Participant Resolution Diagnostic
     if (participants.isNotEmpty) {
       final String myId = currentUserId?.toLowerCase().trim() ?? '';
       final String myEmail = currentUserEmail?.toLowerCase().trim() ?? '';
-      
-      debugPrint('🔍 [IDENTITY] Resolution for Conversation: $id');
-      debugPrint('   - currentUser.id: $myId');
-      debugPrint('   - currentUser.email: $myEmail');
-      debugPrint('   - participants: $participants');
 
-      // 1. Try to find someone who ISN'T me
       otherParticipant = participants.firstWhere(
         (p) {
-          final pId = (p is Map) ? (p['userId'] ?? p['id'] ?? p['email'] ?? p['participantId']) : p;
+          final pId = (p is Map) ? (p['userId'] ?? p['id'] ?? p['email']) : p;
           final String pidStr = pId?.toString().toLowerCase().trim() ?? '';
-          
           if (pidStr.isEmpty) return false;
 
           final String cleanPid = pidStr.replaceAll('user_', '').trim();
           final String cleanMyId = myId.replaceAll('user_', '').trim();
 
-          // DETECT COMBINED IDs: If the participant ID itself is a merge (e.g. USER1_USER2)
-          // we need to look inside it.
-          if (pidStr.contains('_') && (myId.isNotEmpty && (pidStr.contains(myId) || cleanPid.contains(cleanMyId)) || 
+          if (pidStr.contains('_') && (myId.isNotEmpty && (pidStr.contains(myId) || cleanPid.contains(cleanMyId)) ||
                                        myEmail.isNotEmpty && pidStr.contains(myEmail))) {
             final parts = pidStr.split('_');
             final hasOther = parts.any((part) {
@@ -79,62 +58,48 @@ class Conversation {
             if (hasOther) return true;
           }
 
-          // Resilient identity check
-          final bool isMe = (cleanMyId.isNotEmpty && cleanPid == cleanMyId) || 
+          final bool isMe = (cleanMyId.isNotEmpty && cleanPid == cleanMyId) ||
                             (myEmail.isNotEmpty && pidStr == myEmail);
-          
-          debugPrint('   - [MATCH CHECK] Participant: $pidStr (clean: $cleanPid) | Me: $myId (clean: $cleanMyId) | isMe: $isMe');
           return !isMe;
         },
         orElse: () => null,
       );
 
-      // 2. If everyone is me, it's a self-chat, so pick the first one
-      if (otherParticipant == null) {
-        debugPrint('   - [RESULT] No other participant found. Self-chat flagged.');
-        otherParticipant = participants.first;
-      }
+      otherParticipant ??= participants.first;
 
       if (otherParticipant is Map) {
-        otherId = (otherParticipant['userId'] ?? otherParticipant['email'] ?? otherParticipant['id'] ?? otherParticipant['participantId'] ?? '').toString();
+        otherId = (otherParticipant['userId'] ?? otherParticipant['email'] ?? otherParticipant['id'] ?? '').toString();
       } else {
         otherId = otherParticipant.toString();
       }
-      
-      debugPrint('   - Preliminary otherId: $otherId');
 
-      // FINAL CLEANUP: Ensure otherId is not a combined string
       if (RegExp(r'USER_.*USER_', caseSensitive: false).hasMatch(otherId) || (otherId.contains('_') && !otherId.toLowerCase().startsWith('user_'))) {
-         final matches = RegExp(r'USER_[a-zA-Z0-9]+', caseSensitive: false)
+        final matches = RegExp(r'USER_[a-zA-Z0-9]+', caseSensitive: false)
             .allMatches(otherId)
             .map((e) => e.group(0)!)
             .toList();
-            
-         if (matches.isNotEmpty) {
-           otherId = matches.firstWhere(
-             (p) => p.toLowerCase().trim() != myId && p.toLowerCase().trim() != myEmail, 
-             orElse: () => matches.first
-           );
-         } else if (otherId.contains('_')) {
-           // Fallback for non-USER prefixed combined IDs
-           final parts = otherId.split('_');
-           otherId = parts.firstWhere(
-             (p) => p.toLowerCase().trim() != myId && p.toLowerCase().trim() != myEmail, 
-             orElse: () => parts.first
-           );
-         }
+
+        if (matches.isNotEmpty) {
+          otherId = matches.firstWhere(
+            (p) => p.toLowerCase().trim() != myId && p.toLowerCase().trim() != myEmail,
+            orElse: () => matches.first,
+          );
+        } else if (otherId.contains('_')) {
+          final parts = otherId.split('_');
+          otherId = parts.firstWhere(
+            (p) => p.toLowerCase().trim() != myId && p.toLowerCase().trim() != myEmail,
+            orElse: () => parts.first,
+          );
+        }
       }
-      
+
       otherId = otherId.trim();
-      
-      otherName = (otherParticipant is Map) ? (otherParticipant['shopName'] ?? otherParticipant['fullName'] ?? otherParticipant['name'] ?? otherParticipant['username'] ?? '') : '';
+      otherName = (otherParticipant is Map) ? (otherParticipant['shopName'] ?? otherParticipant['fullName'] ?? otherParticipant['name'] ?? '') : '';
       otherImage = (otherParticipant is Map) ? (otherParticipant['logoUrl'] ?? otherParticipant['imageUrl'] ?? '') : '';
-      
-      debugPrint('   - [RESULT] Resolved clean otherId: $otherId');
     }
-    
+
     if (otherName.isEmpty) {
-      otherName = json['otherUserName'] ?? json['recipientName'] ?? '';
+      otherName = json['otherUserName'] ?? '';
       if (otherName.isEmpty) {
         otherName = otherId.contains('@') ? otherId.split('@')[0] : otherId;
         if (otherName.startsWith('USER_')) otherName = otherName.replaceFirst('USER_', '');
@@ -142,12 +107,12 @@ class Conversation {
     }
 
     if (otherImage.isEmpty) {
-      otherImage = json['otherUserImageUrl'] ?? json['recipientImageUrl'] ?? '';
+      otherImage = json['otherUserImageUrl'] ?? '';
     }
-    
+
     final List<dynamic> messagesJson = json['messages'] ?? [];
     final List<ChatMessage> messagesList = messagesJson.map((m) => ChatMessage.fromJson(m)).toList();
-    
+
     String displayLastMessage = json['lastMessage'] ?? '';
     DateTime displayTimestamp = DateTime.now();
 
@@ -182,7 +147,7 @@ class Conversation {
       } catch (_) {}
       return DateTime.now();
     }
-    
+
     if (json['lastMessageTimestamp'] != null) {
       displayTimestamp = parseDate(json['lastMessageTimestamp']);
     } else if (json['timestamp'] != null) {
@@ -193,7 +158,7 @@ class Conversation {
       final sortedMessages = List<ChatMessage>.from(messagesList);
       sortedMessages.sort((a, b) => b.createdAt.compareTo(a.createdAt));
       final actualLast = sortedMessages.first;
-      
+
       if (displayLastMessage.isEmpty) {
         if (actualLast.type == MessageType.IMAGE) {
           displayLastMessage = '📷 Photo';
@@ -207,8 +172,8 @@ class Conversation {
         displayTimestamp = actualLast.createdAt;
       }
     }
-    
-    final bool isShop = (otherParticipant is Map) 
+
+    final bool isShop = (otherParticipant is Map)
         ? (otherParticipant['isShop'] == true || otherParticipant['shopId'] != null || otherParticipant['businessId'] != null)
         : (json['isShop'] == true || json['shopId'] != null || json['businessId'] != null);
     final String? shopId = (otherParticipant is Map)

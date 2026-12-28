@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
-import '../domain/models/notification_action.dart';
-import '../domain/models/notification_action_type.dart';
-import '../presentation/widgets/notification_router.dart';
+import '../notification/domain/models/notification_action.dart';
+import '../notification/domain/models/notification_action_type.dart';
+import '../notification/presentation/widgets/notification_router.dart';
 import 'notification_action_registry.dart';
 import 'notification_action_executor.dart';
 

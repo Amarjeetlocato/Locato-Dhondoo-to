@@ -11,6 +11,8 @@ abstract class CartRepository {
     required double price,
     required int quantity,
     String? imageUrl,
+    String? businessName,
+    String? businessLogo,
   });
 
   Future<void> updateCartItem({

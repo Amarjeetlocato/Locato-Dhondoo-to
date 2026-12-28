@@ -14,6 +14,9 @@ import 'package:locato/features/auth/presentation/controllers/auth_controller.da
 import 'package:locato/features/chat/presentation/controllers/chat_presence_controller.dart';
 import 'package:locato/features/notifications/services/awesome_notification_service.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
+import 'package:locato/features/products/data/repositories/product_repository_impl.dart';
+import 'package:locato/features/services/data/repositories/service_repository_impl.dart';
+import 'package:locato/features/reels/data/repositories/reels_repository_impl.dart';
 import 'package:locato/features/orders/presentation/controllers/order_controller.dart';
 import 'package:locato/core/storage/storage_service.dart';
 import 'package:locato/features/chat/presentation/pages/chat_profile_page.dart';
@@ -671,11 +674,14 @@ final shareCardDataProvider = FutureProvider.family<Map<String, dynamic>, ({Stri
   try {
     switch (arg.type.toUpperCase()) {
       case 'PRODUCT':
-        return await repo.getProductDetail(arg.id);
+        final p = await ref.read(productRepositoryProvider).getProductDetail(arg.id);
+        return p.toJson();
       case 'SERVICE':
-        return await repo.getServiceDetail(arg.id);
+        final s = await ref.read(serviceRepositoryProvider).getServiceDetail(arg.id);
+        return s.toJson();
       case 'REEL':
-        return await repo.getReelDetail(arg.id);
+        final r = await ref.read(reelsRepositoryProvider).getReelById(arg.id);
+        return r?.toJson() ?? {};
       case 'SHOP':
         return await repo.getShopDetail(arg.id);
       case 'ORDER':

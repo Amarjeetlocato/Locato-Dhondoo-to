@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/core/localization/locale_provider.dart';
 import 'package:locato/core/router/route_names.dart';
+import 'package:locato/core/widgets/app_footer.dart';
 import 'package:locato/features/legal/data/legal_content_repository.dart';
 import 'package:locato/features/legal/presentation/widgets/legal_language_button.dart';
 import 'package:locato/l10n/app_localizations.dart';
@@ -162,6 +163,7 @@ class PrivacyPolicyPage extends ConsumerWidget {
               ),
 
               const SizedBox(height: 32),
+              const AppFooter(),
             ],
           ),
         ),

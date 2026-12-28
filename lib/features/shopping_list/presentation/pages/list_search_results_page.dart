@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
+import 'package:locato/features/products/data/repositories/product_repository_impl.dart';
+import 'package:locato/features/services/data/repositories/service_repository_impl.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/shop/presentation/widgets/discovery_components.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
@@ -90,12 +92,11 @@ class _MatchingProductsList extends ConsumerWidget {
 }
 
 final _matchingItemsProvider = FutureProvider.family<List<dynamic>, String>((ref, query) async {
-  final repo = ref.read(shopRepositoryProvider);
-  final user = ref.read(authControllerProvider).value;
+  final productRepo = ref.read(productRepositoryProvider);
+  final serviceRepo = ref.read(serviceRepositoryProvider);
   
-  // Search for both products and services
-  final products = await repo.getProducts(query: query, userId: user?.userId);
-  final services = await repo.getServices(query: query, userId: user?.userId);
+  final products = await productRepo.getProducts(query: query);
+  final services = await serviceRepo.getServices(query: query);
   
-  return [...products, ...services];
+  return [...products.map((p) => p.toJson()), ...services.map((s) => s.toJson())];
 });

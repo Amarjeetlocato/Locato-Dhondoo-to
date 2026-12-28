@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:locato/core/theme/app_theme.dart';
+import 'package:locato/core/widgets/common_network_image.dart';
 
 /// YONO SBI–inspired animated QR scanner widget featuring:
 /// - Pulsing rounded viewfinder corner brackets
 /// - Smooth vertical laser scan beam with trailing glow
-/// - Optional pulsing center brand emblem
+/// - Center pulsing brand emblem
 class AnimatedQrScannerBox extends StatefulWidget {
   final String data;
   final double size;
   final bool compact;
   final bool showCenterLogo;
   final String centerLogoAsset;
+  final String? logoUrl;
   final Color primaryColor;
   final Color accentColor;
 
@@ -20,8 +22,9 @@ class AnimatedQrScannerBox extends StatefulWidget {
     required this.data,
     this.size = 220,
     this.compact = false,
-    this.showCenterLogo = false,
+    this.showCenterLogo = true,
     this.centerLogoAsset = 'assets/images/app_logo.png',
+    this.logoUrl,
     this.primaryColor = AppTheme.primaryColor,
     this.accentColor = const Color(0xFF00B0FF),
   });
@@ -168,10 +171,9 @@ class _AnimatedQrScannerBoxState extends State<AnimatedQrScannerBox>
                       ],
                     ),
                     child: ClipOval(
-                      child: Image.asset(
-                        widget.centerLogoAsset,
-                        fit: BoxFit.cover,
-                      ),
+                      child: (widget.logoUrl != null && widget.logoUrl!.trim().isNotEmpty && widget.logoUrl != 'null')
+                          ? CommonNetworkImage(imageUrl: widget.logoUrl, fit: BoxFit.cover, placeholderAsset: widget.centerLogoAsset)
+                          : Image.asset(widget.centerLogoAsset, fit: BoxFit.cover),
                     ),
                   ),
                 ),
@@ -205,9 +207,11 @@ class _AnimatedQrScannerBoxState extends State<AnimatedQrScannerBox>
             size: widget.size,
             padding: EdgeInsets.zero,
             gapless: false,
-            errorCorrectionLevel: widget.showCenterLogo
-                ? QrErrorCorrectLevel.H
-                : QrErrorCorrectLevel.M,
+            embeddedImage: const AssetImage('assets/images/app_logo.png'),
+            embeddedImageStyle: const QrEmbeddedImageStyle(
+              size: Size(36, 36),
+            ),
+            errorCorrectionLevel: QrErrorCorrectLevel.H,
             eyeStyle: QrEyeStyle(
               eyeShape: QrEyeShape.square,
               color: widget.primaryColor,

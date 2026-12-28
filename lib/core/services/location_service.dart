@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:locato/location_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/localization/locale_provider.dart';
@@ -10,7 +11,6 @@ import 'package:locato/core/services/geocoding_service.dart';
 import 'package:locato/core/storage/storage_service.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
-import 'package:locato/location_test.dart';
 
 enum LocationSource {
   gpsHighPrecision,
@@ -82,7 +82,7 @@ class LocationService extends AsyncNotifier<Position?> {
   static const double defaultLat = 28.6139;
   static const double defaultLng = 77.2090;
 
-  // SharedPreferences keys for verified persistence (never stores fake New Delhi)
+  // SharedPreferences keys for verified persistence
   static const _kLat = 'loc_v2_lat';
   static const _kLng = 'loc_v2_lng';
   static const _kAcc = 'loc_v2_acc';
@@ -121,10 +121,14 @@ class LocationService extends AsyncNotifier<Position?> {
     );
   }
 
-  Position _defaultPosition() => _makePosition(defaultLat, defaultLng, 100);
-
   @override
   FutureOr<Position?> build() async {
+    ref.listen(isLoggedInProvider, (previous, next) {
+      if (next == true) {
+        _syncServerLocationOnLogin();
+      }
+    });
+
     // 1. Instantly restore verified location (Manual Pin or last real GPS cache) for zero-delay feed load
     final cached = await _loadPersistedMeta();
     if (cached != null && isValidCoordinate(cached.latitude, cached.longitude)) {
@@ -159,6 +163,25 @@ class LocationService extends AsyncNotifier<Position?> {
     return await getCurrentLocation(fallbackToDefault: false);
   }
 
+  Future<void> _syncServerLocationOnLogin() async {
+    final currentMeta = ref.read(activeLocationMetaProvider);
+    if (currentMeta == null || currentMeta.source != LocationSource.manualPin) {
+      final serverPos = await _fetchServerProfileLocation();
+      if (serverPos != null) {
+        await _commitLocation(
+          latitude: serverPos.latitude,
+          longitude: serverPos.longitude,
+          accuracyMeters: serverPos.accuracy,
+          source: LocationSource.serverProfile,
+          resolveLabel: true,
+        );
+        if (ref.mounted) {
+          state = AsyncData(serverPos);
+        }
+      }
+    }
+  }
+
   Future<void> _silentBackgroundGpsRefresh(ActiveLocationMeta previous) async {
     if (!ref.mounted) return;
     final fresh = await _acquireWeightedGps(
@@ -167,7 +190,6 @@ class LocationService extends AsyncNotifier<Position?> {
     );
     if (!ref.mounted || fresh == null) return;
 
-    // Respect if user switched to manualPin while GPS was running
     final currentMeta = ref.read(activeLocationMetaProvider);
     if (currentMeta?.source == LocationSource.manualPin) return;
 
@@ -279,13 +301,6 @@ class LocationService extends AsyncNotifier<Position?> {
       return serverPos;
     }
 
-    // Never pretend New Delhi is a real location unless caller explicitly insists on default
-    if (fallbackToDefault) {
-      final def = _defaultPosition();
-      if (ref.mounted) state = AsyncData(def);
-      return def;
-    }
-
     if (ref.mounted) {
       state = const AsyncData(null);
     }
@@ -343,12 +358,13 @@ class LocationService extends AsyncNotifier<Position?> {
       await prefs.setString(_kSource, LocationSource.verifiedCache.name);
     }
 
-    // 1. FIRST: Attempt high-precision live hardware GPS fix (target accuracy <= 20.0m)
+    // Attempt high-precision live hardware GPS fix
     final gpsPos = await getCurrentLocation(
       forceGps: true,
       fallbackToDefault: false,
       targetAccuracyMeters: 20.0,
-      maxWait: kIsWeb ? const Duration(seconds: 4) : const Duration(seconds: 7));
+      maxWait: kIsWeb ? const Duration(seconds: 4) : const Duration(seconds: 7),
+    );
     if (gpsPos != null && isValidCoordinate(gpsPos.latitude, gpsPos.longitude)) {
       return gpsPos;
     }
@@ -366,21 +382,6 @@ class LocationService extends AsyncNotifier<Position?> {
         resolveLabel: false,
       );
 
-      // Persist to backend server API
-      try {
-        final userId = await ref.read(storageServiceProvider).getUserId();
-        if (userId != null && userId.isNotEmpty) {
-          ref.read(dioProvider).post('/api/locations/user/$userId', data: {
-            'latitude': resolved.latitude,
-            'longitude': resolved.longitude,
-            'address': resolved.fullAddress,
-            'source': resolved.methodUsed,
-          });
-        }
-      } catch (e) {
-        debugPrint('⚠️ [LOCATION] Background server sync error: $e');
-      }
-
       if (ref.mounted) {
         state = AsyncData(pos);
       }
@@ -395,12 +396,6 @@ class LocationService extends AsyncNotifier<Position?> {
     }
   }
 
-  /// Core Weighted GPS Acquisition Algorithm:
-  /// - Streams live fixes for up to [maxWait]
-  /// - Discards mocked, (0,0), New Delhi dummy, and >1500m coarse fixes
-  /// - Locks immediately if accuracy <= [targetAccuracyMeters]
-  /// - Otherwise clusters samples within 300m of the sharpest fix and computes
-  ///   Inverse-Variance Weighted Centroid (w_i = 1 / max(accuracy_i, 5)^2)
   Future<Position?> _acquireWeightedGps({
     LocationAccuracy accuracy = LocationAccuracy.bestForNavigation,
     double targetAccuracyMeters = 20.0,
@@ -419,7 +414,6 @@ class LocationService extends AsyncNotifier<Position?> {
 
       final List<Position> samples = [];
 
-      // Check recent OS last known position ONLY if fresh (< 2 mins) and sharp (<= 50m)
       try {
         final lastKnown = await Geolocator.getLastKnownPosition();
         if (lastKnown != null &&
@@ -488,7 +482,6 @@ class LocationService extends AsyncNotifier<Position?> {
       final result = await completer.future;
       if (result != null) return result;
 
-      // Fallback single-shot high accuracy attempt if stream emitted nothing
       try {
         final single = await Geolocator.getCurrentPosition(
           locationSettings: LocationSettings(
@@ -516,11 +509,9 @@ class LocationService extends AsyncNotifier<Position?> {
     if (samples.isEmpty) return null;
     if (samples.length == 1) return samples.first;
 
-    // Pick sharpest anchor sample
     samples.sort((a, b) => a.accuracy.compareTo(b.accuracy));
     final anchor = samples.first;
 
-    // Keep only samples within 300m of anchor so coarse cell-tower outliers don't pull centroid
     final cluster = samples.where((p) {
       final dist = Geolocator.distanceBetween(
         anchor.latitude,
@@ -594,7 +585,6 @@ class LocationService extends AsyncNotifier<Position?> {
               areaLabel: label.isNotEmpty ? label : null,
               pincode: addr.pincode ?? meta.pincode,
             );
-            // Only update if coordinates haven't changed since
             final current = ref.read(activeLocationMetaProvider);
             if (current != null &&
                 (current.latitude - latitude).abs() < 0.0001 &&
@@ -658,7 +648,6 @@ class LocationService extends AsyncNotifier<Position?> {
       final tsMs = prefs.getInt(_kTs);
       final ts = tsMs != null ? DateTime.fromMillisecondsSinceEpoch(tsMs) : DateTime.now();
 
-      // Auto-expire manual pins after 6 hours to prevent stale location lock bugs
       final age = DateTime.now().difference(ts);
       if (source == LocationSource.manualPin && age > const Duration(hours: 6)) {
         debugPrint('⏰ [LOCATION] Manual pin expired after 6 hours. Clearing stale cache.');

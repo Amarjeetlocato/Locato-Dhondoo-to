@@ -6,10 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:locato/l10n/app_localizations.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
-import 'package:locato/features/notifications/data/repository/notification_repository_impl.dart';
-import 'package:locato/features/notifications/presentation/providers/notifications_provider.dart';
-import '../domain/models/notification_action.dart';
-import '../presentation/providers/notification_action_provider.dart';
+import 'package:locato/features/notifications/notification/data/repositories/notification_repository_impl.dart';
+import 'package:locato/features/notifications/notification/presentation/controllers/notification_controller.dart';
+import '../notification/domain/models/notification_action.dart';
 import 'notification_action_executor_impl.dart';
 import 'notification_action_handler.dart';
 

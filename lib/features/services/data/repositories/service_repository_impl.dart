@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/api/api_client.dart';
 import 'package:locato/features/services/domain/entities/service_model.dart';
@@ -31,11 +32,14 @@ class ServiceRepositoryImpl implements ServiceRepository {
       url = '/api/services/business/$businessId';
     } else if (lat != null && lon != null) {
       url = '/api/nearby/services';
-      params['lat'] = lat;
-      params['lon'] = lon;
-      if (radiusKm != null) params['radius'] = radiusKm;
+      params['latitude'] = lat;
+      params['longitude'] = lon;
+      params['radiusKm'] = radiusKm ?? 1.0;
+      params['limit'] = 50;
     } else {
-      url = '/api/services';
+      // Hyperlocal integrity: Do not fetch global catalog fallback when location is missing
+      debugPrint('📍 [SERVICE REPO] Coordinates null & no search query; returning [] to preserve local integrity');
+      return [];
     }
 
     final res = await _dio.get(url, queryParameters: params.isNotEmpty ? params : null);

@@ -10,7 +10,7 @@ import 'core/router/app_router.dart';
 import 'core/utils/auto_semantics.dart';
 import 'core/widgets/auth_expiration_listener.dart';
 import 'core/widgets/server_status_banner.dart';
-import 'features/notifications/presentation/widgets/notification_initializer.dart';
+import 'features/notifications/notification/presentation/widgets/notification_initializer.dart';
 import 'features/notifications/services/firebase_notification_service.dart';
 import 'core/services/crash_reporter.dart';
 import 'core/widgets/crash_recovery_wrapper.dart';

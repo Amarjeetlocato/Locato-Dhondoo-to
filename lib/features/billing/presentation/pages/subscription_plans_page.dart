@@ -9,6 +9,7 @@ import 'package:locato/features/billing/presentation/controllers/billing_control
 import 'package:locato/features/billing/presentation/controllers/billing_plan_price_controller.dart';
 import 'package:locato/features/billing/presentation/controllers/subscription_controller.dart';
 import 'package:locato/features/billing/presentation/widgets/subscription_timer_widget.dart';
+import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 
 /// 📄 Dedicated Full-Screen Subscription Plans Page
 class SubscriptionPlansPage extends ConsumerStatefulWidget {
@@ -50,6 +51,20 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
       widget.dashboard['verified'] == true ||
       widget.dashboard['verificationStatus']?.toString().toUpperCase() == 'VERIFICATION_APPROVED' ||
       widget.dashboard['verificationStatus']?.toString().toUpperCase() == 'APPROVED';
+
+  String? get _logoUrl {
+    final logo = (widget.dashboard['logoUrl'] ??
+            widget.dashboard['customerLogo'] ??
+            widget.dashboard['imageUrl'] ??
+            '')
+        .toString()
+        .trim();
+    if (logo.isNotEmpty && logo != 'null') return logo;
+    final dashboard = ref.watch(shopkeeperDashboardControllerProvider).value;
+    final dLogo = (dashboard?['logoUrl'] ?? dashboard?['customerLogo'] ?? dashboard?['imageUrl'])?.toString().trim();
+    if (dLogo != null && dLogo.isNotEmpty && dLogo != 'null') return dLogo;
+    return null;
+  }
 
   String get _customerId =>
       (widget.dashboard['ownerUserId'] ??
@@ -230,7 +245,7 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Business Name Header Card
+                  // Business Name & Logo Header Card
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
@@ -240,13 +255,11 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                     ),
                     child: Row(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: const BoxDecoration(
-                            color: Colors.indigo,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(Icons.store, color: Colors.white, size: 24),
+                        VerifiedBadgeAvatar(
+                          logoUrl: _logoUrl,
+                          radius: 26,
+                          shopId: _businessId,
+                          shopName: _businessName,
                         ),
                         const SizedBox(width: 12),
                         Expanded(

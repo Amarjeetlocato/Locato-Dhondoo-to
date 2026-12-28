@@ -2,11 +2,10 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/features/orders/domain/entities/order.dart';
-import 'package:locato/core/api/api_client.dart';
+import 'package:locato/features/orders/data/repositories/order_repository_impl.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/shop/data/repositories/shop_repository_impl.dart';
-import 'package:dio/dio.dart';
 
 class OrderController extends AsyncNotifier<List<Order>> {
   final String endpoint;
@@ -78,64 +77,40 @@ class OrderController extends AsyncNotifier<List<Order>> {
   }
 
   Future<List<Order>> _fetch(String targetId) async {
-    final dio = ref.watch(dioProvider);
-    Response response;
     try {
-      response = await dio.get(
-        endpoint,
-        queryParameters: {idParamName: targetId},
-      );
-    } on DioException catch (e) {
-      debugPrint('⚠️ [ORDER CTRL] Fetch failed on $endpoint (${e.response?.statusCode}): ${e.message}');
-      if ((idParamName == 'businessId' || idParamName == 'shopId') && (e.response?.statusCode == 500 || e.response?.statusCode == 404)) {
-        try {
-          final altParam = idParamName == 'businessId' ? 'shopId' : 'businessId';
-          response = await dio.get(
-            endpoint,
-            queryParameters: {altParam: targetId},
-          );
-        } catch (_) {
-          return [];
-        }
+      final repo = ref.watch(orderRepositoryProvider);
+      final List<Order> orders;
+      if (idParamName == 'shopId' || idParamName == 'businessId') {
+        orders = await repo.getBusinessOrders(targetId);
       } else {
-        return [];
+        orders = await repo.getCustomerOrders(targetId);
       }
+
+      final enriched = orders.map((order) {
+        final sId = order.businessId.isNotEmpty ? order.businessId : order.shopId;
+        if (sId.isNotEmpty) {
+          final cached = ShopRepositoryImpl.getCachedShop(sId);
+          if (cached != null) {
+            final json = order.toJson();
+            json['businessName'] ??= cached['shopName'] ?? cached['businessName'];
+            json['businessLogo'] ??= cached['logoUrl'];
+            json['businessBanner'] ??= cached['bannerUrl'];
+            json['businessAddress'] ??= cached['address'];
+            json['businessPhone'] ??= cached['phone'] ?? cached['mobileNumber'];
+            json['businessLat'] ??= cached['latitude'];
+            json['businessLng'] ??= cached['longitude'];
+            return Order.fromJson(json);
+          }
+        }
+        return order;
+      }).toList();
+
+      enriched.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return enriched;
     } catch (e) {
-      debugPrint('⚠️ [ORDER CTRL] General error fetching orders: $e');
+      debugPrint('⚠️ [ORDER CTRL] Fetch failed for $targetId: $e');
       return [];
     }
-    
-    final dynamic responseData = response.data;
-    List data = [];
-    
-    if (responseData is List) {
-      data = responseData;
-    } else if (responseData is Map && responseData['data'] is List) {
-      data = responseData['data'];
-    } else if (responseData is Map && responseData['orders'] is List) {
-      data = responseData['orders'];
-    }
-    
-    final orders = data.whereType<Map>().map((e) {
-      final map = Map<String, dynamic>.from(e);
-      final sId = (map['businessId'] ?? map['business_id'] ?? map['shopId'] ?? map['shop_id'])?.toString();
-      // ⚡ Modular enrichment from local shop cache if order snapshot is incomplete
-      if (sId != null && sId.isNotEmpty) {
-        final cached = ShopRepositoryImpl.getCachedShop(sId);
-        if (cached != null) {
-          map['businessName'] ??= cached['shopName'] ?? cached['businessName'];
-          map['businessLogo'] ??= cached['logoUrl'];
-          map['businessBanner'] ??= cached['bannerUrl'];
-          map['businessAddress'] ??= cached['address'];
-          map['businessPhone'] ??= cached['phone'] ?? cached['mobileNumber'];
-          map['businessLat'] ??= cached['latitude'];
-          map['businessLng'] ??= cached['longitude'];
-        }
-      }
-      return Order.fromJson(map);
-    }).toList();
-    orders.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    return orders;
   }
 
   Future<void> fetchOrders({bool isBackground = false}) async {
@@ -145,7 +120,7 @@ class OrderController extends AsyncNotifier<List<Order>> {
     state = await AsyncValue.guard(() async {
       final user = ref.read(authControllerProvider).value;
       if (user == null || user.userId == null) return [];
-      
+
       final String userId = user.userId!;
       List<String> targetIds = [userId];
 
@@ -176,70 +151,35 @@ class OrderController extends AsyncNotifier<List<Order>> {
   }) async {
     try {
       String? targetShopId = shopId;
-      
+
       if (targetShopId == null && (idParamName == 'shopId' || idParamName == 'businessId')) {
         final userChannel = ref.read(userChannelControllerProvider).value;
         final dashboard = ref.read(shopkeeperDashboardControllerProvider).value;
         targetShopId = (userChannel?['shopId'] ?? userChannel?['id'] ?? dashboard?['shopId'] ?? dashboard?['businessId']).toString();
       }
-      
+
       if (targetShopId == null || targetShopId == 'null' || targetShopId.isEmpty) {
         throw Exception('shopId is required to update order status');
       }
 
-      final payload = <String, dynamic>{
-        'status': status,
-        if (dispatchApiUrl != null && dispatchApiUrl.isNotEmpty) 'dispatchApiUrl': dispatchApiUrl,
-        if (deliveryPartner != null && deliveryPartner.isNotEmpty) 'deliveryPartner': deliveryPartner,
-        if (trackingId != null && trackingId.isNotEmpty) 'trackingId': trackingId,
-      };
+      final repo = ref.read(orderRepositoryProvider);
+      await repo.updateOrderStatus(
+        orderId: orderId,
+        status: status,
+        businessId: targetShopId,
+        dispatchApiUrl: dispatchApiUrl,
+        deliveryPartner: deliveryPartner,
+        trackingId: trackingId,
+      );
 
-      final dio = ref.read(dioProvider);
-      try {
-        await dio.put(
-          '/api/orders/business/orders/status/$orderId',
-          data: payload,
-          queryParameters: {'businessId': targetShopId, 'shopId': targetShopId},
-        );
-      } catch (_) {
-        await dio.put(
-          '/api/orders/shop/orders/status/$orderId',
-          data: payload,
-          queryParameters: {'shopId': targetShopId, 'businessId': targetShopId},
-        );
-      }
       await fetchOrders(isBackground: true);
     } catch (e) {
       rethrow;
     }
   }
-  
+
   Future<void> cancelOrder(String orderId, {String? shopId}) async {
     await updateOrderStatus(orderId, 'CANCELLED', shopId: shopId);
-  }
-
-  Future<void> cancelCourier(String orderId, String shopId) async {
-    final dio = ref.read(dioProvider);
-    try {
-      await dio.post(
-        '/api/orders/$orderId/cancel-parcel',
-        queryParameters: {'businessId': shopId, 'shopId': shopId},
-      );
-    } catch (_) {
-      try {
-        await dio.post(
-          '/api/orders/$orderId/cancel-dispatch',
-          queryParameters: {'businessId': shopId, 'shopId': shopId},
-        );
-      } catch (_) {
-        await dio.put(
-          '/api/orders/business/orders/status/$orderId',
-          data: {'status': 'ACCEPTED', 'deliveryPartner': null, 'dispatchApiUrl': null, 'trackingId': null},
-          queryParameters: {'businessId': shopId, 'shopId': shopId},
-        );
-      }
-    }
-    await fetchOrders(isBackground: true);
   }
 
   Future<Order> createReceiptOrder({
@@ -258,41 +198,24 @@ class OrderController extends AsyncNotifier<List<Order>> {
     String? businessPhone,
     String? businessAddress,
   }) async {
-    final dio = ref.read(dioProvider);
-    final payload = <String, dynamic>{
-      'businessId': businessId,
-      'customerName': customerName.trim(),
-      'customerPhone': customerPhone.trim(),
-      'fulfillmentType': fulfillmentType,
-      'deliveryFee': deliveryFee,
-      'status': status,
-      'items': items,
-      if (deliveryAddress != null && deliveryAddress.trim().isNotEmpty)
-        'deliveryAddress': deliveryAddress.trim(),
-      if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
-      if (businessName != null && businessName.trim().isNotEmpty)
-        'businessName': businessName.trim(),
-      if (businessLogo != null && businessLogo.trim().isNotEmpty)
-        'businessLogo': businessLogo.trim(),
-      if (businessBanner != null && businessBanner.trim().isNotEmpty)
-        'businessBanner': businessBanner.trim(),
-      if (businessPhone != null && businessPhone.trim().isNotEmpty)
-        'businessPhone': businessPhone.trim(),
-      if (businessAddress != null && businessAddress.trim().isNotEmpty)
-        'businessAddress': businessAddress.trim(),
-    };
-
-    final response = await dio.post(
-      '/api/orders/business/create-receipt',
-      data: payload,
-      queryParameters: {'businessId': businessId},
+    final repo = ref.read(orderRepositoryProvider);
+    final createdOrder = await repo.createReceiptOrder(
+      businessId: businessId,
+      customerName: customerName,
+      customerPhone: customerPhone,
+      items: items,
+      fulfillmentType: fulfillmentType,
+      deliveryAddress: deliveryAddress,
+      deliveryFee: deliveryFee,
+      status: status,
+      note: note,
+      businessName: businessName,
+      businessLogo: businessLogo,
+      businessBanner: businessBanner,
+      businessPhone: businessPhone,
+      businessAddress: businessAddress,
     );
 
-    final raw = response.data;
-    final map = raw is Map && raw.containsKey('data') && raw['data'] is Map
-        ? Map<String, dynamic>.from(raw['data'] as Map)
-        : Map<String, dynamic>.from(raw as Map);
-    final createdOrder = Order.fromJson(map);
     await fetchOrders(isBackground: true);
     return createdOrder;
   }
@@ -307,31 +230,15 @@ final shopOrdersProvider = AsyncNotifierProvider<OrderController, List<Order>>((
 });
 
 final orderActionProvider = Provider((ref) {
-  final dio = ref.watch(dioProvider);
   final user = ref.watch(authControllerProvider).value;
-  return OrderActions(dio, ref, user?.userId);
+  return OrderActions(ref, user?.userId);
 });
 
 class OrderActions {
-  final Dio _dio;
   final Ref _ref;
   final String? _userId;
 
-  OrderActions(this._dio, this._ref, this._userId);
-
-  List<Order> _parseOrdersResponse(dynamic responseData) {
-    List data = [];
-    if (responseData is List) {
-      data = responseData;
-    } else if (responseData is Map && responseData['data'] is List) {
-      data = responseData['data'];
-    } else if (responseData is Map && responseData['orders'] is List) {
-      data = responseData['orders'];
-    } else if (responseData is Map) {
-      return [Order.fromJson(Map<String, dynamic>.from(responseData))];
-    }
-    return data.whereType<Map>().map((e) => Order.fromJson(Map<String, dynamic>.from(e))).toList();
-  }
+  OrderActions(this._ref, this._userId);
 
   String _resolveCustomerPhone(String? explicitPhone) {
     if (explicitPhone != null && explicitPhone.trim().isNotEmpty) {
@@ -368,24 +275,18 @@ class OrderActions {
     if (_userId == null) throw Exception('User not logged in');
 
     final phone = _resolveCustomerPhone(customerPhone);
+    final repo = _ref.read(orderRepositoryProvider);
 
-    final payload = {
-      'deliveryAddress': deliveryAddress,
-      'customerNote': customerNote ?? '',
-      'fulfillmentType': fulfillmentType,
-      'deliveryFee': deliveryFee,
-      if (latitude != null) 'customerLat': latitude,
-      if (longitude != null) 'customerLng': longitude,
-      if (phone.isNotEmpty) 'customerPhone': phone,
-    };
-
-    final response = await _dio.post(
-      '/api/orders/place', 
-      data: payload,
-      queryParameters: {'customerId': _userId},
+    final orders = await repo.placeOrder(
+      customerId: _userId,
+      deliveryAddress: deliveryAddress,
+      fulfillmentType: fulfillmentType,
+      deliveryFee: deliveryFee,
+      customerNote: customerNote,
+      customerLat: latitude,
+      customerLng: longitude,
+      customerPhone: phone,
     );
-
-    final orders = _parseOrdersResponse(response.data);
 
     _ref.read(customerOrdersProvider.notifier).fetchOrders(isBackground: true);
     _ref.read(shopOrdersProvider.notifier).fetchOrders(isBackground: true);
@@ -394,37 +295,22 @@ class OrderActions {
   }
 
   Future<Order> getOrderDetails(String orderId, {String? shopId}) async {
-    final response = await _dio.get(
-      '/api/orders/$orderId',
-      queryParameters: {
-        'customerId': _userId,
-        if (shopId != null) 'shopId': shopId,
-        if (shopId != null) 'businessId': shopId,
-      },
+    if (_userId == null) throw Exception('User not logged in');
+    final repo = _ref.read(orderRepositoryProvider);
+    return await repo.getOrderDetails(
+      orderId: orderId,
+      customerId: _userId,
+      businessId: shopId,
     );
-    
-    final dynamic responseData = response.data;
-    if (responseData is Map) {
-      final orderData = responseData.containsKey('data') ? responseData['data'] : responseData;
-      return Order.fromJson(Map<String, dynamic>.from(orderData as Map));
-    }
-    throw Exception('Invalid response format');
   }
 
   Future<void> updateOrderStatus(String orderId, String status, String shopId) async {
-    try {
-      await _dio.put(
-        '/api/orders/business/orders/status/$orderId', 
-        data: {'status': status},
-        queryParameters: {'businessId': shopId, 'shopId': shopId},
-      );
-    } catch (_) {
-      await _dio.put(
-        '/api/orders/shop/orders/status/$orderId', 
-        data: {'status': status},
-        queryParameters: {'shopId': shopId, 'businessId': shopId},
-      );
-    }
+    final repo = _ref.read(orderRepositoryProvider);
+    await repo.updateOrderStatus(
+      orderId: orderId,
+      status: status,
+      businessId: shopId,
+    );
     _ref.read(customerOrdersProvider.notifier).fetchOrders(isBackground: true);
     _ref.read(shopOrdersProvider.notifier).fetchOrders(isBackground: true);
   }

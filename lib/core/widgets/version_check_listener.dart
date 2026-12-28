@@ -8,8 +8,13 @@ class VersionCheckListener extends ConsumerWidget {
   final Widget child;
   const VersionCheckListener({super.key, required this.child});
 
+  /// Feature toggle: Set to `true` to re-enable version check banner in production
+  static const bool isEnabled = false;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!isEnabled) return child;
+
     final versionState = ref.watch(deploymentVersionProvider);
 
     final showBanner = versionState.hasNewDeployment ||
@@ -132,7 +137,7 @@ class VersionCheckListener extends ConsumerWidget {
                         IconButton(
                           icon: const Icon(Icons.close, color: Colors.white70),
                           onPressed: () {
-                            ref.read(deploymentVersionProvider.notifier).checkForUpdates();
+                            ref.read(deploymentVersionProvider.notifier).clearError();
                           },
                         ),
                       ],

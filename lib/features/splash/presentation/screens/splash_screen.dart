@@ -83,6 +83,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 rawPath.contains('/business/') ||
                 rawPath.contains('/product/') ||
                 rawPath.contains('/service/') ||
+                rawPath.contains('/chat/') ||
                 rawPath.contains('/reel/')) {
               destination = rawPath;
             }

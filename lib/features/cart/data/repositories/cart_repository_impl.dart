@@ -21,7 +21,8 @@ class CartRepositoryImpl implements CartRepository {
     );
 
     final raw = response.data;
-    final List list = raw is List ? raw : (raw is Map && raw['data'] is List ? raw['data'] : []);
+    final List list =
+        raw is List ? raw : (raw is Map && raw['data'] is List ? raw['data'] : []);
 
     return list
         .map((e) => CartItem.fromJson(Map<String, dynamic>.from(e as Map)))
@@ -37,12 +38,19 @@ class CartRepositoryImpl implements CartRepository {
     required double price,
     required int quantity,
     String? imageUrl,
+    String? businessName,
+    String? businessLogo,
   }) async {
     final payload = {
       'businessId': businessId,
+      'shopId': businessId,
       'productId': productId,
       'productName': productName,
       if (imageUrl != null && imageUrl.isNotEmpty) 'imageUrl': imageUrl,
+      if (businessName != null && businessName.isNotEmpty)
+        'businessNameSnapshot': businessName,
+      if (businessLogo != null && businessLogo.isNotEmpty)
+        'businessLogoSnapshot': businessLogo,
       'price': price,
       'quantity': quantity,
     };
@@ -53,7 +61,8 @@ class CartRepositoryImpl implements CartRepository {
       queryParameters: {'customerId': customerId},
     );
 
-    final data = response.data is Map ? (response.data['data'] ?? response.data) : response.data;
+    final data =
+        response.data is Map ? (response.data['data'] ?? response.data) : response.data;
     return CartItem.fromJson(Map<String, dynamic>.from(data as Map));
   }
 
@@ -66,6 +75,7 @@ class CartRepositoryImpl implements CartRepository {
     await _dio.put(
       '/api/cart/update',
       data: {
+        'id': cartId,
         'cartId': cartId,
         'quantity': quantity,
       },
@@ -78,17 +88,10 @@ class CartRepositoryImpl implements CartRepository {
     required String customerId,
     required String cartId,
   }) async {
-    try {
-      await _dio.delete(
-        '/api/cart/$cartId',
-        queryParameters: {'customerId': customerId},
-      );
-    } catch (_) {
-      await _dio.delete(
-        '/api/cart/remove/$cartId',
-        queryParameters: {'customerId': customerId},
-      );
-    }
+    await _dio.delete(
+      '/api/cart/remove/$cartId',
+      queryParameters: {'customerId': customerId},
+    );
   }
 
   @override

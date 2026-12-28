@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/core/theme/app_theme.dart';
+import 'package:locato/core/widgets/app_footer.dart';
 import 'package:locato/core/widgets/safe_back_button.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 
@@ -47,7 +48,7 @@ class HelpSupportPage extends ConsumerWidget {
 
   Future<void> _launchWhatsApp(BuildContext context) async {
     final message = Uri.encodeComponent('Hi Dhondoo Support! I need help with my account/order.');
-    final whatsappUrl = 'https://wa.me/917858000858?text=$message';
+    final whatsappUrl = 'https://whatsapp.com/channel/0029VbE2nPu2Jl8JPsYZpp3x?text=$message';
     await _launchUrlString(context, whatsappUrl);
   }
 
@@ -170,7 +171,7 @@ class HelpSupportPage extends ConsumerWidget {
               icon: Icons.play_circle_fill_rounded,
               iconColor: const Color(0xFFFF0000),
               badgeColor: const Color(0xFFFEE2E2),
-              onTap: () => _launchUrlString(context, EnvironmentConfig.youtubeLoginGuide),
+              onTap: () => _launchUrlString(context, 'https://youtube.com/@dhondooto?si=A0zpBt-CL7dJrFVh'),
             ),
 
             const SizedBox(height: 12),
@@ -183,7 +184,7 @@ class HelpSupportPage extends ConsumerWidget {
               icon: Icons.camera_alt_rounded,
               iconColor: const Color(0xFFE1306C),
               badgeColor: const Color(0xFFFCE7F3),
-              onTap: () => _launchUrlString(context, 'https://instagram.com/whoami_amarjeet'),
+              onTap: () => _launchUrlString(context, 'https://www.instagram.com/dhondooto?xtok=MW1mZ3NidHFlMjBybw=='),
             ),
 
             const SizedBox(height: 12),
@@ -196,10 +197,11 @@ class HelpSupportPage extends ConsumerWidget {
               icon: Icons.facebook_rounded,
               iconColor: const Color(0xFF1877F2),
               badgeColor: const Color(0xFFE0F2FE),
-              onTap: () => _launchUrlString(context, 'https://facebook.com/dhondooto'),
+              onTap: () => _launchUrlString(context, 'https://www.facebook.com/profile.php?id=61595925161057&mibextid=rS40aB7S9Ucbxw6v'),
             ),
 
             const SizedBox(height: 32),
+            const AppFooter(),
           ],
         ),
       ),

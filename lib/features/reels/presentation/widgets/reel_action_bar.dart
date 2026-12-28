@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 import 'package:locato/features/reels/domain/entities/reel.dart';
+import 'package:locato/features/reels/presentation/controllers/reels_controller.dart';
 import 'package:locato/core/widgets/action_button.dart';
 import 'package:locato/l10n/app_localizations.dart';
 
@@ -22,28 +23,37 @@ class ReelActionBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final reelId = reel.id ?? '';
+    final likeState = ref.watch(reelLikesProvider(reelId)).value;
+
+    final isLiked = likeState?.likedByCurrentUser ?? reel.isLiked;
+    final likeCount = likeState?.totalLikes ?? (reel.metrics?.likes ?? 0);
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         _buildShopAvatar(context, ref),
         const SizedBox(height: 20),
         ActionButton(
-          icon: reel.isLiked ? Icons.favorite : Icons.favorite_border,
-          label: (reel.metrics?.likes ?? 0).toString(),
-          color: reel.isLiked ? Colors.red : Colors.white,
-          onTap: onLike,
+          icon: isLiked ? Icons.favorite : Icons.favorite_border,
+          label: '$likeCount',
+          color: isLiked ? Colors.red : Colors.white,
+          onTap: () {
+            ref.read(reelLikesProvider(reelId).notifier).toggleLike();
+            onLike();
+          },
           tooltip: l10n.like,
         ),
         ActionButton(
           icon: Icons.comment,
           label: (reel.metrics?.comments ?? 0).toString(),
-          onTap: () => context.push('/reels/comments/${reel.id ?? ''}'),
+          onTap: () => context.push('/reels/comments/$reelId'),
           tooltip: l10n.comments,
         ),
         ActionButton(
           icon: Icons.share,
           label: (reel.metrics?.shares ?? 0).toString(),
-          onTap: () => context.push('/reels/share/${reel.id ?? ''}'),
+          onTap: () => context.push('/reels/share/$reelId'),
           tooltip: l10n.share,
         ),
       ],

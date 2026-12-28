@@ -13,18 +13,4 @@ abstract class SocialRepository {
   Future<bool> deleteReview(String userId, String reviewId);
 
   Future<bool> createReport(String userId, Report report);
-
-  Future<Map<String, dynamic>> toggleReelLike(String userId, String reelId);
-
-  Future<bool> getReelLikeStatus(String userId, String reelId);
-
-  Future<int> getReelLikeCount(String reelId);
-
-  Future<List<dynamic>> getReelComments(String reelId, {int page = 0, int size = 10});
-
-  Future<bool> addReelComment(String userId, String reelId, String comment);
-
-  Future<bool> updateReelComment(String userId, String reelId, String commentId, String comment);
-
-  Future<bool> deleteReelComment(String userId, String reelId, String commentId);
 }

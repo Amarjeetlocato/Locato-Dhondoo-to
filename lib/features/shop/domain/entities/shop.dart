@@ -114,9 +114,9 @@ class Shop {
   }
 
   factory Shop.fromJson(Map<String, dynamic> json) {
-    final businessId = json['businessId']?.toString() ?? json['shopId']?.toString() ?? json['id']?.toString() ?? '';
-    final businessName = json['businessName']?.toString() ?? json['shopName']?.toString() ?? json['name']?.toString() ?? json['fullName']?.toString() ?? '';
-    final status = json['businessStatus']?.toString() ?? json['status']?.toString() ?? 'OPEN';
+    final businessId = (json['businessId'] ?? json['shopId'] ?? json['id'] ?? '').toString();
+    final businessName = (json['businessName'] ?? json['shopName'] ?? json['name'] ?? '').toString();
+    final status = (json['businessStatus'] ?? json['status'] ?? 'OPEN').toString();
 
     List<String> parseQrList(dynamic raw) {
       if (raw is List) {
@@ -159,27 +159,27 @@ class Shop {
       return const [];
     }
 
-    final rawQrList = json['paymentQrCodes'] ?? json['payment_qr_codes'] ?? json['qrCodes'] ?? json['qr_codes'];
-    final rawSocialLinks = json['socialLinks'] ?? json['social_links'] ?? json['socials'];
+    final rawQrList = json['paymentQrCodes'] ?? json['payment_qr_codes'];
+    final rawSocialLinks = json['socialLinks'] ?? json['social_links'];
 
     return Shop(
       id: businessId,
       userId: json['userId']?.toString(),
       slug: json['slug']?.toString(),
       name: businessName,
-      businessType: (json['businessType'] ?? json['type'] ?? 'RETAIL').toString().toUpperCase(),
-      description: json['description']?.toString() ?? json['shopDescription']?.toString() ?? '',
-      imageUrl: json['imageUrl']?.toString() ?? json['logoUrl']?.toString() ?? '',
+      businessType: (json['businessType'] ?? 'RETAIL').toString().toUpperCase(),
+      description: json['address']?.toString() ?? json['description']?.toString() ?? '',
+      imageUrl: (json['logoUrl'] ?? json['imageUrl'] ?? '').toString(),
       bannerUrl: json['bannerUrl']?.toString(),
       address: json['address']?.toString() ?? '',
       village: json['village']?.toString(),
       block: json['block']?.toString(),
       district: json['district']?.toString(),
-      state: json['state']?.toString() ?? json['regionState']?.toString(),
+      state: json['state']?.toString(),
       country: json['country']?.toString(),
       pincode: json['pincode']?.toString(),
       phone: json['mobileNumber']?.toString() ?? json['phone']?.toString(),
-      rating: _parseDouble(json['rating']),
+      rating: _parseDouble(json['averageRating'] ?? json['rating']),
       isOpen: json['isOpen'] ?? (status == 'OPEN' || status == 'ACTIVE'),
       status: status,
       activity: json['activity']?.toString() ?? 'ACTIVE',
@@ -188,25 +188,16 @@ class Shop {
       autoMode: json['autoMode'] == true,
       openingTime: json['openingTime']?.toString(),
       closingTime: json['closingTime']?.toString(),
-      followerCount: _parseInt(json['followerCount']),
-      reviewCount: _parseInt(json['reviewCount'] ?? json['totalReviews']),
-      productCount: _parseInt(json['productCount'] ?? json['totalProducts']),
-      serviceCount: _parseInt(json['serviceCount'] ?? json['totalServices']),
-      reelCount: _parseInt(json['reelCount'] ?? json['totalReels']),
-      distanceKm: _parseDouble(json['distanceKm'] ?? json['distance']),
-      latitude: (json['latitude'] ?? json['lat'] ?? json['location']?['latitude'] as num?)?.toDouble() ??
-          double.tryParse((json['latitude'] ?? json['lat'] ?? json['location']?['latitude'])?.toString() ?? ''),
-      longitude: (json['longitude'] ?? json['lng'] ?? json['lon'] ?? json['location']?['longitude'] as num?)?.toDouble() ??
-          double.tryParse((json['longitude'] ?? json['lng'] ?? json['lon'] ?? json['location']?['longitude'])?.toString() ?? ''),
-      isVerified: json['isVerified'] == true ||
-          json['verified'] == true ||
-          json['verificationStatus']?.toString().toUpperCase() == 'VERIFICATION_APPROVED' ||
-          json['verificationStatus']?.toString().toUpperCase() == 'APPROVED',
-      paymentCompleted: json['paymentCompleted'] == true ||
-          json['verificationStatus']?.toString().toUpperCase() == 'PAYMENT_COMPLETED' ||
-          json['verificationStatus']?.toString().toUpperCase() == 'VIDEO_SUBMITTED' ||
-          json['verificationStatus']?.toString().toUpperCase() == 'VIDEO_ADMIN_UNDER_REVIEW' ||
-          json['verificationStatus']?.toString().toUpperCase() == 'ADMIN_UNDER_REVIEW',
+      followerCount: _parseInt(json['followers'] ?? json['followerCount']),
+      reviewCount: _parseInt(json['totalReviews'] ?? json['reviewCount']),
+      productCount: _parseInt(json['totalProducts'] ?? json['productCount']),
+      serviceCount: _parseInt(json['totalServices'] ?? json['serviceCount']),
+      reelCount: _parseInt(json['totalReels'] ?? json['reelCount']),
+      distanceKm: _parseDouble(json['distance'] ?? json['distanceKm']),
+      latitude: (json['latitude'] as num?)?.toDouble(),
+      longitude: (json['longitude'] as num?)?.toDouble(),
+      isVerified: json['verified'] == true || json['isVerified'] == true,
+      paymentCompleted: json['paymentCompleted'] == true,
       subscriptionActive: json['subscriptionActive'] == true,
       isFollowing: json['isFollowing'] ?? false,
       originalLanguage: json['originalLanguage']?.toString(),
@@ -214,17 +205,12 @@ class Shop {
       englishDescription: json['englishDescription']?.toString(),
       translatedNameCache: json['translatedNameCache']?.toString(),
       translatedDescriptionCache: json['translatedDescriptionCache']?.toString(),
-      upiId: (json['upiId'] ?? json['upi_id'] ?? json['paymentUpiId'])?.toString(),
-      upiId2: (json['upiId2'] ?? json['upi_id_2'])?.toString(),
-      paymentQrCode1Url: (json['paymentQrCode1Url'] ?? json['payment_qr_code1_url'])?.toString(),
-      paymentQrCode2Url: (json['paymentQrCode2Url'] ?? json['payment_qr_code2_url'])?.toString(),
-      paymentQrCodes: parseQrList(rawQrList).isNotEmpty
-          ? parseQrList(rawQrList)
-          : [
-              if (json['paymentQrCode1Url'] != null && json['paymentQrCode1Url'].toString().trim().isNotEmpty) json['paymentQrCode1Url'].toString(),
-              if (json['paymentQrCode2Url'] != null && json['paymentQrCode2Url'].toString().trim().isNotEmpty) json['paymentQrCode2Url'].toString(),
-            ],
-      paymentNotes: (json['paymentNotes'] ?? json['payment_notes'] ?? json['upiNotes'])?.toString(),
+      upiId: json['upiId']?.toString(),
+      upiId2: json['upiId2']?.toString(),
+      paymentQrCode1Url: json['paymentQrCode1Url']?.toString(),
+      paymentQrCode2Url: json['paymentQrCode2Url']?.toString(),
+      paymentQrCodes: parseQrList(rawQrList),
+      paymentNotes: json['paymentNotes']?.toString(),
       socialLinks: parseSocialLinks(rawSocialLinks),
     );
   }
@@ -369,12 +355,12 @@ class Shop {
       paymentCompleted: paymentCompleted ?? this.paymentCompleted,
       subscriptionActive: subscriptionActive ?? this.subscriptionActive,
       isFollowing: isFollowing ?? this.isFollowing,
-      upiId: upiId ?? this.upiId,
-      upiId2: upiId2 ?? this.upiId2,
-      paymentQrCode1Url: paymentQrCode1Url ?? this.paymentQrCode1Url,
-      paymentQrCode2Url: paymentQrCode2Url ?? this.paymentQrCode2Url,
+      upiId: upiId,
+      upiId2: upiId2,
+      paymentQrCode1Url: paymentQrCode1Url,
+      paymentQrCode2Url: paymentQrCode2Url,
       paymentQrCodes: paymentQrCodes ?? this.paymentQrCodes,
-      paymentNotes: paymentNotes ?? this.paymentNotes,
+      paymentNotes: paymentNotes,
       socialLinks: socialLinks ?? this.socialLinks,
     );
   }

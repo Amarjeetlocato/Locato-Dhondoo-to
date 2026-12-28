@@ -1,4 +1,4 @@
-import '../domain/models/notification_action_type.dart';
+import '../notification/domain/models/notification_action_type.dart';
 
 class NotificationActionRegistry {
   static NotificationActionType getType(

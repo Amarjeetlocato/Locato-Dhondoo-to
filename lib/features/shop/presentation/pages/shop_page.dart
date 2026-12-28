@@ -11,15 +11,17 @@ import 'package:locato/core/router/route_names.dart';
 import 'package:locato/features/shop/presentation/widgets/discovery_components.dart';
 import 'package:locato/features/shop/presentation/widgets/business_header.dart';
 import 'package:locato/features/shop/presentation/widgets/shop_social_footer.dart';
-import 'package:locato/features/shop/presentation/widgets/profile_widgets.dart';
+import 'package:locato/features/customer_profile/presentation/widgets/profile_widgets.dart';
 import 'package:locato/features/shop/presentation/widgets/follow_button.dart';
 import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/core/widgets/app_footer.dart';
 import 'package:locato/features/social/domain/entities/report.dart';
+import 'package:locato/features/social/domain/entities/review.dart';
 import 'package:locato/features/social/presentation/widgets/report_bottom_sheet.dart';
+import 'package:locato/features/social/presentation/controllers/social_controller.dart';
 import 'package:locato/l10n/app_localizations.dart';
-import 'profile_qr_page.dart';
+import 'package:locato/features/customer_profile/presentation/pages/profile_qr_page.dart';
 
 class ShopPage extends ConsumerStatefulWidget {
   final String? shopId;
@@ -207,8 +209,17 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     final myDashboard = ref.watch(shopkeeperDashboardControllerProvider).value;
-    final myShopId = (myDashboard?['shopId'] ?? myDashboard?['businessId'])?.toString();
-    final isOwner = widget.shopId == null || (myShopId != null && myShopId.isNotEmpty && myShopId == widget.shopId);
+    final myShopId = (myDashboard?['businessId'] ?? myDashboard?['shopId'] ?? myDashboard?['id'])?.toString().trim();
+    final mySlug = myDashboard?['slug']?.toString().trim();
+    final currentShopId = widget.shopId?.trim();
+    final isOwner = widget.shopId == null ||
+        widget.shopId!.isEmpty ||
+        widget.shopId == 'null' ||
+        (myShopId != null &&
+            myShopId.isNotEmpty &&
+            (myShopId.toUpperCase() == currentShopId?.toUpperCase() ||
+                myShopId.replaceAll('BUSINESS_', '').toUpperCase() == currentShopId?.replaceAll('BUSINESS_', '').toUpperCase())) ||
+        (mySlug != null && mySlug.isNotEmpty && mySlug.toLowerCase() == currentShopId?.toLowerCase());
     final shopAsync = isOwner ? ref.watch(shopkeeperDashboardControllerProvider) : ref.watch(shopDetailControllerProvider(widget.shopId!));
     final userAsync = isOwner ? ref.watch(authControllerProvider) : const AsyncValue.data(null);
 
@@ -217,8 +228,10 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
         data: (user) {
           final l10n = AppLocalizations.of(context)!;
           final status = data['status']?.toString().toUpperCase() ?? 'OPEN';
+          final resolvedDataShopId = (data['businessId'] ?? data['shopId'] ?? data['id'])?.toString().trim();
+          final hasResolvedShop = resolvedDataShopId != null && resolvedDataShopId.isNotEmpty && resolvedDataShopId != 'null';
 
-          if (isOwner && data['shopId'] == null) {
+          if (isOwner && !hasResolvedShop) {
             return Scaffold(
               backgroundColor: theme.scaffoldBackgroundColor,
               appBar: AppBar(backgroundColor: theme.scaffoldBackgroundColor, elevation: 0, leading: IconButton(icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface), onPressed: () => context.safePop(fallback: '/explore'))),
@@ -319,7 +332,7 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
                 if (currentShopId.isNotEmpty) {
                   ref.invalidate(shopDetailControllerProvider(currentShopId));
                 }
-                if (widget.shopId == null) {
+                if (isOwner) {
                   ref.invalidate(shopkeeperDashboardControllerProvider);
                 }
                 if (currentShopId.isNotEmpty) {
@@ -362,7 +375,7 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
                     _buildShortsTab(data, isOwner),
                     _buildProductsTab(data, isOwner),
                     _buildServicesTab(data, isOwner),
-                    _buildReviewsTab(data),
+                    _buildReviewsTab(data, isOwner),
                   ],
                 ),
               ),
@@ -822,12 +835,11 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
                       setStateDialog(() => isSubmitting = true);
                       try {
                         final user = ref.read(authControllerProvider).value;
-                        await ref.read(shopRepositoryProvider).submitReview(
-                          shopId,
-                          rating,
-                          commentController.text.trim(),
-                          userEmail: user?.email,
-                          userId: user?.userId,
+                        await ref.read(socialControllerProvider).submitReview(
+                          targetType: ReviewTargetType.PRODUCT,
+                          targetId: shopId,
+                          rating: rating,
+                          text: commentController.text.trim(),
                         );
                         if (dialogContext.mounted) {
                           Navigator.pop(dialogContext);
@@ -863,11 +875,10 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
     );
   }
 
-  Widget _buildReviewsTab(Map<String, dynamic> data) {
+  Widget _buildReviewsTab(Map<String, dynamic> data, bool isOwner) {
     final l10n = AppLocalizations.of(context)!;
-    final shopId = (data['shopId'] ?? data['id'] ?? '').toString();
+    final shopId = (data['businessId'] ?? data['shopId'] ?? data['id'] ?? '').toString();
     if (shopId.isEmpty) return Center(child: Text(l10n.noDataFound));
-    final isOwner = widget.shopId == null;
     
     final reviewsAsync = ref.watch(shopReviewsProvider(shopId));
 

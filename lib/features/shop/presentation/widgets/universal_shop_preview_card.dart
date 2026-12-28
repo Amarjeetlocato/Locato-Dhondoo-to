@@ -7,6 +7,7 @@ import 'package:locato/core/services/location_service.dart';
 import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 import 'package:locato/features/shop/presentation/widgets/shop_details_summary_bar.dart';
 import 'package:locato/features/business_verification/presentation/controllers/verification_controller.dart';
+import 'package:locato/features/shop/data/repositories/shop_repository_impl.dart';
 import '../../domain/models/shop_preview_model.dart';
 import '../controllers/shop_provider.dart';
 
@@ -60,13 +61,17 @@ class UniversalShopPreviewCard extends ConsumerWidget {
   Widget _buildCard(BuildContext context, WidgetRef ref, ShopPreviewModel shop) {
     final theme = Theme.of(context);
     String? resolvedLogo;
-    if (shop.logoUrl.isNotEmpty && shop.logoUrl != 'null') {
+    if (shop.logoUrl.isNotEmpty && shop.logoUrl != 'null' && shop.logoUrl != 'undefined') {
       resolvedLogo = shop.logoUrl;
-    } else if (shop.userId != null && shop.userId!.isNotEmpty) {
-      final prof = ref.watch(resolvedShopProfileProvider(shop.userId!)).value;
-      resolvedLogo = prof?['logoUrl'] ?? prof?['imageUrl'] ?? prof?['logo'];
     } else if (shop.shopId.isNotEmpty) {
-      final prof = ref.watch(resolvedShopProfileProvider(shop.shopId)).value;
+      final cached = ShopRepositoryImpl.getCachedShop(shop.shopId);
+      final raw = cached?['logoUrl'] ?? cached?['logo_url'] ?? cached?['imageUrl'] ?? cached?['image_url'] ?? cached?['logo'];
+      if (raw != null && raw.toString().isNotEmpty && raw.toString() != 'null') {
+        resolvedLogo = raw.toString();
+      }
+    }
+    if (resolvedLogo == null && shop.userId != null && shop.userId!.isNotEmpty && (shop.userId!.startsWith('USER_') || shop.userId!.startsWith('user_'))) {
+      final prof = ref.watch(resolvedShopProfileProvider(shop.userId!)).value;
       resolvedLogo = prof?['logoUrl'] ?? prof?['imageUrl'] ?? prof?['logo'];
     }
 

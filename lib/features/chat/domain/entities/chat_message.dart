@@ -63,33 +63,33 @@ class ChatMessage {
 
   factory ChatMessage.fromJson(Map<String, dynamic> json) {
     return ChatMessage(
-      id: (json['id'] ?? '').toString(),
+      id: (json['id'] ?? json['messageId'] ?? '').toString(),
       localId: json['localId']?.toString(),
-      chatId: (json['conversationId'] ?? json['chatId'] ?? json['conversation_id'])?.toString(),
-      senderId: (json['senderId'] ?? json['sender_id'] ?? '').toString(),
-      receiverId: (json['receiverId'] ?? json['receiver_id'] ?? json['recipientId'] ?? '').toString(),
-      content: (json['text'] ?? json['content'] ?? json['message'])?.toString() ?? '',
+      chatId: (json['conversationId'] ?? json['chatId'])?.toString(),
+      senderId: (json['senderId'] ?? '').toString(),
+      receiverId: (json['receiverId'] ?? '').toString(),
+      content: (json['text'] ?? json['content'])?.toString() ?? '',
       type: _parseType(json['messageType'] ?? json['type']),
-      status: _parseStatus(json['status'] ?? (json['isRead'] == true || json['read'] == true ? 'READ' : 'SENT')),
-      createdAt: _parseDateTime(json['timestamp'] ?? json['createdAt'] ?? json['created_at']),
-      updatedAt: _parseNullableDateTime(json['updatedAt'] ?? json['updated_at']),
-      mediaUrl: (json['mediaUrl'] ?? json['media_url'])?.toString(),
-      thumbnailUrl: (json['thumbnailUrl'] ?? json['thumbnail_url'])?.toString(),
-      fileName: (json['fileName'] ?? json['file_name'])?.toString(),
+      status: _parseStatus(json['status'] ?? (json['isRead'] == true ? 'READ' : 'SENT')),
+      createdAt: _parseDateTime(json['timestamp'] ?? json['createdAt']),
+      updatedAt: _parseNullableDateTime(json['updatedAt']),
+      mediaUrl: json['mediaUrl']?.toString(),
+      thumbnailUrl: json['thumbnailUrl']?.toString(),
+      fileName: json['fileName']?.toString(),
       fileSize: json['fileSize'] != null ? (json['fileSize'] as num).toInt() : null,
       mediaWidth: json['mediaWidth'] != null ? (json['mediaWidth'] as num).toInt() : null,
       mediaHeight: json['mediaHeight'] != null ? (json['mediaHeight'] as num).toInt() : null,
       durationSeconds: json['durationSeconds'] != null ? (json['durationSeconds'] as num).toInt() : null,
       localMediaPath: json['localMediaPath']?.toString(),
-      replyToMessageId: (json['replyToMessageId'] ?? json['reply_to_message_id'])?.toString(),
-      replyToContent: (json['replyPreview'] ?? json['reply_preview'] ?? json['replyToContent'])?.toString(),
-      replyToSenderName: (json['replyToSenderName'] ?? json['reply_to_sender_name'])?.toString(),
-      replyToSenderId: (json['replySenderId'] ?? json['reply_sender_id'])?.toString(),
+      replyToMessageId: json['replyToMessageId']?.toString(),
+      replyToContent: (json['replyPreview'] ?? json['replyToContent'])?.toString(),
+      replyToSenderName: json['replyToSenderName']?.toString(),
+      replyToSenderId: json['replySenderId']?.toString(),
       replyToType: json['replyToType'] != null ? _parseType(json['replyToType']) : null,
-      referenceId: (json['referenceId'] ?? json['reference_id'])?.toString(),
-      referenceType: (json['referenceType'] ?? json['reference_type'])?.toString(),
-      isEdited: json['isEdited'] ?? json['is_edited'] ?? false,
-      isDeleted: json['isDeleted'] ?? json['is_deleted'] ?? false,
+      referenceId: json['referenceId']?.toString(),
+      referenceType: json['referenceType']?.toString(),
+      isEdited: json['isEdited'] ?? false,
+      isDeleted: json['isDeleted'] ?? false,
     );
   }
 
@@ -115,7 +115,6 @@ class ChatMessage {
     if (value == null) return DateTime.now();
     if (value is DateTime) return value.toLocal();
     if (value is int) {
-      // Unix timestamp (seconds or milliseconds)
       if (value < 10000000000) {
         return DateTime.fromMillisecondsSinceEpoch(value * 1000).toLocal();
       }
@@ -126,7 +125,6 @@ class ChatMessage {
     try {
       final parsed = DateTime.tryParse(str);
       if (parsed != null) {
-        // If the string doesn't specify 'Z' or offset, it was sent as UTC from backend LocalDateTime
         if (!str.endsWith('Z') && !RegExp(r'[+-]\d\d:?\d\d$').hasMatch(str)) {
           return DateTime.utc(
             parsed.year,
@@ -158,8 +156,6 @@ class ChatMessage {
       'senderId': senderId,
       'receiverId': receiverId,
       'text': content,
-      'content': content,
-      'message': content,
       'messageType': type.name,
       'status': status.name,
       'timestamp': createdAt.toIso8601String(),
@@ -173,10 +169,7 @@ class ChatMessage {
       if (durationSeconds != null) 'durationSeconds': durationSeconds,
       if (localMediaPath != null) 'localMediaPath': localMediaPath,
       if (replyToMessageId != null) 'replyToMessageId': replyToMessageId,
-      if (replyToContent != null) ...{
-        'replyPreview': replyToContent,
-        'replyToContent': replyToContent,
-      },
+      if (replyToContent != null) 'replyPreview': replyToContent,
       if (replyToSenderName != null) 'replyToSenderName': replyToSenderName,
       if (replyToSenderId != null) 'replySenderId': replyToSenderId,
       if (replyToType != null) 'replyToType': replyToType!.name,

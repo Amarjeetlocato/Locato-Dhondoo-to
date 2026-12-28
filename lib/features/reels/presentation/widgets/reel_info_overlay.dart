@@ -11,8 +11,7 @@ import 'package:locato/features/shop/presentation/widgets/universal_shop_preview
 import 'package:locato/features/shop/presentation/widgets/follow_button.dart';
 import 'package:locato/features/social/domain/entities/report.dart';
 import 'package:locato/features/social/presentation/widgets/report_bottom_sheet.dart';
-import 'package:locato/features/social/presentation/widgets/reel_comments_sheet.dart';
-import 'package:locato/features/social/presentation/controllers/social_controller.dart';
+import 'package:locato/features/reels/presentation/pages/interactions/comments_page.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
 import 'package:locato/core/api/api_client.dart';
@@ -198,11 +197,9 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
             user.email == creatorId ||
             user.userId == widget.reel.userId);
 
-    final likeStatusAsync = ref.watch(reelLikeStatusProvider(widget.reel.id ?? ''));
-    final likeCountAsync = ref.watch(reelLikeCountProvider(widget.reel.id ?? ''));
-    
-    final isLiked = likeStatusAsync.value ?? widget.reel.isLiked;
-    final likesCount = likeCountAsync.value ?? widget.reel.metrics?.likes ?? 0;
+    final likeState = ref.watch(reelLikesProvider(widget.reel.id ?? '')).value;
+    final isLiked = likeState?.likedByCurrentUser ?? widget.reel.isLiked;
+    final likesCount = likeState?.totalLikes ?? (widget.reel.metrics?.likes ?? 0);
 
     return Stack(
       children: [
@@ -213,12 +210,12 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
           child: Column(
             children: [
               GestureDetector(
-                onTap: () => ref.read(socialControllerProvider).toggleLike(widget.reel.id ?? ''),
+                onTap: () => ref.read(reelLikesProvider(widget.reel.id ?? '').notifier).toggleLike(),
                 child: _buildSideButton(isLiked ? Icons.favorite : Icons.favorite_border, '$likesCount', color: isLiked ? Colors.red : Colors.white),
               ),
               const SizedBox(height: 20),
               GestureDetector(
-                onTap: () => ReelCommentsSheet.show(context, widget.reel.id ?? ''),
+                onTap: () => CommentsPage.show(context, widget.reel.id ?? ''),
                 child: _buildSideButton(Icons.chat_bubble_outline, '${widget.reel.metrics?.comments ?? 0}'),
               ),
               const SizedBox(height: 20),

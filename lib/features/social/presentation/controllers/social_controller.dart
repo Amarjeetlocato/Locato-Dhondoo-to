@@ -136,31 +136,4 @@ class SocialController {
     final success = await _ref.read(socialRepositoryProvider).createReport(user.userId!, report);
     return success ? null : 'Failed to submit report';
   }
-
-  // --- Reel Interactions ---
-
-  Future<void> toggleLike(String reelId) async {
-    final user = _ref.read(authControllerProvider).value;
-    if (user == null || user.userId == null) return;
-
-    try {
-      await _ref.read(socialRepositoryProvider).toggleReelLike(user.userId!, reelId);
-      _ref.invalidate(reelLikeStatusProvider(reelId));
-      _ref.invalidate(reelLikeCountProvider(reelId));
-    } catch (_) {}
-  }
 }
-
-final reelLikeStatusProvider = FutureProvider.family<bool, String>((ref, reelId) async {
-  final user = ref.watch(authControllerProvider).value;
-  if (user == null || user.userId == null) return false;
-  return ref.read(socialRepositoryProvider).getReelLikeStatus(user.userId!, reelId);
-});
-
-final reelLikeCountProvider = FutureProvider.family<int, String>((ref, reelId) async {
-  return ref.read(socialRepositoryProvider).getReelLikeCount(reelId);
-});
-
-final reelCommentsProvider = FutureProvider.family<List<dynamic>, String>((ref, reelId) async {
-  return ref.read(socialRepositoryProvider).getReelComments(reelId);
-});

@@ -17,75 +17,9 @@ import 'package:locato/features/social/domain/entities/report.dart';
 import 'package:locato/features/social/presentation/widgets/report_bottom_sheet.dart';
 import '../../../chat/presentation/controllers/chat_provider.dart';
 
-class ProductStockRibbon extends StatelessWidget {
-  final String? stockStatus;
-  final int? quantity;
-
-  const ProductStockRibbon({
-    super.key,
-    this.stockStatus,
-    this.quantity,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final status = (stockStatus ?? 'AVAILABLE').toUpperCase().trim();
-    if (status == 'HIDDEN' || status == 'NONE') {
-      return const SizedBox.shrink();
-    }
-
-    String label = 'In Stock';
-    Color bgColor = const Color(0xFF2E7D32); // Deep Green
-    Color textColor = Colors.white;
-    IconData icon = Icons.check_circle;
-
-    if (status == 'OUT_OF_STOCK' || (quantity != null && quantity! <= 0)) {
-      label = 'Out of Stock';
-      bgColor = const Color(0xFFD32F2F); // Bright Red
-      icon = Icons.cancel;
-    } else if (status == 'LOW_STOCK' || (quantity != null && quantity! > 0 && quantity! <= 5)) {
-      label = 'Low Stock';
-      bgColor = const Color(0xFFE65100); // Amber/Orange
-      icon = Icons.error_outline;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-      decoration: BoxDecoration(
-        color: bgColor.withValues(alpha: 0.92),
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(10),
-          bottomRight: Radius.circular(8),
-          topRight: Radius.circular(4),
-          bottomLeft: Radius.circular(4),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
-            blurRadius: 4,
-            offset: const Offset(0, 1),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: textColor, size: 10),
-          const SizedBox(width: 3),
-          Text(
-            label.toUpperCase(),
-            style: TextStyle(
-              color: textColor,
-              fontSize: 8.5,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 0.3,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+export 'package:locato/features/products/presentation/widgets/discovery_product_card.dart';
+export 'package:locato/features/reels/presentation/widgets/discovery_reel_card.dart';
+export 'package:locato/features/services/presentation/widgets/discovery_service_card.dart';
 
 // --- Base Interface for Discovery Cards ---
 
@@ -302,32 +236,38 @@ class DiscoveryShopCard extends ConsumerWidget {
         ? ref.watch(resolvedShopProfileProvider(shopkeeperId))
         : const AsyncValue.data({'logoUrl': null, 'bannerUrl': null});
 
-    final cachedShop = ShopRepositoryImpl.getCachedShop(id) ?? ShopRepositoryImpl.getCachedShop(shopkeeperId);
+    final cachedShop = ShopRepositoryImpl.getCachedShop(id);
 
-    final rawBanner = (resolvedAsync.value?['bannerUrl'] != null && resolvedAsync.value!['bannerUrl']!.isNotEmpty)
-        ? resolvedAsync.value!['bannerUrl']
-        : (cachedShop?['bannerUrl'] != null && cachedShop!['bannerUrl'].toString().isNotEmpty)
-            ? cachedShop['bannerUrl'].toString()
-            : (shop['bannerUrl'] != null && shop['bannerUrl'].toString().isNotEmpty)
-                ? shop['bannerUrl'].toString()
-                : (shop['banner'] != null && shop['banner'].toString().isNotEmpty)
-                    ? shop['banner'].toString()
-                    : shop['customerBanner']?.toString();
+    final rawBanner = (shop['bannerUrl'] != null && shop['bannerUrl'].toString().isNotEmpty)
+        ? shop['bannerUrl'].toString()
+        : (shop['banner_url'] != null && shop['banner_url'].toString().isNotEmpty)
+            ? shop['banner_url'].toString()
+            : (shop['banner'] != null && shop['banner'].toString().isNotEmpty)
+                ? shop['banner'].toString()
+                : (cachedShop?['bannerUrl'] != null && cachedShop!['bannerUrl'].toString().isNotEmpty)
+                    ? cachedShop['bannerUrl'].toString()
+                    : (resolvedAsync.value?['bannerUrl'] != null && resolvedAsync.value!['bannerUrl']!.isNotEmpty)
+                        ? resolvedAsync.value!['bannerUrl']
+                        : shop['customerBanner']?.toString();
 
     final cleanedBanner = CommonNetworkImage.cleanUrl(rawBanner);
     final bannerUrl = (cleanedBanner != null && cleanedBanner.isNotEmpty && !cleanedBanner.contains('null'))
         ? cleanedBanner
         : 'assets/images/default_banner.png';
 
-    final rawLogo = (resolvedAsync.value?['logoUrl'] != null && resolvedAsync.value!['logoUrl']!.isNotEmpty)
-        ? resolvedAsync.value!['logoUrl']
-        : (cachedShop?['logoUrl'] != null && cachedShop!['logoUrl'].toString().isNotEmpty)
-            ? cachedShop['logoUrl'].toString()
-            : (shop['logoUrl'] != null && shop['logoUrl'].toString().isNotEmpty)
-                ? shop['logoUrl'].toString()
-                : (shop['imageUrl'] != null && shop['imageUrl'].toString().isNotEmpty)
-                    ? shop['imageUrl'].toString()
-                    : shop['image']?.toString();
+    final rawLogo = (shop['logoUrl'] != null && shop['logoUrl'].toString().isNotEmpty)
+        ? shop['logoUrl'].toString()
+        : (shop['logo_url'] != null && shop['logo_url'].toString().isNotEmpty)
+            ? shop['logo_url'].toString()
+            : (shop['imageUrl'] != null && shop['imageUrl'].toString().isNotEmpty)
+                ? shop['imageUrl'].toString()
+                : (shop['logo'] != null && shop['logo'].toString().isNotEmpty)
+                    ? shop['logo'].toString()
+                    : (cachedShop?['logoUrl'] != null && cachedShop!['logoUrl'].toString().isNotEmpty)
+                        ? cachedShop['logoUrl'].toString()
+                        : (resolvedAsync.value?['logoUrl'] != null && resolvedAsync.value!['logoUrl']!.isNotEmpty)
+                            ? resolvedAsync.value!['logoUrl']
+                            : shop['image']?.toString();
 
     final cleanedLogo = CommonNetworkImage.cleanUrl(rawLogo);
     final logoUrl = (cleanedLogo != null && cleanedLogo.isNotEmpty && !cleanedLogo.contains('null'))
@@ -464,491 +404,11 @@ class DiscoveryShopCard extends ConsumerWidget {
   }
 }
 
-class DiscoveryProductCard extends BaseDiscoveryCard {
-  final dynamic product;
-  final bool isOwner;
-  final VoidCallback? onEdit, onDelete, onToggleVisibility, onUpdateStock;
-  
-  const DiscoveryProductCard({
-    super.key, 
-    required this.product, 
-    this.isOwner = false,
-    this.onEdit,
-    this.onDelete,
-    this.onToggleVisibility,
-    this.onUpdateStock,
-  });
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final rawList = (product['productImages'] is List && (product['productImages'] as List).isNotEmpty)
-        ? (product['productImages'] as List)
-        : ((product['images'] is List && (product['images'] as List).isNotEmpty)
-            ? (product['images'] as List)
-            : ((product['media'] is List && (product['media'] as List).isNotEmpty)
-                ? (product['media'] as List)
-                : null));
 
-    final List<String> images = [];
-    if (rawList != null) {
-      for (final item in rawList) {
-        final cleaned = CommonNetworkImage.cleanUrl(item);
-        if (cleaned != null && cleaned.isNotEmpty) {
-          images.add(cleaned);
-        }
-      }
-    }
-    if (images.isEmpty) {
-      final singleImg = CommonNetworkImage.cleanUrl(
-        product['imageUrl'] ?? product['image'] ?? product['firstImage'] ?? product['thumbnailUrl']
-      );
-      if (singleImg != null && singleImg.isNotEmpty) {
-        images.add(singleImg);
-      }
-    }
-    final imageUrl = images.firstOrNull ?? CommonNetworkImage.cleanUrl(product['imageUrl'] ?? product['firstImage']);
-    final shopId = (product['businessId'] ??
-            product['shopId'] ??
-            product['shop']?['businessId'] ??
-            product['shop']?['shopId'] ??
-            product['channel']?['email'] ??
-            '')
-        .toString();
-    final distance = product['distance']?.toString() ?? product['distanceKm']?.toString();
-    final lat = product['latitude'] ?? product['lat'] ?? product['shop']?['latitude'];
-    final lon = product['longitude'] ?? product['lng'] ?? product['shop']?['longitude'];
-    final addr = product['address'] ?? product['shop']?['address'];
-    final sName = product['shopName'] ?? product['shop']?['businessName'] ?? product['shop']?['name'];
 
-    final productId = (product['id'] ?? product['productId'] ?? '').toString();
-    final cartItems = ref.watch(cartControllerProvider).value ?? [];
-    final cartItem = cartItems.where((i) => i.productId == productId).firstOrNull;
-    final quantity = cartItem?.quantity ?? 0;
 
-    final updatingSet = ref.watch(cartUpdatingItemsProvider);
-    final isUpdating = updatingSet.contains(productId) || (cartItem != null && updatingSet.contains(cartItem.id));
 
-    Widget? cartPill;
-    if (quantity > 0 && cartItem != null) {
-      cartPill = Opacity(
-        opacity: isUpdating ? 0.6 : 1.0,
-        child: Container(
-          height: 22,
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.85),
-            borderRadius: BorderRadius.circular(11),
-            border: Border.all(color: isUpdating ? Colors.grey : Colors.blueAccent, width: 1),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              InkWell(
-                onTap: isUpdating ? null : () {
-                  ref.read(cartControllerProvider.notifier).updateQuantity(
-                    cartItem.id, 
-                    quantity - 1,
-                    productId: productId,
-                    shopId: shopId,
-                    productName: product['name']?.toString() ?? product['productName']?.toString() ?? context.l10n.product,
-                    imageUrl: imageUrl ?? '',
-                    price: double.tryParse(product['price']?.toString() ?? '0') ?? 0.0,
-                  );
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: Icon(Icons.remove, color: isUpdating ? Colors.grey : Colors.white, size: 12),
-                ),
-              ),
-              if (isUpdating)
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4),
-                  child: SizedBox(
-                    width: 8,
-                    height: 8,
-                    child: CircularProgressIndicator(strokeWidth: 1.5, color: Colors.white),
-                  ),
-                )
-              else
-                Text(
-                  '$quantity',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 10),
-                ),
-              InkWell(
-                onTap: isUpdating ? null : () {
-                  ref.read(cartControllerProvider.notifier).updateQuantity(
-                    cartItem.id, 
-                    quantity + 1,
-                    productId: productId,
-                    shopId: shopId,
-                    productName: product['name']?.toString() ?? product['productName']?.toString() ?? context.l10n.product,
-                    imageUrl: imageUrl ?? '',
-                    price: double.tryParse(product['price']?.toString() ?? '0') ?? 0.0,
-                  );
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: Icon(Icons.add, color: isUpdating ? Colors.grey : Colors.white, size: 12),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    final stockStatus = (product['stockStatus'] ?? product['stock'] ?? 'AVAILABLE').toString();
-    final qty = (product['quantity'] as num?)?.toInt();
-
-    return buildCardFrame(
-      context: context,
-      ref: ref,
-      mediaWidget: ModularImageSlider(images: images),
-      price: context.l10n.priceDisplay(product['price']?.toString() ?? '0'),
-      badge: 'product',
-      title: product['name']?.toString() ?? product['productName']?.toString(),
-      shopId: shopId,
-      distance: distance,
-      latitude: (lat is num) ? lat.toDouble() : double.tryParse(lat?.toString() ?? ''),
-      longitude: (lon is num) ? lon.toDouble() : double.tryParse(lon?.toString() ?? ''),
-      shopAddress: addr?.toString(),
-      shopName: sName?.toString(),
-      isOwner: isOwner,
-      visibility: product['visibility']?.toString().toUpperCase(),
-      stockStatus: stockStatus,
-      quantity: qty,
-      onEdit: onEdit,
-      onDelete: onDelete,
-      onToggleVisibility: onToggleVisibility,
-      onUpdateStock: onUpdateStock,
-      cartQuantityWidget: cartPill,
-      onAddToCart: () => ModularLogic.addToCart(
-        context: context,
-        ref: ref,
-        productId: (product['id'] ?? product['productId'] ?? '').toString(),
-        shopId: shopId,
-        name: product['name']?.toString() ?? product['productName']?.toString() ?? context.l10n.product,
-        imageUrl: imageUrl ?? '',
-        price: double.tryParse(product['price']?.toString() ?? '0') ?? 0.0,
-      ),
-      onChat: () {
-        ref.read(chatNavigationProvider).navigateToChat(
-          context: context,
-          shopId: shopId,
-          sellerUserId: product['userId'] ?? product['sellerId'],
-          displayName: product['name']?.toString() ?? product['productName']?.toString() ?? context.l10n.shop,
-          displayImage: product['imageUrl'] ?? '',
-          prefilledItem: product,
-        );
-      },
-      onTap: () {
-        final Map<String, dynamic> productData = product is Map<String, dynamic>
-            ? product
-            : Map<String, dynamic>.from(product as Map);
-        context.push('/product-detail', extra: productData);
-      },
-    );
-  }
-}
-
-class DiscoveryServiceCard extends BaseDiscoveryCard {
-  final dynamic service;
-  final bool isOwner;
-  final VoidCallback? onEdit, onDelete, onToggleVisibility;
-
-  const DiscoveryServiceCard({
-    super.key, 
-    required this.service,
-    this.isOwner = false,
-    this.onEdit,
-    this.onDelete,
-    this.onToggleVisibility,
-  });
-
-  static bool _isVideoMediaUrl(String url) {
-    final lower = url.toLowerCase().split('?').first;
-    return lower.endsWith('.mp4') ||
-        lower.endsWith('.mov') ||
-        lower.endsWith('.avi') ||
-        lower.endsWith('.wmv') ||
-        lower.endsWith('.flv') ||
-        lower.endsWith('.mkv') ||
-        lower.endsWith('.webm');
-  }
-
-  static String? _extractThumbnailUrl(dynamic item) {
-    if (item == null) return null;
-    final candidates = [
-      if (item is Map) ...[
-        item['reelThumbnail'],
-        item['thumbnailUrl'],
-        item['thumbnail'],
-        item['imageUrl'],
-        item['image'],
-        item['coverUrl'],
-        item['posterUrl'],
-        item['firstImage'],
-        if (item['images'] is List && (item['images'] as List).isNotEmpty) (item['images'] as List).first,
-        if (item['productImages'] is List && (item['productImages'] as List).isNotEmpty) (item['productImages'] as List).first,
-        if (item['media'] is List && (item['media'] as List).isNotEmpty) (item['media'] as List).first,
-      ]
-    ];
-    for (final c in candidates) {
-      final cleaned = CommonNetworkImage.cleanUrl(c);
-      if (cleaned != null && !_isVideoMediaUrl(cleaned)) {
-        return cleaned;
-      }
-    }
-    return null;
-  }
-
-  static String? _extractVideoUrl(dynamic item) {
-    if (item == null) return null;
-    final candidates = [
-      if (item is Map) ...[
-        item['reelVideo'],
-        item['promoVideoUrl'],
-        item['videoUrl'],
-        item['video'],
-        if (item['serviceVideos'] is List && (item['serviceVideos'] as List).isNotEmpty) (item['serviceVideos'] as List).first,
-        if (item['videos'] is List && (item['videos'] as List).isNotEmpty) (item['videos'] as List).first,
-      ]
-    ];
-    for (final c in candidates) {
-      final cleaned = CommonNetworkImage.cleanUrl(c);
-      if (cleaned != null) return cleaned;
-    }
-    return null;
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final videoUrl = _extractVideoUrl(service);
-    final imageUrl = _extractThumbnailUrl(service);
-    final shopId = (service['businessId'] ??
-            service['shopId'] ??
-            service['shop']?['businessId'] ??
-            service['shop']?['shopId'] ??
-            service['channel']?['email'] ??
-            '')
-        .toString();
-    final distance = service['distance']?.toString() ?? service['distanceKm']?.toString();
-    final lat = service['latitude'] ?? service['lat'] ?? service['shop']?['latitude'];
-    final lon = service['longitude'] ?? service['lng'] ?? service['shop']?['longitude'];
-    final addr = service['address'] ?? service['shop']?['address'];
-    final sName = service['shopName'] ?? service['shop']?['businessName'] ?? service['shop']?['name'];
-
-    final serviceId = (service['id'] ?? service['serviceId'] ?? '').toString();
-    final cartItems = ref.watch(cartControllerProvider).value ?? [];
-    final cartItem = cartItems.where((i) => i.productId == serviceId).firstOrNull;
-    final quantity = cartItem?.quantity ?? 0;
-
-    final updatingSet = ref.watch(cartUpdatingItemsProvider);
-    final isUpdating = updatingSet.contains(serviceId) || (cartItem != null && updatingSet.contains(cartItem.id));
-
-    Widget? cartPill;
-    if (quantity > 0 && cartItem != null) {
-      cartPill = Opacity(
-        opacity: isUpdating ? 0.6 : 1.0,
-        child: Container(
-          height: 22,
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.85),
-            borderRadius: BorderRadius.circular(11),
-            border: Border.all(color: isUpdating ? Colors.grey : Colors.blueAccent, width: 1),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              InkWell(
-                onTap: isUpdating ? null : () {
-                  ref.read(cartControllerProvider.notifier).updateQuantity(
-                    cartItem.id, 
-                    quantity - 1,
-                    productId: serviceId,
-                    shopId: shopId,
-                    productName: service['serviceName'] ?? service['name'] ?? context.l10n.service,
-                    imageUrl: imageUrl ?? '',
-                    price: double.tryParse(service['price']?.toString() ?? '0') ?? 0.0,
-                  );
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: Icon(Icons.remove, color: isUpdating ? Colors.grey : Colors.white, size: 12),
-                ),
-              ),
-              if (isUpdating)
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4),
-                  child: SizedBox(
-                    width: 8,
-                    height: 8,
-                    child: CircularProgressIndicator(strokeWidth: 1.5, color: Colors.white),
-                  ),
-                )
-              else
-                Text(
-                  '$quantity',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 10),
-                ),
-              InkWell(
-                onTap: isUpdating ? null : () {
-                  ref.read(cartControllerProvider.notifier).updateQuantity(
-                    cartItem.id, 
-                    quantity + 1,
-                    productId: serviceId,
-                    shopId: shopId,
-                    productName: service['serviceName'] ?? service['name'] ?? context.l10n.service,
-                    imageUrl: imageUrl ?? '',
-                    price: double.tryParse(service['price']?.toString() ?? '0') ?? 0.0,
-                  );
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: Icon(Icons.add, color: isUpdating ? Colors.grey : Colors.white, size: 12),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return buildCardFrame(
-      context: context,
-      ref: ref,
-      mediaWidget: HoverVideoPreview(
-        thumbnailUrl: imageUrl,
-        videoUrl: videoUrl,
-        placeholderAsset: 'assets/images/service.png',
-        showPlayIcon: videoUrl != null && videoUrl.isNotEmpty,
-      ),
-      price: context.l10n.priceDisplay(service['price']?.toString() ?? '0'),
-      badge: 'service',
-      title: service['serviceName'] ?? service['name'] ?? context.l10n.service,
-      shopId: shopId,
-      distance: distance,
-      latitude: (lat is num) ? lat.toDouble() : double.tryParse(lat?.toString() ?? ''),
-      longitude: (lon is num) ? lon.toDouble() : double.tryParse(lon?.toString() ?? ''),
-      shopAddress: addr?.toString(),
-      shopName: sName?.toString(),
-      isOwner: isOwner,
-      visibility: service['visibility']?.toString().toUpperCase(),
-      onEdit: onEdit,
-      onDelete: onDelete,
-      onToggleVisibility: onToggleVisibility,
-      cartQuantityWidget: cartPill,
-      onAddToCart: () => ModularLogic.addToCart(
-        context: context,
-        ref: ref,
-        productId: (service['id'] ?? service['serviceId'] ?? '').toString(),
-        shopId: shopId,
-        name: service['serviceName'] ?? service['name'] ?? context.l10n.service,
-        imageUrl: imageUrl ?? '',
-        price: double.tryParse(service['price']?.toString() ?? '0') ?? 0.0,
-      ),
-      onChat: () {
-        ref.read(chatNavigationProvider).navigateToChat(
-          context: context,
-          shopId: shopId,
-          sellerUserId: service['userId'] ?? service['sellerId'],
-          displayName: service['serviceName'] ?? service['name'] ?? context.l10n.shop,
-          displayImage: imageUrl ?? '',
-          prefilledItem: service,
-        );
-      },
-      onTap: () {
-        final Map<String, dynamic> serviceData = service is Map<String, dynamic>
-            ? Map<String, dynamic>.from(service)
-            : Map<String, dynamic>.from(service as Map);
-        if (serviceData['serviceName'] == null) serviceData['serviceName'] = serviceData['name'] ?? context.l10n.service;
-        context.push('/product-detail', extra: serviceData);
-      },
-    );
-  }
-}
-
-class DiscoveryReelCard extends BaseDiscoveryCard {
-  final dynamic reel;
-  final bool isOwner;
-  final VoidCallback? onEdit, onDelete, onToggleVisibility;
-
-  const DiscoveryReelCard({
-    super.key, 
-    required this.reel,
-    this.isOwner = false,
-    this.onEdit,
-    this.onDelete,
-    this.onToggleVisibility,
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final videoUrl = DiscoveryServiceCard._extractVideoUrl(reel);
-    final imageUrl = DiscoveryServiceCard._extractThumbnailUrl(reel);
-    final shopId = (reel['businessId'] ??
-            reel['shopId'] ??
-            reel['shop']?['businessId'] ??
-            reel['shop']?['shopId'] ??
-            reel['channel']?['email'] ??
-            '')
-        .toString();
-    final distance = reel['distance']?.toString() ?? reel['distanceKm']?.toString();
-    final lat = reel['latitude'] ?? reel['lat'] ?? reel['shop']?['latitude'];
-    final lon = reel['longitude'] ?? reel['lng'] ?? reel['shop']?['longitude'];
-    final addr = reel['address'] ?? reel['shop']?['address'];
-    final sName = reel['shopName'] ?? reel['shop']?['businessName'] ?? reel['shop']?['name'] ?? reel['channel']?['shopName'];
-
-    return buildCardFrame(
-      context: context,
-      ref: ref,
-      mediaWidget: HoverVideoPreview(
-        thumbnailUrl: imageUrl,
-        videoUrl: videoUrl,
-        placeholderAsset: 'assets/images/reel.png',
-        showPlayIcon: true,
-      ),
-      price: null,
-      badge: 'reel',
-      title: reel['reelTitle']?.toString() ??
-          reel['title']?.toString() ??
-          reel['caption']?.toString() ??
-          reel['reelDescription']?.toString() ??
-          reel['description']?.toString(),
-      shopId: shopId,
-      distance: distance,
-      latitude: (lat is num) ? lat.toDouble() : double.tryParse(lat?.toString() ?? ''),
-      longitude: (lon is num) ? lon.toDouble() : double.tryParse(lon?.toString() ?? ''),
-      shopAddress: addr?.toString(),
-      shopName: sName?.toString(),
-      isOwner: isOwner,
-      visibility: reel['visibility']?.toString().toUpperCase(),
-      onEdit: onEdit,
-      onDelete: onDelete,
-      onToggleVisibility: onToggleVisibility,
-      onChat: () {
-        ref.read(chatNavigationProvider).navigateToChat(
-          context: context,
-          shopId: shopId,
-          sellerUserId: reel['userId'] ?? reel['creatorId'],
-          displayName: reel['shop']?['shopName'] ?? reel['channel']?['shopName'] ?? context.l10n.shop,
-          displayImage: reel['shop']?['logoUrl'] ?? reel['channel']?['logoUrl'] ?? '',
-          prefilledItem: reel,
-        );
-      },
-      onTap: () {
-        final reelId = (reel['id'] ?? reel['reelId'] ?? '').toString();
-        final Map<String, dynamic> reelData = reel is Map<String, dynamic>
-            ? reel
-            : Map<String, dynamic>.from(reel as Map);
-        if (reelId.isNotEmpty) {
-          context.go('/reels?reelId=$reelId');
-        } else {
-          context.push('/product-detail', extra: reelData);
-        }
-      },
-    );
-  }
-}
 
 class DiscoveryAddCard extends StatelessWidget {
   final String label;
@@ -1009,7 +469,7 @@ class DiscoverySidebarCard extends StatelessWidget {
 
     String title = item['name'] ?? item['productName'] ?? item['serviceName'] ?? item['caption'] ?? l10n.noData;
     String price = '₹${item['price'] ?? item['productPrice'] ?? ''}';
-    final shopId = (item['shopId'] ?? item['shop']?['shopId'] ?? item['channel']?['email'] ?? '').toString();
+    final shopId = (item['businessId'] ?? item['shopId'] ?? item['id'] ?? item['shop']?['businessId'] ?? item['shop']?['shopId'] ?? item['channel']?['email'] ?? '').toString();
     final imageUrl = (item['media'] as List?)?.firstOrNull ?? item['imageUrl'] ?? item['thumbnailUrl'] ?? '';
     final videoUrl = item['promoVideoUrl'] ?? item['reelVideo'] ?? item['videoUrl'];
 

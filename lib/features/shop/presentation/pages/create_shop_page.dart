@@ -224,9 +224,10 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
   }
 
   Future<void> _fetchCurrentLocation({bool autoFill = true}) async {
-    setState(() => _isLoadingLocation = true);
+    if (mounted) setState(() => _isLoadingLocation = true);
     try {
       final pos = await ref.read(locationServiceProvider.notifier).switchToLiveGps();
+      if (!mounted) return;
       if (pos != null &&
           LocationService.isValidCoordinate(pos.latitude, pos.longitude) &&
           !LocationService.isDefaultLocation(pos.latitude, pos.longitude)) {
@@ -240,7 +241,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
           _liveGpsAccuracy = pos.accuracy;
         });
 
-        if (autoFill) {
+        if (autoFill && mounted) {
           await _reverseGeocodeAndAutoFill(_lat!, _lng!);
         }
       } else if (mounted) {

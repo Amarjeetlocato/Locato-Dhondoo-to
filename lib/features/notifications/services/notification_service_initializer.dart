@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:locato/features/notifications/presentation/providers/notifications_provider.dart';
+import 'package:locato/features/notifications/device_token/presentation/controllers/device_token_controller.dart';
 
 class NotificationServiceInitializer {
   static Future<void> init(WidgetRef ref) async {

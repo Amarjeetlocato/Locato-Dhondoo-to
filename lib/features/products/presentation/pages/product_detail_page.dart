@@ -5,10 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/chat/presentation/controllers/chat_provider.dart';
 import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
-import 'package:locato/features/shop/presentation/widgets/content_media_preview.dart';
-import 'package:locato/features/notifications/domain/entities/notification_type.dart';
+import 'package:locato/features/notifications/notification/domain/entities/notification_type.dart';
 import 'package:locato/features/shop/presentation/widgets/discovery_components.dart';
-import 'package:locato/features/shop/presentation/widgets/detail_page_components.dart';
+import 'package:locato/features/shell/presentation/detail/detail_page_components.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/cart/presentation/controllers/cart_provider.dart';
 import 'package:locato/features/social/domain/entities/review.dart';
@@ -80,7 +79,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
 
   Widget _buildDesktopLayout() {
     final l10n = AppLocalizations.of(context)!;
-    final shopId = (widget.product['shopId'] ?? widget.product['shop']?['shopId'] ?? widget.product['channel']?['email'] ?? '').toString();
+    final shopId = (widget.product['businessId'] ?? widget.product['shopId'] ?? widget.product['shop']?['businessId'] ?? widget.product['shop']?['shopId'] ?? widget.product['channel']?['email'] ?? '').toString();
     final productId = (widget.product['id'] ?? widget.product['productId'] ?? '').toString();
 
     return SingleChildScrollView(
@@ -435,7 +434,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
 
   Widget _buildShopItemsSection() {
     final l10n = AppLocalizations.of(context)!;
-    final shopId = (widget.product['shopId'] ?? widget.product['shop']?['shopId'] ?? widget.product['channel']?['email'] ?? '').toString();
+    final shopId = (widget.product['businessId'] ?? widget.product['shopId'] ?? widget.product['shop']?['businessId'] ?? widget.product['shop']?['shopId'] ?? widget.product['channel']?['email'] ?? '').toString();
     final currentId = (widget.product['id'] ?? widget.product['productId'] ?? '').toString();
     final productsAsync = ref.watch(nearbyProductsControllerProvider);
 
