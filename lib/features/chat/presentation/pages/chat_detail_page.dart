@@ -840,7 +840,15 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
       leadingWidth: 40,
       leading: IconButton(
         icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.black87, size: 20),
-        onPressed: () => context.pop(),
+        onPressed: () {
+          if (Navigator.of(context).canPop()) {
+            Navigator.of(context).pop();
+          } else if (context.canPop()) {
+            context.pop();
+          } else {
+            context.go(AppRoutes.chat);
+          }
+        },
       ),
       titleSpacing: 0,
       title: InkWell(

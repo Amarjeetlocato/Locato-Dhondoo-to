@@ -760,7 +760,7 @@ class ChatNavigationHandler {
       }
     }
 
-    context.goNamed('chat-detail', pathParameters: {'id': targetId}, extra: {
+    context.pushNamed('chat-detail', pathParameters: {'id': targetId}, extra: {
       'name': displayName ?? 'Seller',
       'image': displayImage ?? '',
       if (itemKey != null) itemKey: prefilledItem,
