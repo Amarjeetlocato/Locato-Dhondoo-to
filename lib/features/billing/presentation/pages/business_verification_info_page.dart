@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/core/config/environment_config.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/router/route_names.dart';
 import 'package:locato/core/utils/auto_semantics.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
@@ -56,6 +57,7 @@ class _BusinessVerificationInfoPageState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final l10n = context.l10n;
 
     final paymentState = ref.watch(
       businessVerificationControllerProvider(widget.businessId),
@@ -71,9 +73,9 @@ class _BusinessVerificationInfoPageState
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text(
-          'Business Verification',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: Text(
+          l10n.businessVerificationPlan,
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         backgroundColor: theme.scaffoldBackgroundColor,
         foregroundColor: theme.colorScheme.onSurface,
@@ -169,9 +171,9 @@ class _BusinessVerificationInfoPageState
                           color: Colors.amber.shade100,
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Text(
-                          'Unverified',
-                          style: TextStyle(
+                        child: Text(
+                          l10n.unverifiedBadge,
+                          style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                             color: Colors.amber,
@@ -187,7 +189,7 @@ class _BusinessVerificationInfoPageState
 
             // Plan Selection Header
             Text(
-              'Business Verification Plan',
+              l10n.businessVerificationPlan,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -227,9 +229,9 @@ class _BusinessVerificationInfoPageState
                           color: Colors.amber,
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: const Text(
-                          'OFFICIAL VERIFICATION',
-                          style: TextStyle(
+                        child: Text(
+                          l10n.officialVerificationBadge,
+                          style: const TextStyle(
                             color: Colors.black,
                             fontSize: 10,
                             fontWeight: FontWeight.w900,
@@ -250,20 +252,18 @@ class _BusinessVerificationInfoPageState
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    'Business Verification',
-                    style: TextStyle(
+                  Text(
+                    l10n.businessVerificationPlan,
+                    style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Text(
-                    '• Official Verified Checkmark Badge review\n'
-                    '• Full identity, GST/Document & Video validation\n'
-                    '• One-time verification processing fee',
-                    style: TextStyle(
+                  Text(
+                    l10n.officialVerificationFeatures,
+                    style: const TextStyle(
                       fontSize: 12,
                       height: 1.5,
                       color: Colors.white70,
@@ -276,7 +276,7 @@ class _BusinessVerificationInfoPageState
 
             // Benefits of Verification Section
             Text(
-              'Benefits of Verification',
+              l10n.benefitsOfVerification,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -286,18 +286,18 @@ class _BusinessVerificationInfoPageState
             const SizedBox(height: 12),
             _buildBenefitTile(
               icon: Icons.badge_outlined,
-              title: 'Verified Business Status',
-              subtitle: 'Gain official verified merchant status after successful admin approval.',
+              title: l10n.verifiedBusinessStatus,
+              subtitle: l10n.verifiedBusinessStatusSub,
             ),
             _buildBenefitTile(
               icon: Icons.verified_user_outlined,
-              title: 'Identity & Evidence Validation',
-              subtitle: 'Authenticates your business registration, address proof, and shop video.',
+              title: l10n.identityEvidenceValidation,
+              subtitle: l10n.identityEvidenceValidationSub,
             ),
             _buildBenefitTile(
               icon: Icons.workspace_premium_outlined,
-              title: 'Trust & Customer Conversion',
-              subtitle: 'Build strong trust with nearby customers on GPS search and shop profile.',
+              title: l10n.trustCustomerConversion,
+              subtitle: l10n.trustCustomerConversionSub,
             ),
             const SizedBox(height: 12),
 
@@ -317,7 +317,7 @@ class _BusinessVerificationInfoPageState
                       Icon(Icons.info_outline, color: Colors.blue.shade700, size: 20),
                       const SizedBox(width: 8),
                       Text(
-                        'Verification Processing Policy',
+                        l10n.verificationProcessingPolicy,
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
@@ -328,7 +328,7 @@ class _BusinessVerificationInfoPageState
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'The ₹${verificationPrice.toStringAsFixed(0)} verification fee covers administrative review and validation. If the admin requests corrected evidence, you may resubmit documents without extra charge.',
+                    l10n.verificationPolicySub(verificationPrice.toStringAsFixed(0)),
                     style: TextStyle(
                       fontSize: 12,
                       color: isDark ? Colors.blue.shade100 : Colors.blue.shade900,
@@ -342,7 +342,7 @@ class _BusinessVerificationInfoPageState
 
             // Verification Process Steps
             Text(
-              'Verification Process',
+              l10n.verificationProcessTitle,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -350,14 +350,14 @@ class _BusinessVerificationInfoPageState
               ),
             ),
             const SizedBox(height: 12),
-            _buildStepTile(number: '1', title: 'Review guidelines and terms.'),
+            _buildStepTile(number: '1', title: l10n.verificationStep1),
             _buildStepTile(
               number: '2',
-              title: 'Pay ₹${verificationPrice.toStringAsFixed(2)} verification processing fee via Razorpay.',
+              title: l10n.verificationStep2(verificationPrice.toStringAsFixed(2)),
             ),
-            _buildStepTile(number: '3', title: 'Submit business documents (GST/Registration/ID proof).'),
-            _buildStepTile(number: '4', title: 'Once documents approved, upload 15-30s shop video.'),
-            _buildStepTile(number: '5', title: 'Admin review & official business verification badge!'),
+            _buildStepTile(number: '3', title: l10n.verificationStep3),
+            _buildStepTile(number: '4', title: l10n.verificationStep4),
+            _buildStepTile(number: '5', title: l10n.verificationStep5),
             const SizedBox(height: 24),
 
             // Mandatory Guidelines Checkbox
@@ -381,7 +381,7 @@ class _BusinessVerificationInfoPageState
                   },
                   activeColor: Colors.blue,
                   title: Text(
-                    'I have read and understood the verification guidelines. I agree to submit required business documents and shop video for admin review.',
+                    l10n.verificationGuidelinesAgreement,
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, height: 1.4),
                   ),
                   controlAffinity: ListTileControlAffinity.leading,
@@ -441,8 +441,8 @@ class _BusinessVerificationInfoPageState
                     : const Icon(Icons.payment),
                 label: Text(
                   paymentState.isLoading
-                      ? 'Processing Billing Transaction...'
-                      : 'Pay ₹${verificationPrice.toStringAsFixed(2)} & Continue',
+                      ? l10n.processingBillingTransaction
+                      : l10n.payAndContinueVerification(verificationPrice.toStringAsFixed(2)),
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 style: ElevatedButton.styleFrom(
@@ -538,6 +538,7 @@ class _BusinessVerificationInfoPageState
   Widget _buildSuccessCard(BuildContext context, BusinessVerificationPaymentState paymentState) {
     final payment = paymentState.payment;
     final transaction = paymentState.transaction;
+    final l10n = context.l10n;
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -551,10 +552,10 @@ class _BusinessVerificationInfoPageState
         children: [
           const Icon(Icons.check_circle, color: Colors.green, size: 50),
           const SizedBox(height: 12),
-          const Text(
-            'Payment Initiation Verified',
+          Text(
+            l10n.paymentInitiationVerified,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.green),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.green),
           ),
           const SizedBox(height: 8),
           Text(
@@ -590,7 +591,7 @@ class _BusinessVerificationInfoPageState
                 );
               },
               icon: const Icon(Icons.verified_user),
-              label: const Text('Continue to Verification Dashboard', style: TextStyle(fontWeight: FontWeight.bold)),
+              label: Text(l10n.continueToVerificationDashboard, style: const TextStyle(fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 backgroundColor: Colors.green.shade800,
@@ -602,7 +603,7 @@ class _BusinessVerificationInfoPageState
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Back to Business Management', style: TextStyle(color: Colors.black54)),
+            child: Text(l10n.backToBusinessManagement, style: const TextStyle(color: Colors.black54)),
           ),
         ],
       ),

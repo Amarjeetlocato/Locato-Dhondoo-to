@@ -303,12 +303,16 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
           ]);
 
           final resolvedLogo = firstNonEmpty([
+            data['businessLogoUrl'],
             data['logoUrl'],
             data['customerLogo'],
             data['imageUrl'],
             data['logo_url'],
-            customerProfile?.logoUrl,
+            data['logo'],
+            cachedShop?['businessLogoUrl'],
             cachedShop?['logoUrl'],
+            cachedShop?['imageUrl'],
+            if (isOwner) customerProfile?.logoUrl,
           ]);
 
           return Scaffold(
@@ -543,7 +547,7 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       child: BusinessHeader(
         name: shopName,
-        logoUrl: logoUrl ?? (data['logoUrl'] ?? data['imageUrl']),
+        logoUrl: logoUrl ?? (data['businessLogoUrl'] ?? data['logoUrl'] ?? data['imageUrl']),
         bannerUrl: bannerUrl ?? data['bannerUrl'],
         slug: slug,
         phone: phone,
@@ -577,7 +581,7 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
                 name: shopName,
                 shopId: shopId.isNotEmpty ? shopId : 'shop',
                 slug: qrSlug,
-                logoUrl: data['logoUrl'] ?? data['imageUrl'],
+                logoUrl: logoUrl ?? (data['businessLogoUrl'] ?? data['logoUrl'] ?? data['imageUrl']),
               ),
             ),
           );
@@ -602,12 +606,8 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
               const SizedBox(height: 12),
               Row(
                 children: [
-                  if (shopId.isNotEmpty && !EnvironmentConfig.isProduction) ...[
-                    Expanded(child: FollowButton(shopId: shopId, userId: currentUserId)),
-                    const SizedBox(width: 12),
-                  ],
                   Expanded(
-                    child: OutlinedButton.icon(
+                    child: ElevatedButton.icon(
                       onPressed: () async {
                         if (!ModularLogic.checkAuthOrLogin(context, ref)) return;
                         if (_isNavigating) return;
@@ -619,21 +619,31 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
                             shopId: shopId,
                             sellerUserId: shopkeeperId,
                             displayName: shopName,
-                            displayImage: data['logoUrl'] ?? data['imageUrl'],
+                            displayImage: logoUrl ?? (data['businessLogoUrl'] ?? data['logoUrl'] ?? data['imageUrl']),
                             prefilledItem: data,
                           );
                         } finally {
                           if (mounted) setState(() => _isNavigating = false);
                         }
                       },
-                      icon: const Icon(Icons.chat_bubble_outline, size: 16),
-                      label: Text(l10n.chat),
+                      icon: const Icon(Icons.chat_bubble_rounded, size: 18),
+                      label: Text(
+                        l10n.chat,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: theme.colorScheme.primary,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
                     ),
                   ),
                   if (shopId.isNotEmpty) ...[
                     const SizedBox(width: 8),
                     IconButton(
                       icon: Icon(Icons.flag_outlined, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
+                      tooltip: l10n.report,
                       onPressed: () => ReportBottomSheet.show(context, ref, ReportTargetType.SHOP, shopId),
                     ),
                   ],

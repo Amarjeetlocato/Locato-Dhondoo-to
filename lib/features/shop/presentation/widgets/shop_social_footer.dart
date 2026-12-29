@@ -145,7 +145,7 @@ class ShopSocialFooter extends StatelessWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.couldNotOpenLink(cleanUrl))),
+          SnackBar(content: Text(context.l10n.couldNotOpenLink(e.toString(), cleanUrl))),
         );
       }
     }

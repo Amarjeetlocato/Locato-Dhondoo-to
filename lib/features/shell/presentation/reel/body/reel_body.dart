@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/core/config/environment_config.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/router/active_tab_provider.dart';
 import 'package:locato/core/router/route_names.dart';
 import 'package:locato/core/widgets/modular_components.dart';
-import 'package:locato/features/reels/domain/entities/reel.dart';
+import 'package:locato/features/feed/domain/entities/feed_item.dart';
 import 'package:locato/features/reels/presentation/controllers/reels_controller.dart';
-import 'package:locato/features/reels/presentation/widgets/video_feed_widget.dart';
+import 'package:locato/features/reels/presentation/widgets/daily_status_reel_item_widget.dart';
 import 'package:locato/features/reels/presentation/widgets/reel_info_overlay.dart';
-import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:locato/features/reels/presentation/widgets/video_feed_widget.dart';
 
 class ReelBody extends ConsumerStatefulWidget {
   final String? initialReelId;
@@ -54,14 +55,15 @@ class _ReelBodyState extends ConsumerState<ReelBody> {
     });
   }
 
-  void _scrollToInitialReel(List<dynamic> reels) {
+  void _scrollToInitialReel(List<dynamic> items) {
     final targetId = widget.initialReelId;
     if (targetId != null &&
         targetId.isNotEmpty &&
         _lastAutoScrolledReelId != targetId &&
-        reels.isNotEmpty) {
-      final index = reels.indexWhere((r) {
+        items.isNotEmpty) {
+      final index = items.indexWhere((r) {
         if (r is Reel) return r.id == targetId;
+        if (r is FeedItem) return r.feedItemId == targetId || r.payload['reelId'] == targetId;
         if (r is Map) return (r['id'] ?? r['reelId']).toString() == targetId;
         return false;
       });
@@ -79,19 +81,31 @@ class _ReelBodyState extends ConsumerState<ReelBody> {
     }
   }
 
+  Reel? _extractReel(dynamic item) {
+    if (item is Reel) return item;
+    if (item is FeedItem) {
+      if (item.payload is Map) {
+        try {
+          return Reel.fromJson(Map<String, dynamic>.from(item.payload));
+        } catch (_) {}
+      }
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final reelsAsync = ref.watch(reelsControllerProvider);
+    final feedAsync = ref.watch(blendedReelsFeedProvider);
     final activeTab = ref.watch(activeTabProvider);
     final isReelsTabActive = activeTab == 1;
     final l10n = context.l10n;
     final theme = Theme.of(context);
 
-    reelsAsync.whenData(_scrollToInitialReel);
+    feedAsync.whenData(_scrollToInitialReel);
 
-    return reelsAsync.when(
-      data: (reels) {
-        if (reels.isEmpty) {
+    return feedAsync.when(
+      data: (items) {
+        if (items.isEmpty) {
           return Center(
             child: GrowthHookWidget(
               text: l10n.promoteWithReels,
@@ -114,22 +128,44 @@ class _ReelBodyState extends ConsumerState<ReelBody> {
         return PageView.builder(
           controller: _pageController,
           scrollDirection: Axis.vertical,
-          itemCount: reels.length,
+          itemCount: items.length,
           onPageChanged: _onPageChanged,
           itemBuilder: (context, index) {
-            final reel = reels[index];
-            return Stack(
-              children: [
-                VideoFeedWidget(
-                  reel: reel,
-                  isVisible: _currentIndex == index && isReelsTabActive,
-                ),
-                ReelInfoOverlay(
-                  reel: reel,
-                  onFollow: () {},
-                ),
-              ],
-            );
+            final rawItem = items[index];
+            final isCurrentVisible = _currentIndex == index && isReelsTabActive;
+
+            if (rawItem is FeedItem && rawItem.itemType == FeedItemType.dailyStatus) {
+              return DailyStatusReelItemWidget(
+                item: rawItem,
+                isVisible: isCurrentVisible,
+              );
+            }
+
+            final reel = _extractReel(rawItem);
+            if (reel != null) {
+              return Stack(
+                children: [
+                  VideoFeedWidget(
+                    reel: reel,
+                    isVisible: isCurrentVisible,
+                  ),
+                  ReelInfoOverlay(
+                    reel: reel,
+                    onFollow: () {},
+                  ),
+                ],
+              );
+            }
+
+            // Fallback for non-reel, non-status feed items (e.g. Products/Services or generic map)
+            if (rawItem is FeedItem) {
+              return DailyStatusReelItemWidget(
+                item: rawItem,
+                isVisible: isCurrentVisible,
+              );
+            }
+
+            return const SizedBox.shrink();
           },
         );
       },

@@ -77,7 +77,7 @@ class PublicShopRepository {
       userId: detailMap['userId']?.toString(),
       name: bName,
       description: (detailMap['address'] ?? detailMap['description'] ?? '').toString(),
-      imageUrl: _norm((detailMap['logoUrl'] ?? detailMap['imageUrl'])?.toString()),
+      imageUrl: _norm((detailMap['businessLogoUrl'] ?? detailMap['logoUrl'] ?? detailMap['imageUrl'])?.toString()),
       bannerUrl: _norm(detailMap['bannerUrl']?.toString()),
       address: (detailMap['address'] ?? '').toString(),
       rating: (detailMap['averageRating'] ?? detailMap['rating'] ?? 0.0).toDouble(),
@@ -91,8 +91,6 @@ class PublicShopRepository {
       phone: detailMap['mobileNumber']?.toString() ?? detailMap['phone']?.toString(),
       upiId: (detailMap['upiId'] ?? detailMap['upi_id'])?.toString(),
       upiId2: (detailMap['upiId2'] ?? detailMap['upi_id_2'])?.toString(),
-      paymentQrCode1Url: (detailMap['paymentQrCode1Url'] ?? detailMap['payment_qr_code1_url'])?.toString(),
-      paymentQrCode2Url: (detailMap['paymentQrCode2Url'] ?? detailMap['payment_qr_code2_url'])?.toString(),
       paymentNotes: (detailMap['paymentNotes'] ?? detailMap['payment_notes'])?.toString(),
     );
   }

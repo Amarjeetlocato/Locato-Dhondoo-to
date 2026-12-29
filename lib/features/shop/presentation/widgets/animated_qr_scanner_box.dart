@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:locato/core/theme/app_theme.dart';
-import 'package:locato/core/widgets/common_network_image.dart';
 
 /// YONO SBI–inspired animated QR scanner widget featuring:
 /// - Pulsing rounded viewfinder corner brackets
@@ -171,9 +170,10 @@ class _AnimatedQrScannerBoxState extends State<AnimatedQrScannerBox>
                       ],
                     ),
                     child: ClipOval(
-                      child: (widget.logoUrl != null && widget.logoUrl!.trim().isNotEmpty && widget.logoUrl != 'null')
-                          ? CommonNetworkImage(imageUrl: widget.logoUrl, fit: BoxFit.cover, placeholderAsset: widget.centerLogoAsset)
-                          : Image.asset(widget.centerLogoAsset, fit: BoxFit.cover),
+                      child: Image.asset(
+                        widget.centerLogoAsset,
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
                 ),

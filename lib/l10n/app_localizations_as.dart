@@ -2104,7 +2104,7 @@ class AppLocalizationsAs extends AppLocalizations {
   }
 
   @override
-  String get moveToLatestDeployment => 'শেহতীয়া সংস্কৰণলৈ যাওক';
+  String get moveToLatestDeployment => 'শেহতীয়া ডিপ্লয়মেণ্টলৈ যাওক';
 
   @override
   String get selectLocation => 'স্থান নিৰ্বাচন কৰক';
@@ -2308,7 +2308,7 @@ class AppLocalizationsAs extends AppLocalizations {
   String get checkForUpdates => 'আপডেট পৰীক্ষা কৰক';
 
   @override
-  String get developerOptions => 'ডেভেলপাৰ বিকল্প';
+  String get developerOptions => 'ডেভেলপাৰ বিকল্পসমূহ';
 
   @override
   String get updateAvailableTitle => 'আপডেট উপলব্ধ 🚀';
@@ -2392,7 +2392,7 @@ class AppLocalizationsAs extends AppLocalizations {
       'GPS দুৰ্বল/বন্ধ। আপোনাৰ সঠিক ডেলিভাৰী স্থান বাছনি কৰিবলৈ মেপ পিন আইকনত টেপ কৰক।';
 
   @override
-  String get backToExplore => 'অন্বেষণলৈ উভতি যাওক';
+  String get backToExplore => 'এক্সপ্লোৰলৈ ঘূৰি যাওক';
 
   @override
   String get shopSubtotal => 'দোকান উপ-মুঠ:';
@@ -2420,10 +2420,10 @@ class AppLocalizationsAs extends AppLocalizations {
   String get itemsTotal => 'মুঠ সামগ্ৰী';
 
   @override
-  String get pinDeliveryLocationOnMap => 'মেপত ডেলিভাৰী স্থান পিন কৰক';
+  String get pinDeliveryLocationOnMap => 'মানচিত্ৰত ডেলিভাৰী স্থান পিন কৰক';
 
   @override
-  String get useCurrentGpsLocation => 'বৰ্তমান GPS স্থান ব্যৱহাৰ কৰক';
+  String get useCurrentGpsLocation => 'বৰ্তমানৰ GPS স্থান ব্যৱহাৰ কৰক';
 
   @override
   String get selfPickupSelectedNotice =>
@@ -2441,7 +2441,7 @@ class AppLocalizationsAs extends AppLocalizations {
   }
 
   @override
-  String get removeAttachment => 'সংলগ্নক আঁতৰাওক';
+  String get removeAttachment => 'সংযুক্তি আঁতৰাওক';
 
   @override
   String unblockedUser(String name) {
@@ -2477,21 +2477,21 @@ class AppLocalizationsAs extends AppLocalizations {
   }
 
   @override
-  String get copyPhone => 'ফোন কপি কৰক';
+  String get copyPhone => 'ফ’ন নম্বৰ ক’পি কৰক';
 
   @override
   String muteNotificationsOn(String label) {
-    return '$label (অন)';
+    return 'অধিসূচনা নিমাত কৰক (অন)';
   }
 
   @override
   String muteNotificationsEnabled(String label) {
-    return '$label সক্ষম কৰা হ\'ল';
+    return 'অধিসূচনা নিমাত সক্ৰিয় হ’ল';
   }
 
   @override
   String muteNotificationsDisabled(String label) {
-    return '$label অক্ষম কৰা হ\'ল';
+    return 'অধিসূচনা নিমাত নিষ্ক্ৰিয় হ’ল';
   }
 
   @override
@@ -2576,7 +2576,7 @@ class AppLocalizationsAs extends AppLocalizations {
       'আমাৰ দলে আপোনাৰ চৌহদৰ ভিডিঅ\' পৰীক্ষা কৰি আছে';
 
   @override
-  String get verifiedBusinessStatus => 'সত্যাপিত ব্যৱসায়';
+  String get verifiedBusinessStatus => 'সত্যাপিত ব্যৱসায়িক স্থিতি';
 
   @override
   String get verifiedBusinessStatusDesc =>
@@ -2842,7 +2842,7 @@ class AppLocalizationsAs extends AppLocalizations {
 
   @override
   String failedToSaveSocialLinks(String error) {
-    return 'সাঁচিবলৈ বিফল: $error';
+    return 'ছ’চিয়েল মিডিয়া লিংক সংৰক্ষণ কৰাত ব্যৰ্থ হ’ল: $error';
   }
 
   @override
@@ -3550,8 +3550,8 @@ class AppLocalizationsAs extends AppLocalizations {
   String get openShop => 'দোকান খোলক';
 
   @override
-  String couldNotOpenLink(String url) {
-    return 'লিংক খুলিব পৰা নগ\'ল: $url';
+  String couldNotOpenLink(String error, Object url) {
+    return 'লিংক খুলিব পৰা নগ’ল: $error';
   }
 
   @override
@@ -3591,7 +3591,7 @@ class AppLocalizationsAs extends AppLocalizations {
   }
 
   @override
-  String get deliverToCustomer => 'গ্ৰাহকক ডেলিভাৰ কৰক:';
+  String get deliverToCustomer => 'গ্ৰাহকলৈ ডেলিভাৰী:';
 
   @override
   String get deliveryAddressColon => 'ডেলিভাৰী ঠিকনা:';
@@ -3766,7 +3766,7 @@ class AppLocalizationsAs extends AppLocalizations {
   String get counterPickup => 'কাউণ্টাৰ / পিকআপ';
 
   @override
-  String get homeDelivery => 'হ\'ম ডেলিভাৰী';
+  String get homeDelivery => 'হ’ম ডেলিভাৰী 🚗💨';
 
   @override
   String get deliveryAddressRequired => 'ডেলিভাৰী ঠিকনা *';
@@ -4304,7 +4304,7 @@ class AppLocalizationsAs extends AppLocalizations {
 
   @override
   String get processingBillingTransaction =>
-      'বিলিং লেনদেন প্ৰক্ৰিয়া চলি আছে...';
+      'বিলিং লেনদেন প্ৰক্ৰিয়া হৈ আছে...';
 
   @override
   String get pay399Continue => '₹399.00 পৰিশোধ কৰক আৰু আগবাঢ়ক';
@@ -4334,10 +4334,10 @@ class AppLocalizationsAs extends AppLocalizations {
   }
 
   @override
-  String get continueToVerificationDashboard => 'সত্যাপন ডেশ্বব\'ৰ্ডলৈ আগবাঢ়ক';
+  String get continueToVerificationDashboard => 'সত্যাপন ডেশ্বব’ৰ্ডলৈ আগবাঢ়ক';
 
   @override
-  String get backToBusinessManagement => 'ব্যৱসায় পৰিচালনালৈ উভতি যাওক';
+  String get backToBusinessManagement => 'ব্যৱসায় পৰিচালনালৈ ঘূৰি যাওক';
 
   @override
   String get docTypeBusinessReg => 'ব্যৱসায় পঞ্জীয়ন / অনুজ্ঞাপত্ৰ';
@@ -4619,4 +4619,478 @@ class AppLocalizationsAs extends AppLocalizations {
       String detectedDistrict, String enteredDistrict) {
     return 'Notice: Detected district is \"$detectedDistrict\", but you entered \"$enteredDistrict\". Please verify on map.';
   }
+
+  @override
+  String get manageSocialMediaLinks => 'ছ’চিয়েল মিডিয়া লিংক পৰিচালনা কৰক';
+
+  @override
+  String get refreshLiveLinks => 'লাইভ লিংক সতেজ কৰক';
+
+  @override
+  String get pleaseAddAtLeastOneSocialLink =>
+      'অনুগ্ৰহ কৰি সংৰক্ষণ কৰাৰ আগতে অতি কমেও এটা ছ’চিয়েল মিডিয়া লিংক যোগ কৰক।';
+
+  @override
+  String pleaseEnterValidLinkForPlatform(String platform) {
+    return 'অনুগ্ৰহ কৰি $platform ৰ বাবে এটা বৈধ লিংক প্ৰৱিষ্ট কৰক। স্থান খালী ৰাখিব নোৱাৰি।';
+  }
+
+  @override
+  String get loginSessionExpired =>
+      'আপোনাৰ লগইন ছেচনৰ সময় উকলি গ’ল। অনুগ্ৰহ কৰি সলনিবোৰ সংৰক্ষণ কৰিবলৈ পুনৰ লগইন কৰক।';
+
+  @override
+  String get addSocialLinksBannerText =>
+      'সৰ্বাধিক ৫ টা ছ’চিয়েল মিডিয়া বা ৱেবছাইট লিংক যোগ কৰক। আপোনাৰ ৰাজহুৱা দোকান পৃষ্ঠাত অফিচিয়েল ব্ৰেণ্ড ল’গ’ প্ৰদৰ্শিত হ’ব!';
+
+  @override
+  String get socialMediaLinksMax5 => 'ছ’চিয়েল মিডিয়া লিংক (সৰ্বাধিক ৫)';
+
+  @override
+  String socialLinksAddedCount(Object count) {
+    return '$count/৫ যোগ কৰা হ’ল';
+  }
+
+  @override
+  String get noSocialLinksAddedYet =>
+      'এতিয়ালৈকে কোনো ছ’চিয়েল মিডিয়া লিংক যোগ কৰা হোৱা নাই।\nআৰম্ভ কৰিবলৈ তলত \"+ ছ’চিয়েল লিংক যোগ কৰক\" ত টেপ কৰক!';
+
+  @override
+  String get addSocialLinkBtn => '+ ছ’চিয়েল লিংক যোগ কৰক';
+
+  @override
+  String get savingChanges => 'সলনিসমূহ সংৰক্ষণ হৈ আছে...';
+
+  @override
+  String get saveSocialLinks => 'ছ’চিয়েল লিংক সংৰক্ষণ কৰক';
+
+  @override
+  String get noBusinessRegisteredYet =>
+      'এতিয়ালৈকে কোনো ব্যৱসায় পঞ্জীয়ন কৰা হোৱা নাই';
+
+  @override
+  String get storeStatus => 'দোকানৰ স্থিতি';
+
+  @override
+  String get currentlyOpenAcceptingOrders =>
+      'বৰ্তমান খোলা আছে আৰু অৰ্ডাৰ গ্ৰহণ কৰি আছে';
+
+  @override
+  String get currentlyClosed => 'বৰ্তমান বন্ধ';
+
+  @override
+  String get shopQrCode => 'দোকানৰ QR ক’ড';
+
+  @override
+  String get manageSubscriptionPlans =>
+      'বাৰ্ষিকী বা ক্ৰয় পৰিকল্পনা পৰিচালনা কৰক';
+
+  @override
+  String get paymentMethodsAndQr => 'পেমেণ্ট পদ্ধতি আৰু QR';
+
+  @override
+  String get socialLinksSettings => 'ছ’চিয়েল লিংক ছেটিংছ';
+
+  @override
+  String get businessQrCode => 'ব্যৱসায়িক QR ক’ড';
+
+  @override
+  String failedToShareQr(String error) {
+    return 'QR শ্বেয়াৰ কৰাত ব্যৰ্থ হ’ল: $error';
+  }
+
+  @override
+  String get scanToViewBusinessProfile =>
+      'ব্যৱসায়িক প্ৰফাইল আৰু কেটালগ চাবলৈ স্কেন কৰক';
+
+  @override
+  String get poweredByDhondooTo => 'Powered by Dhondoo To';
+
+  @override
+  String get shareQrCode => 'QR ক’ড শ্বেয়াৰ কৰক';
+
+  @override
+  String get editProfileName => 'প্ৰফাইলৰ নাম সম্পাদনা কৰক';
+
+  @override
+  String get deploymentAndSystemVersion => 'ডিপ্লয়মেণ্ট আৰু চিষ্টেম সংস্কৰণ';
+
+  @override
+  String get updateAvailable => 'আপডেট উপলব্ধ 🚀';
+
+  @override
+  String get newDeploymentVersionReady =>
+      'নতুন ডিপ্লয়মেণ্ট সংস্কৰণ প্ৰস্তুত। শেহতীয়া বৈশিষ্ট্যসমূহ ব্যৱহাৰ কৰিবলৈ এতিয়াই আপডেট কৰক।';
+
+  @override
+  String get checkForDeploymentUpdates => 'আপডেটৰ বাবে পৰীক্ষা কৰক';
+
+  @override
+  String get runningOlderCommitBuild => 'আপুনি এটা পুৰণি কমিট বিল্ড চলাই আছে।';
+
+  @override
+  String get appRunningLatestDeployedBuild =>
+      'আপোনাৰ অ্যাপ/ৱেবছাইটত শেহতীয়া ডিপ্লয় কৰা বিল্ড চলি আছে।';
+
+  @override
+  String get helpSupportHub => 'সহায় আৰু সমৰ্থন কেন্দ্ৰ';
+
+  @override
+  String get howCanWeHelpYou => 'আমি আপোনাক কেনেকৈ সহায় কৰিব পাৰোঁ?';
+
+  @override
+  String get helpHubSubtitle =>
+      'আমাৰ সমৰ্থন দলৰ সৈতে যোগাযোগ কৰক বা ভিডিঅ’ গাইড আৰু ছ’চিয়েল চেনেলসমূহ চাওক।';
+
+  @override
+  String get directSupportChannels => 'প্ৰত্যক্ষ সমৰ্থন চেনেলসমূহ';
+
+  @override
+  String get officialVideoGuidesAndSocials =>
+      'অফিচিয়েল ভিডিঅ’ গাইড আৰু ছ’চিয়েলসমূহ';
+
+  @override
+  String get whatsAppSupport => 'WhatsApp সমৰ্থন';
+
+  @override
+  String get whatsAppSupportSub =>
+      'WhatsApp ত পোনপটীয়াকৈ আমাৰ সমৰ্থন দলৰ সৈতে চাট কৰক';
+
+  @override
+  String get emailSupport => 'ইমেইল সমৰ্থন';
+
+  @override
+  String get emailSupportSub =>
+      'dhondooto@gmail.com ত আমালৈ বিস্তাৰিত বাৰ্তা প্ৰেৰণ কৰক';
+
+  @override
+  String get youTubeChannelAndGuides => 'YouTube চেনেল আৰু গাইডসমূহ';
+
+  @override
+  String get youTubeChannelSub => 'প্ৰতিটো পদক্ষেপৰ ভিডিঅ’ টিউটৰিয়েল চাওক';
+
+  @override
+  String get instagramHandle => 'Instagram হেণ্ডেল';
+
+  @override
+  String get instagramHandleSub =>
+      'অফাৰ আৰু আপডেটৰ বাবে Instagram ত আমাক ফ’ল’ কৰক (@whoami_amarjeet)';
+
+  @override
+  String get facebookPage => 'Facebook পৃষ্ঠা';
+
+  @override
+  String get facebookPageSub =>
+      'আমাৰ Facebook সম্প্ৰদায় আৰু ঘোষণাৰ সৈতে যুক্ত হওক';
+
+  @override
+  String get merchantSubscriptions => 'ব্যৱসায়িক ছাবস্ক্ৰিপশ্বন';
+
+  @override
+  String get merchantFeatureOnly => 'কেৱল ব্যৱসায়ীসকলৰ বাবে';
+
+  @override
+  String get merchantFeatureOnlySub =>
+      'দোকানী আৰু ব্যৱসায়ীসকলৰ বাবে অপৰিসীম সামগ্ৰী, ৰীল আৰু সেৱা প্ৰকাশ কৰিবলৈ এই পৰিকল্পনাসমূহ তৈয়াৰ কৰা হৈছে।';
+
+  @override
+  String get createBusinessRegisterShop =>
+      'ব্যৱসায় সৃষ্টি কৰক / দোকান পঞ্জীয়ন কৰক';
+
+  @override
+  String get subscriptionActivatedTitle => 'ছাবস্ক্ৰিপশ্বন সক্ৰিয় হ’ল!';
+
+  @override
+  String get subscriptionActivatedContent =>
+      'আপোনাৰ পেমেণ্ট সফল হ’ল আৰু ছাবস্ক্ৰিপশ্বন বৰ্তমান সক্ৰিয়।';
+
+  @override
+  String get paymentNotProcessed => 'পেমেণ্ট প্ৰক্ৰিয়াকৰণ নহ’ল';
+
+  @override
+  String get unlimitedSubscriptionPlans =>
+      'অপৰিসীম ছাবস্ক্ৰিপশ্বন পৰিকল্পনাসমূহ';
+
+  @override
+  String get unableToFetchPlanPrices =>
+      'চাৰ্ভাৰৰ পৰা পৰিকল্পনাৰ মূল্য আনিবলৈ অপাৰগ। অনুগ্ৰহ কৰি পিছত পুনৰ চেষ্টা কৰক।';
+
+  @override
+  String get officialVerifiedAccountSubInfo =>
+      'অফিচিয়েল সত্যাপিত একাউণ্ট: ছাবস্ক্ৰিপশ্বনে অপৰিসীম সৃষ্টিৰ সুবিধা দিয়ে।';
+
+  @override
+  String get unverifiedAccountSubInfo =>
+      'অসত্যাপিত একাউণ্ট: বিনামূলীয়া সীমাৰ বাহিৰত প্ৰকাশ কৰিবলৈ তলত ছাবস্ক্ৰিপশ্বন সক্ৰিয় কৰক!';
+
+  @override
+  String get dailyPass24Hours => 'দৈনিক পাছ • ২৪ ঘণ্টা অপৰিসীম';
+
+  @override
+  String get dailyAccessPass => 'দৈনিক এক্সেছ পাছ';
+
+  @override
+  String get perDay => '/ দিন';
+
+  @override
+  String get dailyPassFeature1 =>
+      '২৪ ঘণ্টা অপৰিসীম সামগ্ৰী, সেৱা আৰু ৰীল প্ৰকাশ';
+
+  @override
+  String get dailyPassFeature2 => 'বিনামূলীয়া সীমাৰ বাহিৰত লগে লগে প্ৰকাশ কৰক';
+
+  @override
+  String get dailyPassFeature3 => 'কোনো দীৰ্ঘম্যাদী প্ৰতিশ্ৰুতিৰ প্ৰয়োজন নাই';
+
+  @override
+  String subscriptionActiveUntil(String date) {
+    return 'ছাবস্ক্ৰিপশ্বন সক্ৰিয় ($date লৈকে)';
+  }
+
+  @override
+  String payAndActivateDailyPass(String price) {
+    return 'পেমেণ্ট কৰক আৰু দৈনিক পাছ সক্ৰিয় কৰক (₹$price / দিন)';
+  }
+
+  @override
+  String get mostPopularBestValue => 'সৰ্বাধিক জনপ্ৰিয় • সৰ্বোত্তম মূল্য';
+
+  @override
+  String get monthlySubscription => 'মাহেকীয়া ছাবস্ক্ৰিপশ্বন';
+
+  @override
+  String get perMonth => '/ মাহ';
+
+  @override
+  String get monthlyPassFeature1 =>
+      '৩০ দিন অপৰিসীম সামগ্ৰী, সেৱা আৰু ৰীল প্ৰকাশ';
+
+  @override
+  String get monthlyPassFeature2 => 'সম্পূৰ্ণ ৩০ দিনৰ বাবে অপৰিসীম সৃষ্টি কৰক';
+
+  @override
+  String get monthlyPassFeature3 =>
+      'অগ্রাধিকাৰ প্ৰাপ্ত GPS সন্ধান আৰু ফিড স্থান';
+
+  @override
+  String get monthlyPassFeature4 => 'প্ৰত্যক্ষ গ্ৰাহক অৰ্ডাৰ পৰিচালনা';
+
+  @override
+  String payAndSubscribeMonthly(String price) {
+    return 'পেমেণ্ট কৰক আৰু ₹$price / মাহত গ্ৰহণ কৰক';
+  }
+
+  @override
+  String get unlimitedPlanBenefits => 'অপৰিসীম পৰিকল্পনাৰ সুবিধাসমূহ';
+
+  @override
+  String get unlimitedProductCreation => 'অপৰিসীম সামগ্ৰী সৃষ্টি';
+
+  @override
+  String get unlimitedProductCreationSub =>
+      'কোনো সীমা নোহোৱাকৈ আপোনাৰ দোকানত অপৰিসীম সামগ্ৰী যোগ কৰক।';
+
+  @override
+  String get unlimitedServiceCreation => 'অপৰিসীম সেৱা সৃষ্টি';
+
+  @override
+  String get unlimitedServiceCreationSub =>
+      'স্থানীয় গ্ৰাহকসকললৈ অপৰিসীম ব্যৱসায়িক সেৱা সৃষ্টি কৰক।';
+
+  @override
+  String get unlimitedReelPosting => 'অপৰিসীম ৰীল প্ৰকাশ';
+
+  @override
+  String get unlimitedReelPostingSub =>
+      'গ্ৰাহক আকৰ্ষণ কৰিবলৈ অপৰিসীম প্ৰচাৰমূলক ভিডিঅ’ ৰীল প’ষ্ট কৰক।';
+
+  @override
+  String get unlimitedOrderCreation => 'অপৰিসীম অৰ্ডাৰ সৃষ্টি';
+
+  @override
+  String get unlimitedOrderCreationSub =>
+      'সহজে অপৰিসীম গ্ৰাহকৰ অৰ্ডাৰ গ্ৰহণ আৰু পৰিচালনা কৰক।';
+
+  @override
+  String get unlimitedReceiptCreation => 'অপৰিসীম ৰছিদ সৃষ্টি';
+
+  @override
+  String get unlimitedReceiptCreationSub =>
+      'অপৰিসীম জিএছটি / ডিজিটেল বিক্ৰী ৰছিদ প্ৰস্তুত আৰু শ্বেয়াৰ কৰক।';
+
+  @override
+  String get officialVerificationBadge => 'অফিচিয়েল সত্যাপন';
+
+  @override
+  String get businessVerificationPlan => 'ব্যৱসায় সত্যাপন পৰিকল্পনা';
+
+  @override
+  String get officialVerificationFeatures =>
+      '• অফিচিয়েল সত্যাপিত চিহ্ন ব্যাজ পৰ্যালোচনা\n• সম্পূৰ্ণ চিনাক্তকৰণ, জিএছটি/নথি আৰু ভিডিঅ’ সত্যাপন\n• এককালীন সত্যাপন প্ৰক্ৰিয়াকৰণ মাচুল';
+
+  @override
+  String get verifiedBusinessStatusSub =>
+      'সফল এডমিন অনুমোদনৰ পিছত অফিচিয়েল সত্যাপিত ব্যৱসায়ীৰ স্থিতি লাভ কৰক।';
+
+  @override
+  String get identityEvidenceValidation => 'চিনাক্তকৰণ আৰু প্ৰমাণ সত্যাপন';
+
+  @override
+  String get identityEvidenceValidationSub =>
+      'আপোনাৰ ব্যৱসায় পঞ্জীয়ন, ঠিকনাৰ প্ৰমাণ আৰু দোকানৰ ভিডিঅ’ প্ৰমাণীকৰণ কৰে।';
+
+  @override
+  String get trustCustomerConversion => 'বিশ্বাস আৰু গ্ৰাহক আকৰ্ষণ';
+
+  @override
+  String get trustCustomerConversionSub =>
+      'GPS সন্ধান আৰু প্ৰফাইলত ওচৰৰ গ্ৰাহকসকলৰ সৈতে দৃঢ় বিশ্বাস গঢ়ি তুলক।';
+
+  @override
+  String get verificationProcessingPolicy => 'সত্যাপন প্ৰক্ৰিয়াকৰণ নীতি';
+
+  @override
+  String verificationPolicySub(String price) {
+    return '₹$price সত্যাপন মাচুলে প্ৰশাসনিক পৰ্যালোচনা সামৰি লয়। যদি এডমিনে সংশোধনৰ অনুৰোধ কৰে, অতিৰিক্ত মাচুল অবিহনে নথি পুনৰ জমা দিব পাৰিব।';
+  }
+
+  @override
+  String get verificationProcessTitle => 'সত্যাপন প্ৰক্ৰিয়া';
+
+  @override
+  String get verificationStep1 => 'নিৰ্দেশনা আৰু শৰ্তসমূহ পৰ্যালোচনা কৰক।';
+
+  @override
+  String verificationStep2(String price) {
+    return 'Razorpay ৰ জৰিয়তে ₹$price সত্যাপন মাচুল প্ৰদান কৰক।';
+  }
+
+  @override
+  String get verificationStep3 =>
+      'ব্যৱসায়িক নথি (জিএছটি/পঞ্জীয়ন/আইডি প্ৰমাণ) জমা দিয়ক।';
+
+  @override
+  String get verificationStep4 =>
+      'নথি অনুমোদন হ’লে, ১৫-৩০ ছেকেণ্ডৰ দোকানৰ ভিডিঅ’ আপলোড কৰক।';
+
+  @override
+  String get verificationStep5 =>
+      'এডমিন পৰ্যালোচনা আৰু অফিচিয়েল ব্যৱসায় সত্যাপন ব্যাজ!';
+
+  @override
+  String get verificationGuidelinesAgreement =>
+      'মই সত্যাপন নিৰ্দেশনা পঢ়িলোঁ আৰু বুজিলোঁ। মই এডমিন পৰ্যালোচনাৰ বাবে প্ৰয়োজনীয় নথি আৰু ভিডিঅ’ জমা দিবলৈ সন্মত।';
+
+  @override
+  String payAndContinueVerification(String price) {
+    return '₹$price প্ৰদান কৰক আৰু আগবাঢ়ক';
+  }
+
+  @override
+  String get unverifiedBadge => 'অসত্যাপিত';
+
+  @override
+  String get upgradePlan => 'পৰিকল্পনা উন্নীত কৰক ⚡';
+
+  @override
+  String get checkoutOrder => 'চেকআউট অৰ্ডাৰ';
+
+  @override
+  String get selfPickup => 'স্বয়ং পিক-আপ 🏪';
+
+  @override
+  String get selfPickupSelectedSub =>
+      'স্বয়ং পিক-আপ নিৰ্বাচিত: অৰ্ডাৰ সংগ্ৰহ কৰিবলৈ পোনপটীয়াকৈ দোকানলৈ যাওক। কোনো ডেলিভাৰী মাচুল নাই! 🏪';
+
+  @override
+  String get confirmAndPlaceOrder => 'নিশ্চিত কৰক আৰু অৰ্ডাৰ দিয়ক 🚗💨';
+
+  @override
+  String get placePickupOrder => 'পিক-আপ অৰ্ডাৰ দিয়ক 🏪';
+
+  @override
+  String get createNewReceiptAndOrder => 'নতুন ৰছিদ আৰু অৰ্ডাৰ সৃষ্টি কৰক';
+
+  @override
+  String get orderItems => 'অৰ্ডাৰৰ সামগ্ৰীসমূহ';
+
+  @override
+  String get deliveryAddressLabel => 'ডেলিভাৰী ঠিকনা:';
+
+  @override
+  String get maps => 'মেপছ';
+
+  @override
+  String get acceptOrder => 'অৰ্ডাৰ গ্ৰহণ কৰক 🟢';
+
+  @override
+  String get rejectOrder => 'অৰ্ডাৰ নাকচ কৰক 🔴';
+
+  @override
+  String get confirmPayment => 'পেমেণ্ট নিশ্চিত কৰক 🟢';
+
+  @override
+  String get cancelOrder => 'অৰ্ডাৰ বাতিল কৰক 🔴';
+
+  @override
+  String get markReady => 'প্ৰস্তুত বুলি চিহ্নিত কৰক 🟢';
+
+  @override
+  String get confirmParcelReceived =>
+      'পাৰ্চেল প্ৰাপ্তি নিশ্চিত কৰক / ডেলিভাৰী চিহ্নিত কৰক ✅';
+
+  @override
+  String get noQrCodeOrUpiUploaded =>
+      'দোকানে এতিয়ালৈকে কোনো QR ক’ড বা UPI ID আপলোড কৰা নাই।\nঅনুগ্ৰহ কৰি পোনপটীয়াকৈ UPI ID বা ব্যক্তিগতভাৱে পেমেণ্ট কৰক।';
+
+  @override
+  String get scanAndPayWithUpiApps =>
+      'যিকোনো UPI অ্যাপ (GPay, PhonePe, Paytm, BHIM) ৰে স্কেন কৰি পেমেণ্ট কৰক';
+
+  @override
+  String get amountQr => 'পৰিমাণ QR';
+
+  @override
+  String get pleaseUpdateUpiDetailsFirst =>
+      'পৰিমাণৰ QR ক’ড প্ৰস্তুত কৰাৰ আগতে অনুগ্ৰহ কৰি আপোনাৰ UPI ID পেমেণ্ট সবিশেষ আপডেট কৰক।';
+
+  @override
+  String get updateUpi => 'UPI আপডেট কৰক';
+
+  @override
+  String get generateAmountQr => 'পৰিমাণ QR প্ৰস্তুত কৰক';
+
+  @override
+  String get enterCustomPayableAmount =>
+      'প্ৰদেয় পৰিমাণ (₹) প্ৰৱিষ্ট কৰক। এই QR স্কেন কৰিলে গ্ৰাহকৰ UPI অ্যাপত সঠিক পৰিমাণ নিজেই পূৰণ হ’ব।';
+
+  @override
+  String get payableAmountRupees => 'প্ৰদেয় পৰিমাণ (₹)';
+
+  @override
+  String get generateQrCode => 'QR ক’ড প্ৰস্তুত কৰক';
+
+  @override
+  String deleteSelectedMessagesConfirm(Object count) {
+    return 'আপুনি নিশ্চিতনে যে আপুনি $count টা বাৰ্তা মচিব বিচাৰে?';
+  }
+
+  @override
+  String deletedMessagesSuccess(Object count) {
+    return '$count টা বাৰ্তা সফলতাৰে মচি পেলোৱা হ’ল!';
+  }
+
+  @override
+  String selectedCount(Object count) {
+    return '$count টা নিৰ্বাচিত';
+  }
+
+  @override
+  String get copySelectedMessages => 'নিৰ্বাচিত বাৰ্তাসমূহ 코পি কৰক';
+
+  @override
+  String get deleteSelectedMessages => 'নিৰ্বাচিত বাৰ্তাসমূহ মচি পেলাওক';
+
+  @override
+  String get selectMessages => 'বাৰ্তা নিৰ্বাচন কৰক';
 }

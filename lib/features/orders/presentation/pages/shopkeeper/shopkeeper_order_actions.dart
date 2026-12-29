@@ -37,8 +37,8 @@ class ShopkeeperOrderActions extends ConsumerWidget {
                       .read(shopOrdersProvider.notifier)
                       .updateOrderStatus(order.orderId, 'ACCEPTED'),
                   icon: const Icon(Icons.check_circle_outline, size: 16),
-                  label: const Text('Accept Order 🟢',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  label: Text(l10n.acceptOrder,
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
                   style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.green.shade700,
                       foregroundColor: Colors.white,
@@ -52,8 +52,8 @@ class ShopkeeperOrderActions extends ConsumerWidget {
                       .read(shopOrdersProvider.notifier)
                       .updateOrderStatus(order.orderId, 'REJECTED'),
                   icon: const Icon(Icons.cancel_outlined, size: 16),
-                  label: const Text('Reject Order 🔴',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  label: Text(l10n.rejectOrder,
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
                   style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.red.shade600,
                       foregroundColor: Colors.white,
@@ -71,8 +71,8 @@ class ShopkeeperOrderActions extends ConsumerWidget {
                       .read(shopOrdersProvider.notifier)
                       .updateOrderStatus(order.orderId, 'PREPARING'),
                   icon: const Icon(Icons.payment_rounded, size: 16),
-                  label: const Text('Confirm Payment 🟢',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  label: Text(l10n.confirmPayment,
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
                   style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.green.shade700,
                       foregroundColor: Colors.white,
@@ -86,8 +86,8 @@ class ShopkeeperOrderActions extends ConsumerWidget {
                       .read(shopOrdersProvider.notifier)
                       .updateOrderStatus(order.orderId, 'CANCELLED'),
                   icon: const Icon(Icons.close_rounded, size: 16),
-                  label: const Text('Cancel Order 🔴',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  label: Text(l10n.cancelOrder,
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
                   style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.red.shade600,
                       foregroundColor: Colors.white,
@@ -106,8 +106,8 @@ class ShopkeeperOrderActions extends ConsumerWidget {
                       .read(shopOrdersProvider.notifier)
                       .updateOrderStatus(order.orderId, 'READY'),
                   icon: const Icon(Icons.soup_kitchen_rounded, size: 16),
-                  label: const Text('Mark Ready 🟢',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  label: Text(l10n.markReady,
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
                   style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.green.shade700,
                       foregroundColor: Colors.white,

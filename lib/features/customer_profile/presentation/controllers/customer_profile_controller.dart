@@ -33,19 +33,30 @@ bool isPlaceholderProfileName(String? value, {String? userId}) {
 // 🎯 RESOLVED USER LOGO PROFILE (Matches Backend CustomerProfile GET /api/customer-profiles/user/{userId})
 final resolvedShopProfileProvider = FutureProvider.family<Map<String, String?>, String>((ref, userId) async {
   if (userId.isEmpty || userId == 'null') {
-    return {'logoUrl': null};
+    return {'logoUrl': null, 'businessLogoUrl': null, 'customerBannerUrl': null, 'bannerUrl': null};
   }
   final cached = ShopRepositoryImpl.getCachedShop(userId);
   if (cached != null) {
-    final cachedLogo = cached['logoUrl']?.toString();
+    final cachedLogo = (cached['businessLogoUrl'] ?? cached['logoUrl'])?.toString();
+    final cachedBanner = (cached['bannerUrl'] ?? cached['customerBannerUrl'])?.toString();
     if (cachedLogo != null && cachedLogo.isNotEmpty) {
-      return {'logoUrl': cachedLogo};
+      return {
+        'logoUrl': cachedLogo,
+        'businessLogoUrl': cachedLogo,
+        'bannerUrl': cachedBanner,
+        'customerBannerUrl': cached['customerBannerUrl']?.toString(),
+      };
     }
   }
 
   final repo = ref.read(customerProfileRepositoryProvider);
   final profile = await repo.getCustomerProfileByUserId(userId);
-  return {'logoUrl': profile?.logoUrl};
+  return {
+    'logoUrl': profile?.logoUrl,
+    'businessLogoUrl': profile?.logoUrl,
+    'customerBannerUrl': profile?.customerBannerUrl,
+    'bannerUrl': profile?.customerBannerUrl,
+  };
 });
 
 // 🎯 CUSTOMER PROFILE CONTROLLER (Matches Backend CustomerProfileController GET/PUT /api/customer-profiles)
@@ -78,12 +89,13 @@ class CustomerProfileController extends AsyncNotifier<CustomerProfile?> {
     String? fullName,
     String? email,
     String? logoUrl,
+    String? customerBannerUrl,
   }) async {
     final authUser = ref.read(authControllerProvider).value;
     final current = state.value;
     final effectiveId = current?.customerId ?? authUser?.userId;
     debugPrint('👤 [PROFILE CTRL] Updating profile for: $effectiveId');
-    debugPrint('👤 [PROFILE CTRL] Data: fullName=$fullName, email=$email, logo=$logoUrl');
+    debugPrint('👤 [PROFILE CTRL] Data: fullName=$fullName, email=$email, logo=$logoUrl, banner=$customerBannerUrl');
 
     if (effectiveId == null || effectiveId.isEmpty) {
       debugPrint('👤 [PROFILE CTRL] Aborting: No customerId or userId available');
@@ -102,12 +114,15 @@ class CustomerProfileController extends AsyncNotifier<CustomerProfile?> {
       fullName: (fullName != null && fullName.trim().isNotEmpty) ? fullName.trim() : null,
       email: (email != null && email.trim().isNotEmpty) ? email.trim() : null,
       logoUrl: (logoUrl != null && logoUrl.trim().isNotEmpty) ? logoUrl.trim() : null,
+      customerBannerUrl: (customerBannerUrl != null && customerBannerUrl.trim().isNotEmpty)
+          ? customerBannerUrl.trim()
+          : null,
     );
 
     try {
       // 1. Update shop-service Customer Profile DB
       CustomerProfile? result = updatedProfile;
-      if (fullName != null || email != null || logoUrl != null) {
+      if (fullName != null || email != null || logoUrl != null || customerBannerUrl != null) {
         result = await ref.read(customerProfileRepositoryProvider).updateCustomerProfile(
           effectiveId,
           updatedProfile,

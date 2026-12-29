@@ -25,8 +25,8 @@ class OrderController extends AsyncNotifier<List<Order>> {
     List<String> targetIds = [userId];
 
     if (idParamName == 'shopId' || idParamName == 'businessId') {
-      final userChannel = ref.read(userChannelControllerProvider).value;
-      final dashboard = ref.read(shopkeeperDashboardControllerProvider).value;
+      final userChannel = ref.watch(userChannelControllerProvider).value;
+      final dashboard = ref.watch(shopkeeperDashboardControllerProvider).value;
 
       final bId1 = (userChannel?['businessId'] ?? userChannel?['shopId'] ?? userChannel?['id'])?.toString();
       final bId2 = (dashboard?['businessId'] ?? dashboard?['shopId'] ?? dashboard?['id'])?.toString();
@@ -35,23 +35,6 @@ class OrderController extends AsyncNotifier<List<Order>> {
       if (bId2 != null && bId2.isNotEmpty && bId2 != 'null') targetIds.add(bId2);
 
       targetIds = targetIds.toSet().toList();
-
-      void scheduleIfNewBusinessId(String? nextId) {
-        if (nextId != null && nextId.isNotEmpty && nextId != 'null' && !targetIds.contains(nextId)) {
-          Future.microtask(() {
-            if (ref.mounted) ref.invalidateSelf();
-          });
-        }
-      }
-
-      ref.listen(userChannelControllerProvider, (_, next) {
-        final map = next.value;
-        scheduleIfNewBusinessId((map?['businessId'] ?? map?['shopId'] ?? map?['id'])?.toString());
-      });
-      ref.listen(shopkeeperDashboardControllerProvider, (_, next) {
-        final map = next.value;
-        scheduleIfNewBusinessId((map?['businessId'] ?? map?['shopId'] ?? map?['id'])?.toString());
-      });
     }
 
     final timer = Timer.periodic(const Duration(seconds: 15), (_) => fetchOrders(isBackground: true));

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:locato/features/reels/domain/entities/reel.dart';
 import 'package:locato/l10n/app_localizations.dart';
 import 'package:video_player/video_player.dart';
 import 'package:visibility_detector/visibility_detector.dart';
-import 'package:locato/features/reels/domain/entities/reel.dart';
 
 class VideoFeedWidget extends StatefulWidget {
   final Reel reel;
@@ -19,7 +19,7 @@ class VideoFeedWidget extends StatefulWidget {
 }
 
 class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingObserver {
-  late VideoPlayerController _controller;
+  VideoPlayerController? _controller;
   bool _initialized = false;
   String? _error;
   bool _isScreenVisible = true;
@@ -63,14 +63,16 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
       return;
     }
 
-    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.reel.videoUrl!))
-      ..initialize().then((_) {
-        if (mounted) {
+    try {
+      final controller = VideoPlayerController.networkUrl(Uri.parse(widget.reel.videoUrl!));
+      _controller = controller;
+      controller.initialize().then((_) {
+        if (mounted && _controller == controller) {
           setState(() {
             _initialized = true;
             _error = null;
           });
-          _controller.setLooping(true);
+          controller.setLooping(true);
           _handlePlayback();
         }
       }).catchError((error) {
@@ -81,19 +83,28 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
           });
         }
       });
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = l10n.errorConnection;
+          _initialized = false;
+        });
+      }
+    }
   }
 
   void _handlePlayback() {
-    if (!_initialized) return;
+    final ctrl = _controller;
+    if (!_initialized || ctrl == null) return;
 
     // Play ONLY if the tab is active, screen is visible, app is active, AND user didn't manually pause
     if (widget.isVisible && _isScreenVisible && _isAppActive && !_userPausedManually) {
-      if (!_controller.value.isPlaying) {
-        _controller.play();
+      if (!ctrl.value.isPlaying) {
+        ctrl.play();
       }
     } else {
-      if (_controller.value.isPlaying) {
-        _controller.pause();
+      if (ctrl.value.isPlaying) {
+        ctrl.pause();
       }
     }
   }
@@ -102,7 +113,6 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
   void didUpdateWidget(VideoFeedWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    // Reset manual pause state if the visible reel changes
     if (oldWidget.reel.id != widget.reel.id) {
       _userPausedManually = false;
     }
@@ -113,30 +123,32 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _controller.dispose();
+    _controller?.dispose();
     super.dispose();
   }
 
   void _togglePlayPause() {
-    if (!_initialized) return;
+    final ctrl = _controller;
+    if (!_initialized || ctrl == null) return;
 
     setState(() {
-      if (_controller.value.isPlaying) {
+      if (ctrl.value.isPlaying) {
         _userPausedManually = true;
-        _controller.pause();
+        ctrl.pause();
       } else {
         _userPausedManually = false;
-        _controller.play();
+        ctrl.play();
       }
     });
   }
 
   void _toggleMute() {
-    if (!_initialized) return;
+    final ctrl = _controller;
+    if (!_initialized || ctrl == null) return;
 
     setState(() {
       _isMuted = !_isMuted;
-      _controller.setVolume(_isMuted ? 0.0 : 1.0);
+      ctrl.setVolume(_isMuted ? 0.0 : 1.0);
     });
   }
 
@@ -148,6 +160,8 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
 
   @override
   Widget build(BuildContext context) {
+    final ctrl = _controller;
+
     return VisibilityDetector(
       key: Key('reel-${widget.reel.id}'),
       onVisibilityChanged: (info) {
@@ -168,14 +182,14 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
           child: Stack(
             alignment: Alignment.center,
             children: [
-              if (_initialized)
+              if (_initialized && ctrl != null)
                 SizedBox.expand(
                   child: FittedBox(
                     fit: BoxFit.cover,
                     child: SizedBox(
-                      width: _controller.value.size.width,
-                      height: _controller.value.size.height,
-                      child: VideoPlayer(_controller),
+                      width: ctrl.value.size.width,
+                      height: ctrl.value.size.height,
+                      child: VideoPlayer(ctrl),
                     ),
                   ),
                 ),
@@ -210,7 +224,7 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
                 const Center(child: CircularProgressIndicator(color: Colors.white)),
 
               // Pause / Play Indicator Overlay on Tap
-              if (_initialized && !_controller.value.isPlaying && _error == null)
+              if (_initialized && ctrl != null && !ctrl.value.isPlaying && _error == null)
                 AnimatedOpacity(
                   duration: const Duration(milliseconds: 200),
                   opacity: 1.0,
@@ -228,8 +242,8 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
                   ),
                 ),
 
-              // 🔊 Mute / Unmute Button (Top Right Overlay)
-              if (_initialized && _error == null)
+              // Mute / Unmute Button
+              if (_initialized && ctrl != null && _error == null)
                 Positioned(
                   top: MediaQuery.of(context).padding.top + 56,
                   right: 16,
@@ -251,14 +265,14 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
                   ),
                 ),
 
-              // ⏯️ Video Controller & Scrubber Bar (Bottom Overlay)
-              if (_initialized && _error == null)
+              // Video Controller & Scrubber Bar
+              if (_initialized && ctrl != null && _error == null)
                 Positioned(
                   left: 0,
                   right: 0,
                   bottom: 0,
                   child: ValueListenableBuilder<VideoPlayerValue>(
-                    valueListenable: _controller,
+                    valueListenable: ctrl,
                     builder: (context, value, child) {
                       return Container(
                         padding: const EdgeInsets.only(top: 8),
@@ -309,7 +323,7 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
                             SizedBox(
                               height: 8,
                               child: VideoProgressIndicator(
-                                _controller,
+                                ctrl,
                                 allowScrubbing: true,
                                 padding: EdgeInsets.zero,
                                 colors: VideoProgressColors(

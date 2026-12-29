@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/router/route_names.dart';
 import 'package:locato/core/widgets/app_footer.dart';
 import 'package:locato/core/error/error_translator.dart';
 import 'package:locato/features/orders/domain/entities/order.dart';
 import 'package:locato/features/orders/presentation/controllers/order_controller.dart';
+import 'package:locato/features/order_payment/presentation/controllers/order_payment_controller.dart';
 import 'package:locato/features/orders/presentation/widgets/order_details_bottom_sheet.dart';
 import 'package:locato/features/orders/presentation/widgets/order_status_components.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
+import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/l10n/app_localizations.dart';
 
@@ -51,16 +52,16 @@ class OrdersListTab extends ConsumerWidget {
     return bId != null && bId.isNotEmpty && bId != 'null';
   }
 
-  Widget _buildCreateReceiptBanner(BuildContext context, ThemeData theme) {
+  Widget _buildCreateReceiptBanner(BuildContext context, ThemeData theme, dynamic l10n) {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 12),
       child: ElevatedButton.icon(
         onPressed: () => context.push('${AppRoutes.orders}/create-receipt'),
         icon: const Icon(Icons.receipt_long_rounded, size: 18),
-        label: const Text(
-          'Create New Receipt & Order',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        label: Text(
+          l10n.createNewReceiptAndOrder,
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         style: ElevatedButton.styleFrom(
           backgroundColor: theme.colorScheme.primary,
@@ -91,7 +92,7 @@ class OrdersListTab extends ConsumerWidget {
               padding: const EdgeInsets.all(16),
               physics: const AlwaysScrollableScrollPhysics(),
               children: [
-                if (canCreateReceipt) _buildCreateReceiptBanner(context, theme),
+                if (canCreateReceipt) _buildCreateReceiptBanner(context, theme, l10n),
                 SizedBox(height: MediaQuery.of(context).size.height * 0.2),
                 Center(
                   child: Column(
@@ -165,7 +166,7 @@ class OrdersListTab extends ConsumerWidget {
             itemCount: entries.length + (canCreateReceipt ? 1 : 0),
             itemBuilder: (context, rawIndex) {
               if (canCreateReceipt && rawIndex == 0) {
-                return _buildCreateReceiptBanner(context, theme);
+                return _buildCreateReceiptBanner(context, theme, l10n);
               }
               final index = canCreateReceipt ? rawIndex - 1 : rawIndex;
               final entry = entries[index];
@@ -300,89 +301,113 @@ class OrdersListTab extends ConsumerWidget {
                   ),
                 ),
                 child: InkWell(
-                  onTap: () => showOrderDetailsBottomSheet(
-                      context, ref, order, isShopView, theme),
+                  onTap: () {
+                    final targetBusinessId = order.businessId.isNotEmpty ? order.businessId : order.shopId;
+                    if (targetBusinessId.isNotEmpty && targetBusinessId != 'null') {
+                      ref.read(orderPaymentRepositoryProvider).fetchShopPaymentDetails(targetBusinessId);
+                    }
+                    showOrderDetailsBottomSheet(
+                        context, ref, order, isShopView, theme);
+                  },
                   borderRadius: BorderRadius.circular(16),
                   child: Padding(
-                    padding: const EdgeInsets.all(14.0),
-                    child: Row(
+                    padding: const EdgeInsets.all(12.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Icon(Icons.tag,
-                                      size: 14,
-                                      color: theme.colorScheme.onSurface
-                                          .withValues(alpha: 0.4)),
-                                  Text(
-                                    shortOrderId,
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w900,
-                                      fontSize: 15,
-                                      color: theme.colorScheme.onSurface,
-                                      letterSpacing: 0.8,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 6, vertical: 2),
-                                    decoration: BoxDecoration(
-                                      color: theme.colorScheme.onSurface
-                                          .withValues(alpha: 0.06),
-                                      borderRadius:
-                                          BorderRadius.circular(6),
-                                    ),
-                                    child: Text(
-                                      '$totalItemsCount ${totalItemsCount == 1 ? 'item' : 'items'}',
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.bold,
+                        // Universal Shop Preview Card for Business Info (Logo, Name, Rating, Distance, Status)
+                        if (order.businessId.isNotEmpty || order.shopId.isNotEmpty) ...[
+                          UniversalShopPreviewCard(
+                            shopId: order.businessId.isNotEmpty ? order.businessId : order.shopId,
+                            disableTap: true,
+                            fallbackAddress: order.businessAddress,
+                            fallbackLatitude: order.businessLat,
+                            fallbackLongitude: order.businessLng,
+                          ),
+                          const SizedBox(height: 10),
+                          const Divider(height: 1),
+                          const SizedBox(height: 10),
+                        ],
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(Icons.tag,
+                                        size: 13,
                                         color: theme.colorScheme.onSurface
-                                            .withValues(alpha: 0.7),
+                                            .withValues(alpha: 0.4)),
+                                    Text(
+                                      shortOrderId,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 13,
+                                        color: theme.colorScheme.onSurface
+                                            .withValues(alpha: 0.8),
+                                        letterSpacing: 0.6,
                                       ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                DateFormat('MMM dd, yyyy • hh:mm a', locale)
-                                    .format(order.createdAt.toLocal()),
-                                style: TextStyle(
-                                  color: theme.colorScheme.onSurface
-                                      .withValues(alpha: 0.5),
-                                  fontSize: 11,
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 6, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: theme.colorScheme.onSurface
+                                            .withValues(alpha: 0.06),
+                                        borderRadius:
+                                            BorderRadius.circular(6),
+                                      ),
+                                      child: Text(
+                                        '$totalItemsCount ${totalItemsCount == 1 ? 'item' : 'items'}',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.bold,
+                                          color: theme.colorScheme.onSurface
+                                              .withValues(alpha: 0.7),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              '₹$orderTotal',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w900,
-                                fontSize: 16,
-                                color: theme.colorScheme.primary,
-                              ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  DateFormat('MMM dd, yyyy • hh:mm a', locale)
+                                      .format(order.createdAt.toLocal()),
+                                  style: TextStyle(
+                                    color: theme.colorScheme.onSurface
+                                        .withValues(alpha: 0.5),
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 4),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
-                                buildOrderStatusChip(context, order.status),
-                                const SizedBox(width: 4),
-                                Icon(
-                                  Icons.chevron_right_rounded,
-                                  size: 18,
-                                  color: theme.colorScheme.onSurface
-                                      .withValues(alpha: 0.4),
+                                Text(
+                                  '₹$orderTotal',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 16,
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    buildOrderStatusChip(context, order.status),
+                                    const SizedBox(width: 4),
+                                    Icon(
+                                      Icons.chevron_right_rounded,
+                                      size: 18,
+                                      color: theme.colorScheme.onSurface
+                                          .withValues(alpha: 0.4),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),

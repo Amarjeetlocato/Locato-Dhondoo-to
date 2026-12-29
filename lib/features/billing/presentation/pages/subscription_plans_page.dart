@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/utils/auto_semantics.dart';
 import 'package:locato/core/router/route_names.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
+import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/billing/domain/models/subscription_response.dart';
 import 'package:locato/features/billing/presentation/controllers/billing_controller.dart';
 import 'package:locato/features/billing/presentation/controllers/billing_plan_price_controller.dart';
@@ -25,53 +27,37 @@ class SubscriptionPlansPage extends ConsumerStatefulWidget {
 }
 
 class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
+  String? _clean(dynamic value) {
+    if (value == null) return null;
+    final s = value.toString().trim();
+    if (s.isEmpty || s == 'null') return null;
+    return s;
+  }
+
   String get _businessId {
-    final explicit = (widget.dashboard['businessId'] ?? widget.dashboard['shopId'] ?? widget.dashboard['id'] ?? '').toString();
-    if (explicit.isNotEmpty && explicit != 'null') return explicit;
-    final dashboard = ref.watch(shopkeeperDashboardControllerProvider).value;
-    final bId = (dashboard?['businessId'] ?? dashboard?['shopId'] ?? dashboard?['id'])?.toString();
-    if (bId != null && bId.isNotEmpty && bId != 'null') return bId;
-    final userChannel = ref.watch(userChannelControllerProvider).value;
-    final cId = (userChannel?['businessId'] ?? userChannel?['shopId'] ?? userChannel?['id'])?.toString();
-    if (cId != null && cId.isNotEmpty && cId != 'null') return cId;
-    return '';
+    final dashboard = ref.watch(shopkeeperDashboardControllerProvider).value ?? widget.dashboard;
+    return _clean(dashboard['businessId']) ?? '';
   }
 
   String get _businessName {
-    final explicit = (widget.dashboard['businessName'] ?? widget.dashboard['shopName'] ?? widget.dashboard['name'] ?? '').toString();
-    if (explicit.isNotEmpty && explicit != 'null') return explicit;
-    final dashboard = ref.watch(shopkeeperDashboardControllerProvider).value;
-    final bName = (dashboard?['businessName'] ?? dashboard?['shopName'] ?? dashboard?['name'])?.toString();
-    if (bName != null && bName.isNotEmpty && bName != 'null') return bName;
-    return 'Your Business';
+    final dashboard = ref.watch(shopkeeperDashboardControllerProvider).value ?? widget.dashboard;
+    return _clean(dashboard['businessName']) ?? '';
   }
 
-  bool get _isVerified =>
-      widget.dashboard['isVerified'] == true ||
-      widget.dashboard['verified'] == true ||
-      widget.dashboard['verificationStatus']?.toString().toUpperCase() == 'VERIFICATION_APPROVED' ||
-      widget.dashboard['verificationStatus']?.toString().toUpperCase() == 'APPROVED';
+  bool get _isVerified {
+    final dashboard = ref.watch(shopkeeperDashboardControllerProvider).value ?? widget.dashboard;
+    return dashboard['verified'] == true || dashboard['isVerified'] == true;
+  }
 
   String? get _logoUrl {
-    final logo = (widget.dashboard['logoUrl'] ??
-            widget.dashboard['customerLogo'] ??
-            widget.dashboard['imageUrl'] ??
-            '')
-        .toString()
-        .trim();
-    if (logo.isNotEmpty && logo != 'null') return logo;
-    final dashboard = ref.watch(shopkeeperDashboardControllerProvider).value;
-    final dLogo = (dashboard?['logoUrl'] ?? dashboard?['customerLogo'] ?? dashboard?['imageUrl'])?.toString().trim();
-    if (dLogo != null && dLogo.isNotEmpty && dLogo != 'null') return dLogo;
-    return null;
+    final dashboard = ref.watch(shopkeeperDashboardControllerProvider).value ?? widget.dashboard;
+    return _clean(dashboard['logoUrl']);
   }
 
-  String get _customerId =>
-      (widget.dashboard['ownerUserId'] ??
-              widget.dashboard['customerId'] ??
-              widget.dashboard['userId'] ??
-              'USER_$_businessId')
-          .toString();
+  String get _customerId {
+    final user = ref.watch(authControllerProvider).value;
+    return _clean(user?.userId) ?? _clean(widget.dashboard['userId']) ?? '';
+  }
 
   SubscriptionModel? _findActiveSubscription(List<SubscriptionModel> subs) {
     final now = DateTime.now();
@@ -91,12 +77,13 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final l10n = context.l10n;
 
     final activeBusinessId = _businessId;
     if (activeBusinessId.isEmpty) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('Merchant Subscriptions', style: TextStyle(fontWeight: FontWeight.bold)),
+          title: Text(l10n.merchantSubscriptions, style: const TextStyle(fontWeight: FontWeight.bold)),
           centerTitle: true,
         ),
         body: Center(
@@ -114,21 +101,21 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                   child: Icon(Icons.storefront_rounded, size: 56, color: Colors.amber.shade900),
                 ),
                 const SizedBox(height: 20),
-                const Text(
-                  'Merchant Feature Only',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                Text(
+                  l10n.merchantFeatureOnly,
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 10),
-                const Text(
-                  'Subscription plans are designed for Shopkeepers & Business Owners to post unlimited products, reels, and services.',
+                Text(
+                  l10n.merchantFeatureOnlySub,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey, fontSize: 13, height: 1.4),
+                  style: const TextStyle(color: Colors.grey, fontSize: 13, height: 1.4),
                 ),
                 const SizedBox(height: 24),
                 ElevatedButton.icon(
                   onPressed: () => context.push('${AppRoutes.account}/${AppRoutes.createShop}'),
                   icon: const Icon(Icons.add_business_rounded),
-                  label: const Text('Create Business / Register Shop', style: TextStyle(fontWeight: FontWeight.bold)),
+                  label: Text(l10n.createBusinessRegisterShop, style: const TextStyle(fontWeight: FontWeight.bold)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.black,
                     foregroundColor: Colors.white,
@@ -160,21 +147,21 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
           showDialog<void>(
             context: context,
             builder: (ctx) => AlertDialog(
-              title: const Row(
+              title: Row(
                 children: [
-                  Icon(Icons.check_circle, color: Colors.green),
-                  SizedBox(width: 8),
-                  Expanded(child: Text('Subscription Activated!')),
+                  const Icon(Icons.check_circle, color: Colors.green),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(l10n.subscriptionActivatedTitle)),
                 ],
               ),
               content: Text(
-                'Your payment succeeded and your subscription is now ACTIVE.'
+                '${l10n.subscriptionActivatedContent}'
                 '${next.payment?.id != null ? '\n\nPayment ID: ${next.payment!.id}' : ''}',
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('OK'),
+                  child: Text(l10n.ok),
                 ),
               ],
             ),
@@ -185,18 +172,18 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
           showDialog<void>(
             context: context,
             builder: (ctx) => AlertDialog(
-              title: const Row(
+              title: Row(
                 children: [
-                  Icon(Icons.error_outline, color: Colors.red),
-                  SizedBox(width: 8),
-                  Expanded(child: Text('Payment Not Processed')),
+                  const Icon(Icons.error_outline, color: Colors.red),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(l10n.paymentNotProcessed)),
                 ],
               ),
               content: Text(next.errorMessage!),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('OK'),
+                  child: Text(l10n.ok),
                 ),
               ],
             ),
@@ -207,7 +194,7 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Unlimited Subscription Plans', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(l10n.unlimitedSubscriptionPlans, style: const TextStyle(fontWeight: FontWeight.bold)),
         centerTitle: true,
       ),
       body: SafeArea(
@@ -221,16 +208,16 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                 children: [
                   const Icon(Icons.info_outline, color: Colors.orange, size: 52),
                   const SizedBox(height: 14),
-                  const Text(
-                    'We are unable to fetch plan prices from server. Please try again later.',
+                  Text(
+                    l10n.unableToFetchPlanPrices,
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, height: 1.4),
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, height: 1.4),
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton.icon(
                     onPressed: () => ref.invalidate(billingPlanPricesProvider),
                     icon: const Icon(Icons.refresh),
-                    label: const Text('Retry'),
+                    label: Text(l10n.retry),
                   ),
                 ],
               ),
@@ -303,8 +290,8 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                         Expanded(
                           child: Text(
                             _isVerified
-                                ? 'Official Verified Account: Subscription unlocks unlimited creation.'
-                                : 'Unverified Account: Activate a subscription below to post beyond free limits!',
+                                ? l10n.officialVerifiedAccountSubInfo
+                                : l10n.unverifiedAccountSubInfo,
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
@@ -327,7 +314,7 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                   const SizedBox(height: 16),
 
                   // 🎁 UNLIMITED PLAN BENEFITS OVERVIEW CARD
-                  _buildBenefitsSection(isDark),
+                  _buildBenefitsSection(isDark, l10n),
 
                   const SizedBox(height: 20),
 
@@ -361,9 +348,9 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: const Text(
-                                'DAILY PASS • 24 HOURS UNLIMITED',
-                                style: TextStyle(
+                              child: Text(
+                                l10n.dailyPass24Hours,
+                                style: const TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
                                   color: Colors.orange,
@@ -374,9 +361,9 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                           ],
                         ),
                         const SizedBox(height: 10),
-                        const Text(
-                          'Daily Access Pass',
-                          style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                        Text(
+                          l10n.dailyAccessPass,
+                          style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 4),
                         Row(
@@ -392,16 +379,16 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                               ),
                             ),
                             const SizedBox(width: 4),
-                            const Text(
-                              '/ day',
-                              style: TextStyle(color: Colors.white70, fontSize: 14),
+                            Text(
+                              l10n.perDay,
+                              style: const TextStyle(color: Colors.white70, fontSize: 14),
                             ),
                           ],
                         ),
                         const SizedBox(height: 12),
-                        _buildFeatureRow('24 Hours Unlimited Product, Service & Reel Posting'),
-                        _buildFeatureRow('Post beyond free tier limits immediately'),
-                        _buildFeatureRow('No long-term commitment required'),
+                        _buildFeatureRow(l10n.dailyPassFeature1),
+                        _buildFeatureRow(l10n.dailyPassFeature2),
+                        _buildFeatureRow(l10n.dailyPassFeature3),
                         const SizedBox(height: 16),
                         SizedBox(
                           width: double.infinity,
@@ -425,8 +412,8 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                             ),
                             label: Text(
                               hasActiveSubscription
-                                  ? 'SUBSCRIPTION ACTIVE${activeSub.endDate != null ? ' (UNTIL ${activeSub.endDate})' : ''}'
-                                  : 'PAY & ACTIVATE DAILY PASS (₹${dailyPrice.toStringAsFixed(2)} / DAY)',
+                                  ? l10n.subscriptionActiveUntil(activeSub.endDate ?? '')
+                                  : l10n.payAndActivateDailyPass(dailyPrice.toStringAsFixed(2)),
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: hasActiveSubscription ? Colors.grey : Colors.deepOrange,
@@ -475,9 +462,9 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                                 color: Colors.amber,
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: const Text(
-                                'MOST POPULAR • BEST VALUE',
-                                style: TextStyle(
+                              child: Text(
+                                l10n.mostPopularBestValue,
+                                style: const TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
                                   color: Colors.black87,
@@ -488,9 +475,9 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                           ],
                         ),
                         const SizedBox(height: 10),
-                        const Text(
-                          'Monthly Subscription',
-                          style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                        Text(
+                          l10n.monthlySubscription,
+                          style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 4),
                         Row(
@@ -506,17 +493,17 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                               ),
                             ),
                             const SizedBox(width: 4),
-                            const Text(
-                              '/ month',
-                              style: TextStyle(color: Colors.white70, fontSize: 14),
+                            Text(
+                              l10n.perMonth,
+                              style: const TextStyle(color: Colors.white70, fontSize: 14),
                             ),
                           ],
                         ),
                         const SizedBox(height: 12),
-                        _buildFeatureRow('30 Days Unlimited Product, Service & Reel Posting'),
-                        _buildFeatureRow('Create beyond free limits for 30 full days'),
-                        _buildFeatureRow('Priority GPS Search & Feed placement'),
-                        _buildFeatureRow('Direct Customer Order Management'),
+                        _buildFeatureRow(l10n.monthlyPassFeature1),
+                        _buildFeatureRow(l10n.monthlyPassFeature2),
+                        _buildFeatureRow(l10n.monthlyPassFeature3),
+                        _buildFeatureRow(l10n.monthlyPassFeature4),
                         const SizedBox(height: 16),
                         SizedBox(
                           width: double.infinity,
@@ -543,8 +530,8 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                               ),
                               label: Text(
                                 hasActiveSubscription
-                                    ? 'SUBSCRIPTION ACTIVE${activeSub.endDate != null ? ' (UNTIL ${activeSub.endDate})' : ''}'
-                                    : 'PAY & SUBSCRIBE FOR ₹${monthlyPrice.toStringAsFixed(2)} / MONTH',
+                                    ? l10n.subscriptionActiveUntil(activeSub.endDate ?? '')
+                                    : l10n.payAndSubscribeMonthly(monthlyPrice.toStringAsFixed(2)),
                                 style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black87),
                               ),
                               style: ElevatedButton.styleFrom(
@@ -592,7 +579,7 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
     );
   }
 
-  Widget _buildBenefitsSection(bool isDark) {
+  Widget _buildBenefitsSection(bool isDark, dynamic l10n) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -621,9 +608,9 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                 child: const Icon(Icons.workspace_premium, color: Colors.black87, size: 20),
               ),
               const SizedBox(width: 10),
-              const Text(
-                'UNLIMITED PLAN BENEFITS',
-                style: TextStyle(
+              Text(
+                l10n.unlimitedPlanBenefits,
+                style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 0.5,
@@ -635,32 +622,32 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
           _buildBenefitTile(
             icon: Icons.inventory_2_outlined,
             color: Colors.blue,
-            title: 'Unlimited Product Creation',
-            subtitle: 'Add & showcase unlimited products on your storefront without limits.',
+            title: l10n.unlimitedProductCreation,
+            subtitle: l10n.unlimitedProductCreationSub,
           ),
           _buildBenefitTile(
             icon: Icons.home_repair_service_outlined,
             color: Colors.purple,
-            title: 'Unlimited Service Creation',
-            subtitle: 'Create and offer unlimited business services to local customers.',
+            title: l10n.unlimitedServiceCreation,
+            subtitle: l10n.unlimitedServiceCreationSub,
           ),
           _buildBenefitTile(
             icon: Icons.video_library_outlined,
             color: Colors.pink,
-            title: 'Unlimited Reel Posting',
-            subtitle: 'Post unlimited promotional video reels to engage customers.',
+            title: l10n.unlimitedReelPosting,
+            subtitle: l10n.unlimitedReelPostingSub,
           ),
           _buildBenefitTile(
             icon: Icons.shopping_bag_outlined,
             color: Colors.green,
-            title: 'Unlimited Order Creation',
-            subtitle: 'Accept and manage unlimited customer orders seamlessly.',
+            title: l10n.unlimitedOrderCreation,
+            subtitle: l10n.unlimitedOrderCreationSub,
           ),
           _buildBenefitTile(
             icon: Icons.receipt_long_outlined,
             color: Colors.orange,
-            title: 'Unlimited Receipt Creation',
-            subtitle: 'Generate & share unlimited GST / digital sales receipts.',
+            title: l10n.unlimitedReceiptCreation,
+            subtitle: l10n.unlimitedReceiptCreationSub,
           ),
         ],
       ),

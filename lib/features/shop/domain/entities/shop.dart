@@ -45,9 +45,6 @@ class Shop {
   final String? translatedDescriptionCache;
   final String? upiId;
   final String? upiId2;
-  final String? paymentQrCode1Url;
-  final String? paymentQrCode2Url;
-  final List<String> paymentQrCodes;
   final String? paymentNotes;
   final List<Map<String, String>> socialLinks;
 
@@ -96,9 +93,6 @@ class Shop {
     this.translatedDescriptionCache,
     this.upiId,
     this.upiId2,
-    this.paymentQrCode1Url,
-    this.paymentQrCode2Url,
-    this.paymentQrCodes = const [],
     this.paymentNotes,
     this.socialLinks = const [],
   });
@@ -117,15 +111,6 @@ class Shop {
     final businessId = (json['businessId'] ?? json['shopId'] ?? json['id'] ?? '').toString();
     final businessName = (json['businessName'] ?? json['shopName'] ?? json['name'] ?? '').toString();
     final status = (json['businessStatus'] ?? json['status'] ?? 'OPEN').toString();
-
-    List<String> parseQrList(dynamic raw) {
-      if (raw is List) {
-        return raw.map((e) => e.toString()).where((e) => e.trim().isNotEmpty).toList();
-      } else if (raw is String && raw.trim().isNotEmpty) {
-        return raw.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
-      }
-      return const [];
-    }
 
     List<Map<String, String>> parseSocialLinks(dynamic raw) {
       if (raw == null) return const [];
@@ -159,7 +144,6 @@ class Shop {
       return const [];
     }
 
-    final rawQrList = json['paymentQrCodes'] ?? json['payment_qr_codes'];
     final rawSocialLinks = json['socialLinks'] ?? json['social_links'];
 
     return Shop(
@@ -169,7 +153,7 @@ class Shop {
       name: businessName,
       businessType: (json['businessType'] ?? 'RETAIL').toString().toUpperCase(),
       description: json['address']?.toString() ?? json['description']?.toString() ?? '',
-      imageUrl: (json['logoUrl'] ?? json['imageUrl'] ?? '').toString(),
+      imageUrl: (json['businessLogoUrl'] ?? json['logoUrl'] ?? json['imageUrl'] ?? '').toString(),
       bannerUrl: json['bannerUrl']?.toString(),
       address: json['address']?.toString() ?? '',
       village: json['village']?.toString(),
@@ -207,9 +191,6 @@ class Shop {
       translatedDescriptionCache: json['translatedDescriptionCache']?.toString(),
       upiId: json['upiId']?.toString(),
       upiId2: json['upiId2']?.toString(),
-      paymentQrCode1Url: json['paymentQrCode1Url']?.toString(),
-      paymentQrCode2Url: json['paymentQrCode2Url']?.toString(),
-      paymentQrCodes: parseQrList(rawQrList),
       paymentNotes: json['paymentNotes']?.toString(),
       socialLinks: parseSocialLinks(rawSocialLinks),
     );
@@ -228,6 +209,7 @@ class Shop {
       'businessType': businessType,
       'description': description,
       'imageUrl': imageUrl,
+      'businessLogoUrl': imageUrl,
       'bannerUrl': bannerUrl,
       'address': address,
       'village': village,
@@ -267,8 +249,6 @@ class Shop {
       'translatedDescriptionCache': translatedDescriptionCache,
       'upiId': upiId,
       'upiId2': upiId2,
-      'paymentQrCode1Url': paymentQrCode1Url,
-      'paymentQrCode2Url': paymentQrCode2Url,
       'paymentNotes': paymentNotes,
       'socialLinks': socialLinks,
     };
@@ -313,7 +293,7 @@ class Shop {
     bool? subscriptionActive,
     bool? isFollowing,
     String? upiId,
-    List<String>? paymentQrCodes,
+    String? upiId2,
     String? paymentNotes,
     List<Map<String, String>>? socialLinks,
   }) {
@@ -355,12 +335,9 @@ class Shop {
       paymentCompleted: paymentCompleted ?? this.paymentCompleted,
       subscriptionActive: subscriptionActive ?? this.subscriptionActive,
       isFollowing: isFollowing ?? this.isFollowing,
-      upiId: upiId,
-      upiId2: upiId2,
-      paymentQrCode1Url: paymentQrCode1Url,
-      paymentQrCode2Url: paymentQrCode2Url,
-      paymentQrCodes: paymentQrCodes ?? this.paymentQrCodes,
-      paymentNotes: paymentNotes,
+      upiId: upiId ?? this.upiId,
+      upiId2: upiId2 ?? this.upiId2,
+      paymentNotes: paymentNotes ?? this.paymentNotes,
       socialLinks: socialLinks ?? this.socialLinks,
     );
   }

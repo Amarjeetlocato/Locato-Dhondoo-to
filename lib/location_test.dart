@@ -1215,12 +1215,13 @@ Future<void> applyLocationPinAndRefreshFeed({
     }
   }
 
-  // 3. Invalidate & refresh 5 nearby discovery feed APIs
+  // 3. Invalidate & refresh nearby discovery feed APIs
   ref.invalidate(shopControllerProvider);           // API 1: Nearby Shops
-  ref.invalidate(nearbyProductsControllerProvider);  // API 2: Nearby Products
-  ref.invalidate(nearbyServicesControllerProvider);  // API 3: Nearby Services
-  ref.invalidate(nearbyReelsControllerProvider);     // API 4: Nearby Reels
-  ref.read(shopControllerProvider.notifier).refresh(); // API 5: Refresh Feed
+  ref.invalidate(nearbyFeedControllerProvider);     // API 2: Unified Blended Feed
+  ref.invalidate(nearbyProductsControllerProvider);
+  ref.invalidate(nearbyServicesControllerProvider);
+  ref.invalidate(nearbyReelsControllerProvider);
+  ref.read(shopControllerProvider.notifier).refresh();
 }
 
 class AppLocationSelectorHeader extends ConsumerWidget {

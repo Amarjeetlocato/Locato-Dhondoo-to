@@ -38,7 +38,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               _buildSectionHeader(l10n.account),
               ListTile(
                 leading: const Icon(Icons.person_outline),
-                title: const Text('Edit Profile Name'),
+                title: Text(l10n.editProfileName),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _showEditNameDialog(context),
               ),
@@ -73,7 +73,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               ),
               if (!EnvironmentConfig.isProduction) ...[
                 const Divider(),
-                _buildSectionHeader('Deployment & System Version'),
+                _buildSectionHeader(l10n.deploymentAndSystemVersion),
                 _buildDeploymentCard(context, ref, deploymentState),
               ],
               const Divider(),
@@ -121,7 +121,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               ),
               if (!EnvironmentConfig.isProduction) ...[
                 const Divider(),
-                _buildSectionHeader('Developer Options', color: Colors.orange),
+                _buildSectionHeader(l10n.developerOptions, color: Colors.orange),
                 ListTile(
                   leading: const Icon(Icons.developer_mode, color: Colors.orange),
                   title: Text(l10n.developerTools),
@@ -148,6 +148,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   Future<void> _handleCheckForUpdates(BuildContext context, WidgetRef ref, DeploymentVersionState state) async {
     final notifier = ref.read(deploymentVersionProvider.notifier);
+    final l10n = context.l10n;
     await notifier.checkForUpdates();
     final updatedState = ref.read(deploymentVersionProvider);
 
@@ -158,16 +159,16 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         context: context,
         builder: (ctx) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: const Row(
+          title: Row(
             children: [
-              Icon(Icons.system_update_rounded, color: Colors.blue),
-              SizedBox(width: 8),
-              Text('Update Available 🚀', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              const Icon(Icons.system_update_rounded, color: Colors.blue),
+              const SizedBox(width: 8),
+              Text(l10n.updateAvailable, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             ],
           ),
-          content: const Text(
-            'A new deployment version is ready. Update now to access the latest features and fixes.',
-            style: TextStyle(fontSize: 13),
+          content: Text(
+            l10n.newDeploymentVersionReady,
+            style: const TextStyle(fontSize: 13),
           ),
           actions: [
             TextButton(
@@ -180,7 +181,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 notifier.moveToLatestDeployment();
               },
               icon: const Icon(Icons.rocket_launch_rounded, size: 18),
-              label: const Text('Update Now', style: TextStyle(fontWeight: FontWeight.bold)),
+              label: Text(l10n.updateNow, style: const TextStyle(fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.blue.shade700,
                 foregroundColor: Colors.white,
@@ -208,6 +209,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   Widget _buildDeploymentCard(BuildContext context, WidgetRef ref, DeploymentVersionState state) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final l10n = context.l10n;
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -242,8 +244,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     children: [
                       Text(
                         state.hasNewDeployment
-                            ? 'New Deployment Available'
-                            : 'Latest Deployment Active',
+                            ? l10n.newDeploymentAvailable
+                            : l10n.latestDeploymentActive,
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -272,7 +274,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 else
                   IconButton(
                     icon: const Icon(Icons.refresh, size: 20),
-                    tooltip: 'Check for deployment updates',
+                    tooltip: l10n.checkForDeploymentUpdates,
                     onPressed: () {
                       ref.read(deploymentVersionProvider.notifier).checkForUpdates();
                     },
@@ -293,7 +295,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'You are running an older commit build.',
+                      l10n.runningOlderCommitBuild,
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -324,9 +326,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           ref.read(deploymentVersionProvider.notifier).moveToLatestDeployment();
                         },
                         icon: const Icon(Icons.rocket_launch_rounded),
-                        label: const Text(
-                          'MOVE TO LATEST DEPLOYMENT',
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                        label: Text(
+                          l10n.moveToLatestDeployment,
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                         ),
                       ),
                     ),
@@ -336,7 +338,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             ] else ...[
               const SizedBox(height: 8),
               Text(
-                'Your app/website is running the latest deployed commit build.',
+                l10n.appRunningLatestDeployedBuild,
                 style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
               ),
             ],
@@ -409,7 +411,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Edit Profile Name'),
+        title: Text(l10n.editProfileName),
         content: TextField(
           controller: controller,
           decoration: InputDecoration(labelText: l10n.fullName),

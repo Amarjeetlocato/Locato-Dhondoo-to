@@ -91,6 +91,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
   bool _isLoadingAddress = false;
   bool _isCheckingMismatch = false;
   bool _isUploadingBanner = false;
+  bool _isUploadingLogo = false;
   bool _isDeletingShop = false;
   GeocodedAddress? _detectedAddress;
   bool _isAddressAutoFilled = false;
@@ -131,7 +132,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
     _countryController.text = country.isNotEmpty ? country : 'India';
     _pincodeController.text = (d['pincode'] ?? '').toString();
 
-    final rawLogo = d['logoUrl']?.toString();
+    final rawLogo = (d['businessLogoUrl'] ?? d['logoUrl'])?.toString();
     _logoUrl = (rawLogo != null && rawLogo.isNotEmpty && rawLogo != 'null') ? rawLogo : null;
     final rawBanner = d['bannerUrl']?.toString();
     _bannerUrl = (rawBanner != null && rawBanner.isNotEmpty && rawBanner != 'null') ? rawBanner : null;
@@ -220,6 +221,50 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
       }
     } finally {
       if (mounted) setState(() => _isUploadingBanner = false);
+    }
+  }
+
+  Future<void> _pickLogo() async {
+    final media = await MediaSourceBottomSheet.show(context, allowVideo: false);
+    if (media == null || !mounted) return;
+
+    final rawBytes = await XFile(media.path).readAsBytes();
+    if (!mounted) return;
+
+    final croppedBytes = await InteractiveSquareCropperDialog.show(
+      context,
+      rawBytes,
+      shape: CropShape.circle,
+      title: 'Adjust Shop Logo',
+      subtitle: 'Position your business logo inside the circle.',
+    );
+    if (croppedBytes == null || !mounted) return;
+
+    final fileName = 'shop_logo_${DateTime.now().millisecondsSinceEpoch}.png';
+    XFile xfileToUpload;
+    if (kIsWeb) {
+      xfileToUpload = XFile.fromData(croppedBytes, name: fileName, mimeType: 'image/png');
+    } else {
+      final tempDir = await getTemporaryDirectory();
+      final file = File('${tempDir.path}/$fileName');
+      await file.writeAsBytes(croppedBytes);
+      xfileToUpload = XFile(file.path, name: fileName, mimeType: 'image/png');
+    }
+
+    setState(() => _isUploadingLogo = true);
+    try {
+      final res = await ref.read(mediaServiceProvider).uploadXFile(xfileToUpload, folder: 'logos');
+      if (res != null && mounted) {
+        setState(() => _logoUrl = res.url);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.failedToUpdateLogo(e.toString()))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isUploadingLogo = false);
     }
   }
 
@@ -593,6 +638,10 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
           if (oldBanner != null && oldBanner.isNotEmpty && oldBanner != _bannerUrl) {
             ref.read(mediaServiceProvider).deleteMedia(oldBanner);
           }
+          final oldLogo = (widget.initialData!['businessLogoUrl'] ?? widget.initialData!['logoUrl'])?.toString();
+          if (oldLogo != null && oldLogo.isNotEmpty && oldLogo != _logoUrl) {
+            ref.read(mediaServiceProvider).deleteMedia(oldLogo);
+          }
         }
         final msg = _isEditMode
             ? (coreChanged
@@ -893,6 +942,59 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                               ),
                   ),
                 ),
+              ),
+
+              const SizedBox(height: 20),
+              // 2. Shop Logo (Optional)
+              const Text(
+                'Shop Logo (Optional)',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  InkWell(
+                    onTap: _isUploadingLogo ? null : _pickLogo,
+                    borderRadius: BorderRadius.circular(44),
+                    child: Container(
+                      width: 84,
+                      height: 84,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: isDark ? Colors.grey[900] : Colors.grey[100],
+                        border: Border.all(
+                          color: isDark ? Colors.grey[800]! : Colors.grey[300]!,
+                          width: 1.5,
+                        ),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: _isUploadingLogo
+                          ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
+                          : (_logoUrl != null && _logoUrl!.isNotEmpty)
+                              ? CommonNetworkImage(imageUrl: _logoUrl, fit: BoxFit.cover)
+                              : Icon(Icons.add_a_photo_outlined, size: 28, color: theme.colorScheme.primary),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: _isUploadingLogo ? null : _pickLogo,
+                          icon: const Icon(Icons.upload_outlined, size: 18),
+                          label: Text(_logoUrl != null && _logoUrl!.isNotEmpty ? 'Change Logo' : 'Upload Logo'),
+                        ),
+                        if (_logoUrl != null && _logoUrl!.isNotEmpty)
+                          TextButton.icon(
+                            onPressed: _isUploadingLogo ? null : () => setState(() => _logoUrl = null),
+                            icon: const Icon(Icons.delete_outline, size: 16, color: Colors.red),
+                            label: const Text('Remove Logo', style: TextStyle(color: Colors.red, fontSize: 12)),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
 
               const SizedBox(height: 28),
@@ -1285,7 +1387,7 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                 label: 'create_shop_submit_button',
                 isButton: true,
                 child: ElevatedButton(
-                  onPressed: (authState.isLoading || _isCheckingMismatch || _isUploadingBanner || _isDeletingShop) ? null : _submit,
+                  onPressed: (authState.isLoading || _isCheckingMismatch || _isUploadingBanner || _isUploadingLogo || _isDeletingShop) ? null : _submit,
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 18),
                     backgroundColor: theme.colorScheme.onSurface,

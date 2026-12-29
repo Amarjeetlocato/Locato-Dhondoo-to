@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'cart_home_delivery_widget.dart';
 import 'cart_self_pickup_widget.dart';
 
@@ -16,6 +17,7 @@ class CartFulfillmentToggleWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isHomeDelivery = fulfillmentType == 'HOME_DELIVERY';
 
     return Column(
@@ -25,9 +27,9 @@ class CartFulfillmentToggleWidget extends StatelessWidget {
           children: [
             Expanded(
               child: ChoiceChip(
-                label: const Text('Home Delivery 🚗💨',
+                label: Text(l10n.homeDelivery,
                     style:
-                        TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                        const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                 selected: isHomeDelivery,
                 onSelected: (val) {
                   if (val) onFulfillmentTypeChanged('HOME_DELIVERY');
@@ -38,9 +40,9 @@ class CartFulfillmentToggleWidget extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: ChoiceChip(
-                label: const Text('Self-Pickup 🏪',
+                label: Text(l10n.selfPickup,
                     style:
-                        TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                        const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                 selected: !isHomeDelivery,
                 onSelected: (val) {
                   if (val) onFulfillmentTypeChanged('SELF_PICKUP');

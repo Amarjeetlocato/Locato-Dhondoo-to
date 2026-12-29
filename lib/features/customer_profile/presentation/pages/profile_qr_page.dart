@@ -6,6 +6,7 @@ import 'package:screenshot/screenshot.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:locato/core/api/api_config.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/theme/app_theme.dart';
 import 'package:locato/features/shop/presentation/widgets/animated_qr_scanner_box.dart';
 import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
@@ -59,7 +60,7 @@ class _ProfileQrPageState extends State<ProfileQrPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to share QR: $e')),
+          SnackBar(content: Text(context.l10n.failedToShareQr(e.toString()))),
         );
       }
     }
@@ -69,11 +70,12 @@ class _ProfileQrPageState extends State<ProfileQrPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final l10n = context.l10n;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Business QR Code'),
+        title: Text(l10n.businessQrCode),
         backgroundColor: theme.scaffoldBackgroundColor,
         elevation: 0,
         leading: IconButton(
@@ -128,7 +130,7 @@ class _ProfileQrPageState extends State<ProfileQrPage> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Scan to view business profile & catalog',
+                        l10n.scanToViewBusinessProfile,
                         style: TextStyle(
                           fontSize: 12,
                           color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
@@ -147,7 +149,7 @@ class _ProfileQrPageState extends State<ProfileQrPage> {
                           data: _shopUrl,
                           size: 200,
                           showCenterLogo: true,
-                          logoUrl: widget.logoUrl,
+                          centerLogoAsset: 'assets/images/app_logo.png',
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -157,7 +159,7 @@ class _ProfileQrPageState extends State<ProfileQrPage> {
                           Icon(Icons.storefront, size: 16, color: AppTheme.primaryColor),
                           const SizedBox(width: 6),
                           Text(
-                            'Powered by Dhondoo To',
+                            l10n.poweredByDhondooTo,
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -177,9 +179,9 @@ class _ProfileQrPageState extends State<ProfileQrPage> {
                 child: ElevatedButton.icon(
                   onPressed: _shareQr,
                   icon: const Icon(Icons.share, color: Colors.white),
-                  label: const Text(
-                    'Share QR Code',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                  label: Text(
+                    l10n.shareQrCode,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryColor,

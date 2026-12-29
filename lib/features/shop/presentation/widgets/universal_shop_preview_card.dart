@@ -65,7 +65,7 @@ class UniversalShopPreviewCard extends ConsumerWidget {
       resolvedLogo = shop.logoUrl;
     } else if (shop.shopId.isNotEmpty) {
       final cached = ShopRepositoryImpl.getCachedShop(shop.shopId);
-      final raw = cached?['logoUrl'] ?? cached?['logo_url'] ?? cached?['imageUrl'] ?? cached?['image_url'] ?? cached?['logo'];
+      final raw = cached?['businessLogoUrl'] ?? cached?['logoUrl'] ?? cached?['logo_url'] ?? cached?['imageUrl'] ?? cached?['image_url'] ?? cached?['logo'];
       if (raw != null && raw.toString().isNotEmpty && raw.toString() != 'null') {
         resolvedLogo = raw.toString();
       }

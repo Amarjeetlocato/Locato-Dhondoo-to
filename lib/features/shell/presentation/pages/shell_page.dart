@@ -70,11 +70,16 @@ class _ShellPageState extends ConsumerState<ShellPage> {
       ),
     );
 
+    final isSearching = ref.read(shopSearchQueryProvider).isNotEmpty;
     await Future.wait([
       ref.read(shopControllerProvider.notifier).refresh(),
-      ref.read(nearbyProductsControllerProvider.notifier).refresh(),
-      ref.read(nearbyServicesControllerProvider.notifier).refresh(),
-      ref.read(nearbyReelsControllerProvider.notifier).refresh(),
+      if (!isSearching)
+        ref.read(nearbyFeedControllerProvider.notifier).refresh()
+      else ...[
+        ref.read(nearbyProductsControllerProvider.notifier).refresh(),
+        ref.read(nearbyServicesControllerProvider.notifier).refresh(),
+        ref.read(nearbyReelsControllerProvider.notifier).refresh(),
+      ],
     ]).catchError((_) => []);
   }
 

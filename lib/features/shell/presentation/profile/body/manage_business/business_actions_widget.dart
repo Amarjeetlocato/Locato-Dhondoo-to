@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/router/route_names.dart';
 import 'package:locato/features/customer_profile/presentation/widgets/profile_widgets.dart';
 
@@ -13,6 +14,7 @@ class BusinessActionsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final shopId = (dashboard['shopId'] ?? dashboard['businessId'])?.toString() ?? '';
     final slug = dashboard['slug']?.toString() ?? shopId;
 
@@ -20,36 +22,30 @@ class BusinessActionsWidget extends StatelessWidget {
       children: [
         ProfileMenuItem(
           icon: Icons.qr_code_2_outlined,
-          title: 'Shop QR Code',
-          onTap: () => context.pushNamed(
-            'profile-qr',
+          title: l10n.shopQrCode,
+          onTap: () => context.push(
+            '${AppRoutes.account}/${AppRoutes.profileQr}',
             extra: {
-              'name': dashboard['shopName'] ?? dashboard['businessName'] ?? 'Shop',
+              'name': dashboard['businessName'] ?? dashboard['shopName'] ?? 'Shop',
               'shopId': shopId,
               'slug': slug,
-              'logoUrl': dashboard['logoUrl'] ?? dashboard['customerLogo'],
+              'logoUrl': dashboard['logoUrl'] ?? dashboard['customerLogo'] ?? dashboard['imageUrl'],
             },
           ),
         ),
-        // Business Verification commented out temporarily as requested
-        // ProfileMenuItem(
-        //   icon: Icons.verified_user_outlined,
-        //   title: 'Business Verification',
-        //   onTap: () => context.push('/business-verification-info'),
-        // ),
         ProfileMenuItem(
           icon: Icons.card_membership_outlined,
-          title: 'Manage Subscription Plans',
+          title: l10n.manageSubscriptionPlans,
           onTap: () => context.push(AppRoutes.subscriptionPlans, extra: dashboard),
         ),
         ProfileMenuItem(
           icon: Icons.payments_outlined,
-          title: 'Payment Methods & QR',
+          title: l10n.paymentMethodsAndQr,
           onTap: () => context.push('/account/manage-payment-methods'),
         ),
         ProfileMenuItem(
           icon: Icons.share_outlined,
-          title: 'Social Links Settings',
+          title: l10n.socialLinksSettings,
           onTap: () => context.push('/account/manage-social-links'),
         ),
       ],

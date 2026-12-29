@@ -90,7 +90,7 @@ class ShopPreviewModel {
     final lat = json['latitude'] ?? json['lat'];
     final lon = json['longitude'] ?? json['lng'];
     final addr = json['address']?.toString();
-    final logo = (json['logoUrl'] ?? json['imageUrl'] ?? '').toString();
+    final logo = (json['businessLogoUrl'] ?? json['logoUrl'] ?? json['imageUrl'] ?? '').toString();
     final cleanLogo = (logo == 'null' || logo == 'undefined') ? '' : logo;
 
     return ShopPreviewModel(

@@ -3571,7 +3571,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get openShop => 'దుకాణాన్ని తెరవండి';
 
   @override
-  String couldNotOpenLink(String url) {
+  String couldNotOpenLink(String error, Object url) {
     return 'లింక్ తెరవలేకపోయాము: $url';
   }
 
@@ -4650,4 +4650,475 @@ class AppLocalizationsTe extends AppLocalizations {
       String detectedDistrict, String enteredDistrict) {
     return 'Notice: Detected district is \"$detectedDistrict\", but you entered \"$enteredDistrict\". Please verify on map.';
   }
+
+  @override
+  String get manageSocialMediaLinks => 'Manage Social Media Links';
+
+  @override
+  String get refreshLiveLinks => 'Refresh Live Links';
+
+  @override
+  String get pleaseAddAtLeastOneSocialLink =>
+      'Please add at least one social media link before saving.';
+
+  @override
+  String pleaseEnterValidLinkForPlatform(String platform) {
+    return 'Please enter a valid link for $platform. Field cannot be blank.';
+  }
+
+  @override
+  String get loginSessionExpired =>
+      'Your login session has expired. Please log in again to save changes.';
+
+  @override
+  String get addSocialLinksBannerText =>
+      'Add up to 5 social media or website links. Official brand logos will be rendered at the footer of your public shop page!';
+
+  @override
+  String get socialMediaLinksMax5 => 'Social Media Links (Max 5)';
+
+  @override
+  String socialLinksAddedCount(Object count) {
+    return '$count/5 Added';
+  }
+
+  @override
+  String get noSocialLinksAddedYet =>
+      'No social media links added yet.\nTap \"+ Add Social Link\" below to get started!';
+
+  @override
+  String get addSocialLinkBtn => '+ Add Social Link';
+
+  @override
+  String get savingChanges => 'Saving Changes...';
+
+  @override
+  String get saveSocialLinks => 'SAVE SOCIAL LINKS';
+
+  @override
+  String get noBusinessRegisteredYet => 'No business registered yet';
+
+  @override
+  String get storeStatus => 'Store Status';
+
+  @override
+  String get currentlyOpenAcceptingOrders =>
+      'Currently Open & Accepting Orders';
+
+  @override
+  String get currentlyClosed => 'Currently Closed';
+
+  @override
+  String get shopQrCode => 'Shop QR Code';
+
+  @override
+  String get manageSubscriptionPlans => 'Manage Subscription Plans';
+
+  @override
+  String get paymentMethodsAndQr => 'Payment Methods & QR';
+
+  @override
+  String get socialLinksSettings => 'Social Links Settings';
+
+  @override
+  String get businessQrCode => 'Business QR Code';
+
+  @override
+  String failedToShareQr(String error) {
+    return 'Failed to share QR: $error';
+  }
+
+  @override
+  String get scanToViewBusinessProfile =>
+      'Scan to view business profile & catalog';
+
+  @override
+  String get poweredByDhondooTo => 'Powered by Dhondoo To';
+
+  @override
+  String get shareQrCode => 'Share QR Code';
+
+  @override
+  String get editProfileName => 'Edit Profile Name';
+
+  @override
+  String get deploymentAndSystemVersion => 'Deployment & System Version';
+
+  @override
+  String get updateAvailable => 'Update Available 🚀';
+
+  @override
+  String get newDeploymentVersionReady =>
+      'A new deployment version is ready. Update now to access the latest features and fixes.';
+
+  @override
+  String get checkForDeploymentUpdates => 'Check for deployment updates';
+
+  @override
+  String get runningOlderCommitBuild =>
+      'You are running an older commit build.';
+
+  @override
+  String get appRunningLatestDeployedBuild =>
+      'Your app/website is running the latest deployed commit build.';
+
+  @override
+  String get helpSupportHub => 'Help & Support Hub';
+
+  @override
+  String get howCanWeHelpYou => 'How can we help you?';
+
+  @override
+  String get helpHubSubtitle =>
+      'Connect with our support team or explore video guides & social channels.';
+
+  @override
+  String get directSupportChannels => 'Direct Support Channels';
+
+  @override
+  String get officialVideoGuidesAndSocials => 'Official Video Guides & Socials';
+
+  @override
+  String get whatsAppSupport => 'WhatsApp Support';
+
+  @override
+  String get whatsAppSupportSub =>
+      'Chat directly with our support team on WhatsApp';
+
+  @override
+  String get emailSupport => 'Email Support';
+
+  @override
+  String get emailSupportSub =>
+      'Send us a detailed message at dhondooto@gmail.com';
+
+  @override
+  String get youTubeChannelAndGuides => 'YouTube Channel & Guides';
+
+  @override
+  String get youTubeChannelSub =>
+      'Watch step-by-step video tutorials and app walkthroughs';
+
+  @override
+  String get instagramHandle => 'Instagram Handle';
+
+  @override
+  String get instagramHandleSub =>
+      'Follow us on Instagram for offers and updates (@whoami_amarjeet)';
+
+  @override
+  String get facebookPage => 'Facebook Page';
+
+  @override
+  String get facebookPageSub =>
+      'Connect with our Facebook community & announcements';
+
+  @override
+  String get merchantSubscriptions => 'Merchant Subscriptions';
+
+  @override
+  String get merchantFeatureOnly => 'Merchant Feature Only';
+
+  @override
+  String get merchantFeatureOnlySub =>
+      'Subscription plans are designed for Shopkeepers & Business Owners to post unlimited products, reels, and services.';
+
+  @override
+  String get createBusinessRegisterShop => 'Create Business / Register Shop';
+
+  @override
+  String get subscriptionActivatedTitle => 'Subscription Activated!';
+
+  @override
+  String get subscriptionActivatedContent =>
+      'Your payment succeeded and your subscription is now ACTIVE.';
+
+  @override
+  String get paymentNotProcessed => 'Payment Not Processed';
+
+  @override
+  String get unlimitedSubscriptionPlans => 'Unlimited Subscription Plans';
+
+  @override
+  String get unableToFetchPlanPrices =>
+      'We are unable to fetch plan prices from server. Please try again later.';
+
+  @override
+  String get officialVerifiedAccountSubInfo =>
+      'Official Verified Account: Subscription unlocks unlimited creation.';
+
+  @override
+  String get unverifiedAccountSubInfo =>
+      'Unverified Account: Activate a subscription below to post beyond free limits!';
+
+  @override
+  String get dailyPass24Hours => 'DAILY PASS • 24 HOURS UNLIMITED';
+
+  @override
+  String get dailyAccessPass => 'Daily Access Pass';
+
+  @override
+  String get perDay => '/ day';
+
+  @override
+  String get dailyPassFeature1 =>
+      '24 Hours Unlimited Product, Service & Reel Posting';
+
+  @override
+  String get dailyPassFeature2 => 'Post beyond free tier limits immediately';
+
+  @override
+  String get dailyPassFeature3 => 'No long-term commitment required';
+
+  @override
+  String subscriptionActiveUntil(String date) {
+    return 'SUBSCRIPTION ACTIVE (UNTIL $date)';
+  }
+
+  @override
+  String payAndActivateDailyPass(String price) {
+    return 'PAY & ACTIVATE DAILY PASS (₹$price / DAY)';
+  }
+
+  @override
+  String get mostPopularBestValue => 'MOST POPULAR • BEST VALUE';
+
+  @override
+  String get monthlySubscription => 'Monthly Subscription';
+
+  @override
+  String get perMonth => '/ month';
+
+  @override
+  String get monthlyPassFeature1 =>
+      '30 Days Unlimited Product, Service & Reel Posting';
+
+  @override
+  String get monthlyPassFeature2 =>
+      'Create beyond free limits for 30 full days';
+
+  @override
+  String get monthlyPassFeature3 => 'Priority GPS Search & Feed placement';
+
+  @override
+  String get monthlyPassFeature4 => 'Direct Customer Order Management';
+
+  @override
+  String payAndSubscribeMonthly(String price) {
+    return 'PAY & SUBSCRIBE FOR ₹$price / MONTH';
+  }
+
+  @override
+  String get unlimitedPlanBenefits => 'UNLIMITED PLAN BENEFITS';
+
+  @override
+  String get unlimitedProductCreation => 'Unlimited Product Creation';
+
+  @override
+  String get unlimitedProductCreationSub =>
+      'Add & showcase unlimited products on your storefront without limits.';
+
+  @override
+  String get unlimitedServiceCreation => 'Unlimited Service Creation';
+
+  @override
+  String get unlimitedServiceCreationSub =>
+      'Create and offer unlimited business services to local customers.';
+
+  @override
+  String get unlimitedReelPosting => 'Unlimited Reel Posting';
+
+  @override
+  String get unlimitedReelPostingSub =>
+      'Post unlimited promotional video reels to engage customers.';
+
+  @override
+  String get unlimitedOrderCreation => 'Unlimited Order Creation';
+
+  @override
+  String get unlimitedOrderCreationSub =>
+      'Accept and manage unlimited customer orders seamlessly.';
+
+  @override
+  String get unlimitedReceiptCreation => 'Unlimited Receipt Creation';
+
+  @override
+  String get unlimitedReceiptCreationSub =>
+      'Generate & share unlimited GST / digital sales receipts.';
+
+  @override
+  String get officialVerificationBadge => 'OFFICIAL VERIFICATION';
+
+  @override
+  String get businessVerificationPlan => 'Business Verification Plan';
+
+  @override
+  String get officialVerificationFeatures =>
+      '• Official Verified Checkmark Badge review\n• Full identity, GST/Document & Video validation\n• One-time verification processing fee';
+
+  @override
+  String get verifiedBusinessStatusSub =>
+      'Gain official verified merchant status after successful admin approval.';
+
+  @override
+  String get identityEvidenceValidation => 'Identity & Evidence Validation';
+
+  @override
+  String get identityEvidenceValidationSub =>
+      'Authenticates your business registration, address proof, and shop video.';
+
+  @override
+  String get trustCustomerConversion => 'Trust & Customer Conversion';
+
+  @override
+  String get trustCustomerConversionSub =>
+      'Build strong trust with nearby customers on GPS search and shop profile.';
+
+  @override
+  String get verificationProcessingPolicy => 'Verification Processing Policy';
+
+  @override
+  String verificationPolicySub(String price) {
+    return 'The ₹$price verification fee covers administrative review and validation. If the admin requests corrected evidence, you may resubmit documents without extra charge.';
+  }
+
+  @override
+  String get verificationProcessTitle => 'Verification Process';
+
+  @override
+  String get verificationStep1 => 'Review guidelines and terms.';
+
+  @override
+  String verificationStep2(String price) {
+    return 'Pay ₹$price verification processing fee via Razorpay.';
+  }
+
+  @override
+  String get verificationStep3 =>
+      'Submit business documents (GST/Registration/ID proof).';
+
+  @override
+  String get verificationStep4 =>
+      'Once documents approved, upload 15-30s shop video.';
+
+  @override
+  String get verificationStep5 =>
+      'Admin review & official business verification badge!';
+
+  @override
+  String get verificationGuidelinesAgreement =>
+      'I have read and understood the verification guidelines. I agree to submit required business documents and shop video for admin review.';
+
+  @override
+  String payAndContinueVerification(String price) {
+    return 'Pay ₹$price & Continue';
+  }
+
+  @override
+  String get unverifiedBadge => 'Unverified';
+
+  @override
+  String get upgradePlan => 'UPGRADE PLAN ⚡';
+
+  @override
+  String get checkoutOrder => 'Checkout Order';
+
+  @override
+  String get selfPickup => 'Self-Pickup 🏪';
+
+  @override
+  String get selfPickupSelectedSub =>
+      'Self-Pickup Selected: Visit store directly to collect your order. No delivery fee! 🏪';
+
+  @override
+  String get confirmAndPlaceOrder => 'CONFIRM & PLACE ORDER 🚗💨';
+
+  @override
+  String get placePickupOrder => 'PLACE PICKUP ORDER 🏪';
+
+  @override
+  String get createNewReceiptAndOrder => 'Create New Receipt & Order';
+
+  @override
+  String get orderItems => 'Order Items';
+
+  @override
+  String get deliveryAddressLabel => 'Delivery Address:';
+
+  @override
+  String get maps => 'MAPS';
+
+  @override
+  String get acceptOrder => 'Accept Order 🟢';
+
+  @override
+  String get rejectOrder => 'Reject Order 🔴';
+
+  @override
+  String get confirmPayment => 'Confirm Payment 🟢';
+
+  @override
+  String get cancelOrder => 'Cancel Order 🔴';
+
+  @override
+  String get markReady => 'Mark Ready 🟢';
+
+  @override
+  String get confirmParcelReceived =>
+      'Confirm Parcel Received / Mark Delivered ✅';
+
+  @override
+  String get noQrCodeOrUpiUploaded =>
+      'No QR code or UPI ID uploaded by shop yet.\nPlease pay directly using UPI ID or in person.';
+
+  @override
+  String get scanAndPayWithUpiApps =>
+      'Scan & Pay with any UPI app (GPay, PhonePe, Paytm, BHIM)';
+
+  @override
+  String get amountQr => 'Amount QR';
+
+  @override
+  String get pleaseUpdateUpiDetailsFirst =>
+      'Please update your UPI ID payment details first before generating custom amount QR codes.';
+
+  @override
+  String get updateUpi => 'Update UPI';
+
+  @override
+  String get generateAmountQr => 'Generate Amount QR';
+
+  @override
+  String get enterCustomPayableAmount =>
+      'Enter custom payable amount (₹). Scanning this QR will auto-populate the exact amount in customer\'s UPI app.';
+
+  @override
+  String get payableAmountRupees => 'Payable Amount (₹)';
+
+  @override
+  String get generateQrCode => 'Generate QR Code';
+
+  @override
+  String deleteSelectedMessagesConfirm(Object count) {
+    return 'Are you sure you want to delete $count selected message(s)?';
+  }
+
+  @override
+  String deletedMessagesSuccess(Object count) {
+    return 'Deleted $count message(s) successfully!';
+  }
+
+  @override
+  String selectedCount(Object count) {
+    return '$count Selected';
+  }
+
+  @override
+  String get copySelectedMessages => 'Copy Selected Messages';
+
+  @override
+  String get deleteSelectedMessages => 'Delete Selected Messages';
+
+  @override
+  String get selectMessages => 'Select Messages';
 }

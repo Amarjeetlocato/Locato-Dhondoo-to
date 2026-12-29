@@ -2080,5 +2080,235 @@
       "detectedDistrict": { "type": "String" },
       "enteredDistrict": { "type": "String" }
     }
-  }
+  },
+  "manageSocialMediaLinks": "Manage Social Media Links",
+  "refreshLiveLinks": "Refresh Live Links",
+  "pleaseAddAtLeastOneSocialLink": "Please add at least one social media link before saving.",
+  "pleaseEnterValidLinkForPlatform": "Please enter a valid link for {platform}. Field cannot be blank.",
+  "@pleaseEnterValidLinkForPlatform": {
+    "placeholders": {
+      "platform": { "type": "String" }
+    }
+  },
+  "loginSessionExpired": "Your login session has expired. Please log in again to save changes.",
+  "failedToSaveSocialLinks": "Failed to save social links: {error}",
+  "@failedToSaveSocialLinks": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "addSocialLinksBannerText": "Add up to 5 social media or website links. Official brand logos will be rendered at the footer of your public shop page!",
+  "socialMediaLinksMax5": "Social Media Links (Max 5)",
+  "socialLinksAddedCount": "{count}/5 Added",
+  "@socialLinksAddedCount": {
+    "placeholders": {
+      "count": { "type": "Object" }
+    }
+  },
+  "noSocialLinksAddedYet": "No social media links added yet.\nTap \"+ Add Social Link\" below to get started!",
+  "addSocialLinkBtn": "+ Add Social Link",
+  "savingChanges": "Saving Changes...",
+  "saveSocialLinks": "SAVE SOCIAL LINKS",
+  "noBusinessRegisteredYet": "No business registered yet",
+  "storeStatus": "Store Status",
+  "currentlyOpenAcceptingOrders": "Currently Open & Accepting Orders",
+  "currentlyClosed": "Currently Closed",
+  "shopQrCode": "Shop QR Code",
+  "manageSubscriptionPlans": "Manage Subscription Plans",
+  "paymentMethodsAndQr": "Payment Methods & QR",
+  "socialLinksSettings": "Social Links Settings",
+  "businessQrCode": "Business QR Code",
+  "failedToShareQr": "Failed to share QR: {error}",
+  "@failedToShareQr": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "scanToViewBusinessProfile": "Scan to view business profile & catalog",
+  "poweredByDhondooTo": "Powered by Dhondoo To",
+  "shareQrCode": "Share QR Code",
+  "editProfileName": "Edit Profile Name",
+  "deploymentAndSystemVersion": "Deployment & System Version",
+  "updateAvailable": "Update Available 🚀",
+  "newDeploymentVersionReady": "A new deployment version is ready. Update now to access the latest features and fixes.",
+  "updateNow": "Update Now",
+  "newDeploymentAvailable": "New Deployment Available",
+  "latestDeploymentActive": "Latest Deployment Active",
+  "checkForDeploymentUpdates": "Check for deployment updates",
+  "runningOlderCommitBuild": "You are running an older commit build.",
+  "moveToLatestDeployment": "MOVE TO LATEST DEPLOYMENT",
+  "appRunningLatestDeployedBuild": "Your app/website is running the latest deployed commit build.",
+  "developerOptions": "Developer Options",
+  "helpSupportHub": "Help & Support Hub",
+  "howCanWeHelpYou": "How can we help you?",
+  "helpHubSubtitle": "Connect with our support team or explore video guides & social channels.",
+  "directSupportChannels": "Direct Support Channels",
+  "officialVideoGuidesAndSocials": "Official Video Guides & Socials",
+  "whatsAppSupport": "WhatsApp Support",
+  "whatsAppSupportSub": "Chat directly with our support team on WhatsApp",
+  "emailSupport": "Email Support",
+  "emailSupportSub": "Send us a detailed message at dhondooto@gmail.com",
+  "youTubeChannelAndGuides": "YouTube Channel & Guides",
+  "youTubeChannelSub": "Watch step-by-step video tutorials and app walkthroughs",
+  "instagramHandle": "Instagram Handle",
+  "instagramHandleSub": "Follow us on Instagram for offers and updates (@whoami_amarjeet)",
+  "facebookPage": "Facebook Page",
+  "facebookPageSub": "Connect with our Facebook community & announcements",
+  "couldNotOpenLink": "Could not open link: {error}",
+  "@couldNotOpenLink": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "merchantSubscriptions": "Merchant Subscriptions",
+  "merchantFeatureOnly": "Merchant Feature Only",
+  "merchantFeatureOnlySub": "Subscription plans are designed for Shopkeepers & Business Owners to post unlimited products, reels, and services.",
+  "createBusinessRegisterShop": "Create Business / Register Shop",
+  "subscriptionActivatedTitle": "Subscription Activated!",
+  "subscriptionActivatedContent": "Your payment succeeded and your subscription is now ACTIVE.",
+  "paymentNotProcessed": "Payment Not Processed",
+  "unlimitedSubscriptionPlans": "Unlimited Subscription Plans",
+  "unableToFetchPlanPrices": "We are unable to fetch plan prices from server. Please try again later.",
+  "retry": "Retry",
+  "officialVerifiedAccountSubInfo": "Official Verified Account: Subscription unlocks unlimited creation.",
+  "unverifiedAccountSubInfo": "Unverified Account: Activate a subscription below to post beyond free limits!",
+  "dailyPass24Hours": "DAILY PASS • 24 HOURS UNLIMITED",
+  "dailyAccessPass": "Daily Access Pass",
+  "perDay": "/ day",
+  "dailyPassFeature1": "24 Hours Unlimited Product, Service & Reel Posting",
+  "dailyPassFeature2": "Post beyond free tier limits immediately",
+  "dailyPassFeature3": "No long-term commitment required",
+  "subscriptionActiveUntil": "SUBSCRIPTION ACTIVE (UNTIL {date})",
+  "@subscriptionActiveUntil": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "payAndActivateDailyPass": "PAY & ACTIVATE DAILY PASS (₹{price} / DAY)",
+  "@payAndActivateDailyPass": {
+    "placeholders": {
+      "price": { "type": "String" }
+    }
+  },
+  "mostPopularBestValue": "MOST POPULAR • BEST VALUE",
+  "monthlySubscription": "Monthly Subscription",
+  "perMonth": "/ month",
+  "monthlyPassFeature1": "30 Days Unlimited Product, Service & Reel Posting",
+  "monthlyPassFeature2": "Create beyond free limits for 30 full days",
+  "monthlyPassFeature3": "Priority GPS Search & Feed placement",
+  "monthlyPassFeature4": "Direct Customer Order Management",
+  "payAndSubscribeMonthly": "PAY & SUBSCRIBE FOR ₹{price} / MONTH",
+  "@payAndSubscribeMonthly": {
+    "placeholders": {
+      "price": { "type": "String" }
+    }
+  },
+  "unlimitedPlanBenefits": "UNLIMITED PLAN BENEFITS",
+  "unlimitedProductCreation": "Unlimited Product Creation",
+  "unlimitedProductCreationSub": "Add & showcase unlimited products on your storefront without limits.",
+  "unlimitedServiceCreation": "Unlimited Service Creation",
+  "unlimitedServiceCreationSub": "Create and offer unlimited business services to local customers.",
+  "unlimitedReelPosting": "Unlimited Reel Posting",
+  "unlimitedReelPostingSub": "Post unlimited promotional video reels to engage customers.",
+  "unlimitedOrderCreation": "Unlimited Order Creation",
+  "unlimitedOrderCreationSub": "Accept and manage unlimited customer orders seamlessly.",
+  "unlimitedReceiptCreation": "Unlimited Receipt Creation",
+  "unlimitedReceiptCreationSub": "Generate & share unlimited GST / digital sales receipts.",
+  "officialVerificationBadge": "OFFICIAL VERIFICATION",
+  "businessVerificationPlan": "Business Verification Plan",
+  "officialVerificationFeatures": "• Official Verified Checkmark Badge review\n• Full identity, GST/Document & Video validation\n• One-time verification processing fee",
+  "benefitsOfVerification": "Benefits of Verification",
+  "verifiedBusinessStatus": "Verified Business Status",
+  "verifiedBusinessStatusSub": "Gain official verified merchant status after successful admin approval.",
+  "identityEvidenceValidation": "Identity & Evidence Validation",
+  "identityEvidenceValidationSub": "Authenticates your business registration, address proof, and shop video.",
+  "trustCustomerConversion": "Trust & Customer Conversion",
+  "trustCustomerConversionSub": "Build strong trust with nearby customers on GPS search and shop profile.",
+  "verificationProcessingPolicy": "Verification Processing Policy",
+  "verificationPolicySub": "The ₹{price} verification fee covers administrative review and validation. If the admin requests corrected evidence, you may resubmit documents without extra charge.",
+  "@verificationPolicySub": {
+    "placeholders": {
+      "price": { "type": "String" }
+    }
+  },
+  "verificationProcessTitle": "Verification Process",
+  "verificationStep1": "Review guidelines and terms.",
+  "verificationStep2": "Pay ₹{price} verification processing fee via Razorpay.",
+  "@verificationStep2": {
+    "placeholders": {
+      "price": { "type": "String" }
+    }
+  },
+  "verificationStep3": "Submit business documents (GST/Registration/ID proof).",
+  "verificationStep4": "Once documents approved, upload 15-30s shop video.",
+  "verificationStep5": "Admin review & official business verification badge!",
+  "verificationGuidelinesAgreement": "I have read and understood the verification guidelines. I agree to submit required business documents and shop video for admin review.",
+  "processingBillingTransaction": "Processing Billing Transaction...",
+  "payAndContinueVerification": "Pay ₹{price} & Continue",
+  "@payAndContinueVerification": {
+    "placeholders": {
+      "price": { "type": "String" }
+    }
+  },
+  "paymentInitiationVerified": "Payment Initiation Verified",
+  "continueToVerificationDashboard": "Continue to Verification Dashboard",
+  "backToBusinessManagement": "Back to Business Management",
+  "unverifiedBadge": "Unverified",
+  "backToExplore": "Back to Explore",
+  "upgradePlan": "UPGRADE PLAN ⚡",
+  "checkoutOrder": "Checkout Order",
+  "homeDelivery": "Home Delivery 🚗💨",
+  "selfPickup": "Self-Pickup 🏪",
+  "selfPickupSelectedSub": "Self-Pickup Selected: Visit store directly to collect your order. No delivery fee! 🏪",
+  "itemsTotal": "Items Total",
+  "confirmAndPlaceOrder": "CONFIRM & PLACE ORDER 🚗💨",
+  "placePickupOrder": "PLACE PICKUP ORDER 🏪",
+  "pinDeliveryLocationOnMap": "Pin Delivery Location on Map",
+  "useCurrentGpsLocation": "Use Current GPS Location",
+  "createNewReceiptAndOrder": "Create New Receipt & Order",
+  "orderItems": "Order Items",
+  "deliverToCustomer": "Deliver To Customer:",
+  "deliveryAddressLabel": "Delivery Address:",
+  "maps": "MAPS",
+  "acceptOrder": "Accept Order 🟢",
+  "rejectOrder": "Reject Order 🔴",
+  "confirmPayment": "Confirm Payment 🟢",
+  "cancelOrder": "Cancel Order 🔴",
+  "markReady": "Mark Ready 🟢",
+  "confirmParcelReceived": "Confirm Parcel Received / Mark Delivered ✅",
+  "noQrCodeOrUpiUploaded": "No QR code or UPI ID uploaded by shop yet.\nPlease pay directly using UPI ID or in person.",
+  "scanAndPayWithUpiApps": "Scan & Pay with any UPI app (GPay, PhonePe, Paytm, BHIM)",
+  "amountQr": "Amount QR",
+  "pleaseUpdateUpiDetailsFirst": "Please update your UPI ID payment details first before generating custom amount QR codes.",
+  "updateUpi": "Update UPI",
+  "generateAmountQr": "Generate Amount QR",
+  "enterCustomPayableAmount": "Enter custom payable amount (₹). Scanning this QR will auto-populate the exact amount in customer's UPI app.",
+  "payableAmountRupees": "Payable Amount (₹)",
+  "generateQrCode": "Generate QR Code",
+  "deleteSelectedMessagesConfirm": "Are you sure you want to delete {count} selected message(s)?",
+  "@deleteSelectedMessagesConfirm": {
+    "placeholders": {
+      "count": { "type": "Object" }
+    }
+  },
+  "deletedMessagesSuccess": "Deleted {count} message(s) successfully!",
+  "@deletedMessagesSuccess": {
+    "placeholders": {
+      "count": { "type": "Object" }
+    }
+  },
+  "selectedCount": "{count} Selected",
+  "@selectedCount": {
+    "placeholders": {
+      "count": { "type": "Object" }
+    }
+  },
+  "copySelectedMessages": "Copy Selected Messages",
+  "deleteSelectedMessages": "Delete Selected Messages",
+  "removeAttachment": "Remove Attachment",
+  "selectMessages": "Select Messages",
+  "copyPhone": "Copy Phone",
+  "muteNotificationsOn": "Mute Notifications (On)",
+  "muteNotificationsEnabled": "Mute notifications enabled",
+  "muteNotificationsDisabled": "Mute notifications disabled"
 }

@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:locato/features/feed/data/repositories/feed_repository_impl.dart';
+import 'package:locato/features/feed/domain/entities/feed_item.dart';
 import 'package:locato/features/reels/domain/entities/reel.dart';
 import 'package:locato/features/reels/domain/entities/reel_like.dart';
 import 'package:locato/features/reels/domain/entities/reel_comment.dart';
@@ -11,6 +13,49 @@ import 'package:locato/features/auth/presentation/controllers/auth_controller.da
 export 'package:locato/features/reels/domain/entities/reel.dart';
 export 'package:locato/features/reels/domain/entities/reel_like.dart';
 export 'package:locato/features/reels/domain/entities/reel_comment.dart';
+
+enum ReelFeedFilter { all, reels, status }
+
+class ReelFeedFilterNotifier extends Notifier<ReelFeedFilter> {
+  @override
+  ReelFeedFilter build() => ReelFeedFilter.all;
+
+  void setFilter(ReelFeedFilter filter) => state = filter;
+}
+
+final reelFeedFilterProvider =
+    NotifierProvider<ReelFeedFilterNotifier, ReelFeedFilter>(
+  ReelFeedFilterNotifier.new,
+);
+
+final blendedReelsFeedProvider = FutureProvider<List<dynamic>>((ref) async {
+  final filter = ref.watch(reelFeedFilterProvider);
+  final location = ref.watch(locationServiceProvider);
+  final radius = ref.watch(nearbyRadiusProvider);
+
+  if (filter == ReelFeedFilter.reels) {
+    return ref.watch(reelsControllerProvider.future);
+  }
+
+  final pos = location.value;
+  final lat = pos?.latitude ?? 28.6139;
+  final lng = pos?.longitude ?? 77.2090;
+
+  final feedItems = await ref.read(feedRepositoryProvider).getNearbyFeed(
+        latitude: lat,
+        longitude: lng,
+        radiusKm: radius,
+        limit: 30,
+      );
+
+  if (filter == ReelFeedFilter.status) {
+    return feedItems
+        .where((i) => i.itemType == FeedItemType.dailyStatus)
+        .toList();
+  }
+
+  return feedItems;
+});
 
 // ================= READ (GET ALL & NEARBY) =================
 // Matches Backend ReelController GET /api/reels & /api/nearby/reels

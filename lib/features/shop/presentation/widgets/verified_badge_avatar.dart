@@ -166,7 +166,8 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
         }
         resolvedVideo ??= data['verificationVideoUrl']?.toString();
         if (resolvedLogo == null || resolvedLogo.isEmpty || resolvedLogo == 'null') {
-          resolvedLogo = data['logoUrl']?.toString() ??
+          resolvedLogo = data['businessLogoUrl']?.toString() ??
+              data['logoUrl']?.toString() ??
               data['imageUrl']?.toString() ??
               data['logo']?.toString() ??
               data['avatarUrl']?.toString() ??
@@ -372,7 +373,7 @@ class VerificationVideoModal extends StatefulWidget {
 }
 
 class _VerificationVideoModalState extends State<VerificationVideoModal> {
-  late VideoPlayerController _controller;
+  VideoPlayerController? _controller;
   bool _isInitialized = false;
   bool _hasError = false;
 
@@ -384,15 +385,16 @@ class _VerificationVideoModalState extends State<VerificationVideoModal> {
 
   void _initPlayer() {
     try {
-      _controller = widget.videoUrl.startsWith('http')
+      final controller = widget.videoUrl.startsWith('http')
           ? VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl))
           : VideoPlayerController.file(File(widget.videoUrl));
+      _controller = controller;
 
-      _controller.initialize().then((_) {
-        if (mounted) {
+      controller.initialize().then((_) {
+        if (mounted && _controller == controller) {
           setState(() => _isInitialized = true);
-          _controller.play();
-          _controller.setLooping(true);
+          controller.play();
+          controller.setLooping(true);
         }
       }).catchError((err) {
         if (mounted) setState(() => _hasError = true);
@@ -405,8 +407,8 @@ class _VerificationVideoModalState extends State<VerificationVideoModal> {
   @override
   void dispose() {
     try {
-      _controller.pause();
-      _controller.dispose();
+      _controller?.pause();
+      _controller?.dispose();
     } catch (_) {}
     super.dispose();
   }
@@ -416,7 +418,7 @@ class _VerificationVideoModalState extends State<VerificationVideoModal> {
       setState(() => _isInitialized = false);
     }
     try {
-      await _controller.pause();
+      await _controller?.pause();
     } catch (_) {}
     if (mounted) {
       Navigator.of(context, rootNavigator: true).pop();
@@ -428,7 +430,7 @@ class _VerificationVideoModalState extends State<VerificationVideoModal> {
     return PopScope(
       onPopInvokedWithResult: (didPop, result) {
         try {
-          _controller.pause();
+          _controller?.pause();
         } catch (_) {}
       },
       child: Dialog(
@@ -492,27 +494,27 @@ class _VerificationVideoModalState extends State<VerificationVideoModal> {
                         ],
                       ),
                     )
-                  : (_isInitialized
+                  : (_isInitialized && _controller != null
                       ? Stack(
                           alignment: Alignment.center,
                           children: [
                             AspectRatio(
-                              aspectRatio: _controller.value.aspectRatio > 0
-                                  ? _controller.value.aspectRatio
+                              aspectRatio: _controller!.value.aspectRatio > 0
+                                  ? _controller!.value.aspectRatio
                                   : 9 / 16,
-                              child: VideoPlayer(_controller),
+                              child: VideoPlayer(_controller!),
                             ),
                             GestureDetector(
                               onTap: () {
                                 setState(() {
-                                  _controller.value.isPlaying ? _controller.pause() : _controller.play();
+                                  _controller!.value.isPlaying ? _controller!.pause() : _controller!.play();
                                 });
                               },
                               child: CircleAvatar(
                                 radius: 26,
                                 backgroundColor: Colors.black45,
                                 child: Icon(
-                                  _controller.value.isPlaying ? Icons.pause : Icons.play_arrow,
+                                  _controller!.value.isPlaying ? Icons.pause : Icons.play_arrow,
                                   color: Colors.white,
                                   size: 30,
                                 ),
@@ -523,7 +525,7 @@ class _VerificationVideoModalState extends State<VerificationVideoModal> {
                               left: 12,
                               right: 12,
                               child: VideoProgressIndicator(
-                                _controller,
+                                _controller!,
                                 allowScrubbing: true,
                                 colors: const VideoProgressColors(
                                   playedColor: Colors.blue,

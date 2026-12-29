@@ -169,10 +169,11 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
   }
 
   Future<void> _saveLinks() async {
+    final l10n = context.l10n;
     if (_links.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please add at least one social media link before saving.'),
+        SnackBar(
+          content: Text(l10n.pleaseAddAtLeastOneSocialLink),
           backgroundColor: Colors.orange,
         ),
       );
@@ -188,7 +189,7 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
       if (text.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Please enter a valid link for $platformName. Field cannot be blank.'),
+            content: Text(l10n.pleaseEnterValidLinkForPlatform(platformName)),
             backgroundColor: Colors.redAccent,
           ),
         );
@@ -255,8 +256,8 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(is401
-                ? 'Your login session has expired. Please log in again to save changes.'
-                : 'Failed to save social links: $errText'),
+                ? l10n.loginSessionExpired
+                : l10n.failedToSaveSocialLinks(errText)),
             backgroundColor: AppTheme.errorColor,
           ),
         );
@@ -275,14 +276,16 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Manage Social Media Links', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(l10n.manageSocialMediaLinks, style: const TextStyle(fontWeight: FontWeight.bold)),
         centerTitle: true,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
-            tooltip: 'Refresh Live Links',
+            tooltip: l10n.refreshLiveLinks,
             onPressed: _isLoading ? null : _fetchLiveSocialLinks,
           ),
           const SizedBox(width: 8),
@@ -335,14 +338,14 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: Colors.blue.shade200),
                       ),
-                      child: const Row(
+                      child: Row(
                         children: [
-                          Icon(Icons.share_rounded, color: Colors.blue, size: 28),
-                          SizedBox(width: 12),
+                          const Icon(Icons.share_rounded, color: Colors.blue, size: 28),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              'Add up to 5 social media or website links. Official brand logos will be rendered at the footer of your public shop page!',
-                              style: TextStyle(fontSize: 12, color: Colors.black87, height: 1.3),
+                              l10n.addSocialLinksBannerText,
+                              style: const TextStyle(fontSize: 12, color: Colors.black87, height: 1.3),
                             ),
                           ),
                         ],
@@ -353,12 +356,12 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Social Media Links (Max 5)',
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                        Text(
+                          l10n.socialMediaLinksMax5,
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                         ),
                         Text(
-                          '${_links.length}/5 Added',
+                          l10n.socialLinksAddedCount(_links.length),
                           style: const TextStyle(fontSize: 12, color: Colors.grey, fontWeight: FontWeight.bold),
                         ),
                       ],
@@ -372,15 +375,15 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
                           color: Colors.grey.shade100,
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        child: const Center(
+                        child: Center(
                           child: Column(
                             children: [
-                              Icon(Icons.link_off_rounded, size: 40, color: Colors.grey),
-                              SizedBox(height: 8),
+                              const Icon(Icons.link_off_rounded, size: 40, color: Colors.grey),
+                              const SizedBox(height: 8),
                               Text(
-                                'No social media links added yet.\nTap "+ Add Social Link" below to get started!',
+                                l10n.noSocialLinksAddedYet,
                                 textAlign: TextAlign.center,
-                                style: TextStyle(fontSize: 12, color: Colors.grey),
+                                style: const TextStyle(fontSize: 12, color: Colors.grey),
                               ),
                             ],
                           ),
@@ -509,7 +512,7 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
                           child: OutlinedButton.icon(
                             onPressed: _addLink,
                             icon: const Icon(Icons.add_rounded),
-                            label: const Text('+ Add Social Link', style: TextStyle(fontWeight: FontWeight.bold)),
+                            label: Text(l10n.addSocialLinkBtn, style: const TextStyle(fontWeight: FontWeight.bold)),
                             style: OutlinedButton.styleFrom(
                               padding: const EdgeInsets.symmetric(vertical: 14),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -535,7 +538,7 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
                                 )
                               : const Icon(Icons.check_circle_outline),
                           label: Text(
-                            _isSaving ? 'Saving Changes...' : 'SAVE SOCIAL LINKS',
+                            _isSaving ? l10n.savingChanges : l10n.saveSocialLinks,
                             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                           ),
                           style: ElevatedButton.styleFrom(

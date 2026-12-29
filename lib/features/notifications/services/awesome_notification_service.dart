@@ -242,6 +242,12 @@ class AwesomeNotificationService {
     final actionKey = receivedAction.buttonKeyPressed;
     final userInput = receivedAction.buttonKeyInput;
 
+    // Immediately dismiss notification from shade for instant 0ms user feedback
+    if ((actionKey == 'REPLY_MESSAGE' || actionKey == 'MARK_READ') &&
+        receivedAction.id != null) {
+      AwesomeNotifications().dismiss(receivedAction.id!);
+    }
+
     _ref
         ?.read(notificationActionHandlerProvider)
         .handleNotificationInteraction(
@@ -250,10 +256,6 @@ class AwesomeNotificationService {
           userInput: userInput,
         )
         .then((_) async {
-      if ((actionKey == 'REPLY_MESSAGE' || actionKey == 'MARK_READ') &&
-          receivedAction.id != null) {
-        await AwesomeNotifications().dismiss(receivedAction.id!);
-      }
       await _syncReadStateOnInteract(payload, actionKey);
     });
   }

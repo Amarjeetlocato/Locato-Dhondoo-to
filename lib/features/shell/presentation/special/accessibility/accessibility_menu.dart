@@ -9,6 +9,7 @@ import 'create_receipt_widget.dart';
 import 'custom_amount_qr_widget.dart';
 import 'order_widget.dart';
 import 'shop_close_widget.dart';
+import 'status_action_widget.dart';
 
 class RadialActionSpec {
   final String label;
@@ -393,6 +394,7 @@ class _AccessibilityActionMenuState
   Widget _buildSpinnerContainer() {
     final List<RadialActionSpec> actions = [
       getShopCloseActionSpec(context: context, ref: ref, onToggle: _toggle),
+      getStatusActionSpec(context: context, ref: ref, onToggle: _toggle),
       getCreateProductActionSpec(context: context, ref: ref, onToggle: _toggle),
       getCreateReceiptActionSpec(context: context, ref: ref, onToggle: _toggle),
       getOrderActionSpec(context: context, ref: ref, onToggle: _toggle),

@@ -139,6 +139,10 @@ class ShopRepositoryImpl implements ShopRepository {
   // ================= MERCHANT MANAGEMENT & DASHBOARD =================
 
   @override
+  Future<void> createShop(Map<String, dynamic> shopData) =>
+      _merchantRepo.createShop(shopData);
+
+  @override
   Future<void> patchShop(String shopId, Map<String, dynamic> shopDetails) =>
       _merchantRepo.patchShop(shopId, shopDetails);
 

@@ -105,7 +105,7 @@ class _CartHomeDeliveryWidgetState
                       ? Colors.deepOrange
                       : Colors.blueGrey,
                 ),
-                tooltip: 'Pin Delivery Location on Map',
+                tooltip: l10n.pinDeliveryLocationOnMap,
                 onPressed: _pickLocationOnMap,
               ),
               IconButton(
@@ -121,7 +121,7 @@ class _CartHomeDeliveryWidgetState
                         color:
                             _selectedLat != null ? Colors.green : Colors.blue,
                       ),
-                tooltip: 'Use Current GPS Location',
+                tooltip: l10n.useCurrentGpsLocation,
                 onPressed: _useCurrentLocation,
               ),
             ],

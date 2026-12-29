@@ -95,7 +95,7 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
       context: context,
       builder: (dialogCtx) => AlertDialog(
         title: Text(l10n.delete),
-        content: Text('Are you sure you want to delete $count selected message(s)?'),
+        content: Text(l10n.deleteSelectedMessagesConfirm(count)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx, false),
@@ -119,7 +119,7 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Deleted $count message(s) successfully!')),
+          SnackBar(content: Text(l10n.deletedMessagesSuccess(count))),
         );
       }
     }
@@ -145,6 +145,7 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
   }
 
   PreferredSizeWidget _buildSelectionAppBar(List<ChatMessage> messages) {
+    final l10n = AppLocalizations.of(context)!;
     return AppBar(
       backgroundColor: Colors.blue.shade900,
       foregroundColor: Colors.white,
@@ -153,19 +154,19 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
         onPressed: _exitSelectionMode,
       ),
       title: Text(
-        '${_selectedMessageIds.length} Selected',
+        l10n.selectedCount(_selectedMessageIds.length),
         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
       ),
       actions: [
         if (_selectedMessageIds.isNotEmpty) ...[
           IconButton(
             icon: const Icon(Icons.copy),
-            tooltip: 'Copy Selected Messages',
+            tooltip: l10n.copySelectedMessages,
             onPressed: () => _copySelectedMessages(messages),
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
-            tooltip: 'Delete Selected Messages',
+            tooltip: l10n.deleteSelectedMessages,
             onPressed: _deleteSelectedMessages,
           ),
         ],
@@ -298,7 +299,7 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
           ),
           const SizedBox(width: 8),
           Tooltip(
-            message: 'Remove attachment',
+            message: l10n.removeAttachment,
             child: Material(
               color: Colors.transparent,
               child: InkWell(
@@ -481,6 +482,33 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
     );
   }
 
+  void _handleBackNavigation() {
+    if (_isSelectionMode) {
+      _exitSelectionMode();
+      return;
+    }
+    if (_isSearching) {
+      setState(() {
+        _isSearching = false;
+        _searchController.clear();
+        _searchResults = [];
+        _currentSearchIndex = -1;
+      });
+      return;
+    }
+
+    try {
+      final router = GoRouter.of(context);
+      final currentLoc = router.routeInformationProvider.value.uri.path;
+      if (context.canPop() && currentLoc != AppRoutes.splash) {
+        context.pop();
+        return;
+      }
+    } catch (_) {}
+
+    context.go(AppRoutes.chat);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -515,13 +543,19 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
     final isShop = (resolvedAsync.value?['isShop'] == true) || (cachedShop?['logoUrl'] != null && cachedShop!['logoUrl']!.isNotEmpty);
     final user = ref.watch(authControllerProvider).value;
 
-    return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: _isSelectionMode
-          ? _buildSelectionAppBar(chatAsync.value ?? [])
-          : (_isSearching
-              ? _buildSearchAppBar(chatAsync.value ?? [])
-              : _buildAppBar(context, displayName, displayImage, isSelf ? false : isOnline, isSelf ? false : typingStatus.isTyping, rId, isShop: isShop)),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        _handleBackNavigation();
+      },
+      child: Scaffold(
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        appBar: _isSelectionMode
+            ? _buildSelectionAppBar(chatAsync.value ?? [])
+            : (_isSearching
+                ? _buildSearchAppBar(chatAsync.value ?? [])
+                : _buildAppBar(context, displayName, displayImage, isSelf ? false : isOnline, isSelf ? false : typingStatus.isTyping, rId, isShop: isShop)),
       body: Column(
         children: [
           Expanded(
@@ -586,7 +620,7 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
                           },
                           onReplyTap: m.replyToMessageId != null ? () => _scrollToMessage(m.replyToMessageId!) : null,
                           contextMenuItems: [
-                            const PopupMenuItem(value: 'select', child: Row(children: [Icon(Icons.checklist, size: 18), SizedBox(width: 8), Text('Select Messages')])),
+                            PopupMenuItem(value: 'select', child: Row(children: [const Icon(Icons.checklist, size: 18), const SizedBox(width: 8), Text(l10n.selectMessages)])),
                             PopupMenuItem(value: 'reply', child: Row(children: [const Icon(Icons.reply, size: 18), const SizedBox(width: 8), Text(l10n.reply)])),
                             PopupMenuItem(value: 'copy', child: Row(children: [const Icon(Icons.copy, size: 18), const SizedBox(width: 8), Text(l10n.copy)])),
                             if (isMe) PopupMenuItem(value: 'delete', child: Row(children: [const Icon(Icons.delete_outline, color: Colors.red, size: 18), const SizedBox(width: 8), Text(l10n.delete, style: const TextStyle(color: Colors.red))])),
@@ -627,7 +661,8 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
           ),
         ],
       ),
-    );
+    ),
+  );
   }
 
   Widget? _buildMessageContent(ChatMessage m, bool isMe) {
@@ -840,15 +875,7 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
       leadingWidth: 40,
       leading: IconButton(
         icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.black87, size: 20),
-        onPressed: () {
-          if (Navigator.of(context).canPop()) {
-            Navigator.of(context).pop();
-          } else if (context.canPop()) {
-            context.pop();
-          } else {
-            context.go(AppRoutes.chat);
-          }
-        },
+        onPressed: _handleBackNavigation,
       ),
       titleSpacing: 0,
       title: InkWell(
@@ -1034,7 +1061,7 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
               Icon(Icons.block, size: 20, color: isBlocked ? Colors.grey[700] : Colors.red),
               const SizedBox(width: 10),
               Text(
-                isBlocked ? 'Unblock $targetName' : l10n.blockUser,
+                isBlocked ? l10n.unblockUser(targetName) : l10n.blockUser,
                 style: TextStyle(color: isBlocked ? Colors.grey[700] : Colors.red),
               ),
             ],

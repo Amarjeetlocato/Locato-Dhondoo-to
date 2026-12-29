@@ -4647,13 +4647,13 @@ abstract class AppLocalizations {
   /// No description provided for @pinDeliveryLocationOnMap.
   ///
   /// In en, this message translates to:
-  /// **'Pin delivery location on map'**
+  /// **'Pin Delivery Location on Map'**
   String get pinDeliveryLocationOnMap;
 
   /// No description provided for @useCurrentGpsLocation.
   ///
   /// In en, this message translates to:
-  /// **'Use current GPS location'**
+  /// **'Use Current GPS Location'**
   String get useCurrentGpsLocation;
 
   /// No description provided for @selfPickupSelectedNotice.
@@ -4683,7 +4683,7 @@ abstract class AppLocalizations {
   /// No description provided for @removeAttachment.
   ///
   /// In en, this message translates to:
-  /// **'Remove attachment'**
+  /// **'Remove Attachment'**
   String get removeAttachment;
 
   /// No description provided for @unblockedUser.
@@ -4737,19 +4737,19 @@ abstract class AppLocalizations {
   /// No description provided for @muteNotificationsOn.
   ///
   /// In en, this message translates to:
-  /// **'{label} (On)'**
+  /// **'Mute Notifications (On)'**
   String muteNotificationsOn(String label);
 
   /// No description provided for @muteNotificationsEnabled.
   ///
   /// In en, this message translates to:
-  /// **'{label} enabled'**
+  /// **'Mute notifications enabled'**
   String muteNotificationsEnabled(String label);
 
   /// No description provided for @muteNotificationsDisabled.
   ///
   /// In en, this message translates to:
-  /// **'{label} disabled'**
+  /// **'Mute notifications disabled'**
   String muteNotificationsDisabled(String label);
 
   /// No description provided for @deleteChatConfirm.
@@ -4893,7 +4893,7 @@ abstract class AppLocalizations {
   /// No description provided for @verifiedBusinessStatus.
   ///
   /// In en, this message translates to:
-  /// **'Verified Business'**
+  /// **'Verified Business Status'**
   String get verifiedBusinessStatus;
 
   /// No description provided for @verifiedBusinessStatusDesc.
@@ -5355,7 +5355,7 @@ abstract class AppLocalizations {
   /// No description provided for @failedToSaveSocialLinks.
   ///
   /// In en, this message translates to:
-  /// **'Failed to save: {error}'**
+  /// **'Failed to save social links: {error}'**
   String failedToSaveSocialLinks(String error);
 
   /// No description provided for @manageSocialLinks.
@@ -6597,8 +6597,8 @@ abstract class AppLocalizations {
   /// No description provided for @couldNotOpenLink.
   ///
   /// In en, this message translates to:
-  /// **'Could not open link: {url}'**
-  String couldNotOpenLink(String url);
+  /// **'Could not open link: {error}'**
+  String couldNotOpenLink(String error, Object url);
 
   /// No description provided for @connectWithName.
   ///
@@ -6663,7 +6663,7 @@ abstract class AppLocalizations {
   /// No description provided for @deliverToCustomer.
   ///
   /// In en, this message translates to:
-  /// **'Deliver to Customer:'**
+  /// **'Deliver To Customer:'**
   String get deliverToCustomer;
 
   /// No description provided for @deliveryAddressColon.
@@ -6975,7 +6975,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeDelivery.
   ///
   /// In en, this message translates to:
-  /// **'Home Delivery'**
+  /// **'Home Delivery 🚗💨'**
   String get homeDelivery;
 
   /// No description provided for @deliveryAddressRequired.
@@ -8442,6 +8442,816 @@ abstract class AppLocalizations {
   /// **'Notice: Detected district is \"{detectedDistrict}\", but you entered \"{enteredDistrict}\". Please verify on map.'**
   String districtMismatchNotice(
       String detectedDistrict, String enteredDistrict);
+
+  /// No description provided for @manageSocialMediaLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Social Media Links'**
+  String get manageSocialMediaLinks;
+
+  /// No description provided for @refreshLiveLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh Live Links'**
+  String get refreshLiveLinks;
+
+  /// No description provided for @pleaseAddAtLeastOneSocialLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Please add at least one social media link before saving.'**
+  String get pleaseAddAtLeastOneSocialLink;
+
+  /// No description provided for @pleaseEnterValidLinkForPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid link for {platform}. Field cannot be blank.'**
+  String pleaseEnterValidLinkForPlatform(String platform);
+
+  /// No description provided for @loginSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your login session has expired. Please log in again to save changes.'**
+  String get loginSessionExpired;
+
+  /// No description provided for @addSocialLinksBannerText.
+  ///
+  /// In en, this message translates to:
+  /// **'Add up to 5 social media or website links. Official brand logos will be rendered at the footer of your public shop page!'**
+  String get addSocialLinksBannerText;
+
+  /// No description provided for @socialMediaLinksMax5.
+  ///
+  /// In en, this message translates to:
+  /// **'Social Media Links (Max 5)'**
+  String get socialMediaLinksMax5;
+
+  /// No description provided for @socialLinksAddedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/5 Added'**
+  String socialLinksAddedCount(Object count);
+
+  /// No description provided for @noSocialLinksAddedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No social media links added yet.\nTap \"+ Add Social Link\" below to get started!'**
+  String get noSocialLinksAddedYet;
+
+  /// No description provided for @addSocialLinkBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Add Social Link'**
+  String get addSocialLinkBtn;
+
+  /// No description provided for @savingChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving Changes...'**
+  String get savingChanges;
+
+  /// No description provided for @saveSocialLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'SAVE SOCIAL LINKS'**
+  String get saveSocialLinks;
+
+  /// No description provided for @noBusinessRegisteredYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No business registered yet'**
+  String get noBusinessRegisteredYet;
+
+  /// No description provided for @storeStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Store Status'**
+  String get storeStatus;
+
+  /// No description provided for @currentlyOpenAcceptingOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently Open & Accepting Orders'**
+  String get currentlyOpenAcceptingOrders;
+
+  /// No description provided for @currentlyClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently Closed'**
+  String get currentlyClosed;
+
+  /// No description provided for @shopQrCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop QR Code'**
+  String get shopQrCode;
+
+  /// No description provided for @manageSubscriptionPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Subscription Plans'**
+  String get manageSubscriptionPlans;
+
+  /// No description provided for @paymentMethodsAndQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Methods & QR'**
+  String get paymentMethodsAndQr;
+
+  /// No description provided for @socialLinksSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Social Links Settings'**
+  String get socialLinksSettings;
+
+  /// No description provided for @businessQrCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Business QR Code'**
+  String get businessQrCode;
+
+  /// No description provided for @failedToShareQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to share QR: {error}'**
+  String failedToShareQr(String error);
+
+  /// No description provided for @scanToViewBusinessProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to view business profile & catalog'**
+  String get scanToViewBusinessProfile;
+
+  /// No description provided for @poweredByDhondooTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Powered by Dhondoo To'**
+  String get poweredByDhondooTo;
+
+  /// No description provided for @shareQrCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Share QR Code'**
+  String get shareQrCode;
+
+  /// No description provided for @editProfileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Profile Name'**
+  String get editProfileName;
+
+  /// No description provided for @deploymentAndSystemVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Deployment & System Version'**
+  String get deploymentAndSystemVersion;
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Available 🚀'**
+  String get updateAvailable;
+
+  /// No description provided for @newDeploymentVersionReady.
+  ///
+  /// In en, this message translates to:
+  /// **'A new deployment version is ready. Update now to access the latest features and fixes.'**
+  String get newDeploymentVersionReady;
+
+  /// No description provided for @checkForDeploymentUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for deployment updates'**
+  String get checkForDeploymentUpdates;
+
+  /// No description provided for @runningOlderCommitBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'You are running an older commit build.'**
+  String get runningOlderCommitBuild;
+
+  /// No description provided for @appRunningLatestDeployedBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Your app/website is running the latest deployed commit build.'**
+  String get appRunningLatestDeployedBuild;
+
+  /// No description provided for @helpSupportHub.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & Support Hub'**
+  String get helpSupportHub;
+
+  /// No description provided for @howCanWeHelpYou.
+  ///
+  /// In en, this message translates to:
+  /// **'How can we help you?'**
+  String get howCanWeHelpYou;
+
+  /// No description provided for @helpHubSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect with our support team or explore video guides & social channels.'**
+  String get helpHubSubtitle;
+
+  /// No description provided for @directSupportChannels.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct Support Channels'**
+  String get directSupportChannels;
+
+  /// No description provided for @officialVideoGuidesAndSocials.
+  ///
+  /// In en, this message translates to:
+  /// **'Official Video Guides & Socials'**
+  String get officialVideoGuidesAndSocials;
+
+  /// No description provided for @whatsAppSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp Support'**
+  String get whatsAppSupport;
+
+  /// No description provided for @whatsAppSupportSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat directly with our support team on WhatsApp'**
+  String get whatsAppSupportSub;
+
+  /// No description provided for @emailSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Email Support'**
+  String get emailSupport;
+
+  /// No description provided for @emailSupportSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Send us a detailed message at dhondooto@gmail.com'**
+  String get emailSupportSub;
+
+  /// No description provided for @youTubeChannelAndGuides.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube Channel & Guides'**
+  String get youTubeChannelAndGuides;
+
+  /// No description provided for @youTubeChannelSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch step-by-step video tutorials and app walkthroughs'**
+  String get youTubeChannelSub;
+
+  /// No description provided for @instagramHandle.
+  ///
+  /// In en, this message translates to:
+  /// **'Instagram Handle'**
+  String get instagramHandle;
+
+  /// No description provided for @instagramHandleSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow us on Instagram for offers and updates (@whoami_amarjeet)'**
+  String get instagramHandleSub;
+
+  /// No description provided for @facebookPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Facebook Page'**
+  String get facebookPage;
+
+  /// No description provided for @facebookPageSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect with our Facebook community & announcements'**
+  String get facebookPageSub;
+
+  /// No description provided for @merchantSubscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Merchant Subscriptions'**
+  String get merchantSubscriptions;
+
+  /// No description provided for @merchantFeatureOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Merchant Feature Only'**
+  String get merchantFeatureOnly;
+
+  /// No description provided for @merchantFeatureOnlySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription plans are designed for Shopkeepers & Business Owners to post unlimited products, reels, and services.'**
+  String get merchantFeatureOnlySub;
+
+  /// No description provided for @createBusinessRegisterShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Business / Register Shop'**
+  String get createBusinessRegisterShop;
+
+  /// No description provided for @subscriptionActivatedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription Activated!'**
+  String get subscriptionActivatedTitle;
+
+  /// No description provided for @subscriptionActivatedContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment succeeded and your subscription is now ACTIVE.'**
+  String get subscriptionActivatedContent;
+
+  /// No description provided for @paymentNotProcessed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Not Processed'**
+  String get paymentNotProcessed;
+
+  /// No description provided for @unlimitedSubscriptionPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited Subscription Plans'**
+  String get unlimitedSubscriptionPlans;
+
+  /// No description provided for @unableToFetchPlanPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'We are unable to fetch plan prices from server. Please try again later.'**
+  String get unableToFetchPlanPrices;
+
+  /// No description provided for @officialVerifiedAccountSubInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Official Verified Account: Subscription unlocks unlimited creation.'**
+  String get officialVerifiedAccountSubInfo;
+
+  /// No description provided for @unverifiedAccountSubInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Unverified Account: Activate a subscription below to post beyond free limits!'**
+  String get unverifiedAccountSubInfo;
+
+  /// No description provided for @dailyPass24Hours.
+  ///
+  /// In en, this message translates to:
+  /// **'DAILY PASS • 24 HOURS UNLIMITED'**
+  String get dailyPass24Hours;
+
+  /// No description provided for @dailyAccessPass.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Access Pass'**
+  String get dailyAccessPass;
+
+  /// No description provided for @perDay.
+  ///
+  /// In en, this message translates to:
+  /// **'/ day'**
+  String get perDay;
+
+  /// No description provided for @dailyPassFeature1.
+  ///
+  /// In en, this message translates to:
+  /// **'24 Hours Unlimited Product, Service & Reel Posting'**
+  String get dailyPassFeature1;
+
+  /// No description provided for @dailyPassFeature2.
+  ///
+  /// In en, this message translates to:
+  /// **'Post beyond free tier limits immediately'**
+  String get dailyPassFeature2;
+
+  /// No description provided for @dailyPassFeature3.
+  ///
+  /// In en, this message translates to:
+  /// **'No long-term commitment required'**
+  String get dailyPassFeature3;
+
+  /// No description provided for @subscriptionActiveUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'SUBSCRIPTION ACTIVE (UNTIL {date})'**
+  String subscriptionActiveUntil(String date);
+
+  /// No description provided for @payAndActivateDailyPass.
+  ///
+  /// In en, this message translates to:
+  /// **'PAY & ACTIVATE DAILY PASS (₹{price} / DAY)'**
+  String payAndActivateDailyPass(String price);
+
+  /// No description provided for @mostPopularBestValue.
+  ///
+  /// In en, this message translates to:
+  /// **'MOST POPULAR • BEST VALUE'**
+  String get mostPopularBestValue;
+
+  /// No description provided for @monthlySubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Subscription'**
+  String get monthlySubscription;
+
+  /// No description provided for @perMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'/ month'**
+  String get perMonth;
+
+  /// No description provided for @monthlyPassFeature1.
+  ///
+  /// In en, this message translates to:
+  /// **'30 Days Unlimited Product, Service & Reel Posting'**
+  String get monthlyPassFeature1;
+
+  /// No description provided for @monthlyPassFeature2.
+  ///
+  /// In en, this message translates to:
+  /// **'Create beyond free limits for 30 full days'**
+  String get monthlyPassFeature2;
+
+  /// No description provided for @monthlyPassFeature3.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority GPS Search & Feed placement'**
+  String get monthlyPassFeature3;
+
+  /// No description provided for @monthlyPassFeature4.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct Customer Order Management'**
+  String get monthlyPassFeature4;
+
+  /// No description provided for @payAndSubscribeMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'PAY & SUBSCRIBE FOR ₹{price} / MONTH'**
+  String payAndSubscribeMonthly(String price);
+
+  /// No description provided for @unlimitedPlanBenefits.
+  ///
+  /// In en, this message translates to:
+  /// **'UNLIMITED PLAN BENEFITS'**
+  String get unlimitedPlanBenefits;
+
+  /// No description provided for @unlimitedProductCreation.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited Product Creation'**
+  String get unlimitedProductCreation;
+
+  /// No description provided for @unlimitedProductCreationSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Add & showcase unlimited products on your storefront without limits.'**
+  String get unlimitedProductCreationSub;
+
+  /// No description provided for @unlimitedServiceCreation.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited Service Creation'**
+  String get unlimitedServiceCreation;
+
+  /// No description provided for @unlimitedServiceCreationSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Create and offer unlimited business services to local customers.'**
+  String get unlimitedServiceCreationSub;
+
+  /// No description provided for @unlimitedReelPosting.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited Reel Posting'**
+  String get unlimitedReelPosting;
+
+  /// No description provided for @unlimitedReelPostingSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Post unlimited promotional video reels to engage customers.'**
+  String get unlimitedReelPostingSub;
+
+  /// No description provided for @unlimitedOrderCreation.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited Order Creation'**
+  String get unlimitedOrderCreation;
+
+  /// No description provided for @unlimitedOrderCreationSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept and manage unlimited customer orders seamlessly.'**
+  String get unlimitedOrderCreationSub;
+
+  /// No description provided for @unlimitedReceiptCreation.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited Receipt Creation'**
+  String get unlimitedReceiptCreation;
+
+  /// No description provided for @unlimitedReceiptCreationSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate & share unlimited GST / digital sales receipts.'**
+  String get unlimitedReceiptCreationSub;
+
+  /// No description provided for @officialVerificationBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'OFFICIAL VERIFICATION'**
+  String get officialVerificationBadge;
+
+  /// No description provided for @businessVerificationPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Verification Plan'**
+  String get businessVerificationPlan;
+
+  /// No description provided for @officialVerificationFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'• Official Verified Checkmark Badge review\n• Full identity, GST/Document & Video validation\n• One-time verification processing fee'**
+  String get officialVerificationFeatures;
+
+  /// No description provided for @verifiedBusinessStatusSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Gain official verified merchant status after successful admin approval.'**
+  String get verifiedBusinessStatusSub;
+
+  /// No description provided for @identityEvidenceValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity & Evidence Validation'**
+  String get identityEvidenceValidation;
+
+  /// No description provided for @identityEvidenceValidationSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticates your business registration, address proof, and shop video.'**
+  String get identityEvidenceValidationSub;
+
+  /// No description provided for @trustCustomerConversion.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust & Customer Conversion'**
+  String get trustCustomerConversion;
+
+  /// No description provided for @trustCustomerConversionSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Build strong trust with nearby customers on GPS search and shop profile.'**
+  String get trustCustomerConversionSub;
+
+  /// No description provided for @verificationProcessingPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification Processing Policy'**
+  String get verificationProcessingPolicy;
+
+  /// No description provided for @verificationPolicySub.
+  ///
+  /// In en, this message translates to:
+  /// **'The ₹{price} verification fee covers administrative review and validation. If the admin requests corrected evidence, you may resubmit documents without extra charge.'**
+  String verificationPolicySub(String price);
+
+  /// No description provided for @verificationProcessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification Process'**
+  String get verificationProcessTitle;
+
+  /// No description provided for @verificationStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Review guidelines and terms.'**
+  String get verificationStep1;
+
+  /// No description provided for @verificationStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay ₹{price} verification processing fee via Razorpay.'**
+  String verificationStep2(String price);
+
+  /// No description provided for @verificationStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit business documents (GST/Registration/ID proof).'**
+  String get verificationStep3;
+
+  /// No description provided for @verificationStep4.
+  ///
+  /// In en, this message translates to:
+  /// **'Once documents approved, upload 15-30s shop video.'**
+  String get verificationStep4;
+
+  /// No description provided for @verificationStep5.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin review & official business verification badge!'**
+  String get verificationStep5;
+
+  /// No description provided for @verificationGuidelinesAgreement.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read and understood the verification guidelines. I agree to submit required business documents and shop video for admin review.'**
+  String get verificationGuidelinesAgreement;
+
+  /// No description provided for @payAndContinueVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay ₹{price} & Continue'**
+  String payAndContinueVerification(String price);
+
+  /// No description provided for @unverifiedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Unverified'**
+  String get unverifiedBadge;
+
+  /// No description provided for @upgradePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'UPGRADE PLAN ⚡'**
+  String get upgradePlan;
+
+  /// No description provided for @checkoutOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout Order'**
+  String get checkoutOrder;
+
+  /// No description provided for @selfPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-Pickup 🏪'**
+  String get selfPickup;
+
+  /// No description provided for @selfPickupSelectedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-Pickup Selected: Visit store directly to collect your order. No delivery fee! 🏪'**
+  String get selfPickupSelectedSub;
+
+  /// No description provided for @confirmAndPlaceOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'CONFIRM & PLACE ORDER 🚗💨'**
+  String get confirmAndPlaceOrder;
+
+  /// No description provided for @placePickupOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'PLACE PICKUP ORDER 🏪'**
+  String get placePickupOrder;
+
+  /// No description provided for @createNewReceiptAndOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Create New Receipt & Order'**
+  String get createNewReceiptAndOrder;
+
+  /// No description provided for @orderItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Items'**
+  String get orderItems;
+
+  /// No description provided for @deliveryAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Address:'**
+  String get deliveryAddressLabel;
+
+  /// No description provided for @maps.
+  ///
+  /// In en, this message translates to:
+  /// **'MAPS'**
+  String get maps;
+
+  /// No description provided for @acceptOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept Order 🟢'**
+  String get acceptOrder;
+
+  /// No description provided for @rejectOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject Order 🔴'**
+  String get rejectOrder;
+
+  /// No description provided for @confirmPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Payment 🟢'**
+  String get confirmPayment;
+
+  /// No description provided for @cancelOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Order 🔴'**
+  String get cancelOrder;
+
+  /// No description provided for @markReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark Ready 🟢'**
+  String get markReady;
+
+  /// No description provided for @confirmParcelReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Parcel Received / Mark Delivered ✅'**
+  String get confirmParcelReceived;
+
+  /// No description provided for @noQrCodeOrUpiUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'No QR code or UPI ID uploaded by shop yet.\nPlease pay directly using UPI ID or in person.'**
+  String get noQrCodeOrUpiUploaded;
+
+  /// No description provided for @scanAndPayWithUpiApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan & Pay with any UPI app (GPay, PhonePe, Paytm, BHIM)'**
+  String get scanAndPayWithUpiApps;
+
+  /// No description provided for @amountQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount QR'**
+  String get amountQr;
+
+  /// No description provided for @pleaseUpdateUpiDetailsFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Please update your UPI ID payment details first before generating custom amount QR codes.'**
+  String get pleaseUpdateUpiDetailsFirst;
+
+  /// No description provided for @updateUpi.
+  ///
+  /// In en, this message translates to:
+  /// **'Update UPI'**
+  String get updateUpi;
+
+  /// No description provided for @generateAmountQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate Amount QR'**
+  String get generateAmountQr;
+
+  /// No description provided for @enterCustomPayableAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter custom payable amount (₹). Scanning this QR will auto-populate the exact amount in customer\'s UPI app.'**
+  String get enterCustomPayableAmount;
+
+  /// No description provided for @payableAmountRupees.
+  ///
+  /// In en, this message translates to:
+  /// **'Payable Amount (₹)'**
+  String get payableAmountRupees;
+
+  /// No description provided for @generateQrCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate QR Code'**
+  String get generateQrCode;
+
+  /// No description provided for @deleteSelectedMessagesConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete {count} selected message(s)?'**
+  String deleteSelectedMessagesConfirm(Object count);
+
+  /// No description provided for @deletedMessagesSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted {count} message(s) successfully!'**
+  String deletedMessagesSuccess(Object count);
+
+  /// No description provided for @selectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Selected'**
+  String selectedCount(Object count);
+
+  /// No description provided for @copySelectedMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Selected Messages'**
+  String get copySelectedMessages;
+
+  /// No description provided for @deleteSelectedMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Selected Messages'**
+  String get deleteSelectedMessages;
+
+  /// No description provided for @selectMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Messages'**
+  String get selectMessages;
 }
 
 class _AppLocalizationsDelegate

@@ -285,6 +285,7 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
           if (openingTime != null) 'openingTime': openingTime,
           if (closingTime != null) 'closingTime': closingTime,
           if (bannerUrl != null && bannerUrl.isNotEmpty) 'bannerUrl': bannerUrl,
+          if (logoUrl != null && logoUrl.isNotEmpty) 'businessLogoUrl': logoUrl,
         });
 
         if (submitChangeRequestForCoreDetails) {
@@ -303,7 +304,7 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
           });
         }
       } else {
-        await ref.read(shopRepositoryProvider).updateShopDetails({
+        await ref.read(shopRepositoryProvider).createShop({
           'userId': userId,
           'businessName': fullName.trim(),
           'mobileNumber': normalizedPhone,
@@ -322,6 +323,7 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
           'acceptingOrders': acceptingOrders ?? true,
           'autoMode': autoMode ?? false,
           'bannerUrl': bannerUrl ?? '',
+          if (logoUrl != null && logoUrl.isNotEmpty) 'businessLogoUrl': logoUrl,
         });
       }
 
@@ -333,6 +335,7 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
       ref.invalidate(userChannelControllerProvider);
       ref.invalidate(userBusinessesProvider);
       ref.invalidate(shopControllerProvider);
+      ref.invalidate(nearbyFeedControllerProvider);
     });
   }
 
@@ -360,6 +363,7 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
     ref.invalidate(userChannelControllerProvider);
     ref.invalidate(userBusinessesProvider);
     ref.invalidate(shopControllerProvider);
+    ref.invalidate(nearbyFeedControllerProvider);
     ref.invalidate(shopDetailControllerProvider(shopId));
   }
 
@@ -389,6 +393,7 @@ class ShopManagementController extends Notifier<AsyncValue<void>> {
       ref.invalidate(userChannelControllerProvider);
       ref.invalidate(userBusinessesProvider);
       ref.invalidate(shopControllerProvider);
+      ref.invalidate(nearbyFeedControllerProvider);
       ref.invalidate(nearbyProductsControllerProvider);
       ref.invalidate(nearbyServicesControllerProvider);
       ref.invalidate(nearbyReelsControllerProvider);

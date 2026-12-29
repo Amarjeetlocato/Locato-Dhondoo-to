@@ -312,7 +312,7 @@ class ChatProfilePage extends ConsumerWidget {
                             ),
                             IconButton(
                               icon: const Icon(Icons.copy, size: 16, color: Colors.grey),
-                              tooltip: 'Copy Phone',
+                              tooltip: l10n.copyPhone,
                               onPressed: () {
                                 Clipboard.setData(ClipboardData(text: cleanPhone));
                                 ScaffoldMessenger.of(context).showSnackBar(
@@ -368,14 +368,14 @@ class ChatProfilePage extends ConsumerWidget {
                 children: [
                   _buildSettingTile(
                     icon: isMuted ? Icons.notifications_off : Icons.notifications_none,
-                    title: isMuted ? '${l10n.muteNotifications} (On)' : l10n.muteNotifications,
+                    title: isMuted ? l10n.muteNotificationsEnabled(displayName) : l10n.muteNotifications,
                     trailing: Switch.adaptive(
                       value: isMuted,
                       onChanged: (val) {
                         ref.read(mutedChatsProvider.notifier).toggle(userId);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(val ? '${l10n.muteNotifications} enabled' : '${l10n.muteNotifications} disabled'),
+                            content: Text(val ? l10n.muteNotificationsEnabled(displayName) : l10n.muteNotificationsDisabled(displayName)),
                             duration: const Duration(seconds: 1),
                           ),
                         );
@@ -385,7 +385,7 @@ class ChatProfilePage extends ConsumerWidget {
                       ref.read(mutedChatsProvider.notifier).toggle(userId);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text(!isMuted ? '${l10n.muteNotifications} enabled' : '${l10n.muteNotifications} disabled'),
+                          content: Text(!isMuted ? l10n.muteNotificationsEnabled(displayName) : l10n.muteNotificationsDisabled(displayName)),
                           duration: const Duration(seconds: 1),
                         ),
                       );
@@ -420,7 +420,7 @@ class ChatProfilePage extends ConsumerWidget {
                 children: [
                   _buildSettingTile(
                     icon: Icons.block,
-                    title: isBlocked ? 'Unblock $displayName' : '${l10n.blockUser} $displayName',
+                    title: isBlocked ? l10n.unblockUser(displayName) : '${l10n.blockUser} $displayName',
                     color: isBlocked ? Colors.grey[700] : Colors.red,
                     onTap: () => _toggleBlock(context, ref, userId, displayName, isBlocked, l10n),
                   ),

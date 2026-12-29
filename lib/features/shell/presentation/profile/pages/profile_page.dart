@@ -94,12 +94,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       final response = await mediaService.uploadXFile(xFile, folder: 'banners');
 
       if (response != null) {
-        final currentDashboard = ref.read(shopkeeperDashboardControllerProvider).value;
-        final oldBanner = currentDashboard?['bannerUrl']?.toString();
-        final bId = (currentDashboard?['businessId'] ?? currentDashboard?['shopId'])?.toString();
-        if (bId != null && bId.isNotEmpty) {
-          await ref.read(shopRepositoryProvider).patchShop(bId, {'bannerUrl': response.url});
-        }
+        final currentProfile = ref.read(customerProfileControllerProvider).value;
+        final oldBanner = currentProfile?.customerBannerUrl;
+        await ref.read(customerProfileControllerProvider.notifier).updateProfile(customerBannerUrl: response.url);
         if (oldBanner != null && oldBanner.isNotEmpty && oldBanner != response.url) {
           ref.read(mediaServiceProvider).deleteMedia(oldBanner);
         }
@@ -223,6 +220,17 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       },
                       icon: const Icon(Icons.account_circle_outlined, size: 18),
                       label: Text(l10n.changeLogo),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.pop(dialogCtx);
+                        _updateBanner();
+                      },
+                      icon: const Icon(Icons.image_outlined, size: 18),
+                      label: const Text('Banner'),
                     ),
                   ),
                 ],
@@ -379,12 +387,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
     final logoUrl = firstNonEmpty([
       customerProfile?.logoUrl,
+      dashboard['businessLogoUrl'],
       dashboard['customerLogo'],
       dashboard['logoUrl'],
       dashboard['imageUrl'],
     ]);
 
     final bannerUrl = firstNonEmpty([
+      customerProfile?.customerBannerUrl,
       dashboard['customerBanner'],
       dashboard['bannerUrl'],
     ]);

@@ -26,7 +26,7 @@ class CartCheckoutButton extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              isHomeDelivery ? 'Items Total' : l10n.totalAmount,
+              isHomeDelivery ? l10n.itemsTotal : l10n.totalAmount,
               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
             ),
             Text(
@@ -53,8 +53,8 @@ class CartCheckoutButton extends StatelessWidget {
                 ? const CircularProgressIndicator(color: Colors.white)
                 : Text(
                     isHomeDelivery
-                        ? 'CONFIRM & PLACE ORDER 🚗💨'
-                        : 'PLACE PICKUP ORDER 🏪',
+                        ? l10n.confirmAndPlaceOrder
+                        : l10n.placePickupOrder,
                     style: const TextStyle(
                         fontSize: 15, fontWeight: FontWeight.bold),
                   ),

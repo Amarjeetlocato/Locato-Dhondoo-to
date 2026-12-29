@@ -74,7 +74,7 @@ class NearbyShopRepository {
           final lonVal = map['longitude'] ?? map['lng'] ?? map['lon'] ?? map['location']?['longitude'];
           final phone = map['mobileNumber']?.toString() ?? map['phone']?.toString();
 
-          final logoVal = map['logoUrl'] ?? map['logo_url'] ?? map['imageUrl'] ?? map['image_url'] ?? map['logo'] ?? map['shopLogo'] ?? map['customerLogo'] ?? map['avatarUrl'];
+          final logoVal = map['businessLogoUrl'] ?? map['business_logo_url'] ?? map['logoUrl'] ?? map['logo_url'] ?? map['imageUrl'] ?? map['image_url'] ?? map['logo'] ?? map['shopLogo'] ?? map['customerLogo'] ?? map['avatarUrl'];
           final bannerVal = map['bannerUrl'] ?? map['banner_url'] ?? map['banner'] ?? map['shopBanner'] ?? map['businessBanner'] ?? map['coverUrl'] ?? map['customerBanner'];
 
           final shop = Shop(

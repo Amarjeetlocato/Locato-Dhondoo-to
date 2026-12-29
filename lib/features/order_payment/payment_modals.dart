@@ -17,7 +17,6 @@ class PaymentModals extends ConsumerStatefulWidget {
   final double amount;
   final String? initialUpiId;
   final String? initialUpiId2;
-  final List<String>? initialQrCodes;
   final String? initialNotes;
   final String? logoUrl;
 
@@ -29,7 +28,6 @@ class PaymentModals extends ConsumerStatefulWidget {
     required this.amount,
     this.initialUpiId,
     this.initialUpiId2,
-    this.initialQrCodes,
     this.initialNotes,
     this.logoUrl,
   });
@@ -43,7 +41,6 @@ class PaymentModals extends ConsumerStatefulWidget {
     required double amount,
     String? initialUpiId,
     String? initialUpiId2,
-    List<String>? initialQrCodes,
     String? initialNotes,
     String? logoUrl,
   }) {
@@ -56,7 +53,6 @@ class PaymentModals extends ConsumerStatefulWidget {
           amount: amount,
           initialUpiId: initialUpiId,
           initialUpiId2: initialUpiId2,
-          initialQrCodes: initialQrCodes,
           initialNotes: initialNotes,
           logoUrl: logoUrl,
         ),
@@ -145,25 +141,6 @@ class _PaymentModalsState extends ConsumerState<PaymentModals>
     final logoUrl = fetchedDetails?.logoUrl ?? widget.logoUrl;
     final paymentNotes = fetchedDetails?.paymentNotes ?? widget.initialNotes;
 
-    final qrCodes = (fetchedDetails?.qrCodes.isNotEmpty ?? false)
-        ? fetchedDetails!.qrCodes
-        : (widget.initialQrCodes ?? []);
-
-    final qr1Url = fetchedDetails?.qr1Url ??
-        (qrCodes.isNotEmpty ? qrCodes[0] : null);
-    final qr2Url = fetchedDetails?.qr2Url ??
-        (qrCodes.length > 1 ? qrCodes[1] : null);
-
-    final primaryQr = (qr1Url != null && qr1Url.trim().isNotEmpty)
-        ? qr1Url
-        : (qrCodes.isNotEmpty ? qrCodes[0] : '');
-
-    final secondaryQr = (qr2Url != null && qr2Url.trim().isNotEmpty)
-        ? qr2Url
-        : (qrCodes.length > 1 ? qrCodes[1] : primaryQr);
-
-    final isSingleQr = primaryQr == secondaryQr || secondaryQr.isEmpty;
-
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF121212) : const Color(0xFFF7F8FA),
       appBar: AppBar(
@@ -202,7 +179,7 @@ class _PaymentModalsState extends ConsumerState<PaymentModals>
           ),
         ],
       ),
-      body: paymentState.isLoading && fetchedDetails == null
+      body: paymentState.isLoading && fetchedDetails == null && (upiId == null || upiId.isEmpty)
           ? const Center(child: CircularProgressIndicator())
           : SafeArea(
               child: SingleChildScrollView(
@@ -245,10 +222,8 @@ class _PaymentModalsState extends ConsumerState<PaymentModals>
                             const SizedBox(height: 18),
                             // 2. Body Widget
                             PaymentBodyWidget(
-                              primaryQr: primaryQr,
-                              secondaryQr: secondaryQr,
-                              isSingleQr: isSingleQr,
                               upiId: upiId,
+                              upiId2: upiId2,
                               shopName: widget.shopName,
                               amountFormatted: amountFormatted,
                               shortOrderId: shortOrderId,

@@ -1,13 +1,11 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:locato/core/widgets/common_network_image.dart';
 
 class PaymentBodyWidget extends StatelessWidget {
-  final String primaryQr;
-  final String secondaryQr;
-  final bool isSingleQr;
   final String? upiId;
+  final String? upiId2;
   final String shopName;
   final String amountFormatted;
   final String shortOrderId;
@@ -16,10 +14,8 @@ class PaymentBodyWidget extends StatelessWidget {
 
   const PaymentBodyWidget({
     super.key,
-    required this.primaryQr,
-    required this.secondaryQr,
-    required this.isSingleQr,
     this.upiId,
+    this.upiId2,
     required this.shopName,
     required this.amountFormatted,
     required this.shortOrderId,
@@ -27,57 +23,24 @@ class PaymentBodyWidget extends StatelessWidget {
     required this.onToggleFlip,
   });
 
+  String _upiUri(String cleanUpi) =>
+      'upi://pay?pa=$cleanUpi&pn=${Uri.encodeComponent(shopName)}&am=$amountFormatted&cu=INR&tn=${Uri.encodeComponent('Order_$shortOrderId')}';
+
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final cleanUpi1 = upiId?.trim() ?? '';
+    final cleanUpi2 = upiId2?.trim() ?? '';
+    final hasUpi1 = cleanUpi1.isNotEmpty;
+    final hasUpi2 = cleanUpi2.isNotEmpty;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (primaryQr.isNotEmpty)
-          _build3DFlipScannerCard(
-            frontUrl: primaryQr,
-            backUrl: secondaryQr,
-            isSingleQr: isSingleQr,
-          )
-        else if (upiId != null && upiId!.isNotEmpty)
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              QrImageView(
-                data:
-                    'upi://pay?pa=$upiId&pn=${Uri.encodeComponent(shopName)}&am=$amountFormatted&cu=INR&tn=${Uri.encodeComponent('Order_$shortOrderId')}',
-                version: QrVersions.auto,
-                size: 240.0,
-                gapless: false,
-                errorCorrectionLevel: QrErrorCorrectLevel.H,
-                embeddedImage: const AssetImage('assets/images/app_logo.png'),
-                embeddedImageStyle: const QrEmbeddedImageStyle(
-                  size: Size(44, 44),
-                ),
-              ),
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 3),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.12),
-                      blurRadius: 6,
-                      spreadRadius: 1,
-                    ),
-                  ],
-                ),
-                child: ClipOval(
-                  child: Image.asset(
-                    'assets/images/app_logo.png',
-                    fit: BoxFit.cover,
-                  ),
-                ),
-              ),
-            ],
-          )
+        if (hasUpi1 && hasUpi2)
+          _build3DFlipUpiCard(primaryUpi: cleanUpi1, secondaryUpi: cleanUpi2)
+        else if (hasUpi1 || hasUpi2)
+          _buildQrView(hasUpi1 ? cleanUpi1 : cleanUpi2)
         else
           Container(
             padding: const EdgeInsets.all(32),
@@ -85,29 +48,29 @@ class PaymentBodyWidget extends StatelessWidget {
               color: Colors.grey.shade50,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Column(
+            child: Column(
               children: [
-                Icon(Icons.qr_code_scanner_rounded, size: 64, color: Colors.grey),
-                SizedBox(height: 12),
+                const Icon(Icons.qr_code_scanner_rounded, size: 64, color: Colors.grey),
+                const SizedBox(height: 12),
                 Text(
-                  'No QR code uploaded by shop yet.\nPlease pay directly using UPI ID or in person.',
+                  l10n.noQrCodeOrUpiUploaded,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13, color: Colors.grey),
+                  style: const TextStyle(fontSize: 13, color: Colors.grey),
                 ),
               ],
             ),
           ),
 
         const SizedBox(height: 16),
-        const Row(
+        Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.verified_user_outlined, size: 16, color: Colors.green),
-            SizedBox(width: 6),
+            const Icon(Icons.verified_user_outlined, size: 16, color: Colors.green),
+            const SizedBox(width: 6),
             Flexible(
               child: Text(
-                'Scan & Pay with any UPI app (GPay, PhonePe, Paytm, BHIM)',
-                style: TextStyle(
+                l10n.scanAndPayWithUpiApps,
+                style: const TextStyle(
                   color: Colors.black54,
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
@@ -121,10 +84,50 @@ class PaymentBodyWidget extends StatelessWidget {
     );
   }
 
-  Widget _build3DFlipScannerCard({
-    required String frontUrl,
-    required String backUrl,
-    required bool isSingleQr,
+  Widget _buildQrView(String cleanUpi) {
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        QrImageView(
+          data: _upiUri(cleanUpi),
+          version: QrVersions.auto,
+          size: 240.0,
+          gapless: false,
+          errorCorrectionLevel: QrErrorCorrectLevel.H,
+          embeddedImage: const AssetImage('assets/images/app_logo.png'),
+          embeddedImageStyle: const QrEmbeddedImageStyle(
+            size: Size(44, 44),
+          ),
+        ),
+        Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 3),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.12),
+                blurRadius: 6,
+                spreadRadius: 1,
+              ),
+            ],
+          ),
+          child: ClipOval(
+            child: Image.asset(
+              'assets/images/app_logo.png',
+              fit: BoxFit.cover,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _build3DFlipUpiCard({
+    required String primaryUpi,
+    required String secondaryUpi,
   }) {
     return GestureDetector(
       onTap: onToggleFlip,
@@ -143,16 +146,16 @@ class PaymentBodyWidget extends StatelessWidget {
             alignment: Alignment.center,
             child: showFront
                 ? _buildQrSideCard(
-                    url: frontUrl,
-                    sideLabel: isSingleQr ? 'MAIN SCANNER QR' : 'SCANNER QR 1 (Tap to Flip 🔄)',
+                    cleanUpi: primaryUpi,
+                    sideLabel: 'UPI QR 1 (Tap to Flip 🔄)',
                     badgeColor: Colors.blue,
                   )
                 : Transform(
                     transform: Matrix4.identity()..rotateY(math.pi),
                     alignment: Alignment.center,
                     child: _buildQrSideCard(
-                      url: backUrl.isNotEmpty ? backUrl : frontUrl,
-                      sideLabel: isSingleQr ? 'MAIN SCANNER QR' : 'SCANNER QR 2 (Tap to Flip 🔄)',
+                      cleanUpi: secondaryUpi,
+                      sideLabel: 'UPI QR 2 (Tap to Flip 🔄)',
                       badgeColor: Colors.purple,
                     ),
                   ),
@@ -163,7 +166,7 @@ class PaymentBodyWidget extends StatelessWidget {
   }
 
   Widget _buildQrSideCard({
-    required String url,
+    required String cleanUpi,
     required String sideLabel,
     required Color badgeColor,
   }) {
@@ -212,26 +215,7 @@ class PaymentBodyWidget extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Container(
-            width: 240,
-            height: 240,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.grey.shade200),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Container(
-                color: Colors.white,
-                padding: const EdgeInsets.all(6),
-                child: CommonNetworkImage(
-                  imageUrl: url,
-                  fit: BoxFit.contain,
-                ),
-              ),
-            ),
-          ),
+          _buildQrView(cleanUpi),
         ],
       ),
     );

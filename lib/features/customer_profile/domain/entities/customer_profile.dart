@@ -4,6 +4,7 @@ class CustomerProfile {
   final String? fullName;
   final String? email;
   final String? logoUrl;
+  final String? customerBannerUrl;
 
   CustomerProfile({
     this.customerId,
@@ -11,6 +12,7 @@ class CustomerProfile {
     this.fullName,
     this.email,
     this.logoUrl,
+    this.customerBannerUrl,
   });
 
   factory CustomerProfile.fromJson(Map<String, dynamic> json) {
@@ -21,6 +23,7 @@ class CustomerProfile {
       fullName: name,
       email: json['email']?.toString(),
       logoUrl: json['logoUrl']?.toString(),
+      customerBannerUrl: (json['customerBannerUrl'] ?? json['customer_banner_url'])?.toString(),
     );
   }
 
@@ -31,6 +34,7 @@ class CustomerProfile {
       if (fullName != null) 'fullName': fullName,
       if (email != null) 'email': email,
       if (logoUrl != null) 'logoUrl': logoUrl,
+      if (customerBannerUrl != null) 'customerBannerUrl': customerBannerUrl,
     };
   }
 
@@ -40,6 +44,7 @@ class CustomerProfile {
     String? fullName,
     String? email,
     String? logoUrl,
+    String? customerBannerUrl,
   }) {
     return CustomerProfile(
       customerId: customerId ?? this.customerId,
@@ -47,6 +52,7 @@ class CustomerProfile {
       fullName: fullName ?? this.fullName,
       email: email ?? this.email,
       logoUrl: logoUrl ?? this.logoUrl,
+      customerBannerUrl: customerBannerUrl ?? this.customerBannerUrl,
     );
   }
 }

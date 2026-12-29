@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:locato/core/config/environment_config.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/theme/app_theme.dart';
 import 'package:locato/core/widgets/app_footer.dart';
 import 'package:locato/core/widgets/safe_back_button.dart';
@@ -23,7 +24,7 @@ class HelpSupportPage extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not open link: $e'),
+            content: Text(context.l10n.couldNotOpenLink(e.toString(), urlString)),
             backgroundColor: AppTheme.errorColor,
           ),
         );
@@ -56,13 +57,14 @@ class HelpSupportPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
         leading: const SafeBackButton(),
-        title: const Text(
-          'Help & Support Hub',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: Text(
+          l10n.helpSupportHub,
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
       ),
@@ -99,7 +101,7 @@ class HelpSupportPage extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'How can we help you?',
+                          l10n.howCanWeHelpYou,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -108,7 +110,7 @@ class HelpSupportPage extends ConsumerWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Connect with our support team or explore video guides & social channels.',
+                          l10n.helpHubSubtitle,
                           style: TextStyle(
                             fontSize: 12,
                             color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
@@ -124,17 +126,17 @@ class HelpSupportPage extends ConsumerWidget {
             const SizedBox(height: 24),
 
             // Direct Support Section Header
-            const Text(
-              'Direct Support Channels',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+            Text(
+              l10n.directSupportChannels,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
 
             // 1. WhatsApp Support Card
             _buildSupportCard(
               context,
-              title: 'WhatsApp Support',
-              subtitle: 'Chat directly with our support team on WhatsApp',
+              title: l10n.whatsAppSupport,
+              subtitle: l10n.whatsAppSupportSub,
               icon: Icons.chat_bubble_rounded,
               iconColor: const Color(0xFF25D366),
               badgeColor: const Color(0xFFDCFCE7),
@@ -146,8 +148,8 @@ class HelpSupportPage extends ConsumerWidget {
             // 2. Email Support Card
             _buildSupportCard(
               context,
-              title: 'Email Support',
-              subtitle: 'Send us a detailed message at dhondooto@gmail.com',
+              title: l10n.emailSupport,
+              subtitle: l10n.emailSupportSub,
               icon: Icons.mark_email_read_rounded,
               iconColor: const Color(0xFF2563EB),
               badgeColor: const Color(0xFFDBEAFE),
@@ -157,17 +159,17 @@ class HelpSupportPage extends ConsumerWidget {
             const SizedBox(height: 28),
 
             // Official Media & Social Channels Header
-            const Text(
-              'Official Video Guides & Socials',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+            Text(
+              l10n.officialVideoGuidesAndSocials,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
 
             // 3. YouTube Guides Card
             _buildSupportCard(
               context,
-              title: 'YouTube Channel & Guides',
-              subtitle: 'Watch step-by-step video tutorials and app walkthroughs',
+              title: l10n.youTubeChannelAndGuides,
+              subtitle: l10n.youTubeChannelSub,
               icon: Icons.play_circle_fill_rounded,
               iconColor: const Color(0xFFFF0000),
               badgeColor: const Color(0xFFFEE2E2),
@@ -179,8 +181,8 @@ class HelpSupportPage extends ConsumerWidget {
             // 4. Instagram Card
             _buildSupportCard(
               context,
-              title: 'Instagram Handle',
-              subtitle: 'Follow us on Instagram for offers and updates (@whoami_amarjeet)',
+              title: l10n.instagramHandle,
+              subtitle: l10n.instagramHandleSub,
               icon: Icons.camera_alt_rounded,
               iconColor: const Color(0xFFE1306C),
               badgeColor: const Color(0xFFFCE7F3),
@@ -192,8 +194,8 @@ class HelpSupportPage extends ConsumerWidget {
             // 5. Facebook Card
             _buildSupportCard(
               context,
-              title: 'Facebook Page',
-              subtitle: 'Connect with our Facebook community & announcements',
+              title: l10n.facebookPage,
+              subtitle: l10n.facebookPageSub,
               icon: Icons.facebook_rounded,
               iconColor: const Color(0xFF1877F2),
               badgeColor: const Color(0xFFE0F2FE),

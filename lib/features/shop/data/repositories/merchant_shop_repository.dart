@@ -5,6 +5,10 @@ class MerchantShopRepository {
   final Dio _dio;
   MerchantShopRepository(this._dio);
 
+  Future<void> createShop(Map<String, dynamic> shopData) async {
+    await _dio.post('/api/businesses', data: shopData);
+  }
+
   Future<void> patchShop(String shopId, Map<String, dynamic> shopDetails) async {
     await _dio.patch('/api/businesses/$shopId', data: shopDetails);
   }

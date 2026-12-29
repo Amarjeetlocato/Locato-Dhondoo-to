@@ -62,13 +62,13 @@ class OrderPaymentController extends Notifier<OrderPaymentState> {
       final live = await repo.fetchShopPaymentDetails(shopId);
       if (live != null) {
         state = state.copyWith(isLoading: false, details: live);
-      } else if (state.details == null) {
+      } else {
         state = state.copyWith(isLoading: false);
       }
     } catch (e) {
-      if (state.details == null) {
-        state = state.copyWith(isLoading: false, error: e.toString());
-      }
+      state = state.copyWith(isLoading: false, error: e.toString());
+    } finally {
+      state = state.copyWith(isLoading: false);
     }
   }
 }

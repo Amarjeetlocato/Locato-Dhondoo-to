@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/utils/navigation_launcher.dart';
+import 'package:locato/core/widgets/common_circle_avatar.dart';
 import 'package:locato/features/orders/domain/entities/order.dart';
 import 'package:locato/features/orders/presentation/pages/customer/customer_order_actions.dart';
 import 'package:locato/features/orders/presentation/pages/shopkeeper/shopkeeper_order_actions.dart';
 import 'package:locato/features/orders/presentation/widgets/order_status_components.dart';
+import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
 import 'package:locato/l10n/app_localizations.dart';
 
 void showOrderDetailsBottomSheet(
@@ -61,23 +62,57 @@ void showOrderDetailsBottomSheet(
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          children: [
-                            Icon(Icons.tag,
-                                size: 16,
-                                color: theme.colorScheme.onSurface
-                                    .withValues(alpha: 0.5)),
-                            const SizedBox(width: 4),
-                            Text(
-                              shortOrderId,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w900,
-                                fontSize: 18,
-                                letterSpacing: 1,
-                                color: theme.colorScheme.onSurface,
+                        Expanded(
+                          child: Row(
+                            children: [
+                              CommonCircleAvatar(
+                                order.businessLogo,
+                                radius: 18,
+                                placeholderAsset: 'assets/images/default_logo.png',
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    if (order.businessName != null &&
+                                        order.businessName!.trim().isNotEmpty) ...[
+                                      Text(
+                                        order.businessName!.trim(),
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 15,
+                                          color: theme.colorScheme.onSurface,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      const SizedBox(height: 2),
+                                    ],
+                                    Row(
+                                      children: [
+                                        Icon(Icons.tag,
+                                            size: 13,
+                                            color: theme.colorScheme.onSurface
+                                                .withValues(alpha: 0.5)),
+                                        const SizedBox(width: 2),
+                                        Text(
+                                          shortOrderId,
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w900,
+                                            fontSize: 14,
+                                            letterSpacing: 0.8,
+                                            color: theme.colorScheme.onSurface
+                                                .withValues(alpha: 0.8),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                         Row(
                           children: [
@@ -102,6 +137,17 @@ void showOrderDetailsBottomSheet(
                       controller: scrollController,
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       children: [
+                        // Universal Shop Preview Card (Logo, Verified Badge, Rating, Followers, Distance, Status)
+                        if (order.businessId.isNotEmpty || order.shopId.isNotEmpty) ...[
+                          UniversalShopPreviewCard(
+                            shopId: order.businessId.isNotEmpty ? order.businessId : order.shopId,
+                            fallbackAddress: order.businessAddress,
+                            fallbackLatitude: order.businessLat,
+                            fallbackLongitude: order.businessLng,
+                          ),
+                          const SizedBox(height: 14),
+                        ],
+
                         // Date & Time
                         Row(
                           children: [
@@ -175,7 +221,7 @@ void showOrderDetailsBottomSheet(
                         const SizedBox(height: 16),
 
                         // Items List
-                        Text('Order Items',
+                        Text(l10n.orderItems,
                             style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
@@ -311,8 +357,8 @@ void showOrderDetailsBottomSheet(
                                       children: [
                                         Text(
                                           isShopView
-                                              ? 'Deliver To Customer:'
-                                              : 'Delivery Address:',
+                                              ? l10n.deliverToCustomer
+                                              : l10n.deliveryAddressLabel,
                                           style: const TextStyle(
                                               fontSize: 10,
                                               fontWeight: FontWeight.bold,
@@ -336,14 +382,14 @@ void showOrderDetailsBottomSheet(
                                       color: Colors.blue.shade50,
                                       borderRadius: BorderRadius.circular(6),
                                     ),
-                                    child: const Row(
+                                    child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Icon(Icons.directions,
+                                        const Icon(Icons.directions,
                                             size: 12, color: Colors.blue),
-                                        SizedBox(width: 2),
-                                        Text('MAPS',
-                                            style: TextStyle(
+                                        const SizedBox(width: 2),
+                                        Text(l10n.maps,
+                                            style: const TextStyle(
                                                 fontSize: 10,
                                                 fontWeight: FontWeight.bold,
                                                 color: Colors.blue)),

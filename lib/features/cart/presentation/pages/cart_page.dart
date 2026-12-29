@@ -58,7 +58,7 @@ class _CartPageState extends ConsumerState<CartPage> {
         appBar: AppBar(
           leading: IconButton(
             icon: const Icon(Icons.keyboard_arrow_down, size: 28),
-            tooltip: 'Back to Explore',
+            tooltip: l10n.backToExplore,
             onPressed: () {
               if (Navigator.canPop(context)) {
                 Navigator.pop(context);
@@ -261,7 +261,7 @@ class _CartPageState extends ConsumerState<CartPage> {
             backgroundColor: isLimitError ? Colors.amber.shade900 : null,
             action: isLimitError
                 ? SnackBarAction(
-                    label: 'UPGRADE PLAN ⚡',
+                    label: l10n.upgradePlan,
                     textColor: Colors.white,
                     onPressed: () => context.push(AppRoutes.subscriptionPlans),
                   )

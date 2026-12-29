@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:locato/features/order_payment/helpers/launch_upi_pay.dart';
+import 'package:go_router/go_router.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/shell/presentation/special/qr/upi_qr_generator_widget.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'accessibility_menu.dart';
@@ -10,8 +12,10 @@ RadialActionSpec getCustomAmountQrActionSpec({
   required WidgetRef ref,
   required VoidCallback onToggle,
 }) {
+  final l10n = context.l10n;
+
   return RadialActionSpec(
-    label: 'Amount QR',
+    label: l10n.amountQr,
     colors: const [Color(0xFF059669), Color(0xFF10B981)],
     iconBuilder: (_) => const Icon(
       Icons.qr_code_2_rounded,
@@ -20,29 +24,53 @@ RadialActionSpec getCustomAmountQrActionSpec({
     ),
     onTap: () {
       onToggle();
+
+      // 1. User Authentication Validation Check
+      if (!ModularLogic.checkAuthOrLogin(context, ref)) return;
+
+      // 2. Shop Ownership Validation Check
+      if (!ModularLogic.validateShopOwnership(context, ref)) return;
+
+      // 2. UPI ID Presence Validation Check
+      final dashboard = ref.read(shopkeeperDashboardControllerProvider).value ?? {};
+      final upiId = (dashboard['upiId'] ?? dashboard['upi'] ?? dashboard['paymentUpiId'] ?? '').toString().trim();
+
+      if (upiId.isEmpty || upiId == 'null') {
+        ModularLogic.showCustomSnackBar(
+          context: context,
+          message: l10n.pleaseUpdateUpiDetailsFirst,
+          icon: Icons.account_balance_wallet_outlined,
+          iconColor: Colors.orangeAccent,
+          actionLabel: l10n.updateUpi,
+          onActionPressed: () => context.push('/account/manage-payment-methods'),
+        );
+        return;
+      }
+
       _showCustomAmountInputDialog(context, ref);
     },
   );
 }
 
 void _showCustomAmountInputDialog(BuildContext context, WidgetRef ref) {
+  final l10n = context.l10n;
   final amountCtrl = TextEditingController();
   final dashboard = ref.read(shopkeeperDashboardControllerProvider).value ?? {};
   final shopName = (dashboard['businessName'] ?? dashboard['shopName'] ?? 'Shop').toString();
-  final upiId = (dashboard['upiId'] ?? dashboard['upi'] ?? '').toString();
-  final upiId2 = (dashboard['upiId2'] ?? dashboard['upi2'] ?? '').toString();
+  final upiId = (dashboard['upiId'] ?? dashboard['upi'] ?? dashboard['paymentUpiId'] ?? '').toString().trim();
+  final upiId2 = (dashboard['upiId2'] ?? dashboard['upi2'] ?? '').toString().trim();
 
   showDialog(
     context: context,
     builder: (dialogCtx) => AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      title: const Row(
+      title: Row(
         children: [
-          Icon(Icons.qr_code_2_rounded, color: Color(0xFF10B981)),
-          SizedBox(width: 8),
+          const Icon(Icons.qr_code_2_rounded, color: Color(0xFF10B981)),
+          const SizedBox(width: 8),
           Text(
-            'Generate Amount QR',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            l10n.generateAmountQr,
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
         ],
       ),
@@ -51,9 +79,9 @@ void _showCustomAmountInputDialog(BuildContext context, WidgetRef ref) {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Enter custom payable amount (₹). Scanning this QR will auto-populate the exact amount in customer\'s UPI app.',
-              style: TextStyle(fontSize: 12, color: Colors.grey),
+            Text(
+              l10n.enterCustomPayableAmount,
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -61,7 +89,7 @@ void _showCustomAmountInputDialog(BuildContext context, WidgetRef ref) {
               autofocus: true,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
-                labelText: 'Payable Amount (₹)',
+                labelText: l10n.payableAmountRupees,
                 hintText: 'e.g. 250',
                 prefixIcon: const Icon(Icons.currency_rupee, color: Color(0xFF10B981)),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -73,7 +101,7 @@ void _showCustomAmountInputDialog(BuildContext context, WidgetRef ref) {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(dialogCtx),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         ElevatedButton.icon(
           style: ElevatedButton.styleFrom(
@@ -86,7 +114,7 @@ void _showCustomAmountInputDialog(BuildContext context, WidgetRef ref) {
             final double? amount = double.tryParse(val);
             if (amount == null || amount <= 0) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Please enter a valid amount greater than 0')),
+                SnackBar(content: Text(l10n.enterCustomPayableAmount)),
               );
               return;
             }
@@ -101,7 +129,7 @@ void _showCustomAmountInputDialog(BuildContext context, WidgetRef ref) {
             );
           },
           icon: const Icon(Icons.qr_code_rounded, size: 18),
-          label: const Text('Generate QR', style: TextStyle(fontWeight: FontWeight.bold)),
+          label: Text(l10n.generateQrCode, style: const TextStyle(fontWeight: FontWeight.bold)),
         ),
       ],
     ),
@@ -170,17 +198,7 @@ void _showGeneratedQrModal(
             shopName: shopName,
             amountFormatted: amountFormatted,
             shortOrderId: 'CUSTOM',
-            onTestLaunchUpi: upiId.isNotEmpty
-                ? () {
-                    LaunchUpiPayHelper.launch(
-                      context: context,
-                      targetUpi: upiId,
-                      shopName: shopName,
-                      orderId: 'CUSTOM',
-                      amount: double.tryParse(amountFormatted) ?? 0.0,
-                    );
-                  }
-                : null,
+            onTestLaunchUpi: null,
           ),
           const SizedBox(height: 16),
         ],

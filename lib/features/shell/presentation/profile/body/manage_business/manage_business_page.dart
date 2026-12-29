@@ -36,7 +36,7 @@ class ManageBusinessPage extends ConsumerWidget {
                   children: [
                     const Icon(Icons.store_outlined, size: 64, color: Colors.grey),
                     const SizedBox(height: 16),
-                    const Text('No business registered yet', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    Text(l10n.noBusinessRegisteredYet, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 16),
                     ElevatedButton(
                       onPressed: () {
