@@ -7,6 +7,8 @@ import 'package:locato/core/router/active_tab_provider.dart';
 import 'package:locato/core/router/route_names.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/feed/domain/entities/feed_item.dart';
+import 'package:locato/features/products/presentation/widgets/discovery_product_card.dart';
+import 'package:locato/features/services/presentation/widgets/discovery_service_card.dart';
 import 'package:locato/features/reels/presentation/controllers/reels_controller.dart';
 import 'package:locato/features/reels/presentation/widgets/daily_status_reel_item_widget.dart';
 import 'package:locato/features/reels/presentation/widgets/reel_info_overlay.dart';
@@ -134,11 +136,37 @@ class _ReelBodyState extends ConsumerState<ReelBody> {
             final rawItem = items[index];
             final isCurrentVisible = _currentIndex == index && isReelsTabActive;
 
-            if (rawItem is FeedItem && rawItem.itemType == FeedItemType.dailyStatus) {
-              return DailyStatusReelItemWidget(
-                item: rawItem,
-                isVisible: isCurrentVisible,
-              );
+            if (rawItem is FeedItem) {
+              if (rawItem.itemType == FeedItemType.dailyStatus) {
+                return DailyStatusReelItemWidget(
+                  item: rawItem,
+                  isVisible: isCurrentVisible,
+                );
+              }
+              if (rawItem.itemType == FeedItemType.product) {
+                return Container(
+                  color: Colors.black,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.fromLTRB(16, 80, 16, 40),
+                  child: SingleChildScrollView(
+                    child: DiscoveryProductCard(
+                      product: rawItem.toNormalizedPayload(),
+                    ),
+                  ),
+                );
+              }
+              if (rawItem.itemType == FeedItemType.service) {
+                return Container(
+                  color: Colors.black,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.fromLTRB(16, 80, 16, 40),
+                  child: SingleChildScrollView(
+                    child: DiscoveryServiceCard(
+                      service: rawItem.toNormalizedPayload(),
+                    ),
+                  ),
+                );
+              }
             }
 
             final reel = _extractReel(rawItem);
@@ -154,14 +182,6 @@ class _ReelBodyState extends ConsumerState<ReelBody> {
                     onFollow: () {},
                   ),
                 ],
-              );
-            }
-
-            // Fallback for non-reel, non-status feed items (e.g. Products/Services or generic map)
-            if (rawItem is FeedItem) {
-              return DailyStatusReelItemWidget(
-                item: rawItem,
-                isVisible: isCurrentVisible,
               );
             }
 

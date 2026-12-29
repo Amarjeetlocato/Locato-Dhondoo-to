@@ -125,7 +125,7 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
                     quantity - 1,
                     productId: serviceId,
                     shopId: shopId,
-                    productName: service['serviceName'] ?? service['name'] ?? context.l10n.service,
+                    productName: service['name'] ?? service['serviceName'] ?? context.l10n.service,
                     imageUrl: imageUrl ?? '',
                     price: double.tryParse(service['price']?.toString() ?? '0') ?? 0.0,
                   );
@@ -156,7 +156,7 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
                     quantity + 1,
                     productId: serviceId,
                     shopId: shopId,
-                    productName: service['serviceName'] ?? service['name'] ?? context.l10n.service,
+                    productName: service['name'] ?? service['serviceName'] ?? context.l10n.service,
                     imageUrl: imageUrl ?? '',
                     price: double.tryParse(service['price']?.toString() ?? '0') ?? 0.0,
                   );
@@ -172,6 +172,8 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
       );
     }
 
+    final serviceTitle = service['name'] ?? service['serviceName'] ?? context.l10n.service;
+
     return buildCardFrame(
       context: context,
       ref: ref,
@@ -183,7 +185,7 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
       ),
       price: context.l10n.priceDisplay(service['price']?.toString() ?? '0'),
       badge: 'service',
-      title: service['serviceName'] ?? service['name'] ?? context.l10n.service,
+      title: serviceTitle,
       shopId: shopId,
       distance: distance,
       latitude: (lat is num) ? lat.toDouble() : double.tryParse(lat?.toString() ?? ''),
@@ -201,7 +203,7 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
         ref: ref,
         productId: (service['id'] ?? service['serviceId'] ?? '').toString(),
         shopId: shopId,
-        name: service['serviceName'] ?? service['name'] ?? context.l10n.service,
+        name: serviceTitle,
         imageUrl: imageUrl ?? '',
         price: double.tryParse(service['price']?.toString() ?? '0') ?? 0.0,
       ),
@@ -210,7 +212,7 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
           context: context,
           shopId: shopId,
           sellerUserId: service['userId'] ?? service['sellerId'],
-          displayName: service['serviceName'] ?? service['name'] ?? context.l10n.shop,
+          displayName: serviceTitle,
           displayImage: imageUrl ?? '',
           prefilledItem: service,
         );
@@ -219,7 +221,8 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
         final Map<String, dynamic> serviceData = service is Map<String, dynamic>
             ? Map<String, dynamic>.from(service)
             : Map<String, dynamic>.from(service as Map);
-        if (serviceData['serviceName'] == null) serviceData['serviceName'] = serviceData['name'] ?? context.l10n.service;
+        serviceData['name'] = serviceTitle;
+        serviceData['serviceName'] = serviceTitle;
         context.push('/product-detail', extra: serviceData);
       },
     );

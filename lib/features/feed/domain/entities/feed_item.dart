@@ -140,6 +140,11 @@ class FeedItem {
     final resolvedBusinessName = _cleanStr(d['businessName'] ?? d['shopName']) ?? businessName;
     final resolvedLogo = _cleanUrl(d['businessLogoUrl'] ?? d['logoUrl']) ?? businessLogoUrl;
 
+    final resolvedTitle = _cleanStr(
+      d['${typeKey}Name'] ?? d['name'] ?? d['title'] ?? d['reelTitle'] ?? d['productName'] ?? d['serviceName'],
+    );
+    final resolvedPrice = d['price'] ?? d['productPrice'] ?? d['servicePrice'] ?? 0;
+
     final rawImgs = (d['productImages'] is List)
         ? (d['productImages'] as List)
         : (d['images'] is List ? (d['images'] as List) : const []);
@@ -158,6 +163,13 @@ class FeedItem {
       'itemType': rawItemType,
       'id': resolvedId,
       '${typeKey}Id': resolvedId,
+      if (resolvedTitle != null) ...{
+        'name': resolvedTitle,
+        'title': resolvedTitle,
+        '${typeKey}Name': resolvedTitle,
+      },
+      'price': resolvedPrice,
+      'productPrice': resolvedPrice,
       if (resolvedBusinessId.isNotEmpty) ...{
         'businessId': resolvedBusinessId,
         'shopId': resolvedBusinessId,
