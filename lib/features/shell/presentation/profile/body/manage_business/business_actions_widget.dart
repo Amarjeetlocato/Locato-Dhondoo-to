@@ -29,7 +29,7 @@ class BusinessActionsWidget extends StatelessWidget {
               'name': dashboard['businessName'] ?? dashboard['shopName'] ?? 'Shop',
               'shopId': shopId,
               'slug': slug,
-              'logoUrl': dashboard['logoUrl'] ?? dashboard['customerLogo'] ?? dashboard['imageUrl'],
+              'logoUrl': dashboard['businessLogoUrl'] ?? dashboard['logoUrl'],
             },
           ),
         ),

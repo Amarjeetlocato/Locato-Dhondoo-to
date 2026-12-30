@@ -53,7 +53,7 @@ class CartItem {
       shopId: json['businessId']?.toString() ?? json['shopId']?.toString() ?? '',
       imageUrl: json['imageSnapshot'] ?? json['imageUrl'],
       businessName: json['businessNameSnapshot'] ?? json['businessName'] ?? json['shopName'],
-      businessLogo: json['businessLogoSnapshot'] ?? json['businessLogo'] ?? json['shopLogo'],
+      businessLogo: json['businessLogoUrl'] ?? json['businessLogoSnapshot'] ?? json['businessLogo'] ?? json['shopLogo'] ?? json['logoUrl'],
       price: (json['priceSnapshot'] as num?)?.toDouble() ??
           (json['price'] as num?)?.toDouble() ??
           0.0,
@@ -72,7 +72,9 @@ class CartItem {
         'imageUrl': imageUrl,
         'imageSnapshot': imageUrl,
         'businessNameSnapshot': businessName,
+        'businessLogoUrl': businessLogo,
         'businessLogoSnapshot': businessLogo,
+        'businessLogo': businessLogo,
         'price': price,
         'priceSnapshot': price,
         'quantity': quantity,

@@ -534,9 +534,10 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
     final cachedShop = ref.watch(resolvedShopProfileProvider(rId)).value;
 
     final displayName = resolvedAsync.value?['name'] ?? widget.name;
-    final displayImage = (resolvedAsync.value?['image'] != null && resolvedAsync.value!['image'].toString().isNotEmpty)
-        ? resolvedAsync.value!['image']
-        : (cachedShop?['logoUrl'] ?? widget.imageUrl);
+    final rawImg = resolvedAsync.value?['image']?.toString();
+    final displayImage = (rawImg != null && rawImg.isNotEmpty && rawImg != 'null')
+        ? rawImg
+        : (cachedShop?['businessLogoUrl']?.toString() ?? cachedShop?['logoUrl']?.toString() ?? widget.imageUrl);
     
     final isOnline = ref.watch(onlineStatusProvider(widget.conversationId));
     final isSelf = resolvedAsync.value?['isSelf'] ?? false;

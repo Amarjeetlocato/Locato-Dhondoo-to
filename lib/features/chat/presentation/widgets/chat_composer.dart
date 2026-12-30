@@ -124,11 +124,7 @@ class _ChatComposerState extends State<ChatComposer> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              IconButton(
-                onPressed: widget.onAttach,
-                icon: Icon(Icons.add_rounded, color: theme.colorScheme.primary, size: 28),
-                padding: const EdgeInsets.all(10),
-              ),
+              const SizedBox(width: 8),
               Expanded(
                 child: Container(
                   margin: const EdgeInsets.symmetric(vertical: 4),

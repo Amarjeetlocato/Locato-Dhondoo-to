@@ -16,6 +16,8 @@ int _toInt(dynamic value, {int fallback = 1}) {
 class Order {
   final String orderId;
   final String customerId;
+  final String? customerName;
+  final String? customerLogo;
   final String? customerPhone;
   final String shopId;
   final String businessId;
@@ -51,6 +53,8 @@ class Order {
   Order({
     required this.orderId,
     required this.customerId,
+    this.customerName,
+    this.customerLogo,
     this.customerPhone,
     required this.shopId,
     required this.businessId,
@@ -103,12 +107,14 @@ class Order {
     return Order(
       orderId: orderId,
       customerId: customerId,
+      customerName: (json['customerName'] ?? json['customer_name'] ?? json['customerNameSnapshot'] ?? json['userName'] ?? json['fullName'])?.toString(),
+      customerLogo: (json['customerLogoUrl'] ?? json['customerLogo'] ?? json['customer_logo'] ?? json['customerLogoSnapshot'] ?? json['userLogo'] ?? json['avatarUrl'])?.toString(),
       customerPhone: (json['customerPhone'] ?? json['customer_phone'] ?? json['phone'])?.toString(),
       shopId: businessId,
       businessId: businessId,
       businessName: (json['businessName'] ?? json['business_name'] ?? json['businessNameSnapshot'] ?? json['shopName'])?.toString(),
-      businessLogo: (json['businessLogo'] ?? json['business_logo'] ?? json['businessLogoSnapshot'] ?? json['shopLogo'])?.toString(),
-      businessBanner: (json['businessBanner'] ?? json['business_banner'] ?? json['businessBannerSnapshot'])?.toString(),
+      businessLogo: (json['businessLogoUrl'] ?? json['businessLogo'] ?? json['business_logo'] ?? json['businessLogoSnapshot'] ?? json['shopLogo'] ?? json['logoUrl'])?.toString(),
+      businessBanner: (json['bannerUrl'] ?? json['businessBanner'] ?? json['business_banner'] ?? json['businessBannerSnapshot'])?.toString(),
       businessAddress: (json['businessAddress'] ?? json['business_address'] ?? json['shopAddress'])?.toString(),
       businessPhone: (json['businessPhone'] ?? json['business_phone'] ?? json['shopPhone'])?.toString(),
       businessLat: _toNullableDouble(json['businessLat'] ?? json['business_lat'] ?? json['shopLat']),
@@ -155,10 +161,18 @@ class Order {
     'order_id': orderId,
     'customerId': customerId,
     'customer_id': customerId,
+    if (customerName != null) 'customerName': customerName,
+    if (customerLogo != null) 'customerLogoUrl': customerLogo,
+    if (customerLogo != null) 'customerLogo': customerLogo,
     'businessId': shopId,
     'business_id': shopId,
     'shopId': shopId,
     'shop_id': shopId,
+    if (businessName != null) 'businessName': businessName,
+    if (businessLogo != null) 'businessLogoUrl': businessLogo,
+    if (businessLogo != null) 'businessLogo': businessLogo,
+    if (businessBanner != null) 'bannerUrl': businessBanner,
+    if (businessBanner != null) 'businessBanner': businessBanner,
     'sellerUserId': sellerUserId,
     'status': status,
     'orderStatus': status,
