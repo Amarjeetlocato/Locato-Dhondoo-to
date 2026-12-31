@@ -2,12 +2,10 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:locato/core/api/api_client.dart';
 import 'package:locato/core/error/error_translator.dart';
-import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/media/widgets/media_source_bottom_sheet.dart';
 import 'package:locato/core/services/location_service.dart';
 import 'package:locato/core/services/media_service.dart';
@@ -19,7 +17,6 @@ import 'package:locato/features/forms/shop/widgets/shop_step_info.dart';
 import 'package:locato/features/forms/shop/widgets/shop_step_location.dart';
 import 'package:locato/features/forms/shop/widgets/shop_step_media.dart';
 import 'package:locato/features/forms/shop/widgets/shop_step_progress_bar.dart';
-import 'package:locato/features/shop/data/repositories/shop_repository_impl.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 
 /// Next-Gen Guided Shop Creation Studio Screen (17-Field Spring Boot DTO Validation & Deferred R2 Upload)

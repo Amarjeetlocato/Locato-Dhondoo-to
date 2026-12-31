@@ -13,6 +13,8 @@ class HoverVideoPreview extends StatefulWidget {
   final String placeholderAsset;
   final BoxFit fit;
   final bool showPlayIcon;
+  final bool autoPlay;
+  final bool initialMuted;
 
   const HoverVideoPreview({
     super.key,
@@ -21,6 +23,8 @@ class HoverVideoPreview extends StatefulWidget {
     required this.placeholderAsset,
     this.fit = BoxFit.cover,
     this.showPlayIcon = true,
+    this.autoPlay = true,
+    this.initialMuted = true,
   });
 
   @override
@@ -35,8 +39,8 @@ class _HoverVideoPreviewState extends State<HoverVideoPreview> {
   bool _isTouchHolding = false;
   bool _isInitializing = false;
   bool _isVideoReady = false;
-
   bool _isAutoPlaying = false;
+  late bool _isMuted = widget.initialMuted;
 
   bool get _isPreviewActive => _isHovering || _isTouchHolding || _isAutoPlaying;
 
@@ -129,7 +133,7 @@ class _HoverVideoPreviewState extends State<HoverVideoPreview> {
         return;
       }
       await controller.setLooping(true);
-      await controller.setVolume(0.0);
+      await controller.setVolume(_isMuted ? 0.0 : 1.0);
       await controller.play();
       if (mounted && _controller == controller && _isPreviewActive) {
         setState(() {
@@ -218,17 +222,16 @@ class _HoverVideoPreviewState extends State<HoverVideoPreview> {
     return VisibilityDetector(
       key: _visibilityKey,
       onVisibilityChanged: (info) {
-        if (info.visibleFraction < 0.2 &&
+        if (info.visibleFraction < 0.25 &&
             (_isPreviewActive || _controller != null)) {
           _isHovering = false;
           _isTouchHolding = false;
           _deactivatePreview();
-        } else if (info.visibleFraction >= 0.4 &&
-            _effectiveThumbnailUrl == null &&
+        } else if (widget.autoPlay &&
+            info.visibleFraction >= 0.45 &&
             hasVideo &&
             _controller == null &&
             !_isInitializing) {
-          // If no static thumbnail is available, auto-load video frame as preview
           _activatePreview(auto: true);
         }
       },
@@ -312,28 +315,41 @@ class _HoverVideoPreviewState extends State<HoverVideoPreview> {
                 Positioned(
                   top: 6,
                   left: 6,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.68),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.volume_off_rounded,
-                            color: Colors.white, size: 11),
-                        SizedBox(width: 3),
-                        Text(
-                          'Preview',
-                          style: TextStyle(
+                  child: GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _isMuted = !_isMuted;
+                      });
+                      _controller?.setVolume(_isMuted ? 0.0 : 1.0);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 7, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.75),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            _isMuted
+                                ? Icons.volume_off_rounded
+                                : Icons.volume_up_rounded,
                             color: Colors.white,
-                            fontSize: 9,
-                            fontWeight: FontWeight.w600,
+                            size: 12,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 4),
+                          Text(
+                            _isMuted ? 'Muted' : 'Sound On',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

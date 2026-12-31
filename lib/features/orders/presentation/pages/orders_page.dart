@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/features/orders/presentation/controllers/order_controller.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/core/router/route_names.dart';

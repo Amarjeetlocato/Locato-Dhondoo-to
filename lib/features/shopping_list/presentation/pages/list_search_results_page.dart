@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/products/data/repositories/product_repository_impl.dart';
 import 'package:locato/features/services/data/repositories/service_repository_impl.dart';
-import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/shop/presentation/widgets/discovery_components.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/error/error_translator.dart';

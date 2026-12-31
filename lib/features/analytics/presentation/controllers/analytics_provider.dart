@@ -1,8 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:locato/features/analytics/domain/entities/analytics_summary.dart';
-import 'package:locato/features/analytics/domain/entities/sale_item.dart';
-import 'package:locato/features/analytics/domain/repositories/analytics_repository.dart';
-import 'package:locato/features/analytics/data/repositories/analytics_repository_impl.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 
 export 'package:locato/features/analytics/domain/entities/analytics_summary.dart';

@@ -8,7 +8,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
-import 'package:locato/features/notifications/notification/data/repositories/notification_repository_impl.dart';
 import 'package:locato/features/notifications/notification/presentation/controllers/notification_controller.dart';
 import 'package:locato/features/notifications/device_token/presentation/controllers/device_token_controller.dart';
 import 'package:locato/features/notifications/notification/presentation/widgets/notification_router.dart';
@@ -16,7 +15,6 @@ import 'package:locato/features/chat/presentation/controllers/chat_presence_cont
 import 'package:locato/core/router/app_router.dart';
 import 'package:locato/core/router/route_names.dart';
 import 'package:locato/features/orders/presentation/controllers/order_controller.dart';
-import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/products/data/repositories/product_repository_impl.dart';
 import 'package:locato/features/services/data/repositories/service_repository_impl.dart';
 import 'package:go_router/go_router.dart';
@@ -357,7 +355,7 @@ class FirebaseNotificationService {
                   deviceToken: token,
                   deviceType: deviceType,
                 );
-        if (syncResult != null && syncResult.deviceTokenId.isNotEmpty) {
+        if (syncResult.deviceTokenId.isNotEmpty) {
           debugPrint(
               '✅ [FCM] Token smart-synced with backend! ID: ${syncResult.deviceTokenId}');
         } else {

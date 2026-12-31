@@ -73,22 +73,45 @@ class BusinessAvatarWidget extends ConsumerWidget {
     final dashboard = ref.watch(shopkeeperDashboardControllerProvider).value;
     final userLoc = ref.watch(activeLocationMetaProvider);
 
+    final isOwnShop = shopId == null ||
+        shopId!.isEmpty ||
+        (dashboard != null &&
+            (shopId == dashboard['shopId'] ||
+                shopId == dashboard['businessId'] ||
+                shopId == dashboard['id']));
+
     final resolvedShopId = shopId ??
         (dashboard?['shopId'] ?? dashboard?['businessId'] ?? dashboard?['id'])
             ?.toString() ??
         '';
     final resolvedShopName = shopName ??
-        (dashboard?['businessName'] ??
-                dashboard?['shopName'] ??
-                dashboard?['name'])
-            ?.toString() ??
-        'My Shop';
-    final resolvedLogoUrl = CommonNetworkImage.cleanUrl(
-        logoUrl ?? dashboard?['businessLogoUrl'] ?? dashboard?['logoUrl']);
-    final resolvedBannerUrl =
-        CommonNetworkImage.cleanUrl(bannerUrl ?? dashboard?['bannerUrl']);
+        (isOwnShop
+            ? (dashboard?['businessName'] ??
+                    dashboard?['shopName'] ??
+                    dashboard?['name'])
+                ?.toString()
+            : null) ??
+        'Shop';
+    final String? resolvedLogoUrl = CommonNetworkImage.cleanUrl(
+      logoUrl ??
+          (isOwnShop
+              ? (dashboard != null
+                  ? (dashboard['businessLogoUrl']?.toString() ??
+                      dashboard['logoUrl']?.toString())
+                  : null)
+              : null),
+    );
+    final String? resolvedBannerUrl = CommonNetworkImage.cleanUrl(
+      bannerUrl ??
+          (isOwnShop
+              ? (dashboard != null ? dashboard['bannerUrl']?.toString() : null)
+              : null),
+    );
     final resolvedVerified = isVerified ??
-        (dashboard?['isVerified'] == true || dashboard?['verified'] == true);
+        (isOwnShop
+            ? (dashboard?['isVerified'] == true ||
+                dashboard?['verified'] == true)
+            : false);
 
     final shopLat = double.tryParse(
         (dashboard?['latitude'] ?? dashboard?['lat'] ?? '').toString());
@@ -106,14 +129,17 @@ class BusinessAvatarWidget extends ConsumerWidget {
                     dashboard?['businessStatus'] == null)));
 
     final existingStatus = (dailyStatus ??
-            dashboard?['dailyStatus'] ??
-            dashboard?['dailyStatusText'] ??
-            dashboard?['statusText'] ??
+            (isOwnShop
+                ? (dashboard?['dailyStatus'] ??
+                    dashboard?['dailyStatusText'] ??
+                    dashboard?['statusText'])
+                : null) ??
             '')
         .toString()
         .trim();
-    final existingImageUrl = CommonNetworkImage.cleanUrl(
-        dashboard?['dailyStatusImageUrl'] ?? dashboard?['imageUrl']);
+    final existingImageUrl = CommonNetworkImage.cleanUrl(isOwnShop
+        ? (dashboard?['dailyStatusImageUrl'] ?? dashboard?['imageUrl'])
+        : null);
     final hasActiveStatus = existingStatus.isNotEmpty ||
         (existingImageUrl != null && existingImageUrl.isNotEmpty);
 

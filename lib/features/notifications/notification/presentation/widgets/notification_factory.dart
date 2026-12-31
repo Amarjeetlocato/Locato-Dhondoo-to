@@ -1,16 +1,19 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:locato/core/widgets/common_circle_avatar.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
 import 'package:intl/intl.dart';
 import 'package:shimmer/shimmer.dart';
-import 'package:locato/features/notifications/notification/domain/entities/notification_entity.dart';
 import 'package:locato/features/notifications/notification/domain/entities/notification_type.dart';
 import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
 import 'package:locato/core/router/route_helpers.dart';
 import 'package:locato/features/notifications/notification/presentation/controllers/notification_controller.dart'
     hide NotificationModel;
 import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:locato/features/shell/presentation/special/avatar/business_avatar_widget.dart';
+import 'package:locato/features/shell/presentation/special/avatar/customer_avatar_widget.dart';
 
 import 'notification_translator.dart';
 
@@ -55,12 +58,31 @@ class OSStyleNotificationCard extends ConsumerWidget {
   NotificationType get _effectiveType =>
       NotificationType.fromString(notification.type.name);
 
+  Map<String, dynamic> get _metadata {
+    if (notification.metadataJson == null ||
+        notification.metadataJson!.isEmpty) {
+      return {};
+    }
+    try {
+      return Map<String, dynamic>.from(jsonDecode(notification.metadataJson!));
+    } catch (_) {
+      return {};
+    }
+  }
+
   String? _resolvePreviewShopId() {
     if (_effectiveType.isVerification ||
         notification.targetType?.toUpperCase() == 'BUSINESS_VERIFICATION' ||
         _effectiveType.isOrder ||
         notification.title.toLowerCase().contains('deleted')) {
       return null;
+    }
+
+    final meta = _metadata;
+    final metaBId =
+        meta['businessId']?.toString() ?? meta['shopId']?.toString();
+    if (metaBId != null && metaBId.isNotEmpty) {
+      return metaBId;
     }
 
     final tid = notification.targetId;
@@ -112,13 +134,13 @@ class OSStyleNotificationCard extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 1. OS Header: Icon | App Name • Time
+                // 1. OS Header: Avatar/Icon | App Name • Time
                 Row(
                   children: [
-                    _buildTypeIcon(),
+                    _buildAvatarOrTypeIcon(),
                     const SizedBox(width: 8),
                     Text(
-                      'LOCATO • ${_formatTime(context, notification.createdAt)}',
+                      'DHONDOO TO • ${_formatTime(context, notification.createdAt)}',
                       style: TextStyle(
                         fontSize: 11,
                         letterSpacing: 1.2,
@@ -215,6 +237,58 @@ class OSStyleNotificationCard extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Widget _buildAvatarOrTypeIcon() {
+    final meta = _metadata;
+    final bId = meta['businessId'] ??
+        meta['shopId'] ??
+        (notification.targetId != null &&
+                notification.targetId!.startsWith('BUSINESS_')
+            ? notification.targetId
+            : null);
+    final logo = notification.imageUrl ??
+        meta['businessLogoUrl'] ??
+        meta['logoUrl'] ??
+        meta['avatarUrl'];
+    final bName = meta['businessName'] ?? meta['shopName'];
+
+    if (bId != null && bId.toString().isNotEmpty) {
+      return BusinessAvatarWidget(
+        shopId: bId.toString(),
+        shopName: bName?.toString(),
+        logoUrl: logo?.toString(),
+        radius: 12,
+        showName: false,
+        showStatusRing: true,
+        showDistanceAndStatus: false,
+      );
+    }
+
+    final cId = meta['customerId'] ??
+        meta['userId'] ??
+        meta['senderId'] ??
+        (notification.targetId != null &&
+                (notification.targetId!.startsWith('USER_') ||
+                    notification.targetId!.startsWith('CUSTOMER_'))
+            ? notification.targetId
+            : null);
+
+    if (_effectiveType.isChat || (cId != null && cId.toString().isNotEmpty)) {
+      if (logo != null && logo.toString().isNotEmpty) {
+        return CommonCircleAvatar(
+          logo.toString(),
+          radius: 12,
+        );
+      }
+      return const CustomerAvatarWidget(
+        radius: 12,
+        showName: false,
+        showBadge: false,
+      );
+    }
+
+    return _buildTypeIcon();
   }
 
   Widget _buildTypeIcon() {

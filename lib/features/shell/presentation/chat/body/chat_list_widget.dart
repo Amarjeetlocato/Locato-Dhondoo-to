@@ -7,7 +7,6 @@ import 'package:locato/features/chat/presentation/controllers/chat_provider.dart
 import 'package:locato/features/shell/presentation/special/avatar/business_avatar_widget.dart';
 import 'package:locato/features/shell/presentation/special/avatar/customer_avatar_widget.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
-import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 import 'package:locato/l10n/app_localizations.dart';
 
 class ChatListWidget extends ConsumerWidget {

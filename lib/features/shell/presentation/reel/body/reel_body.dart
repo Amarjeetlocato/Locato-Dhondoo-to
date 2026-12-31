@@ -87,11 +87,9 @@ class _ReelBodyState extends ConsumerState<ReelBody> {
   Reel? _extractReel(dynamic item) {
     if (item is Reel) return item;
     if (item is FeedItem) {
-      if (item.payload is Map) {
-        try {
-          return Reel.fromJson(Map<String, dynamic>.from(item.payload));
-        } catch (_) {}
-      }
+      try {
+        return Reel.fromJson(Map<String, dynamic>.from(item.payload));
+      } catch (_) {}
     }
     return null;
   }

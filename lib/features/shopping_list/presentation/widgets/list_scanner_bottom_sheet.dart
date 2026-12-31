@@ -126,18 +126,24 @@ class _ListScannerBottomSheetState
   }
 
   Future<void> _handleGallery(BuildContext context, WidgetRef ref) async {
-    final picker = ImagePicker();
-    final image = await picker.pickImage(source: ImageSource.gallery);
+    try {
+      final picker = ImagePicker();
+      final image = await picker.pickImage(source: ImageSource.gallery);
 
-    if (image != null && mounted) {
-      final croppedPath = await _cropImage(image.path);
-      if (croppedPath != null && mounted) {
-        final ocrService = ref.read(ocrServiceProvider);
-        final listNotifier = ref.read(shoppingListControllerProvider.notifier);
-        final navigator = Navigator.of(context);
-        navigator.pop(); // Close bottom sheet
-        _processImage(navigator.context, croppedPath, ocrService, listNotifier);
+      if (image != null && mounted) {
+        final croppedPath = await _cropImage(image.path);
+        if (croppedPath != null && mounted) {
+          final ocrService = ref.read(ocrServiceProvider);
+          final listNotifier =
+              ref.read(shoppingListControllerProvider.notifier);
+          final navigator = Navigator.of(context);
+          navigator.pop(); // Close bottom sheet
+          _processImage(
+              navigator.context, croppedPath, ocrService, listNotifier);
+        }
       }
+    } catch (e) {
+      debugPrint('ListScannerBottomSheet: Error picking image: $e');
     }
   }
 

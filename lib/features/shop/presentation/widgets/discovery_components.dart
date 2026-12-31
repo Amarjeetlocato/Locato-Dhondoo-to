@@ -9,9 +9,7 @@ import 'package:locato/features/shop/presentation/controllers/shop_provider.dart
 import 'package:locato/features/shop/data/repositories/shop_repository_impl.dart';
 import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/core/widgets/modular_components.dart';
-import 'package:locato/features/cart/presentation/controllers/cart_provider.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
-import 'package:locato/features/shop/presentation/widgets/hover_video_preview.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/features/social/domain/entities/report.dart';
 import 'package:locato/features/social/presentation/widgets/report_bottom_sheet.dart';
@@ -422,7 +420,7 @@ class DiscoveryShopCard extends ConsumerWidget {
                   shopId: id,
                   userId: shopkeeperId,
                   shopName: sName,
-                  logoUrl: logoUrl ?? '',
+                  logoUrl: logoUrl,
                   rating: (shop['rating'] as num?)?.toDouble() ?? 4.5,
                   followersCount: (shop['followerCount'] as num?)?.toInt() ??
                       (shop['followersCount'] as num?)?.toInt() ??

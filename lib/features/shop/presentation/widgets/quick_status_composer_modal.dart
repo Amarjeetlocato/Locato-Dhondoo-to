@@ -70,14 +70,19 @@ class QuickStatusComposerModal {
                 children: [
                   ElevatedButton.icon(
                     onPressed: () async {
-                      final picker = ImagePicker();
-                      final picked =
-                          await picker.pickImage(source: ImageSource.gallery);
-                      if (picked != null) {
-                        final bytes = await picked.readAsBytes();
-                        setModalState(() {
-                          selectedImageBytes = bytes;
-                        });
+                      try {
+                        final picker = ImagePicker();
+                        final picked = await picker.pickImage(
+                            source: ImageSource.gallery);
+                        if (picked != null) {
+                          final bytes = await picked.readAsBytes();
+                          setModalState(() {
+                            selectedImageBytes = bytes;
+                          });
+                        }
+                      } catch (e) {
+                        debugPrint(
+                            'QuickStatusComposerModal: Error picking image: $e');
                       }
                     },
                     icon: const Icon(Icons.add_a_photo_outlined, size: 18),

@@ -82,7 +82,11 @@ class UniversalShopPreviewCard extends ConsumerWidget {
         (shop.userId!.startsWith('USER_') ||
             shop.userId!.startsWith('user_'))) {
       final prof = ref.watch(resolvedShopProfileProvider(shop.userId!)).value;
-      resolvedLogo = prof?['logoUrl'];
+      if (prof?['logoUrl'] != null &&
+          prof!['logoUrl'].toString().isNotEmpty &&
+          prof['logoUrl'].toString() != 'null') {
+        resolvedLogo = prof['logoUrl'].toString();
+      }
     }
 
     // Dynamic distance calculation:

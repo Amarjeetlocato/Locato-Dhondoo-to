@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/features/notifications/notification/presentation/controllers/notification_controller.dart';
-import 'package:locato/features/notifications/notification/domain/entities/notification_entity.dart';
 import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 

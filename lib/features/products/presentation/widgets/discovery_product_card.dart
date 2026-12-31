@@ -246,9 +246,11 @@ class DiscoveryProductCard extends BaseDiscoveryCard {
       );
     }
 
-    final stockStatus =
-        (product['stockStatus'] ?? product['stock'] ?? 'AVAILABLE').toString();
     final qty = (product['quantity'] as num?)?.toInt();
+    final stockStatus = (product['stockStatus'] ??
+            product['stock'] ??
+            (qty != null && qty <= 0 ? 'OUT_OF_STOCK' : 'AVAILABLE'))
+        .toString();
 
     return buildCardFrame(
       context: context,

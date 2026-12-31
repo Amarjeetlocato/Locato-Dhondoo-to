@@ -29,6 +29,7 @@ class AppRoutes {
   static const String analytics = 'analytics';
   static const String createShop = 'create-shop';
   static const String formShop = 'form-shop';
+  static const String creatorStudio = 'creator-studio';
   static const String addProduct = 'add-product';
   static const String editProduct = 'edit-product';
   static const String formProduct = 'form-product';

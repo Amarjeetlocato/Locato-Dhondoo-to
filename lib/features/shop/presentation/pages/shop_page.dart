@@ -12,7 +12,6 @@ import 'package:locato/features/shop/presentation/widgets/discovery_components.d
 import 'package:locato/features/shop/presentation/widgets/business_header.dart';
 import 'package:locato/features/shop/presentation/widgets/shop_social_footer.dart';
 import 'package:locato/features/customer_profile/presentation/widgets/profile_widgets.dart';
-import 'package:locato/features/shop/presentation/widgets/follow_button.dart';
 import 'package:locato/core/config/environment_config.dart';
 import 'package:locato/core/widgets/modular_components.dart';
 import 'package:locato/core/widgets/app_footer.dart';
@@ -621,8 +620,6 @@ class _ShopPageState extends ConsumerState<ShopPage>
         (isOwner ? '' : shopkeeperId);
     final status = data['status']?.toString().toUpperCase() ?? 'OPEN';
 
-    final currentUserId = ref.watch(authControllerProvider).value?.userId ?? '';
-
     String statusText;
 
     switch (status) {
@@ -1012,7 +1009,6 @@ class _ShopPageState extends ConsumerState<ShopPage>
                   : () async {
                       setStateDialog(() => isSubmitting = true);
                       try {
-                        final user = ref.read(authControllerProvider).value;
                         await ref.read(socialControllerProvider).submitReview(
                               targetType: ReviewTargetType.PRODUCT,
                               targetId: shopId,

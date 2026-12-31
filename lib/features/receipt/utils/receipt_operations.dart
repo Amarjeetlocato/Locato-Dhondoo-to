@@ -81,7 +81,7 @@ class ReceiptOperations {
       if (raw is Map) {
         final dataMap = raw.containsKey('data') && raw['data'] is Map
             ? Map<String, dynamic>.from(raw['data'] as Map)
-            : Map<String, dynamic>.from(raw as Map);
+            : Map<String, dynamic>.from(raw);
         return Order.fromJson(dataMap);
       }
     } catch (e) {

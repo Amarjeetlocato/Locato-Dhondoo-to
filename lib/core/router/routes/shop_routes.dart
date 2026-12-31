@@ -10,7 +10,6 @@ import 'package:locato/features/shell/presentation/profile/body/manage_business/
 import 'package:locato/features/shell/presentation/profile/body/manage_payment_methods/manage_payment_methods_page.dart';
 import 'package:locato/features/shell/presentation/profile/body/manage_social_links/manage_social_links_page.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
-import 'package:locato/features/shop/presentation/pages/create_shop_page.dart';
 import 'package:locato/features/shop/presentation/pages/public_shop_screen.dart';
 import 'package:locato/features/shop/presentation/pages/shop_page.dart';
 

@@ -12,15 +12,6 @@ class DailyStatusFeedCard extends StatelessWidget {
     required this.item,
   });
 
-  String _formatTime(DateTime? dt) {
-    if (dt == null) return '';
-    final diff = DateTime.now().difference(dt);
-    if (diff.inMinutes < 1) return 'Just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    return '${diff.inDays}d ago';
-  }
-
   Color _parseHexColor(String? colorStr, Color fallback) {
     if (colorStr == null || colorStr.trim().isEmpty) return fallback;
     try {
@@ -70,7 +61,6 @@ class DailyStatusFeedCard extends StatelessWidget {
         ? item.businessName!
         : (payload['businessName'] ?? payload['shopName'] ?? 'Local Shop')
             .toString();
-    final timeLabel = _formatTime(item.createdAt);
 
     return Material(
       color: theme.colorScheme.surface,

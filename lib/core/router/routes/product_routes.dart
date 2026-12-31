@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/core/router/app_router.dart';
 import 'package:locato/core/router/route_names.dart';
+import 'package:locato/features/forms/common/creator_studio_screen.dart';
 import 'package:locato/features/forms/product/product_form_screen.dart';
 import 'package:locato/features/products/presentation/controllers/product_controller.dart';
 import 'package:locato/features/products/presentation/pages/product_detail_page.dart';
@@ -21,6 +22,16 @@ final List<RouteBase> productRoutes = [
       final slug = state.pathParameters['slug'] ?? '';
       return RemoteProductDetailScreen(productId: slug);
     },
+  ),
+  GoRoute(
+    path: '${AppRoutes.account}/${AppRoutes.creatorStudio}',
+    name: 'creator-studio',
+    parentNavigatorKey: rootNavigatorKey,
+    builder: (context, state) => CreatorStudioScreen(
+      initialMode: state.extra is TargetFormMode
+          ? state.extra as TargetFormMode
+          : TargetFormMode.product,
+    ),
   ),
   GoRoute(
     path: '${AppRoutes.account}/${AppRoutes.addProduct}',

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/core/router/route_names.dart';
 import 'package:locato/features/notifications/notification/domain/entities/notification_type.dart';
-import 'package:locato/features/notifications/notification/domain/entities/notification_entity.dart';
 import 'package:locato/features/notifications/notification/presentation/controllers/notification_controller.dart';
 import 'package:locato/features/notifications/notification/presentation/widgets/notification_factory.dart';
 import 'package:locato/features/notifications/notification/presentation/widgets/notification_router.dart';

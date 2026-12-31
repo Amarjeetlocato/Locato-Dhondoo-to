@@ -62,7 +62,6 @@ class _CommonMediaPickerWidgetState
   void initState() {
     super.initState();
     _selectedMedia.addAll(widget.initialSelectedMedia);
-    _loadRecentPhoneMedia();
   }
 
   Future<void> _loadRecentPhoneMedia() async {

@@ -1,4 +1,6 @@
 import 'package:image_picker/image_picker.dart';
+import 'package:image_picker_android/image_picker_android.dart';
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:locato/core/media/enums/media_type.dart';
 import 'package:locato/core/media/models/media_file.dart';
 import 'package:locato/core/media/services/media_permission_service.dart';
@@ -13,6 +15,25 @@ import 'package:flutter/material.dart';
 
 class MediaPickerService {
   static final ImagePicker _picker = ImagePicker();
+
+  /// Configures platform options for [ImagePicker].
+  /// On Android, disables the system PhotoPicker contract (`MediaStore.ACTION_PICK_IMAGES`)
+  /// by setting [usePhotoPicker] to false to bypass `PhotoPickerLocalSearchManager`
+  /// "IllegalStateException: Service not connected" error on Android 13/14+ devices/emulators.
+  static void configure() {
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        final ImagePickerPlatform pickerImplementation =
+            ImagePickerPlatform.instance;
+        if (pickerImplementation is ImagePickerAndroid) {
+          pickerImplementation.useAndroidPhotoPicker = false;
+        }
+      } catch (e) {
+        debugPrint(
+            'MediaPickerService: Failed to configure ImagePickerAndroid: $e');
+      }
+    }
+  }
 
   /// Picks an image using CamerAwesome (Android/iOS) or In-App Web Camera Viewfinder (Web/PWA).
   static Future<MediaFile?> pickImageFromCamera(BuildContext context) async {

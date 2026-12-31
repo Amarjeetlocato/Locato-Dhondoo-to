@@ -14,6 +14,7 @@ import 'features/notifications/notification/presentation/widgets/notification_in
 import 'features/notifications/services/firebase_notification_service.dart';
 import 'core/services/crash_reporter.dart';
 import 'core/widgets/crash_recovery_wrapper.dart';
+import 'core/media/services/media_picker_service.dart';
 import 'package:locato/l10n/app_localizations.dart';
 import 'core/localization/locale_provider.dart';
 import 'core/theme/app_theme.dart';
@@ -24,6 +25,7 @@ import 'core/widgets/smart_app_install_banner.dart';
 void main() async {
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
+    MediaPickerService.configure();
 
     if (AutoSemantics.isEnabled) {
       SemanticsBinding.instance.ensureSemantics();
