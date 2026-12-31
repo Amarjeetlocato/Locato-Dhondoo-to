@@ -10,7 +10,8 @@ class ScannerWidget extends ConsumerWidget {
     final theme = Theme.of(context);
     return IconButton(
       tooltip: 'Scan QR Code',
-      icon: Icon(Icons.qr_code_scanner, color: theme.colorScheme.onSurface, size: 24),
+      icon: Icon(Icons.qr_code_scanner,
+          color: theme.colorScheme.onSurface, size: 24),
       onPressed: () => ListScannerBottomSheet.show(context),
     );
   }

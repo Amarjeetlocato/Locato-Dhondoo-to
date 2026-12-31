@@ -21,7 +21,8 @@ class ManageSocialLinksPage extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<ManageSocialLinksPage> createState() => _ManageSocialLinksPageState();
+  ConsumerState<ManageSocialLinksPage> createState() =>
+      _ManageSocialLinksPageState();
 }
 
 class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
@@ -31,20 +32,54 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
   bool _isLoading = false;
 
   final List<Map<String, dynamic>> _platforms = [
-    {'key': 'youtube', 'name': 'YouTube', 'hint': 'e.g. https://youtube.com/@yourchannel'},
-    {'key': 'instagram', 'name': 'Instagram', 'hint': 'e.g. https://instagram.com/yourshop'},
-    {'key': 'facebook', 'name': 'Facebook', 'hint': 'e.g. https://facebook.com/yourshop'},
-    {'key': 'snapchat', 'name': 'Snapchat', 'hint': 'e.g. https://snapchat.com/add/yourshop'},
-    {'key': 'linkedin', 'name': 'LinkedIn', 'hint': 'e.g. https://linkedin.com/in/yourshop'},
-    {'key': 'gmail', 'name': 'Gmail / Email', 'hint': 'e.g. mailto:yourshop@gmail.com'},
-    {'key': 'whatsapp', 'name': 'WhatsApp', 'hint': 'e.g. https://wa.me/919876543210'},
-    {'key': 'website', 'name': 'Website', 'hint': 'e.g. https://yourshopwebsite.com'},
+    {
+      'key': 'youtube',
+      'name': 'YouTube',
+      'hint': 'e.g. https://youtube.com/@yourchannel'
+    },
+    {
+      'key': 'instagram',
+      'name': 'Instagram',
+      'hint': 'e.g. https://instagram.com/yourshop'
+    },
+    {
+      'key': 'facebook',
+      'name': 'Facebook',
+      'hint': 'e.g. https://facebook.com/yourshop'
+    },
+    {
+      'key': 'snapchat',
+      'name': 'Snapchat',
+      'hint': 'e.g. https://snapchat.com/add/yourshop'
+    },
+    {
+      'key': 'linkedin',
+      'name': 'LinkedIn',
+      'hint': 'e.g. https://linkedin.com/in/yourshop'
+    },
+    {
+      'key': 'gmail',
+      'name': 'Gmail / Email',
+      'hint': 'e.g. mailto:yourshop@gmail.com'
+    },
+    {
+      'key': 'whatsapp',
+      'name': 'WhatsApp',
+      'hint': 'e.g. https://wa.me/919876543210'
+    },
+    {
+      'key': 'website',
+      'name': 'Website',
+      'hint': 'e.g. https://yourshopwebsite.com'
+    },
   ];
 
   @override
   void initState() {
     super.initState();
-    _links = widget.initialSocialLinks.map((e) => Map<String, String>.from(e)).toList();
+    _links = widget.initialSocialLinks
+        .map((e) => Map<String, String>.from(e))
+        .toList();
     _syncControllers();
     if (_links.isEmpty && widget.businessId.isNotEmpty) {
       _fetchLiveSocialLinks();
@@ -80,7 +115,9 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
       final data = res.data is Map ? (res.data['data'] ?? res.data) : res.data;
 
       if (data is Map && mounted) {
-        final raw = data['socialLinks'] ?? data['social_links'] ?? data['socialMediaLinks'];
+        final raw = data['socialLinks'] ??
+            data['social_links'] ??
+            data['socialMediaLinks'];
         final parsed = parseSocialsList(raw);
         setState(() {
           _links = parsed;
@@ -117,15 +154,23 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
       return result;
     }
     if (raw is List) {
-      return raw.map((item) {
-        if (item is Map) {
-          return {
-            'platform': (item['platform'] ?? item['type'] ?? item['key'] ?? 'website').toString(),
-            'url': (item['url'] ?? item['link'] ?? item['value'] ?? '').toString(),
-          };
-        }
-        return <String, String>{};
-      }).where((map) => map['url'] != null && map['url']!.isNotEmpty).toList();
+      return raw
+          .map((item) {
+            if (item is Map) {
+              return {
+                'platform': (item['platform'] ??
+                        item['type'] ??
+                        item['key'] ??
+                        'website')
+                    .toString(),
+                'url': (item['url'] ?? item['link'] ?? item['value'] ?? '')
+                    .toString(),
+              };
+            }
+            return <String, String>{};
+          })
+          .where((map) => map['url'] != null && map['url']!.isNotEmpty)
+          .toList();
     }
     return [];
   }
@@ -211,7 +256,8 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
           cleanUrl = 'mailto:$cleanUrl';
         }
       } else if (platform == 'whatsapp') {
-        if (!cleanUrl.startsWith('http://') && !cleanUrl.startsWith('https://')) {
+        if (!cleanUrl.startsWith('http://') &&
+            !cleanUrl.startsWith('https://')) {
           final digitsOnly = cleanUrl.replaceAll(RegExp(r'\D'), '');
           if (digitsOnly.isNotEmpty) {
             cleanUrl = 'https://wa.me/$digitsOnly';
@@ -219,7 +265,8 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
             cleanUrl = 'https://$cleanUrl';
           }
         }
-      } else if (!cleanUrl.startsWith('http://') && !cleanUrl.startsWith('https://')) {
+      } else if (!cleanUrl.startsWith('http://') &&
+          !cleanUrl.startsWith('https://')) {
         cleanUrl = 'https://$cleanUrl';
       }
 
@@ -280,7 +327,8 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.manageSocialMediaLinks, style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(l10n.manageSocialMediaLinks,
+            style: const TextStyle(fontWeight: FontWeight.bold)),
         centerTitle: true,
         actions: [
           IconButton(
@@ -320,10 +368,12 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
                         child: Image.asset(
                           'assets/images/socail_media.png',
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => Container(
+                          errorBuilder: (context, error, stackTrace) =>
+                              Container(
                             color: Colors.blue.shade100,
                             child: const Center(
-                              child: Icon(Icons.share_rounded, size: 48, color: Colors.blue),
+                              child: Icon(Icons.share_rounded,
+                                  size: 48, color: Colors.blue),
                             ),
                           ),
                         ),
@@ -340,12 +390,16 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.share_rounded, color: Colors.blue, size: 28),
+                          const Icon(Icons.share_rounded,
+                              color: Colors.blue, size: 28),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
                               l10n.addSocialLinksBannerText,
-                              style: const TextStyle(fontSize: 12, color: Colors.black87, height: 1.3),
+                              style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.black87,
+                                  height: 1.3),
                             ),
                           ),
                         ],
@@ -358,11 +412,15 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
                       children: [
                         Text(
                           l10n.socialMediaLinksMax5,
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                              fontSize: 15, fontWeight: FontWeight.bold),
                         ),
                         Text(
                           l10n.socialLinksAddedCount(_links.length),
-                          style: const TextStyle(fontSize: 12, color: Colors.grey, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey,
+                              fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),
@@ -378,12 +436,14 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
                         child: Center(
                           child: Column(
                             children: [
-                              const Icon(Icons.link_off_rounded, size: 40, color: Colors.grey),
+                              const Icon(Icons.link_off_rounded,
+                                  size: 40, color: Colors.grey),
                               const SizedBox(height: 8),
                               Text(
                                 l10n.noSocialLinksAddedYet,
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                style: const TextStyle(
+                                    fontSize: 12, color: Colors.grey),
                               ),
                             ],
                           ),
@@ -394,13 +454,17 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: _links.length,
-                        separatorBuilder: (context, index) => const SizedBox(height: 16),
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 16),
                         itemBuilder: (context, index) {
                           final link = _links[index];
                           final platformKey = link['platform'] ?? 'website';
                           final platformInfo = _getPlatformInfo(platformKey);
-                          final logoUrl = ShopSocialFooter.getOfficialLogoUrl(platformKey);
-                          final controller = index < _controllers.length ? _controllers[index] : null;
+                          final logoUrl =
+                              ShopSocialFooter.getOfficialLogoUrl(platformKey);
+                          final controller = index < _controllers.length
+                              ? _controllers[index]
+                              : null;
 
                           return Container(
                             key: ValueKey('social_link_item_$index'),
@@ -428,8 +492,15 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
                                       child: CachedNetworkImage(
                                         imageUrl: logoUrl,
                                         fit: BoxFit.contain,
-                                        placeholder: (context, url) => const CircularProgressIndicator(strokeWidth: 2),
-                                        errorWidget: (context, url, err) => Icon(ShopSocialFooter.getFallbackIcon(platformKey), size: 20),
+                                        placeholder: (context, url) =>
+                                            const CircularProgressIndicator(
+                                                strokeWidth: 2),
+                                        errorWidget: (context, url, err) =>
+                                            Icon(
+                                                ShopSocialFooter
+                                                    .getFallbackIcon(
+                                                        platformKey),
+                                                size: 20),
                                       ),
                                     ),
                                     const SizedBox(width: 10),
@@ -438,10 +509,12 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
                                         child: DropdownButton<String>(
                                           value: platformKey,
                                           isExpanded: true,
-                                          icon: const Icon(Icons.arrow_drop_down),
+                                          icon:
+                                              const Icon(Icons.arrow_drop_down),
                                           items: _platforms.map((p) {
                                             final pKey = p['key'] as String;
-                                            final pLogo = ShopSocialFooter.getOfficialLogoUrl(pKey);
+                                            final pLogo = ShopSocialFooter
+                                                .getOfficialLogoUrl(pKey);
                                             return DropdownMenuItem<String>(
                                               value: pKey,
                                               child: Row(
@@ -452,11 +525,21 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
                                                     child: CachedNetworkImage(
                                                       imageUrl: pLogo,
                                                       fit: BoxFit.contain,
-                                                      errorWidget: (context, url, err) => Icon(ShopSocialFooter.getFallbackIcon(pKey), size: 16),
+                                                      errorWidget: (context,
+                                                              url, err) =>
+                                                          Icon(
+                                                              ShopSocialFooter
+                                                                  .getFallbackIcon(
+                                                                      pKey),
+                                                              size: 16),
                                                     ),
                                                   ),
                                                   const SizedBox(width: 10),
-                                                  Text(p['name'] as String, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                                  Text(p['name'] as String,
+                                                      style: const TextStyle(
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                          fontSize: 13)),
                                                 ],
                                               ),
                                             );
@@ -464,7 +547,8 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
                                           onChanged: (newVal) {
                                             if (newVal != null) {
                                               setState(() {
-                                                _links[index]['platform'] = newVal;
+                                                _links[index]['platform'] =
+                                                    newVal;
                                               });
                                             }
                                           },
@@ -472,7 +556,8 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
                                       ),
                                     ),
                                     IconButton(
-                                      icon: const Icon(Icons.delete_outline, color: Colors.red),
+                                      icon: const Icon(Icons.delete_outline,
+                                          color: Colors.red),
                                       onPressed: () => _removeLink(index),
                                     ),
                                   ],
@@ -488,9 +573,15 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
                                     },
                                     decoration: InputDecoration(
                                       hintText: platformInfo['hint'] as String,
-                                      hintStyle: TextStyle(fontSize: 12, color: Colors.grey.shade400),
-                                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                      hintStyle: TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.grey.shade400),
+                                      border: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(10)),
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                              horizontal: 12, vertical: 10),
                                       isDense: true,
                                     ),
                                   ),
@@ -512,10 +603,13 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
                           child: OutlinedButton.icon(
                             onPressed: _addLink,
                             icon: const Icon(Icons.add_rounded),
-                            label: Text(l10n.addSocialLinkBtn, style: const TextStyle(fontWeight: FontWeight.bold)),
+                            label: Text(l10n.addSocialLinkBtn,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.bold)),
                             style: OutlinedButton.styleFrom(
                               padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12)),
                             ),
                           ),
                         ),
@@ -534,18 +628,23 @@ class _ManageSocialLinksPageState extends ConsumerState<ManageSocialLinksPage> {
                               ? const SizedBox(
                                   width: 18,
                                   height: 18,
-                                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2, color: Colors.white),
                                 )
                               : const Icon(Icons.check_circle_outline),
                           label: Text(
-                            _isSaving ? l10n.savingChanges : l10n.saveSocialLinks,
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                            _isSaving
+                                ? l10n.savingChanges
+                                : l10n.saveSocialLinks,
+                            style: const TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 15),
                           ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppTheme.primaryColor,
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14)),
                           ),
                         ),
                       ),

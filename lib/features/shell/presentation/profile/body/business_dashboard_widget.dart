@@ -31,9 +31,13 @@ class BusinessDashboardWidget extends StatelessWidget {
                   context.pushNamed(AppRoutes.manageBusiness);
                 },
                 style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-                  side: BorderSide(color: theme.colorScheme.onSurface.withValues(alpha: 0.1)),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                  side: BorderSide(
+                      color:
+                          theme.colorScheme.onSurface.withValues(alpha: 0.1)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8)),
                 ),
                 child: Text(
                   l10n.manageBusiness,
@@ -61,9 +65,13 @@ class BusinessDashboardWidget extends StatelessWidget {
                   );
                 },
                 style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-                  side: BorderSide(color: theme.colorScheme.onSurface.withValues(alpha: 0.1)),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                  side: BorderSide(
+                      color:
+                          theme.colorScheme.onSurface.withValues(alpha: 0.1)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8)),
                 ),
                 child: Text(
                   l10n.analytics,
@@ -85,18 +93,21 @@ class BusinessDashboardWidget extends StatelessWidget {
       width: double.infinity,
       child: OutlinedButton(
         onPressed: () {
-          if (!CreateShopPlatformValidator.validateMobileForShopCreation(context)) {
+          if (!CreateShopPlatformValidator.validateMobileForShopCreation(
+              context)) {
             return;
           }
           context.push('${AppRoutes.account}/${AppRoutes.createShop}');
         },
         style: OutlinedButton.styleFrom(
-          side: BorderSide(color: theme.colorScheme.onSurface.withValues(alpha: 0.1)),
+          side: BorderSide(
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.1)),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         child: Text(
           l10n.createBusiness,
-          style: TextStyle(color: theme.colorScheme.onSurface, fontWeight: FontWeight.bold),
+          style: TextStyle(
+              color: theme.colorScheme.onSurface, fontWeight: FontWeight.bold),
         ),
       ),
     );

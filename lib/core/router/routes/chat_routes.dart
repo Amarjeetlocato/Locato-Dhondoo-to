@@ -22,11 +22,17 @@ final List<RouteBase> chatRoutes = [
           receiverId: extra?['receiverId'],
           name: extra?['name'] ?? id.split('@')[0],
           imageUrl: extra?['image'] ?? '',
-          prefilledItem: extra?['product'] ?? extra?['service'] ?? extra?['order'] ?? extra?['reel'] ?? extra?['shop'],
+          prefilledItem: extra?['product'] ??
+              extra?['service'] ??
+              extra?['order'] ??
+              extra?['reel'] ??
+              extra?['shop'],
         ),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return SlideTransition(
-            position: animation.drive(Tween(begin: const Offset(1, 0), end: Offset.zero).chain(CurveTween(curve: Curves.easeOut))),
+            position: animation.drive(
+                Tween(begin: const Offset(1, 0), end: Offset.zero)
+                    .chain(CurveTween(curve: Curves.easeOut))),
             child: child,
           );
         },

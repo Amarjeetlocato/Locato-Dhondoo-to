@@ -29,7 +29,8 @@ class _ActivityFeedScreenState extends ConsumerState<ActivityFeedScreen> {
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
       _loadMore();
     }
   }
@@ -38,7 +39,9 @@ class _ActivityFeedScreenState extends ConsumerState<ActivityFeedScreen> {
     _currentPage++;
     final user = ref.read(authControllerProvider).value;
     if (user?.userId != null && user!.userId!.isNotEmpty) {
-      ref.read(activityLogControllerProvider(user.userId!).notifier).loadActivityLogs(page: _currentPage);
+      ref
+          .read(activityLogControllerProvider(user.userId!).notifier)
+          .loadActivityLogs(page: _currentPage);
     }
   }
 
@@ -77,7 +80,8 @@ class _ActivityFeedScreenState extends ConsumerState<ActivityFeedScreen> {
                 : ListView.separated(
                     controller: _scrollController,
                     itemCount: logs.length,
-                    separatorBuilder: (context, index) => const Divider(height: 1),
+                    separatorBuilder: (context, index) =>
+                        const Divider(height: 1),
                     itemBuilder: (context, index) {
                       final log = logs[index];
                       return ListTile(
@@ -88,7 +92,8 @@ class _ActivityFeedScreenState extends ConsumerState<ActivityFeedScreen> {
                         subtitle: Text(log.description ?? ''),
                         trailing: Text(
                           _formatDate(log.createdAt),
-                          style: const TextStyle(fontSize: 10, color: Colors.grey),
+                          style:
+                              const TextStyle(fontSize: 10, color: Colors.grey),
                         ),
                       );
                     },

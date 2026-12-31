@@ -59,7 +59,10 @@ class _HoverVideoPreviewState extends State<HoverVideoPreview> {
     if (video != null && video.contains('/video/upload/')) {
       return video
           .replaceAll('/video/upload/', '/video/upload/so_0/')
-          .replaceAll(RegExp(r'\.(mp4|mov|avi|wmv|flv|mkv|webm)(\?.*)?$', caseSensitive: false), '.jpg');
+          .replaceAll(
+              RegExp(r'\.(mp4|mov|avi|wmv|flv|mkv|webm)(\?.*)?$',
+                  caseSensitive: false),
+              '.jpg');
     }
     return null;
   }
@@ -207,16 +210,24 @@ class _HoverVideoPreviewState extends State<HoverVideoPreview> {
   @override
   Widget build(BuildContext context) {
     final hasVideo = _cleanVideoUrl != null;
-    final showVideo = hasVideo && _isVideoReady && _controller != null && _controller!.value.isInitialized;
+    final showVideo = hasVideo &&
+        _isVideoReady &&
+        _controller != null &&
+        _controller!.value.isInitialized;
 
     return VisibilityDetector(
       key: _visibilityKey,
       onVisibilityChanged: (info) {
-        if (info.visibleFraction < 0.2 && (_isPreviewActive || _controller != null)) {
+        if (info.visibleFraction < 0.2 &&
+            (_isPreviewActive || _controller != null)) {
           _isHovering = false;
           _isTouchHolding = false;
           _deactivatePreview();
-        } else if (info.visibleFraction >= 0.4 && _effectiveThumbnailUrl == null && hasVideo && _controller == null && !_isInitializing) {
+        } else if (info.visibleFraction >= 0.4 &&
+            _effectiveThumbnailUrl == null &&
+            hasVideo &&
+            _controller == null &&
+            !_isInitializing) {
           // If no static thumbnail is available, auto-load video frame as preview
           _activatePreview(auto: true);
         }
@@ -227,8 +238,10 @@ class _HoverVideoPreviewState extends State<HoverVideoPreview> {
         child: RawGestureDetector(
           behavior: HitTestBehavior.translucent,
           gestures: <Type, GestureRecognizerFactory>{
-            LongPressGestureRecognizer: GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
-              () => LongPressGestureRecognizer(duration: const Duration(milliseconds: 220)),
+            LongPressGestureRecognizer: GestureRecognizerFactoryWithHandlers<
+                LongPressGestureRecognizer>(
+              () => LongPressGestureRecognizer(
+                  duration: const Duration(milliseconds: 220)),
               (LongPressGestureRecognizer instance) {
                 instance.onLongPressStart = (_) => _onTouchHoldStart();
                 instance.onLongPressEnd = (_) => _onTouchHoldEnd();
@@ -252,8 +265,12 @@ class _HoverVideoPreviewState extends State<HoverVideoPreview> {
                     fit: widget.fit,
                     clipBehavior: Clip.hardEdge,
                     child: SizedBox(
-                      width: _controller!.value.size.width > 0 ? _controller!.value.size.width : 300,
-                      height: _controller!.value.size.height > 0 ? _controller!.value.size.height : 300,
+                      width: _controller!.value.size.width > 0
+                          ? _controller!.value.size.width
+                          : 300,
+                      height: _controller!.value.size.height > 0
+                          ? _controller!.value.size.height
+                          : 300,
                       child: VideoPlayer(_controller!),
                     ),
                   ),
@@ -296,7 +313,8 @@ class _HoverVideoPreviewState extends State<HoverVideoPreview> {
                   top: 6,
                   left: 6,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.68),
                       borderRadius: BorderRadius.circular(10),
@@ -304,7 +322,8 @@ class _HoverVideoPreviewState extends State<HoverVideoPreview> {
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.volume_off_rounded, color: Colors.white, size: 11),
+                        Icon(Icons.volume_off_rounded,
+                            color: Colors.white, size: 11),
                         SizedBox(width: 3),
                         Text(
                           'Preview',

@@ -23,11 +23,9 @@ class LaunchUpiPayHelper {
       upiUri = Uri.parse(uriStr);
     } else {
       final amountStr = amount.toStringAsFixed(2);
-      final cleanShopName =
-          shopName.replaceAll(RegExp(r'[^a-zA-Z0-9 ]'), '');
-      final shortOrderId = orderId.length > 6
-          ? orderId.substring(orderId.length - 6)
-          : orderId;
+      final cleanShopName = shopName.replaceAll(RegExp(r'[^a-zA-Z0-9 ]'), '');
+      final shortOrderId =
+          orderId.length > 6 ? orderId.substring(orderId.length - 6) : orderId;
 
       final upiUriString =
           'upi://pay?pa=$upi&pn=${Uri.encodeComponent(cleanShopName)}&am=$amountStr&cu=INR&tn=${Uri.encodeComponent('Order_$shortOrderId')}';

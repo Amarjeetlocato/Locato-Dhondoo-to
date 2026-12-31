@@ -133,7 +133,8 @@ class _PaymentModalsState extends ConsumerState<PaymentModals>
         : widget.orderId.toUpperCase();
 
     // Consume Riverpod State Controller
-    final paymentState = ref.watch(orderPaymentControllerProvider(widget.shopId));
+    final paymentState =
+        ref.watch(orderPaymentControllerProvider(widget.shopId));
     final fetchedDetails = paymentState.details;
 
     final upiId = fetchedDetails?.upiId ?? widget.initialUpiId;
@@ -142,7 +143,8 @@ class _PaymentModalsState extends ConsumerState<PaymentModals>
     final paymentNotes = fetchedDetails?.paymentNotes ?? widget.initialNotes;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF121212) : const Color(0xFFF7F8FA),
+      backgroundColor:
+          isDark ? const Color(0xFF121212) : const Color(0xFFF7F8FA),
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -179,11 +181,14 @@ class _PaymentModalsState extends ConsumerState<PaymentModals>
           ),
         ],
       ),
-      body: paymentState.isLoading && fetchedDetails == null && (upiId == null || upiId.isEmpty)
+      body: paymentState.isLoading &&
+              fetchedDetails == null &&
+              (upiId == null || upiId.isEmpty)
           ? const Center(child: CircularProgressIndicator())
           : SafeArea(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                 child: Column(
                   children: [
                     // Main Screenshot container wrapping Header and Body

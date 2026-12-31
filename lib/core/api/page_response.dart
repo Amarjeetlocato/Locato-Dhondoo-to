@@ -17,10 +17,13 @@ class PageResponse<T> {
     required this.last,
   });
 
-  factory PageResponse.fromJson(Map<String, dynamic> json, T Function(Map<String, dynamic>) fromJsonT) {
+  factory PageResponse.fromJson(
+      Map<String, dynamic> json, T Function(Map<String, dynamic>) fromJsonT) {
     final List contentList = json['content'] ?? [];
     return PageResponse<T>(
-      content: contentList.map((e) => fromJsonT(Map<String, dynamic>.from(e as Map))).toList(),
+      content: contentList
+          .map((e) => fromJsonT(Map<String, dynamic>.from(e as Map)))
+          .toList(),
       number: (json['number'] ?? 0).toInt(),
       size: (json['size'] ?? 20).toInt(),
       totalElements: (json['totalElements'] ?? 0).toInt(),

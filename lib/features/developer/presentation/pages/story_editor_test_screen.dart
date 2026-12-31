@@ -7,7 +7,9 @@ import 'package:screenshot/screenshot.dart';
 import 'package:video_player/video_player.dart';
 
 enum EditorTheme { whatsApp, grounded, frostedGlass }
+
 enum VideoFilterEffect { none, grayscale, sepia, vintage, highContrast }
+
 enum PhotoFrameStyle { none, polaroid, circle, rounded, goldBadge }
 
 class EditorLayerItem {
@@ -116,7 +118,8 @@ class StoryEditorTestScreen extends ConsumerStatefulWidget {
   const StoryEditorTestScreen({super.key});
 
   @override
-  ConsumerState<StoryEditorTestScreen> createState() => _StoryEditorTestScreenState();
+  ConsumerState<StoryEditorTestScreen> createState() =>
+      _StoryEditorTestScreenState();
 }
 
 class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
@@ -271,7 +274,8 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to pick image: $e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Failed to pick image: $e')));
       }
     }
   }
@@ -289,7 +293,8 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
                 id: DateTime.now().millisecondsSinceEpoch.toString() + '_$i',
                 bytes: bytes,
                 position: Offset(50.0 + (i * 30), 180.0 + (i * 30)),
-                frameStyle: PhotoFrameStyle.values[i % PhotoFrameStyle.values.length],
+                frameStyle:
+                    PhotoFrameStyle.values[i % PhotoFrameStyle.values.length],
               ),
             );
           });
@@ -297,7 +302,8 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to pick multiple images: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Failed to pick multiple images: $e')));
       }
     }
   }
@@ -307,7 +313,8 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
       final picked = await _picker.pickVideo(source: source);
       if (picked != null) {
         _saveSnapshot();
-        final controller = VideoPlayerController.networkUrl(Uri.parse(picked.path));
+        final controller =
+            VideoPlayerController.networkUrl(Uri.parse(picked.path));
         await controller.initialize();
         controller.setLooping(true);
         controller.play();
@@ -320,7 +327,8 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to pick video: $e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Failed to pick video: $e')));
       }
     }
   }
@@ -336,14 +344,17 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) => Padding(
           padding: EdgeInsets.only(
-            left: 16, right: 16, top: 16,
+            left: 16,
+            right: 16,
+            top: 16,
             bottom: MediaQuery.of(ctx).viewInsets.bottom + 16,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Add Movable Text Layer', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              const Text('Add Movable Text Layer',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
               const SizedBox(height: 12),
               TextField(
                 controller: textCtrl,
@@ -354,24 +365,29 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              const Text('Text Color:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+              const Text('Text Color:',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
               const SizedBox(height: 6),
               Row(
-                children: _palette.map((c) => GestureDetector(
-                  onTap: () => setModalState(() => textColor = c),
-                  child: Container(
-                    margin: const EdgeInsets.only(right: 8),
-                    width: 28, height: 28,
-                    decoration: BoxDecoration(
-                      color: c,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: textColor == c ? Colors.amber : Colors.grey,
-                        width: textColor == c ? 3 : 1,
-                      ),
-                    ),
-                  ),
-                )).toList(),
+                children: _palette
+                    .map((c) => GestureDetector(
+                          onTap: () => setModalState(() => textColor = c),
+                          child: Container(
+                            margin: const EdgeInsets.only(right: 8),
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              color: c,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color:
+                                    textColor == c ? Colors.amber : Colors.grey,
+                                width: textColor == c ? 3 : 1,
+                              ),
+                            ),
+                          ),
+                        ))
+                    .toList(),
               ),
               const SizedBox(height: 16),
               ElevatedButton(
@@ -418,11 +434,14 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
                   children: [
                     const Icon(Icons.audiotrack_rounded, color: Colors.purple),
                     const SizedBox(width: 8),
-                    const Text('Insert Audio / Voice Note', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    const Text('Insert Audio / Voice Note',
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 16)),
                     const Spacer(),
                     if (_activeAudioTrack != null)
                       IconButton(
-                        icon: const Icon(Icons.delete_outline, color: Colors.red),
+                        icon:
+                            const Icon(Icons.delete_outline, color: Colors.red),
                         onPressed: () {
                           setState(() => _activeAudioTrack = null);
                           Navigator.pop(ctx);
@@ -437,13 +456,19 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
                     separatorBuilder: (_, __) => const Divider(height: 1),
                     itemBuilder: (context, index) {
                       final track = _sampleAudioTracks[index];
-                      final isSelected = _activeAudioTrack?.title == track['title'];
+                      final isSelected =
+                          _activeAudioTrack?.title == track['title'];
                       return ListTile(
                         selected: isSelected,
-                        leading: const Icon(Icons.music_note_rounded, color: Colors.purple),
+                        leading: const Icon(Icons.music_note_rounded,
+                            color: Colors.purple),
                         title: Text(track['title']!),
                         subtitle: Text('Duration: ${track['duration']}'),
-                        trailing: Icon(isSelected ? Icons.check_circle : Icons.add_circle_outline, color: isSelected ? Colors.green : Colors.grey),
+                        trailing: Icon(
+                            isSelected
+                                ? Icons.check_circle
+                                : Icons.add_circle_outline,
+                            color: isSelected ? Colors.green : Colors.grey),
                         onTap: () {
                           setState(() {
                             _activeAudioTrack = AudioTrackItem(
@@ -480,7 +505,9 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
                   children: [
                     Icon(Icons.layers_outlined, color: Colors.blue),
                     SizedBox(width: 8),
-                    Text('Layer Manager (Images & Text)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    Text('Layer Manager (Images & Text)',
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 16)),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -494,45 +521,61 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
                     child: ListView(
                       children: [
                         ..._imageLayers.map((img) => ListTile(
-                          leading: const Icon(Icons.image, color: Colors.amber),
-                          title: Text('Image Layer (${img.frameStyle.name})'),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                icon: const Icon(Icons.crop_original_rounded, size: 20),
-                                tooltip: 'Change Frame Style',
-                                onPressed: () {
-                                  setState(() {
-                                    final nextIdx = (img.frameStyle.index + 1) % PhotoFrameStyle.values.length;
-                                    img.frameStyle = PhotoFrameStyle.values[nextIdx];
-                                  });
-                                  setModalState(() {});
-                                },
+                              leading:
+                                  const Icon(Icons.image, color: Colors.amber),
+                              title:
+                                  Text('Image Layer (${img.frameStyle.name})'),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    icon: const Icon(
+                                        Icons.crop_original_rounded,
+                                        size: 20),
+                                    tooltip: 'Change Frame Style',
+                                    onPressed: () {
+                                      setState(() {
+                                        final nextIdx =
+                                            (img.frameStyle.index + 1) %
+                                                PhotoFrameStyle.values.length;
+                                        img.frameStyle =
+                                            PhotoFrameStyle.values[nextIdx];
+                                      });
+                                      setModalState(() {});
+                                    },
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.delete_outline,
+                                        color: Colors.red, size: 18),
+                                    onPressed: () {
+                                      _saveSnapshot();
+                                      setState(() => _imageLayers.removeWhere(
+                                          (item) => item.id == img.id));
+                                      setModalState(() {});
+                                    },
+                                  ),
+                                ],
                               ),
-                              IconButton(
-                                icon: const Icon(Icons.delete_outline, color: Colors.red, size: 18),
+                            )),
+                        ..._layers.map((item) => ListTile(
+                              leading: Icon(
+                                  item.type == 'text'
+                                      ? Icons.title
+                                      : (item.icon ?? Icons.label),
+                                  color: item.color),
+                              title: Text(item.text,
+                                  maxLines: 1, overflow: TextOverflow.ellipsis),
+                              trailing: IconButton(
+                                icon: const Icon(Icons.delete_outline,
+                                    color: Colors.red, size: 18),
                                 onPressed: () {
                                   _saveSnapshot();
-                                  setState(() => _imageLayers.removeWhere((item) => item.id == img.id));
+                                  setState(() => _layers
+                                      .removeWhere((l) => l.id == item.id));
                                   setModalState(() {});
                                 },
                               ),
-                            ],
-                          ),
-                        )),
-                        ..._layers.map((item) => ListTile(
-                          leading: Icon(item.type == 'text' ? Icons.title : (item.icon ?? Icons.label), color: item.color),
-                          title: Text(item.text, maxLines: 1, overflow: TextOverflow.ellipsis),
-                          trailing: IconButton(
-                            icon: const Icon(Icons.delete_outline, color: Colors.red, size: 18),
-                            onPressed: () {
-                              _saveSnapshot();
-                              setState(() => _layers.removeWhere((l) => l.id == item.id));
-                              setModalState(() {});
-                            },
-                          ),
-                        )),
+                            )),
                       ],
                     ),
                   ),
@@ -560,11 +603,15 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
                   children: [
                     Icon(Icons.video_settings_rounded, color: Colors.purple),
                     SizedBox(width: 8),
-                    Text('Video Editing & Effects Studio', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    Text('Video Editing & Effects Studio',
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 16)),
                   ],
                 ),
                 const SizedBox(height: 16),
-                const Text('Playback Speed:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                const Text('Playback Speed:',
+                    style:
+                        TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                 Row(
                   children: [0.5, 1.0, 1.5, 2.0].map((spd) {
                     final selected = (_playbackSpeed - spd).abs() < 0.1;
@@ -588,7 +635,9 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
                   }).toList(),
                 ),
                 const SizedBox(height: 16),
-                const Text('Color Filter Effects:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                const Text('Color Filter Effects:',
+                    style:
+                        TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                 const SizedBox(height: 6),
                 Wrap(
                   spacing: 8,
@@ -614,7 +663,8 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
                       tooltip: 'Rotate 90°',
                       onPressed: () {
                         setState(() {
-                          _videoRotationDegrees = (_videoRotationDegrees + 90) % 360;
+                          _videoRotationDegrees =
+                              (_videoRotationDegrees + 90) % 360;
                         });
                         setModalState(() {});
                       },
@@ -645,7 +695,9 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                const Text('Video Trim Range (0.0 - 1.0):', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                const Text('Video Trim Range (0.0 - 1.0):',
+                    style:
+                        TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                 RangeSlider(
                   values: _trimRange,
                   onChanged: (vals) {
@@ -665,31 +717,95 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
     switch (effect) {
       case VideoFilterEffect.grayscale:
         return const ColorFilter.matrix([
-          0.2126, 0.7152, 0.0722, 0, 0,
-          0.2126, 0.7152, 0.0722, 0, 0,
-          0.2126, 0.7152, 0.0722, 0, 0,
-          0, 0, 0, 1, 0,
+          0.2126,
+          0.7152,
+          0.0722,
+          0,
+          0,
+          0.2126,
+          0.7152,
+          0.0722,
+          0,
+          0,
+          0.2126,
+          0.7152,
+          0.0722,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
         ]);
       case VideoFilterEffect.sepia:
         return const ColorFilter.matrix([
-          0.393, 0.769, 0.189, 0, 0,
-          0.349, 0.686, 0.168, 0, 0,
-          0.272, 0.534, 0.131, 0, 0,
-          0, 0, 0, 1, 0,
+          0.393,
+          0.769,
+          0.189,
+          0,
+          0,
+          0.349,
+          0.686,
+          0.168,
+          0,
+          0,
+          0.272,
+          0.534,
+          0.131,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
         ]);
       case VideoFilterEffect.vintage:
         return const ColorFilter.matrix([
-          0.9, 0, 0, 0, 0,
-          0, 0.7, 0, 0, 0,
-          0, 0, 0.5, 0, 0,
-          0, 0, 0, 1, 0,
+          0.9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.7,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
         ]);
       case VideoFilterEffect.highContrast:
         return const ColorFilter.matrix([
-          1.5, 0, 0, 0, -50,
-          0, 1.5, 0, 0, -50,
-          0, 0, 1.5, 0, -50,
-          0, 0, 0, 1, 0,
+          1.5,
+          0,
+          0,
+          0,
+          -50,
+          0,
+          1.5,
+          0,
+          0,
+          -50,
+          0,
+          0,
+          1.5,
+          0,
+          -50,
+          0,
+          0,
+          0,
+          1,
+          0,
         ]);
       case VideoFilterEffect.none:
         return null;
@@ -712,17 +828,21 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
                 children: [
                   Image.memory(bytes, height: 350),
                   const SizedBox(height: 12),
-                  Text('Size: ${(bytes.lengthInBytes / 1024).toStringAsFixed(1)} KB'),
+                  Text(
+                      'Size: ${(bytes.lengthInBytes / 1024).toStringAsFixed(1)} KB'),
                 ],
               ),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(dialogCtx), child: const Text('Close')),
+              TextButton(
+                  onPressed: () => Navigator.pop(dialogCtx),
+                  child: const Text('Close')),
               ElevatedButton(
                 onPressed: () {
                   Navigator.pop(dialogCtx);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Simulated Upload to Cloudflare R2!')),
+                    const SnackBar(
+                        content: Text('Simulated Upload to Cloudflare R2!')),
                   );
                 },
                 child: const Text('Upload to R2'),
@@ -757,7 +877,8 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
         transform: Matrix4.rotationZ(_videoRotationDegrees * math.pi / 180.0)
           ..scale(_isFlipped ? -1.0 : 1.0, 1.0, 1.0),
         child: ColorFiltered(
-          colorFilter: _getFilterMatrix(_currentFilter) ?? const ColorFilter.mode(Colors.transparent, BlendMode.dst),
+          colorFilter: _getFilterMatrix(_currentFilter) ??
+              const ColorFilter.mode(Colors.transparent, BlendMode.dst),
           child: AspectRatio(
             aspectRatio: _videoController!.value.aspectRatio,
             child: VideoPlayer(_videoController!),
@@ -766,7 +887,8 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
       );
     } else if (_bgImageBytes != null) {
       mediaCanvas = ColorFiltered(
-        colorFilter: _getFilterMatrix(_currentFilter) ?? const ColorFilter.mode(Colors.transparent, BlendMode.dst),
+        colorFilter: _getFilterMatrix(_currentFilter) ??
+            const ColorFilter.mode(Colors.transparent, BlendMode.dst),
         child: Image.memory(_bgImageBytes!, fit: BoxFit.cover),
       );
     } else {
@@ -781,7 +903,8 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
           ),
         ),
         child: const Center(
-          child: Icon(Icons.storefront_rounded, size: 100, color: Colors.white12),
+          child:
+              Icon(Icons.storefront_rounded, size: 100, color: Colors.white12),
         ),
       );
     }
@@ -813,7 +936,12 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(4),
-                  boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 6, offset: Offset(0, 3))],
+                  boxShadow: const [
+                    BoxShadow(
+                        color: Colors.black45,
+                        blurRadius: 6,
+                        offset: Offset(0, 3))
+                  ],
                 ),
                 child: imageWidget,
               );
@@ -823,7 +951,9 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(color: Colors.amber, width: 3),
-                  boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 6)],
+                  boxShadow: const [
+                    BoxShadow(color: Colors.black45, blurRadius: 6)
+                  ],
                 ),
                 child: ClipOval(child: imageWidget),
               );
@@ -833,7 +963,9 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: Colors.white, width: 2),
-                  boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 6)],
+                  boxShadow: const [
+                    BoxShadow(color: Colors.black45, blurRadius: 6)
+                  ],
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(14),
@@ -846,7 +978,9 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Colors.amber.shade700, width: 3.5),
-                  boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 8)],
+                  boxShadow: const [
+                    BoxShadow(color: Colors.black45, blurRadius: 8)
+                  ],
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(10),
@@ -862,11 +996,13 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
             left: imgItem.position.dx,
             top: imgItem.position.dy,
             child: GestureDetector(
-              onScaleStart: (_) => setState(() => _selectedLayerId = imgItem.id),
+              onScaleStart: (_) =>
+                  setState(() => _selectedLayerId = imgItem.id),
               onScaleUpdate: (details) {
                 setState(() {
                   imgItem.position += details.focalPointDelta;
-                  imgItem.scale = (imgItem.scale * details.scale).clamp(0.4, 3.0);
+                  imgItem.scale =
+                      (imgItem.scale * details.scale).clamp(0.4, 3.0);
                   imgItem.rotation += details.rotation;
                 });
               },
@@ -909,11 +1045,15 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
                 child: Transform.scale(
                   scale: layer.scale,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
                       color: layer.backgroundColor,
-                      borderRadius: BorderRadius.circular(layer.type == 'sticker' ? 16 : 8),
-                      border: isSelected ? Border.all(color: Colors.amber, width: 2) : null,
+                      borderRadius: BorderRadius.circular(
+                          layer.type == 'sticker' ? 16 : 8),
+                      border: isSelected
+                          ? Border.all(color: Colors.amber, width: 2)
+                          : null,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -954,17 +1094,23 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.music_note_rounded, color: Colors.amber, size: 20),
+                  const Icon(Icons.music_note_rounded,
+                      color: Colors.amber, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       _activeAudioTrack!.title,
-                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  Text(_activeAudioTrack!.duration, style: const TextStyle(color: Colors.white70, fontSize: 11)),
+                  Text(_activeAudioTrack!.duration,
+                      style:
+                          const TextStyle(color: Colors.white70, fontSize: 11)),
                 ],
               ),
             ),
@@ -973,7 +1119,9 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
     );
 
     return Scaffold(
-      backgroundColor: _currentTheme == EditorTheme.frostedGlass ? Colors.grey[900] : Colors.black,
+      backgroundColor: _currentTheme == EditorTheme.frostedGlass
+          ? Colors.grey[900]
+          : Colors.black,
       appBar: AppBar(
         title: const Text('Dev: Full Story & Multi-Image Editor'),
         backgroundColor: _getThemePrimaryColor(),
@@ -989,9 +1137,11 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
             onPressed: _redoStack.isEmpty ? null : _redo,
           ),
           IconButton(
-            icon: Icon(Icons.zoom_in, color: _isCanvasZoomMode ? Colors.amber : Colors.white),
+            icon: Icon(Icons.zoom_in,
+                color: _isCanvasZoomMode ? Colors.amber : Colors.white),
             tooltip: 'Toggle Canvas Zoom Mode',
-            onPressed: () => setState(() => _isCanvasZoomMode = !_isCanvasZoomMode),
+            onPressed: () =>
+                setState(() => _isCanvasZoomMode = !_isCanvasZoomMode),
           ),
           PopupMenuButton<EditorTheme>(
             icon: const Icon(Icons.style_outlined),
@@ -1053,8 +1203,13 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
                   child: Text(
                     _currentTheme == EditorTheme.whatsApp
                         ? 'WhatsApp Theme (Multi-Image, Framing & Audio Supported)'
-                        : (_currentTheme == EditorTheme.grounded ? 'Grounded Theme' : 'Frosted Glass Theme'),
-                    style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                        : (_currentTheme == EditorTheme.grounded
+                            ? 'Grounded Theme'
+                            : 'Frosted Glass Theme'),
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold),
                   ),
                 ),
               ],
@@ -1089,38 +1244,46 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
                     children: [
                       IconButton(
                         tooltip: 'Single Background Photo',
-                        icon: const Icon(Icons.camera_alt_outlined, color: Colors.white),
-                        onPressed: () => _pickBackgroundImage(ImageSource.gallery),
+                        icon: const Icon(Icons.camera_alt_outlined,
+                            color: Colors.white),
+                        onPressed: () =>
+                            _pickBackgroundImage(ImageSource.gallery),
                       ),
                       IconButton(
                         tooltip: 'Insert Multiple Framed Photos',
-                        icon: const Icon(Icons.collections_outlined, color: Colors.amberAccent),
+                        icon: const Icon(Icons.collections_outlined,
+                            color: Colors.amberAccent),
                         onPressed: _pickMultipleImages,
                       ),
                       IconButton(
                         tooltip: 'Pick / Edit Video',
-                        icon: const Icon(Icons.videocam_outlined, color: Colors.white),
+                        icon: const Icon(Icons.videocam_outlined,
+                            color: Colors.white),
                         onPressed: () => _pickVideo(ImageSource.gallery),
                       ),
                       IconButton(
                         tooltip: 'Insert Audio / Voice Note',
-                        icon: const Icon(Icons.audiotrack_outlined, color: Colors.purpleAccent),
+                        icon: const Icon(Icons.audiotrack_outlined,
+                            color: Colors.purpleAccent),
                         onPressed: _showAudioPickerModal,
                       ),
                       IconButton(
                         tooltip: 'Add Text Layer',
-                        icon: const Icon(Icons.title_rounded, color: Colors.white),
+                        icon: const Icon(Icons.title_rounded,
+                            color: Colors.white),
                         onPressed: _addTextLayer,
                       ),
                       IconButton(
                         tooltip: 'Layer Manager (Images & Text)',
-                        icon: const Icon(Icons.layers_outlined, color: Colors.white),
+                        icon: const Icon(Icons.layers_outlined,
+                            color: Colors.white),
                         onPressed: _showLayerOrderingManager,
                       ),
                       if (_videoController != null)
                         IconButton(
                           tooltip: 'Video Tools & Filters',
-                          icon: const Icon(Icons.video_settings_rounded, color: Colors.purpleAccent),
+                          icon: const Icon(Icons.video_settings_rounded,
+                              color: Colors.purpleAccent),
                           onPressed: _showVideoToolsModal,
                         ),
                     ],
@@ -1135,7 +1298,9 @@ class _StoryEditorTestScreenState extends ConsumerState<StoryEditorTestScreen> {
                         foregroundColor: Colors.white,
                       ),
                       icon: const Icon(Icons.cloud_upload_outlined),
-                      label: Text(_isExporting ? 'Exporting Canvas...' : 'Export & Test Upload (Cloudflare R2)'),
+                      label: Text(_isExporting
+                          ? 'Exporting Canvas...'
+                          : 'Export & Test Upload (Cloudflare R2)'),
                     ),
                   ),
                 ],

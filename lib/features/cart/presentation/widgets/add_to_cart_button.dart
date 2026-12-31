@@ -40,12 +40,12 @@ class AddToCartButton extends ConsumerWidget {
           onPressed: () async {
             try {
               await ref.read(cartControllerProvider.notifier).addItem(
-                productId: productId,
-                shopId: shopId,
-                productName: productName,
-                imageUrl: imageUrl,
-                price: price,
-              );
+                    productId: productId,
+                    shopId: shopId,
+                    productName: productName,
+                    imageUrl: imageUrl,
+                    price: price,
+                  );
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
@@ -66,7 +66,8 @@ class AddToCartButton extends ConsumerWidget {
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.red,
             foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
             padding: EdgeInsets.zero,
           ),
           child: Text(
@@ -84,7 +85,7 @@ class AddToCartButton extends ConsumerWidget {
         color: Colors.red,
         borderRadius: BorderRadius.circular(20),
       ),
-        child: Row(
+      child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           IconButton(
@@ -92,11 +93,15 @@ class AddToCartButton extends ConsumerWidget {
             onPressed: () async {
               if (itemId != null) {
                 try {
-                  await ref.read(cartControllerProvider.notifier).updateQuantity(itemId, quantity - 1);
+                  await ref
+                      .read(cartControllerProvider.notifier)
+                      .updateQuantity(itemId, quantity - 1);
                 } catch (e) {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l10n.failedToUpdateQuantity(e.toString()))),
+                      SnackBar(
+                          content:
+                              Text(l10n.failedToUpdateQuantity(e.toString()))),
                     );
                   }
                 }
@@ -107,27 +112,32 @@ class AddToCartButton extends ConsumerWidget {
           ),
           Text(
             '$quantity',
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+            style: const TextStyle(
+                color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
           ),
           IconButton(
             icon: const Icon(Icons.add, color: Colors.white, size: 18),
             onPressed: () async {
               try {
                 if (itemId != null) {
-                  await ref.read(cartControllerProvider.notifier).updateQuantity(itemId, quantity + 1);
+                  await ref
+                      .read(cartControllerProvider.notifier)
+                      .updateQuantity(itemId, quantity + 1);
                 } else {
-                   await ref.read(cartControllerProvider.notifier).addItem(
-                    productId: productId,
-                    shopId: shopId,
-                    productName: productName,
-                    imageUrl: imageUrl,
-                    price: price,
-                  );
+                  await ref.read(cartControllerProvider.notifier).addItem(
+                        productId: productId,
+                        shopId: shopId,
+                        productName: productName,
+                        imageUrl: imageUrl,
+                        price: price,
+                      );
                 }
               } catch (e) {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(l10n.failedToUpdateQuantity(e.toString()))),
+                    SnackBar(
+                        content:
+                            Text(l10n.failedToUpdateQuantity(e.toString()))),
                   );
                 }
               }

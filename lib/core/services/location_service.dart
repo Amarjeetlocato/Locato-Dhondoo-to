@@ -41,7 +41,9 @@ class ActiveLocationMeta {
   });
 
   bool get isManualPin => source == LocationSource.manualPin;
-  bool get isReal => source != LocationSource.unavailable && !LocationService.isDefaultLocation(latitude, longitude);
+  bool get isReal =>
+      source != LocationSource.unavailable &&
+      !LocationService.isDefaultLocation(latitude, longitude);
 
   ActiveLocationMeta copyWith({
     double? latitude,
@@ -65,7 +67,8 @@ class ActiveLocationMeta {
 }
 
 final activeLocationMetaProvider =
-    NotifierProvider<ActiveLocationMetaNotifier, ActiveLocationMeta?>(ActiveLocationMetaNotifier.new);
+    NotifierProvider<ActiveLocationMetaNotifier, ActiveLocationMeta?>(
+        ActiveLocationMetaNotifier.new);
 
 class ActiveLocationMetaNotifier extends Notifier<ActiveLocationMeta?> {
   @override
@@ -76,7 +79,8 @@ class ActiveLocationMetaNotifier extends Notifier<ActiveLocationMeta?> {
   }
 }
 
-final locationServiceProvider = AsyncNotifierProvider<LocationService, Position?>(LocationService.new);
+final locationServiceProvider =
+    AsyncNotifierProvider<LocationService, Position?>(LocationService.new);
 
 class LocationService extends AsyncNotifier<Position?> {
   static const double defaultLat = 28.6139;
@@ -95,7 +99,8 @@ class LocationService extends AsyncNotifier<Position?> {
   static bool isDefaultLocation(double? lat, double? lng) {
     if (lat == null || lng == null) return false;
     if (lat.abs() < 0.0001 && lng.abs() < 0.0001) return true;
-    return (lat - defaultLat).abs() < 0.0001 && (lng - defaultLng).abs() < 0.0001;
+    return (lat - defaultLat).abs() < 0.0001 &&
+        (lng - defaultLng).abs() < 0.0001;
   }
 
   static bool isValidCoordinate(double? lat, double? lng) {
@@ -106,7 +111,8 @@ class LocationService extends AsyncNotifier<Position?> {
     return true;
   }
 
-  Position _makePosition(double lat, double lng, double accuracy, {DateTime? timestamp}) {
+  Position _makePosition(double lat, double lng, double accuracy,
+      {DateTime? timestamp}) {
     return Position(
       longitude: lng,
       latitude: lat,
@@ -131,7 +137,8 @@ class LocationService extends AsyncNotifier<Position?> {
 
     // 1. Instantly restore verified location (Manual Pin or last real GPS cache) for zero-delay feed load
     final cached = await _loadPersistedMeta();
-    if (cached != null && isValidCoordinate(cached.latitude, cached.longitude)) {
+    if (cached != null &&
+        isValidCoordinate(cached.latitude, cached.longitude)) {
       Future.microtask(() {
         if (ref.mounted) {
           ref.read(activeLocationMetaProvider.notifier).updateMeta(cached);
@@ -202,7 +209,9 @@ class LocationService extends AsyncNotifier<Position?> {
     final accuracyImproved = fresh.accuracy + 15 < previous.accuracyMeters;
 
     if (movedMeters > 100 || accuracyImproved) {
-      final source = fresh.accuracy <= 20 ? LocationSource.gpsHighPrecision : LocationSource.gpsWeighted;
+      final source = fresh.accuracy <= 20
+          ? LocationSource.gpsHighPrecision
+          : LocationSource.gpsWeighted;
       await _commitLocation(
         latitude: fresh.latitude,
         longitude: fresh.longitude,
@@ -251,8 +260,11 @@ class LocationService extends AsyncNotifier<Position?> {
       maxWait: maxWait,
     );
 
-    if (gpsPos != null && isValidCoordinate(gpsPos.latitude, gpsPos.longitude)) {
-      final source = gpsPos.accuracy <= 20 ? LocationSource.gpsHighPrecision : LocationSource.gpsWeighted;
+    if (gpsPos != null &&
+        isValidCoordinate(gpsPos.latitude, gpsPos.longitude)) {
+      final source = gpsPos.accuracy <= 20
+          ? LocationSource.gpsHighPrecision
+          : LocationSource.gpsWeighted;
       await _commitLocation(
         latitude: gpsPos.latitude,
         longitude: gpsPos.longitude,
@@ -269,7 +281,8 @@ class LocationService extends AsyncNotifier<Position?> {
 
     // Tier 2 Fallback: Last verified real GPS / pinned location from SharedPreferences
     final cached = await _loadPersistedMeta();
-    if (cached != null && isValidCoordinate(cached.latitude, cached.longitude)) {
+    if (cached != null &&
+        isValidCoordinate(cached.latitude, cached.longitude)) {
       final cachedPos = _makePosition(
         cached.latitude,
         cached.longitude,
@@ -278,8 +291,8 @@ class LocationService extends AsyncNotifier<Position?> {
       );
       if (ref.mounted) {
         ref.read(activeLocationMetaProvider.notifier).updateMeta(
-          cached.copyWith(source: LocationSource.verifiedCache),
-        );
+              cached.copyWith(source: LocationSource.verifiedCache),
+            );
         state = AsyncData(cachedPos);
       }
       return cachedPos;
@@ -312,8 +325,11 @@ class LocationService extends AsyncNotifier<Position?> {
       final userId = await ref.read(storageServiceProvider).getUserId();
       if (userId == null || userId.trim().isEmpty) return null;
 
-      final res = await ref.read(dioProvider).get('/api/locations/user/$userId/recent');
-      if (res.statusCode == 200 && res.data is List && (res.data as List).isNotEmpty) {
+      final res =
+          await ref.read(dioProvider).get('/api/locations/user/$userId/recent');
+      if (res.statusCode == 200 &&
+          res.data is List &&
+          (res.data as List).isNotEmpty) {
         final first = (res.data as List).first;
         if (first is Map) {
           final lat = (first['latitude'] as num?)?.toDouble();
@@ -365,7 +381,8 @@ class LocationService extends AsyncNotifier<Position?> {
       targetAccuracyMeters: 20.0,
       maxWait: kIsWeb ? const Duration(seconds: 4) : const Duration(seconds: 7),
     );
-    if (gpsPos != null && isValidCoordinate(gpsPos.latitude, gpsPos.longitude)) {
+    if (gpsPos != null &&
+        isValidCoordinate(gpsPos.latitude, gpsPos.longitude)) {
       return gpsPos;
     }
 
@@ -445,16 +462,17 @@ class LocationService extends AsyncNotifier<Position?> {
 
       timer = Timer(maxWait, finish);
 
-      final LocationSettings streamSettings = (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
-          ? AndroidSettings(
-              accuracy: accuracy,
-              distanceFilter: 0,
-              intervalDuration: const Duration(milliseconds: 500),
-            )
-          : LocationSettings(
-              accuracy: accuracy,
-              distanceFilter: 0,
-            );
+      final LocationSettings streamSettings =
+          (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
+              ? AndroidSettings(
+                  accuracy: accuracy,
+                  distanceFilter: 0,
+                  intervalDuration: const Duration(milliseconds: 500),
+                )
+              : LocationSettings(
+                  accuracy: accuracy,
+                  distanceFilter: 0,
+                );
 
       sub = Geolocator.getPositionStream(
         locationSettings: streamSettings,
@@ -541,7 +559,8 @@ class LocationService extends AsyncNotifier<Position?> {
     final weightedLng = sumLng / sumW;
     final effectiveAccuracy = math.sqrt(1.0 / sumW).clamp(5.0, anchor.accuracy);
 
-    return _makePosition(weightedLat, weightedLng, effectiveAccuracy, timestamp: anchor.timestamp);
+    return _makePosition(weightedLat, weightedLng, effectiveAccuracy,
+        timestamp: anchor.timestamp);
   }
 
   Future<void> _commitLocation({
@@ -553,7 +572,8 @@ class LocationService extends AsyncNotifier<Position?> {
     String? pincode,
     bool resolveLabel = false,
   }) async {
-    if (!isValidCoordinate(latitude, longitude) || isDefaultLocation(latitude, longitude)) {
+    if (!isValidCoordinate(latitude, longitude) ||
+        isDefaultLocation(latitude, longitude)) {
       return;
     }
 
@@ -578,7 +598,9 @@ class LocationService extends AsyncNotifier<Position?> {
     if (resolveLabel && (areaLabel == null || areaLabel.trim().isEmpty)) {
       Future.microtask(() async {
         try {
-          final addr = await ref.read(geocodingServiceProvider).reverseGeocode(latitude, longitude);
+          final addr = await ref
+              .read(geocodingServiceProvider)
+              .reverseGeocode(latitude, longitude);
           if (addr != null && ref.mounted) {
             final label = addr.shortLabel;
             final updated = meta.copyWith(
@@ -646,11 +668,15 @@ class LocationService extends AsyncNotifier<Position?> {
       final label = prefs.getString(_kLabel);
       final pin = prefs.getString(_kPin);
       final tsMs = prefs.getInt(_kTs);
-      final ts = tsMs != null ? DateTime.fromMillisecondsSinceEpoch(tsMs) : DateTime.now();
+      final ts = tsMs != null
+          ? DateTime.fromMillisecondsSinceEpoch(tsMs)
+          : DateTime.now();
 
       final age = DateTime.now().difference(ts);
-      if (source == LocationSource.manualPin && age > const Duration(hours: 6)) {
-        debugPrint('⏰ [LOCATION] Manual pin expired after 6 hours. Clearing stale cache.');
+      if (source == LocationSource.manualPin &&
+          age > const Duration(hours: 6)) {
+        debugPrint(
+            '⏰ [LOCATION] Manual pin expired after 6 hours. Clearing stale cache.');
         await clearPersistedLocation();
         return null;
       }
@@ -675,11 +701,12 @@ class LocationService extends AsyncNotifier<Position?> {
         final user = ref.read(authControllerProvider).value;
         if (user != null && user.userId != null && user.userId!.isNotEmpty) {
           await ref.read(shopRepositoryProvider).updateCustomerLocation(
-            latitude: lat,
-            longitude: lng,
-            userId: user.userId!,
-          );
-          debugPrint('✅ [LOCATION] Synced active location ($lat, $lng) to backend DB for user ${user.userId}');
+                latitude: lat,
+                longitude: lng,
+                userId: user.userId!,
+              );
+          debugPrint(
+              '✅ [LOCATION] Synced active location ($lat, $lng) to backend DB for user ${user.userId}');
         }
       } catch (e) {
         debugPrint('⚠️ [LOCATION] Backend location sync note: $e');

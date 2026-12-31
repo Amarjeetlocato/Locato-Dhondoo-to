@@ -159,7 +159,12 @@ class FirebaseNotificationService {
 
     // If order/shop only provided a logo in imageUrl and no distinct banner,
     // use it as bigPicture ONLY when largeIcon is empty or different, or keep BigPicture rich.
-    if (bigPicture == null && largeIcon != null && (type.contains('PRODUCT') || type.contains('SERVICE') || type.contains('REEL') || type.startsWith('SHOP'))) {
+    if (bigPicture == null &&
+        largeIcon != null &&
+        (type.contains('PRODUCT') ||
+            type.contains('SERVICE') ||
+            type.contains('REEL') ||
+            type.startsWith('SHOP'))) {
       bigPicture = largeIcon;
     }
 
@@ -237,8 +242,8 @@ class FirebaseNotificationService {
       if (actionsJson == null || actionsJson.toString().isEmpty) return [];
       final decoded = jsonDecode(actionsJson);
       return (decoded as List)
-          .map((e) => NotificationAction.fromJson(
-              Map<String, dynamic>.from(e as Map)))
+          .map((e) =>
+              NotificationAction.fromJson(Map<String, dynamic>.from(e as Map)))
           .toList();
     } catch (e) {
       debugPrint('❌ [FCM PARSER] Action parse error: $e');
@@ -257,12 +262,14 @@ class FirebaseNotificationService {
         try {
           final supported = await _fcm.isSupported();
           if (!supported) {
-            debugPrint('ℹ️ [FCM Web] Browser does not support FCM Push Notifications. Skipping FCM init.');
+            debugPrint(
+                'ℹ️ [FCM Web] Browser does not support FCM Push Notifications. Skipping FCM init.');
             _initialized = true;
             return;
           }
         } catch (e) {
-          debugPrint('ℹ️ [FCM Web] Browser notification check exception: $e. Skipping FCM init.');
+          debugPrint(
+              'ℹ️ [FCM Web] Browser notification check exception: $e. Skipping FCM init.');
           _initialized = true;
           return;
         }
@@ -344,13 +351,15 @@ class FirebaseNotificationService {
     if (user != null && user.userId != null) {
       final deviceType = kIsWeb ? 'WEB' : (Platform.isIOS ? 'IOS' : 'ANDROID');
       try {
-        final syncResult = await _ref.read(deviceTokenRepositoryProvider).syncDeviceToken(
-              userId: user.userId!,
-              deviceToken: token,
-              deviceType: deviceType,
-            );
+        final syncResult =
+            await _ref.read(deviceTokenRepositoryProvider).syncDeviceToken(
+                  userId: user.userId!,
+                  deviceToken: token,
+                  deviceType: deviceType,
+                );
         if (syncResult != null && syncResult.deviceTokenId.isNotEmpty) {
-          debugPrint('✅ [FCM] Token smart-synced with backend! ID: ${syncResult.deviceTokenId}');
+          debugPrint(
+              '✅ [FCM] Token smart-synced with backend! ID: ${syncResult.deviceTokenId}');
         } else {
           // Fallback to register if sync endpoint is unavailable
           await _ref.read(deviceTokenRepositoryProvider).registerDeviceToken(
@@ -392,8 +401,7 @@ class FirebaseNotificationService {
 
     final data = message.data;
     final upperType = data['type']?.toString().toUpperCase() ?? '';
-    final chatId =
-        data['chatId'] ?? data['conversationId'] ?? data['targetId'];
+    final chatId = data['chatId'] ?? data['conversationId'] ?? data['targetId'];
 
     if (upperType.startsWith('CHAT') && chatId != null) {
       final presence = _ref.read(chatPresenceProvider.notifier);
@@ -422,10 +430,8 @@ class FirebaseNotificationService {
     } else {
       final title =
           message.notification?.title ?? data['title'] ?? 'Notification';
-      final body = message.notification?.body ??
-          data['body'] ??
-          data['message'] ??
-          '';
+      final body =
+          message.notification?.body ?? data['body'] ?? data['message'] ?? '';
       final ctx = rootNavigatorKey.currentContext;
       if (ctx != null && body.isNotEmpty) {
         ModularLogic.showCustomSnackBar(
@@ -469,8 +475,7 @@ class FirebaseNotificationService {
     final targetType = data['targetType']?.toString().toUpperCase() ?? '';
     final targetId = data['targetId']?.toString().trim();
     final meta = _parseMetadata(data['metadataJson']);
-    final eventType =
-        meta['eventType']?.toString().toUpperCase() ?? targetType;
+    final eventType = meta['eventType']?.toString().toUpperCase() ?? targetType;
 
     final ctx = rootNavigatorKey.currentContext;
     bool isOnSplash = true;

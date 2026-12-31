@@ -17,10 +17,12 @@ class NotificationInitializer extends ConsumerStatefulWidget {
   const NotificationInitializer({super.key, required this.child});
 
   @override
-  ConsumerState<NotificationInitializer> createState() => _NotificationInitializerState();
+  ConsumerState<NotificationInitializer> createState() =>
+      _NotificationInitializerState();
 }
 
-class _NotificationInitializerState extends ConsumerState<NotificationInitializer> with WidgetsBindingObserver {
+class _NotificationInitializerState
+    extends ConsumerState<NotificationInitializer> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
@@ -50,11 +52,15 @@ class _NotificationInitializerState extends ConsumerState<NotificationInitialize
       ref.invalidate(unreadCountProvider);
       ref.invalidate(notificationListProvider(null));
       ref.read(cartControllerProvider.notifier).fetchCart(isBackground: true);
-      ref.read(locationServiceProvider.notifier).getCurrentLocation(fallbackToDefault: true);
+      ref
+          .read(locationServiceProvider.notifier)
+          .getCurrentLocation(fallbackToDefault: true);
       final user = ref.read(authControllerProvider).value;
       if (user?.userId != null && user!.userId!.isNotEmpty) {
         ref.read(storageServiceProvider).getToken().then((token) {
-          ref.read(chatRepositoryProvider).initSocket(user.userId!, token: token);
+          ref
+              .read(chatRepositoryProvider)
+              .initSocket(user.userId!, token: token);
         });
       }
     }
@@ -83,12 +89,16 @@ class _NotificationInitializerState extends ConsumerState<NotificationInitialize
           ref.invalidate(nearbyReelsControllerProvider);
 
           // Get location & init socket
-          ref.read(locationServiceProvider.notifier).getCurrentLocation(fallbackToDefault: true);
+          ref
+              .read(locationServiceProvider.notifier)
+              .getCurrentLocation(fallbackToDefault: true);
 
           final user = ref.read(authControllerProvider).value;
           if (user?.userId != null && user!.userId!.isNotEmpty) {
             final token = await ref.read(storageServiceProvider).getToken();
-            ref.read(chatRepositoryProvider).initSocket(user.userId!, token: token);
+            ref
+                .read(chatRepositoryProvider)
+                .initSocket(user.userId!, token: token);
           }
         });
       } else if (next == false) {

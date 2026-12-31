@@ -49,7 +49,8 @@ class BusinessVerification {
 
   bool get isRejected => verificationStatus.toUpperCase() == 'REJECTED';
 
-  bool get isReuploadRequired => verificationStatus.toUpperCase() == 'REUPLOAD_REQUIRED';
+  bool get isReuploadRequired =>
+      verificationStatus.toUpperCase() == 'REUPLOAD_REQUIRED';
 
   bool get isExpired => verificationStatus.toUpperCase() == 'EXPIRED';
 
@@ -71,14 +72,18 @@ class BusinessVerification {
       verificationId: (json['verificationId'] ?? json['id'] ?? '').toString(),
       businessId: (json['businessId'] ?? '').toString(),
       applicationId: (json['applicationId'] ?? '').toString(),
-      verificationStatus: (json['verificationStatus'] ?? json['status'] ?? 'VERIFICATION_STARTED').toString(),
+      verificationStatus: (json['verificationStatus'] ??
+              json['status'] ??
+              'VERIFICATION_STARTED')
+          .toString(),
       verificationVideoUrl: json['verificationVideoUrl']?.toString(),
       verificationVideoPublicId: json['verificationVideoPublicId']?.toString(),
       recordingLatitude: (json['recordingLatitude'] as num?)?.toDouble(),
       recordingLongitude: (json['recordingLongitude'] as num?)?.toDouble(),
       locationVerified: json['locationVerified'] as bool?,
       distanceMeters: (json['distanceMeters'] as num?)?.toDouble(),
-      reviewerComment: json['reviewerComment']?.toString() ?? json['rejectionReason']?.toString(),
+      reviewerComment: json['reviewerComment']?.toString() ??
+          json['rejectionReason']?.toString(),
       reviewedBy: json['reviewedBy']?.toString(),
       startedAt: json['startedAt']?.toString(),
       submittedAt: json['submittedAt']?.toString(),
@@ -97,8 +102,10 @@ class BusinessVerification {
       'businessId': businessId,
       'applicationId': applicationId,
       'verificationStatus': verificationStatus,
-      if (verificationVideoUrl != null) 'verificationVideoUrl': verificationVideoUrl,
-      if (verificationVideoPublicId != null) 'verificationVideoPublicId': verificationVideoPublicId,
+      if (verificationVideoUrl != null)
+        'verificationVideoUrl': verificationVideoUrl,
+      if (verificationVideoPublicId != null)
+        'verificationVideoPublicId': verificationVideoPublicId,
       if (recordingLatitude != null) 'recordingLatitude': recordingLatitude,
       if (recordingLongitude != null) 'recordingLongitude': recordingLongitude,
       if (locationVerified != null) 'locationVerified': locationVerified,

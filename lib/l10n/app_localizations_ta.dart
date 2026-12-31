@@ -2749,7 +2749,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get slugLabel => 'ஸ்லக்';
 
   @override
-  String get statusLabel => 'நிலை';
+  String get statusLabel => 'நிலை:';
 
   @override
   String get changeProfileLogo => 'சுயவிவர லோகோவை மாற்று';
@@ -3101,11 +3101,12 @@ class AppLocalizationsTa extends AppLocalizations {
   String get pincode6DigitsRequired => '6 இலக்க பின்கோடு தேவை';
 
   @override
-  String get hideProductsWhenClosed => 'மூடியிருக்கும்போது பொருட்களை மறை';
+  String get hideProductsWhenClosed =>
+      'மூடியிருக்கும் போது தயாரிப்புகளை மறைக்கவும்';
 
   @override
   String get hideProductsWhenClosedSub =>
-      'கடை மூடியிருக்கும்போது தேடலில் பொருட்கள் தோன்றாது';
+      'கடை CLOSED ஆக இருக்கும் போது மறைக்கவும்.';
 
   @override
   String get exactMapPin => 'துல்லியமான வரைபட பின்';
@@ -4056,7 +4057,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get driverNameExample => 'எ.கா. ரமேஷ்';
 
   @override
-  String get driverPhoneNumber => 'ஓட்டுநர் தொலைபேசி எண்';
+  String get driverPhoneNumber => 'ஓட்டுனரின் தொலைபேசி எண்';
 
   @override
   String get statusMessageDeliveryNote => 'நிலை செய்தி / டெலிவரி குறிப்பு';
@@ -4087,10 +4088,10 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get storePickupLocation => 'கடை பிக்அப் இடம்';
+  String get storePickupLocation => 'ஸ்டோர் பிக்கப் இடம்';
 
   @override
-  String get customerDropoffDestination => 'வாடிக்கையாளர் டெலிவரி இலக்கு';
+  String get customerDropoffDestination => 'வாடிக்கையாளர் டிராப்-ஆஃப் இடம்';
 
   @override
   String get callAgent => 'முகவரை அழைக்கவும்';
@@ -4660,7 +4661,7 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String districtMismatchNotice(
       String detectedDistrict, String enteredDistrict) {
-    return 'Notice: Detected district is \"$detectedDistrict\", but you entered \"$enteredDistrict\". Please verify on map.';
+    return 'அறிவிப்பு: கண்டறியப்பட்ட மாவட்டம் \"$detectedDistrict\", ஆனால் நீங்கள் \"$enteredDistrict\" உள்ளிட்டுள்ளீர்கள். வரைபடத்தில் சரிபார்க்கவும்.';
   }
 
   @override
@@ -5136,4 +5137,133 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get selectMessages => 'செய்திகளைத் தேர்ந்தெடு';
+
+  @override
+  String get statusUpdate => 'ஸ்டேட்டஸ் புதுப்பிப்பு';
+
+  @override
+  String customPaymentAmount(String amount) {
+    return 'கஸ்டம் கட்டணம் • ₹$amount';
+  }
+
+  @override
+  String get deleteShop => 'கடையை நீக்கு';
+
+  @override
+  String get subtotal => 'உப மொத்தம்';
+
+  @override
+  String get deliveryFee => 'டெலிவரி கட்டணம்';
+
+  @override
+  String get billedTo => 'பில் பெறப் பட்டவர்';
+
+  @override
+  String get priceHeader => 'விலை';
+
+  @override
+  String get totalHeader => 'மொத்தம்';
+
+  @override
+  String get qtyHeader => 'அளவு';
+
+  @override
+  String get receiptNo => 'ரசீது எண்:';
+
+  @override
+  String get fulfillmentLabel => 'நிறைవేற்றம்:';
+
+  @override
+  String get notesLabel => 'குறிப்புகள்:';
+
+  @override
+  String get dynamicGeneratedQrPreview =>
+      'டைனமிக் முறையில் உருவாக்கப்பட்ட QR முன்னோட்டம்';
+
+  @override
+  String get pleaseEnterValidUpiFirst =>
+      'தயவுசெய்து முதலில் செல்லுபடியாகும் UPI ஐடியை உள்ளிடவும்.';
+
+  @override
+  String get refreshQrCode => 'QR குறியீட்டை புதுப்பிக்கவும்';
+
+  @override
+  String get gotIt => 'புரிந்தது';
+
+  @override
+  String get openingTime => 'திறக்கும் நேரம்';
+
+  @override
+  String get closingTime => 'மூடும் நேரம்';
+
+  @override
+  String get acceptingCustomerOrders => 'வாடிக்கையாளர் ஆர்டர்களை ஏற்கிறது';
+
+  @override
+  String get turnOnAcceptOrdersSub =>
+      'செயலி மூலம் ஆர்டர்களை ஏற்க ஆன் செய்யவும்.';
+
+  @override
+  String get autoOperationalStatus => 'தானியங்கி செயல்பாட்டு நிலை';
+
+  @override
+  String get openNow => 'இப்போது திறந்துள்ளது';
+
+  @override
+  String get visitStorefront => 'ஸ்டோர்ஃப்ரண்டைப் பார்வையிடவும்';
+
+  @override
+  String get removeLogo => 'லோகோவை அகற்று';
+
+  @override
+  String get stockAvailabilityStatus => 'ஸ்டாக் இருப்பு நிலை';
+
+  @override
+  String get qualityTier => 'தர நிலை';
+
+  @override
+  String get displayBadge => 'காட்சி பேட்ജ്';
+
+  @override
+  String get suggestionTag => 'பரிந்துரை டேக்';
+
+  @override
+  String get customDurationClock => 'கஸ்டம் கால அளவு கடிகாரம்';
+
+  @override
+  String get setDuration => 'கால அளவை அமை';
+
+  @override
+  String get setCustomTimeRequired =>
+      'இந்த சேவைக்கு අවශ්‍ය நேரத்தை அமைக்கவும்:';
+
+  @override
+  String get deleteStatusTitle => 'ஸ்டேட்டஸை நீக்கவா?';
+
+  @override
+  String get deleteStatusConfirm =>
+      'உங்கள் நேரலை ஸ்டேட்டஸை நிச்சயமாக நீக்க வேண்டுமா?';
+
+  @override
+  String get dailyStatusRemoved => 'தினசரி ஸ்டேட்டஸ் அகற்றப்பட்டது';
+
+  @override
+  String get applyTextToCanvas => 'கேன்வாஸில் உரையைப் பயன்படுத்து';
+
+  @override
+  String get fontStyle => 'எழுத்துரு நடை:';
+
+  @override
+  String get textColor => 'உரை வண்ணம்:';
+
+  @override
+  String get textBackgroundTag => 'உரை பின்னணி டேக்:';
+
+  @override
+  String get pleaseEnterStatusOrPhoto =>
+      'தயவுசெய்து உரை அல்லது புகைப்படத்தைச் சேர்க்கவும்';
+
+  @override
+  String get dailyStatusPublished =>
+      'தினசரி ஸ்டேட்டஸ் வெளியிடப்பட்டது! அனிமேஷன் வளையம் 활성화ಗೊಂಡது.';
 }

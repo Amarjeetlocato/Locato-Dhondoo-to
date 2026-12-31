@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:locato/core/config/environment_config.dart';
@@ -60,7 +61,8 @@ class _CreateShopQrDialogState extends ConsumerState<CreateShopQrDialog> {
       }
       queryParams.add('ts=$ts');
 
-      final String queryString = queryParams.isNotEmpty ? '?${queryParams.join('&')}' : '';
+      final String queryString =
+          queryParams.isNotEmpty ? '?${queryParams.join('&')}' : '';
       _tokenizedQrUrl = '$webUrl/#/account/create-shop$queryString';
     } catch (_) {
       final webUrl = EnvironmentConfig.webUrl;
@@ -158,7 +160,8 @@ class _CreateShopQrDialogState extends ConsumerState<CreateShopQrDialog> {
                           'Scan tokenized QR code with mobile camera',
                           style: TextStyle(
                             fontSize: 12,
-                            color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.6),
                           ),
                         ),
                       ],
@@ -186,7 +189,8 @@ class _CreateShopQrDialogState extends ConsumerState<CreateShopQrDialog> {
                     ),
                   ],
                   border: Border.all(
-                    color: isExpired ? Colors.red.shade300 : Colors.grey.shade200,
+                    color:
+                        isExpired ? Colors.red.shade300 : Colors.grey.shade200,
                     width: isExpired ? 1.5 : 1.0,
                   ),
                 ),
@@ -205,17 +209,21 @@ class _CreateShopQrDialogState extends ConsumerState<CreateShopQrDialog> {
                           Opacity(
                             opacity: isExpired ? 0.15 : 1.0,
                             child: QrImageView(
-                              data: _tokenizedQrUrl ?? '${EnvironmentConfig.webUrl}/#/account/create-shop',
+                              data: _tokenizedQrUrl ??
+                                  '${EnvironmentConfig.webUrl}/#/account/create-shop',
                               version: QrVersions.auto,
                               size: 190.0,
                               backgroundColor: Colors.white,
-                              embeddedImage: const AssetImage('assets/images/app_logo.png'),
+                              embeddedImage: const AssetImage(
+                                  'assets/images/app_logo.png'),
                               embeddedImageStyle: const QrEmbeddedImageStyle(
                                 size: Size(36, 36),
                               ),
                               errorStateBuilder: (c, err) => const SizedBox(
                                 height: 190,
-                                child: Center(child: Icon(Icons.qr_code_2, size: 64, color: Colors.grey)),
+                                child: Center(
+                                    child: Icon(Icons.qr_code_2,
+                                        size: 64, color: Colors.grey)),
                               ),
                             ),
                           ),
@@ -223,7 +231,8 @@ class _CreateShopQrDialogState extends ConsumerState<CreateShopQrDialog> {
                             Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.timer_off_rounded, color: Colors.red, size: 40),
+                                const Icon(Icons.timer_off_rounded,
+                                    color: Colors.red, size: 40),
                                 const SizedBox(height: 6),
                                 const Text(
                                   'QR Code Expired',
@@ -238,12 +247,17 @@ class _CreateShopQrDialogState extends ConsumerState<CreateShopQrDialog> {
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.blue.shade700,
                                     foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 14, vertical: 8),
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(8)),
                                   ),
                                   onPressed: _generateTokenizedUrl,
                                   icon: const Icon(Icons.refresh, size: 16),
-                                  label: const Text('Refresh QR Code', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                                  label: Text(context.l10n.refreshQrCode,
+                                      style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.bold)),
                                 ),
                               ],
                             ),
@@ -256,9 +270,13 @@ class _CreateShopQrDialogState extends ConsumerState<CreateShopQrDialog> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
-                          isExpired ? Icons.error_outline : Icons.timer_outlined,
+                          isExpired
+                              ? Icons.error_outline
+                              : Icons.timer_outlined,
                           size: 14,
-                          color: isExpired ? Colors.red : theme.colorScheme.primary,
+                          color: isExpired
+                              ? Colors.red
+                              : theme.colorScheme.primary,
                         ),
                         const SizedBox(width: 4),
                         Text(
@@ -266,7 +284,9 @@ class _CreateShopQrDialogState extends ConsumerState<CreateShopQrDialog> {
                               ? 'Security Token Expired'
                               : 'Expires in ${_formatTimerText(_secondsRemaining)}',
                           style: TextStyle(
-                            color: isExpired ? Colors.red : theme.colorScheme.primary,
+                            color: isExpired
+                                ? Colors.red
+                                : theme.colorScheme.primary,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                           ),
@@ -299,11 +319,13 @@ class _CreateShopQrDialogState extends ConsumerState<CreateShopQrDialog> {
                       icon: const Icon(Icons.android, size: 18),
                       label: const Text(
                         'Download App',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 12),
                       ),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10)),
                       ),
                     ),
                   ),
@@ -313,9 +335,11 @@ class _CreateShopQrDialogState extends ConsumerState<CreateShopQrDialog> {
                       onPressed: () => Navigator.pop(context),
                       style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10)),
                       ),
-                      child: const Text('Got It', style: TextStyle(fontWeight: FontWeight.bold)),
+                      child: const Text('Got It',
+                          style: TextStyle(fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ],

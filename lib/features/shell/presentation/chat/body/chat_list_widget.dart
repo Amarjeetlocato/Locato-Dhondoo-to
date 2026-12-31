@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:locato/features/chat/domain/entities/conversation.dart';
 import 'package:locato/features/chat/presentation/controllers/chat_provider.dart';
+import 'package:locato/features/shell/presentation/special/avatar/business_avatar_widget.dart';
+import 'package:locato/features/shell/presentation/special/avatar/customer_avatar_widget.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 import 'package:locato/l10n/app_localizations.dart';
@@ -25,13 +27,15 @@ class ChatListWidget extends ConsumerWidget {
     return ListView.separated(
       padding: EdgeInsets.zero,
       itemCount: conversations.length,
-      separatorBuilder: (context, index) => const Divider(height: 1, indent: 84, color: Color(0xFFF1F1F1)),
+      separatorBuilder: (context, index) =>
+          const Divider(height: 1, indent: 84, color: Color(0xFFF1F1F1)),
       itemBuilder: (context, index) {
         final convo = conversations[index];
         bool isLastMessageFromMe = false;
         if (convo.messages.isNotEmpty) {
           final lastMsg = convo.messages.first;
-          isLastMessageFromMe = lastMsg.senderId.toLowerCase() == currentUserEmail.toLowerCase() ||
+          isLastMessageFromMe = lastMsg.senderId.toLowerCase() ==
+                  currentUserEmail.toLowerCase() ||
               lastMsg.senderId.toLowerCase() == currentUserId.toLowerCase();
         }
 
@@ -56,7 +60,8 @@ class _ConversationTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final resolvedAsync = ref.watch(resolvedProfileProvider(convo.otherUserId));
-    final cachedShop = ref.watch(resolvedShopProfileProvider(convo.otherUserId)).value;
+    final cachedShop =
+        ref.watch(resolvedShopProfileProvider(convo.otherUserId)).value;
     final l10n = AppLocalizations.of(context)!;
 
     final displayName = resolvedAsync.value?['name'] ?? convo.otherUserName;
@@ -64,9 +69,11 @@ class _ConversationTile extends ConsumerWidget {
     final displayImage = (rawImage.isNotEmpty && rawImage != 'null')
         ? rawImage
         : (cachedShop?['logoUrl'] ?? '');
-    final isSelf = displayName.toLowerCase() == 'saved messages' || displayName == l10n.savedMessages;
+    final isSelf = displayName.toLowerCase() == 'saved messages' ||
+        displayName == l10n.savedMessages;
     final time = _formatTimestamp(convo.lastMessageTimestamp, context);
-    final bool isShop = (resolvedAsync.value?['isShop'] == true) || convo.isShop;
+    final bool isShop =
+        (resolvedAsync.value?['isShop'] == true) || convo.isShop;
 
     return InkWell(
       onTap: () => context.push('/chat/detail/${convo.id}', extra: {
@@ -89,16 +96,19 @@ class _ConversationTile extends ConsumerWidget {
               ),
               TextButton(
                 onPressed: () => Navigator.pop(dialogCtx, true),
-                child: Text(l10n.deleteChat, style: const TextStyle(color: Colors.red)),
+                child: Text(l10n.deleteChat,
+                    style: const TextStyle(color: Colors.red)),
               ),
             ],
           ),
         );
 
         if (confirm == true && context.mounted) {
-          await ref.read(conversationControllerProvider.notifier).deleteConversation(
-            convo.id.isNotEmpty ? convo.id : convo.otherUserId,
-          );
+          await ref
+              .read(conversationControllerProvider.notifier)
+              .deleteConversation(
+                convo.id.isNotEmpty ? convo.id : convo.otherUserId,
+              );
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text('${l10n.deleteChat} ${l10n.successful}')),
@@ -110,12 +120,25 @@ class _ConversationTile extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           children: [
-            VerifiedBadgeAvatar(
-              logoUrl: displayImage,
-              radius: 28,
-              shopId: isSelf ? null : (isShop ? (resolvedAsync.value?['shopId']?.toString() ?? convo.shopId ?? convo.otherUserId) : convo.otherUserId),
-              shopName: displayName,
-            ),
+            if (isShop)
+              BusinessAvatarWidget(
+                shopId: isSelf
+                    ? null
+                    : (resolvedAsync.value?['shopId']?.toString() ??
+                        convo.shopId ??
+                        convo.otherUserId),
+                shopName: displayName,
+                logoUrl: displayImage,
+                radius: 28,
+                showName: false,
+                showStatusRing: true,
+              )
+            else
+              const CustomerAvatarWidget(
+                radius: 28,
+                showName: false,
+                showBadge: true,
+              ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -131,7 +154,9 @@ class _ConversationTile extends ConsumerWidget {
                               child: Text(
                                 isSelf ? l10n.savedMessages : displayName,
                                 style: TextStyle(
-                                  fontWeight: convo.unreadCount > 0 ? FontWeight.bold : FontWeight.w600,
+                                  fontWeight: convo.unreadCount > 0
+                                      ? FontWeight.bold
+                                      : FontWeight.w600,
                                   fontSize: 16,
                                   color: Colors.black87,
                                   letterSpacing: -0.2,
@@ -142,16 +167,20 @@ class _ConversationTile extends ConsumerWidget {
                             if (!isSelf && isShop) ...[
                               const SizedBox(width: 6),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFE8F5E9),
                                   borderRadius: BorderRadius.circular(4),
-                                  border: Border.all(color: const Color(0xFF81C784), width: 0.8),
+                                  border: Border.all(
+                                      color: const Color(0xFF81C784),
+                                      width: 0.8),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: const [
-                                    Icon(Icons.storefront_rounded, size: 11, color: Color(0xFF2E7D32)),
+                                    Icon(Icons.storefront_rounded,
+                                        size: 11, color: Color(0xFF2E7D32)),
                                     SizedBox(width: 3),
                                     Text(
                                       'SHOP',
@@ -174,8 +203,12 @@ class _ConversationTile extends ConsumerWidget {
                         time,
                         style: TextStyle(
                           fontSize: 12,
-                          color: convo.unreadCount > 0 ? Colors.black87 : Colors.grey[500],
-                          fontWeight: convo.unreadCount > 0 ? FontWeight.bold : FontWeight.normal,
+                          color: convo.unreadCount > 0
+                              ? Colors.black87
+                              : Colors.grey[500],
+                          fontWeight: convo.unreadCount > 0
+                              ? FontWeight.bold
+                              : FontWeight.normal,
                         ),
                       ),
                     ],
@@ -185,12 +218,18 @@ class _ConversationTile extends ConsumerWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          isLastMessageFromMe ? '${l10n.you}: ${convo.lastMessage}' : convo.lastMessage,
+                          isLastMessageFromMe
+                              ? '${l10n.you}: ${convo.lastMessage}'
+                              : convo.lastMessage,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: convo.unreadCount > 0 ? Colors.black87 : Colors.grey[600],
-                            fontWeight: convo.unreadCount > 0 ? FontWeight.w500 : FontWeight.normal,
+                            color: convo.unreadCount > 0
+                                ? Colors.black87
+                                : Colors.grey[600],
+                            fontWeight: convo.unreadCount > 0
+                                ? FontWeight.w500
+                                : FontWeight.normal,
                             fontSize: 14,
                           ),
                         ),
@@ -198,14 +237,18 @@ class _ConversationTile extends ConsumerWidget {
                       if (convo.unreadCount > 0)
                         Container(
                           margin: const EdgeInsets.only(left: 8),
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
                             color: Colors.black,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
                             '${convo.unreadCount}',
-                            style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold),
                           ),
                         ),
                     ],
@@ -230,7 +273,8 @@ class _ConversationTile extends ConsumerWidget {
     } else if (date == today.subtract(const Duration(days: 1))) {
       return l10n.yesterday;
     } else if (now.difference(timestamp).inDays < 7) {
-      return DateFormat('EEEE', Localizations.localeOf(context).toString()).format(timestamp);
+      return DateFormat('EEEE', Localizations.localeOf(context).toString())
+          .format(timestamp);
     } else {
       return DateFormat('dd/MM/yy').format(timestamp);
     }

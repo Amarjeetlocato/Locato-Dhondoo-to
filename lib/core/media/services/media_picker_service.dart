@@ -17,7 +17,8 @@ class MediaPickerService {
   /// Picks an image using CamerAwesome (Android/iOS) or In-App Web Camera Viewfinder (Web/PWA).
   static Future<MediaFile?> pickImageFromCamera(BuildContext context) async {
     if (!kIsWeb) {
-      final hasPermission = await MediaPermissionService.requestCameraPermission();
+      final hasPermission =
+          await MediaPermissionService.requestCameraPermission();
       if (!hasPermission) {
         debugPrint('MediaPickerService: Camera permission denied');
         return null;
@@ -36,7 +37,8 @@ class MediaPickerService {
             capturedMedia = MediaFile(
               path: result.path,
               fileName: result.name,
-              extension: p.extension(result.name.isNotEmpty ? result.name : result.path),
+              extension: p.extension(
+                  result.name.isNotEmpty ? result.name : result.path),
               fileSize: result.size,
               type: MediaType.image,
               duration: result.duration,
@@ -49,8 +51,11 @@ class MediaPickerService {
     if (capturedMedia != null) {
       try {
         final xFile = XFile(capturedMedia!.path);
-        final int size = capturedMedia!.fileSize > 0 ? capturedMedia!.fileSize : await xFile.length();
-        MediaValidationService.validate(xFile.path, MediaType.image, size, fileName: xFile.name);
+        final int size = capturedMedia!.fileSize > 0
+            ? capturedMedia!.fileSize
+            : await xFile.length();
+        MediaValidationService.validate(xFile.path, MediaType.image, size,
+            fileName: xFile.name);
 
         String finalPath = xFile.path;
         int finalSize = size;
@@ -82,7 +87,8 @@ class MediaPickerService {
   /// Picks a video using CamerAwesome (Android/iOS) or In-App Web Video Recorder (Web/PWA).
   static Future<MediaFile?> pickVideoFromCamera(BuildContext context) async {
     if (!kIsWeb) {
-      final hasPermission = await MediaPermissionService.requestCameraPermission();
+      final hasPermission =
+          await MediaPermissionService.requestCameraPermission();
       if (!hasPermission) {
         debugPrint('MediaPickerService: Camera permission denied');
         return null;
@@ -101,7 +107,8 @@ class MediaPickerService {
             capturedMedia = MediaFile(
               path: result.path,
               fileName: result.name,
-              extension: p.extension(result.name.isNotEmpty ? result.name : result.path),
+              extension: p.extension(
+                  result.name.isNotEmpty ? result.name : result.path),
               fileSize: result.size,
               type: MediaType.video,
               duration: result.duration,
@@ -114,8 +121,11 @@ class MediaPickerService {
     if (capturedMedia != null) {
       try {
         final xFile = XFile(capturedMedia!.path);
-        final int size = capturedMedia!.fileSize > 0 ? capturedMedia!.fileSize : await xFile.length();
-        MediaValidationService.validate(xFile.path, MediaType.video, size, fileName: xFile.name);
+        final int size = capturedMedia!.fileSize > 0
+            ? capturedMedia!.fileSize
+            : await xFile.length();
+        MediaValidationService.validate(xFile.path, MediaType.video, size,
+            fileName: xFile.name);
       } catch (e) {
         debugPrint('MediaPickerService camera video validation error: $e');
       }
@@ -132,15 +142,18 @@ class MediaPickerService {
     return _pickMedia(ImageSource.gallery, MediaType.video);
   }
 
-  static Future<MediaFile?> _pickMedia(ImageSource source, MediaType type) async {
+  static Future<MediaFile?> _pickMedia(
+      ImageSource source, MediaType type) async {
     try {
       // 1. Permission Check (Skip for Web)
       if (!kIsWeb) {
         bool hasPermission = false;
         if (source == ImageSource.camera) {
-          hasPermission = await MediaPermissionService.requestCameraPermission();
+          hasPermission =
+              await MediaPermissionService.requestCameraPermission();
         } else {
-          hasPermission = await MediaPermissionService.requestGalleryPermission(isVideo: type == MediaType.video);
+          hasPermission = await MediaPermissionService.requestGalleryPermission(
+              isVideo: type == MediaType.video);
         }
 
         if (!hasPermission) {
@@ -153,7 +166,7 @@ class MediaPickerService {
       XFile? xFile;
       if (type == MediaType.image) {
         xFile = await _picker.pickImage(
-          source: source, 
+          source: source,
           imageQuality: 85,
           maxWidth: 1920,
           maxHeight: 1920,
@@ -169,7 +182,8 @@ class MediaPickerService {
 
       // 3. Validate
       final int size = await xFile.length();
-      MediaValidationService.validate(xFile.path, type, size, fileName: xFile.name);
+      MediaValidationService.validate(xFile.path, type, size,
+          fileName: xFile.name);
 
       String finalPath = xFile.path;
       int finalSize = size;
@@ -202,7 +216,8 @@ class MediaPickerService {
     final response = await _picker.retrieveLostData();
     if (response.isEmpty || response.file == null) return null;
 
-    final type = response.type == RetrieveType.video ? MediaType.video : MediaType.image;
+    final type =
+        response.type == RetrieveType.video ? MediaType.video : MediaType.image;
     final xFile = response.file!;
 
     return MediaFile(

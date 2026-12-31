@@ -21,8 +21,9 @@ class CartRepositoryImpl implements CartRepository {
     );
 
     final raw = response.data;
-    final List list =
-        raw is List ? raw : (raw is Map && raw['data'] is List ? raw['data'] : []);
+    final List list = raw is List
+        ? raw
+        : (raw is Map && raw['data'] is List ? raw['data'] : []);
 
     return list
         .map((e) => CartItem.fromJson(Map<String, dynamic>.from(e as Map)))
@@ -61,8 +62,9 @@ class CartRepositoryImpl implements CartRepository {
       queryParameters: {'customerId': customerId},
     );
 
-    final data =
-        response.data is Map ? (response.data['data'] ?? response.data) : response.data;
+    final data = response.data is Map
+        ? (response.data['data'] ?? response.data)
+        : response.data;
     return CartItem.fromJson(Map<String, dynamic>.from(data as Map));
   }
 

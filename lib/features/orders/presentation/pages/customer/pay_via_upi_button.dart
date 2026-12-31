@@ -14,12 +14,14 @@ class PayViaUpiButton extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
-    final targetBusinessId = order.businessId.isNotEmpty ? order.businessId : order.shopId;
+    final targetBusinessId =
+        order.businessId.isNotEmpty ? order.businessId : order.shopId;
     if (targetBusinessId.isEmpty || targetBusinessId == 'null') {
       return const SizedBox.shrink();
     }
 
-    final paymentState = ref.watch(orderPaymentControllerProvider(targetBusinessId));
+    final paymentState =
+        ref.watch(orderPaymentControllerProvider(targetBusinessId));
     final paymentDetails = paymentState.details;
 
     // Hide payment button completely if shopkeeper has not configured payment details

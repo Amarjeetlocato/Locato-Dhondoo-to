@@ -30,10 +30,12 @@ class BillingTransaction {
 
   factory BillingTransaction.fromJson(Map<String, dynamic> json) {
     return BillingTransaction(
-      id: (json['id'] ?? json['uuid'] ?? json['transactionId'] ?? '').toString(),
+      id: (json['id'] ?? json['uuid'] ?? json['transactionId'] ?? '')
+          .toString(),
       transactionId: json['transactionId']?.toString(),
       customerId: (json['customerId'] ?? '').toString(),
-      referenceType: (json['referenceType'] ?? 'BUSINESS_VERIFICATION').toString(),
+      referenceType:
+          (json['referenceType'] ?? 'BUSINESS_VERIFICATION').toString(),
       referenceId: (json['referenceId'] ?? '').toString(),
       purpose: (json['purpose'] ?? 'VERIFICATION_FEE').toString(),
       amount: (json['amount'] is num)

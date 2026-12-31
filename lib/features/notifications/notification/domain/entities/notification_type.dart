@@ -159,7 +159,8 @@ enum NotificationType {
 
     if (normalized.startsWith('ORDER')) return NotificationType.ORDER;
     if (normalized.startsWith('CHAT')) return NotificationType.CHAT;
-    if (normalized.contains('VERIFICATION') || normalized.startsWith('DOCUMENT_')) {
+    if (normalized.contains('VERIFICATION') ||
+        normalized.startsWith('DOCUMENT_')) {
       return NotificationType.BUSINESS_VERIFICATION;
     }
     if (normalized.startsWith('SHOP') || normalized.startsWith('BUSINESS')) {

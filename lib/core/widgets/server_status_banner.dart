@@ -42,7 +42,8 @@ class _ServerStatusBannerState extends ConsumerState<ServerStatusBanner>
   }
 
   void _handleStatusChange(ServerStatus current) {
-    if (_previousStatus == ServerStatus.offline && current == ServerStatus.online) {
+    if (_previousStatus == ServerStatus.offline &&
+        current == ServerStatus.online) {
       // Transitioned from Offline to Online!
       setState(() => _showBackOnlineBanner = true);
       _controller.forward();
@@ -92,9 +93,12 @@ class _ServerStatusBannerState extends ConsumerState<ServerStatusBanner>
                 child: Material(
                   color: Colors.transparent,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
-                      color: isBackOnline ? const Color(0xFF16A34A) : const Color(0xFFDC2626),
+                      color: isBackOnline
+                          ? const Color(0xFF16A34A)
+                          : const Color(0xFFDC2626),
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
@@ -107,7 +111,9 @@ class _ServerStatusBannerState extends ConsumerState<ServerStatusBanner>
                     child: Row(
                       children: [
                         Icon(
-                          isBackOnline ? Icons.wifi_rounded : Icons.wifi_off_rounded,
+                          isBackOnline
+                              ? Icons.wifi_rounded
+                              : Icons.wifi_off_rounded,
                           color: Colors.white,
                           size: 18,
                         ),
@@ -127,10 +133,13 @@ class _ServerStatusBannerState extends ConsumerState<ServerStatusBanner>
                         ),
                         if (isOffline)
                           InkWell(
-                            onTap: () => ref.read(serverStatusProvider.notifier).checkHealth(),
+                            onTap: () => ref
+                                .read(serverStatusProvider.notifier)
+                                .checkHealth(),
                             borderRadius: BorderRadius.circular(6),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
                                 color: Colors.white.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(6),

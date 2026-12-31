@@ -261,8 +261,8 @@ class ShopkeeperOrderActions extends ConsumerWidget {
                         onPressed: () {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text(
-                                  context.l10n.courierBookingInProgress),
+                              content:
+                                  Text(context.l10n.courierBookingInProgress),
                             ),
                           );
                         },

@@ -39,19 +39,21 @@ class _BusinessManagementBottomSheetState
       (widget.dashboard['businessId'] ?? widget.dashboard['shopId'] ?? '')
           .toString();
 
-  String get _businessName =>
-      (widget.dashboard['businessName'] ??
-              widget.dashboard['shopName'] ??
-              'Your Business')
-          .toString();
+  String get _businessName => (widget.dashboard['businessName'] ??
+          widget.dashboard['shopName'] ??
+          'Your Business')
+      .toString();
 
   void _openVerificationDashboard() {
     final isVerified = widget.dashboard['isVerified'] == true ||
         widget.dashboard['verified'] == true ||
-        widget.dashboard['verificationStatus']?.toString().toUpperCase() == 'VERIFICATION_APPROVED' ||
-        widget.dashboard['verificationStatus']?.toString().toUpperCase() == 'APPROVED';
+        widget.dashboard['verificationStatus']?.toString().toUpperCase() ==
+            'VERIFICATION_APPROVED' ||
+        widget.dashboard['verificationStatus']?.toString().toUpperCase() ==
+            'APPROVED';
 
-    final statusStr = (widget.dashboard['verificationStatus'] ?? '').toString().toUpperCase();
+    final statusStr =
+        (widget.dashboard['verificationStatus'] ?? '').toString().toUpperCase();
     final isPaymentDone = statusStr.isNotEmpty &&
         statusStr != 'NOT_STARTED' &&
         statusStr != 'VERIFICATION_STARTED' &&
@@ -82,7 +84,9 @@ class _BusinessManagementBottomSheetState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Shop', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+        title: Text(context.l10n.deleteShop,
+            style: const TextStyle(
+                color: Colors.red, fontWeight: FontWeight.bold)),
         content: Text(
           'Are you sure you want to permanently delete "$_businessName"? '
           'All products, services, and reels under this shop will also be removed.',
@@ -94,7 +98,8 @@ class _BusinessManagementBottomSheetState
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red, foregroundColor: Colors.white),
             child: Text(context.l10n.delete),
           ),
         ],
@@ -103,7 +108,9 @@ class _BusinessManagementBottomSheetState
 
     if (confirmed != true || !mounted) return;
     try {
-      await ref.read(shopManagementControllerProvider.notifier).deleteShop(_businessId);
+      await ref
+          .read(shopManagementControllerProvider.notifier)
+          .deleteShop(_businessId);
       final state = ref.read(shopManagementControllerProvider);
       if (state.hasError) throw state.error!;
       if (mounted) {
@@ -134,12 +141,14 @@ class _BusinessManagementBottomSheetState
             final theme = Theme.of(context);
             final isDark = theme.brightness == Brightness.dark;
             final userBusinessesAsync = ref.watch(userBusinessesProvider);
-            final activeId = ref.watch(selectedBusinessIdProvider) ?? _businessId;
+            final activeId =
+                ref.watch(selectedBusinessIdProvider) ?? _businessId;
 
             return Container(
               decoration: BoxDecoration(
                 color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(24)),
                 border: Border.all(color: Colors.black12, width: 1.5),
               ),
               padding: const EdgeInsets.all(20),
@@ -164,15 +173,18 @@ class _BusinessManagementBottomSheetState
                       children: [
                         const Text(
                           'Switch Business Account',
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.bold),
                         ),
                         IconButton(
-                          icon: const Icon(Icons.add_business_outlined, color: Colors.blue),
+                          icon: const Icon(Icons.add_business_outlined,
+                              color: Colors.blue),
                           tooltip: 'Add Business',
                           onPressed: () {
                             Navigator.pop(sheetContext);
                             Navigator.pop(context);
-                            context.push('${AppRoutes.account}/${AppRoutes.createShop}');
+                            context.push(
+                                '${AppRoutes.account}/${AppRoutes.createShop}');
                           },
                         ),
                       ],
@@ -182,9 +194,13 @@ class _BusinessManagementBottomSheetState
                       data: (businesses) {
                         if (businesses.isEmpty) {
                           return ListTile(
-                            leading: const Icon(Icons.store, color: Colors.blue),
-                            title: Text(_businessName, style: const TextStyle(fontWeight: FontWeight.bold)),
-                            trailing: const Icon(Icons.check_circle, color: Colors.green),
+                            leading:
+                                const Icon(Icons.store, color: Colors.blue),
+                            title: Text(_businessName,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.bold)),
+                            trailing: const Icon(Icons.check_circle,
+                                color: Colors.green),
                           );
                         }
                         return ListView.separated(
@@ -194,22 +210,45 @@ class _BusinessManagementBottomSheetState
                           separatorBuilder: (_, __) => const Divider(height: 1),
                           itemBuilder: (context, index) {
                             final b = businesses[index];
-                            final id = (b['businessId'] ?? b['shopId'] ?? '').toString();
-                            final name = (b['businessName'] ?? b['shopName'] ?? 'Business').toString();
+                            final id = (b['businessId'] ?? b['shopId'] ?? '')
+                                .toString();
+                            final name = (b['businessName'] ??
+                                    b['shopName'] ??
+                                    'Business')
+                                .toString();
                             final address = (b['address'] ?? '').toString();
                             final isSelected = (id == activeId);
 
                             return ListTile(
                               leading: CircleAvatar(
-                                backgroundColor: isSelected ? Colors.blue : Colors.grey[200],
-                                child: Icon(Icons.store, color: isSelected ? Colors.white : Colors.black54),
+                                backgroundColor:
+                                    isSelected ? Colors.blue : Colors.grey[200],
+                                child: Icon(Icons.store,
+                                    color: isSelected
+                                        ? Colors.white
+                                        : Colors.black54),
                               ),
-                              title: Text(name, style: TextStyle(fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
-                              subtitle: address.isNotEmpty ? Text(address, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11)) : null,
-                              trailing: isSelected ? const Icon(Icons.check_circle, color: Colors.green) : null,
+                              title: Text(name,
+                                  style: TextStyle(
+                                      fontWeight: isSelected
+                                          ? FontWeight.bold
+                                          : FontWeight.normal)),
+                              subtitle: address.isNotEmpty
+                                  ? Text(address,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(fontSize: 11))
+                                  : null,
+                              trailing: isSelected
+                                  ? const Icon(Icons.check_circle,
+                                      color: Colors.green)
+                                  : null,
                               onTap: () {
-                                ref.read(selectedBusinessIdProvider.notifier).select(id);
-                                ref.invalidate(shopkeeperDashboardControllerProvider);
+                                ref
+                                    .read(selectedBusinessIdProvider.notifier)
+                                    .select(id);
+                                ref.invalidate(
+                                    shopkeeperDashboardControllerProvider);
                                 Navigator.pop(sheetContext);
                                 Navigator.pop(context);
                                 ModularLogic.showCustomSnackBar(
@@ -229,7 +268,8 @@ class _BusinessManagementBottomSheetState
                       ),
                       error: (err, _) => Padding(
                         padding: const EdgeInsets.all(16.0),
-                        child: Text(context.l10n.errorWithColon(err.toString())),
+                        child:
+                            Text(context.l10n.errorWithColon(err.toString())),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -237,13 +277,16 @@ class _BusinessManagementBottomSheetState
                       onPressed: () {
                         Navigator.pop(sheetContext);
                         Navigator.pop(context);
-                        context.push('${AppRoutes.account}/${AppRoutes.createShop}');
+                        context.push(
+                            '${AppRoutes.account}/${AppRoutes.createShop}');
                       },
                       icon: const Icon(Icons.add),
-                      label: const Text('Add Another Business', style: TextStyle(fontWeight: FontWeight.bold)),
+                      label: const Text('Add Another Business',
+                          style: TextStyle(fontWeight: FontWeight.bold)),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
                       ),
                     ),
                   ],
@@ -269,7 +312,8 @@ class _BusinessManagementBottomSheetState
           children: [
             Icon(Icons.folder_shared_outlined, color: Colors.blue),
             SizedBox(width: 8),
-            Text('Business Documents', style: TextStyle(fontWeight: FontWeight.bold)),
+            Text('Business Documents',
+                style: TextStyle(fontWeight: FontWeight.bold)),
           ],
         ),
         content: Column(
@@ -279,13 +323,15 @@ class _BusinessManagementBottomSheetState
             ListTile(
               dense: true,
               leading: const Icon(Icons.verified, color: Colors.green),
-              title: Text(_businessName, style: const TextStyle(fontWeight: FontWeight.bold)),
+              title: Text(_businessName,
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
               subtitle: Text(context.l10n.idLabelPrefix(_businessId)),
             ),
             const Divider(),
             ListTile(
               dense: true,
-              leading: const Icon(Icons.check_circle, color: Colors.green, size: 18),
+              leading:
+                  const Icon(Icons.check_circle, color: Colors.green, size: 18),
               title: Text(context.l10n.businessDocsSubtitle),
               subtitle: Text(context.l10n.verifiedOnPlatform),
             ),
@@ -349,7 +395,8 @@ class _BusinessManagementBottomSheetState
                     onTap: _showSwitchBusinessDialog,
                     borderRadius: BorderRadius.circular(8),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -368,7 +415,8 @@ class _BusinessManagementBottomSheetState
                             ),
                           ),
                           const SizedBox(width: 4),
-                          const Icon(Icons.unfold_more, size: 20, color: Colors.blue),
+                          const Icon(Icons.unfold_more,
+                              size: 20, color: Colors.blue),
                         ],
                       ),
                     ),
@@ -391,10 +439,12 @@ class _BusinessManagementBottomSheetState
               child: Column(
                 children: [
                   InkWell(
-                    onTap: () => setState(() => _isAccountExpanded = !_isAccountExpanded),
+                    onTap: () => setState(
+                        () => _isAccountExpanded = !_isAccountExpanded),
                     borderRadius: BorderRadius.circular(14),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 14),
                       child: Row(
                         children: [
                           const Icon(Icons.manage_accounts_outlined, size: 22),
@@ -438,7 +488,8 @@ class _BusinessManagementBottomSheetState
                               padding: const EdgeInsets.symmetric(vertical: 8),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.edit_note, size: 18, color: Colors.blue),
+                                  const Icon(Icons.edit_note,
+                                      size: 18, color: Colors.blue),
                                   const SizedBox(width: 8),
                                   Text(
                                     'update info',
@@ -458,7 +509,8 @@ class _BusinessManagementBottomSheetState
                               padding: EdgeInsets.symmetric(vertical: 8),
                               child: Row(
                                 children: [
-                                  Icon(Icons.delete_outline, size: 18, color: Colors.red),
+                                  Icon(Icons.delete_outline,
+                                      size: 18, color: Colors.red),
                                   SizedBox(width: 8),
                                   Text(
                                     'delete shop',
@@ -545,7 +597,9 @@ class _BusinessManagementBottomSheetState
                       ),
                     ),
                     child: Text(
-                      AppLocalizations.of(context)!.termsOfService.toLowerCase(),
+                      AppLocalizations.of(context)!
+                          .termsOfService
+                          .toLowerCase(),
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -579,7 +633,8 @@ class _BusinessManagementBottomSheetState
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isLocked ? Colors.grey : Colors.black, width: 2),
+        border:
+            Border.all(color: isLocked ? Colors.grey : Colors.black, width: 2),
         color: isLocked
             ? (isDark ? Colors.grey[850] : Colors.grey[200])
             : (isDark ? Colors.grey[900] : Colors.grey[50]),
@@ -599,7 +654,9 @@ class _BusinessManagementBottomSheetState
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
-                    color: isLocked ? Colors.grey[600] : theme.colorScheme.onSurface,
+                    color: isLocked
+                        ? Colors.grey[600]
+                        : theme.colorScheme.onSurface,
                   ),
                 ),
               ),

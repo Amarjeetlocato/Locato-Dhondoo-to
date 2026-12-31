@@ -6,12 +6,15 @@ import 'package:flutter_image_compress/flutter_image_compress.dart';
 
 class MediaCompressionService {
   static Future<XFile?> compressImage(XFile file) async {
-    if (kIsWeb) return file; // Compression usually handled by browser or skipped
+    if (kIsWeb)
+      return file; // Compression usually handled by browser or skipped
     try {
       final String dir = (await getTemporaryDirectory()).path;
-      final String targetPath = p.join(dir, "${DateTime.now().millisecondsSinceEpoch}_compressed.jpg");
-      
-      final XFile? compressedFile = await FlutterImageCompress.compressAndGetFile(
+      final String targetPath = p.join(
+          dir, "${DateTime.now().millisecondsSinceEpoch}_compressed.jpg");
+
+      final XFile? compressedFile =
+          await FlutterImageCompress.compressAndGetFile(
         file.path,
         targetPath,
         quality: 75,

@@ -81,7 +81,8 @@ class _VideoTestScreenState extends State<VideoTestScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (_videoController != null && _videoController!.value.isInitialized)
+                      if (_videoController != null &&
+                          _videoController!.value.isInitialized)
                         ClipRRect(
                           borderRadius: BorderRadius.circular(12),
                           child: AspectRatio(
@@ -92,7 +93,9 @@ class _VideoTestScreenState extends State<VideoTestScreen> {
                                 VideoPlayer(_videoController!),
                                 IconButton(
                                   icon: Icon(
-                                    _videoController!.value.isPlaying ? Icons.pause : Icons.play_arrow,
+                                    _videoController!.value.isPlaying
+                                        ? Icons.pause
+                                        : Icons.play_arrow,
                                     size: 64,
                                     color: Colors.white,
                                   ),
@@ -108,22 +111,28 @@ class _VideoTestScreenState extends State<VideoTestScreen> {
                             ),
                           ),
                         ),
-                      if (_videoController != null && _videoController!.value.isInitialized)
-                        VideoProgressIndicator(_videoController!, allowScrubbing: true),
+                      if (_videoController != null &&
+                          _videoController!.value.isInitialized)
+                        VideoProgressIndicator(_videoController!,
+                            allowScrubbing: true),
                       const SizedBox(height: 16),
                       Text(
                         l10n.metadata,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                        style:
+                            Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
                       ),
                       const SizedBox(height: 8),
                       _buildMetadataTile(context, l10n.fileName, _result!.name),
                       _buildMetadataTile(context, l10n.filePath, _result!.path),
-                      _buildMetadataTile(context, l10n.fileSize, '${(_result!.size / 1024).toStringAsFixed(2)} KB'),
-                      _buildMetadataTile(context, l10n.captureTime, _result!.captureTime.toString()),
+                      _buildMetadataTile(context, l10n.fileSize,
+                          '${(_result!.size / 1024).toStringAsFixed(2)} KB'),
+                      _buildMetadataTile(context, l10n.captureTime,
+                          _result!.captureTime.toString()),
                       if (_result!.duration != null)
-                        _buildMetadataTile(context, l10n.duration, '${_result!.duration!.inSeconds} seconds'),
+                        _buildMetadataTile(context, l10n.duration,
+                            '${_result!.duration!.inSeconds} seconds'),
                       const SizedBox(height: 24),
                       SizedBox(
                         width: double.infinity,

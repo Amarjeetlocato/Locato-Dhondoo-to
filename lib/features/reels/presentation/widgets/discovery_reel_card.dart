@@ -23,18 +23,21 @@ class DiscoveryReelCard extends BaseDiscoveryCard {
 
   static String? _extractVideoUrl(dynamic item) {
     if (item is Map) {
-      return CommonNetworkImage.cleanUrl(
-        item['reelVideo'] ?? item['videoUrl'] ?? item['video'] ?? item['promoVideoUrl']
-      );
+      return CommonNetworkImage.cleanUrl(item['reelVideo'] ??
+          item['videoUrl'] ??
+          item['video'] ??
+          item['promoVideoUrl']);
     }
     return null;
   }
 
   static String? _extractThumbnailUrl(dynamic item) {
     if (item is Map) {
-      return CommonNetworkImage.cleanUrl(
-        item['reelThumbnail'] ?? item['thumbnailUrl'] ?? item['thumbnail'] ?? item['imageUrl'] ?? item['image']
-      );
+      return CommonNetworkImage.cleanUrl(item['reelThumbnail'] ??
+          item['thumbnailUrl'] ??
+          item['thumbnail'] ??
+          item['imageUrl'] ??
+          item['image']);
     }
     return null;
   }
@@ -50,11 +53,15 @@ class DiscoveryReelCard extends BaseDiscoveryCard {
             reel['channel']?['email'] ??
             '')
         .toString();
-    final distance = reel['distance']?.toString() ?? reel['distanceKm']?.toString();
+    final distance =
+        reel['distance']?.toString() ?? reel['distanceKm']?.toString();
     final lat = reel['latitude'] ?? reel['lat'] ?? reel['shop']?['latitude'];
     final lon = reel['longitude'] ?? reel['lng'] ?? reel['shop']?['longitude'];
     final addr = reel['address'] ?? reel['shop']?['address'];
-    final sName = reel['shopName'] ?? reel['shop']?['businessName'] ?? reel['shop']?['name'] ?? reel['channel']?['shopName'];
+    final sName = reel['shopName'] ??
+        reel['shop']?['businessName'] ??
+        reel['shop']?['name'] ??
+        reel['channel']?['shopName'];
 
     return buildCardFrame(
       context: context,
@@ -74,8 +81,12 @@ class DiscoveryReelCard extends BaseDiscoveryCard {
           reel['description']?.toString(),
       shopId: shopId,
       distance: distance,
-      latitude: (lat is num) ? lat.toDouble() : double.tryParse(lat?.toString() ?? ''),
-      longitude: (lon is num) ? lon.toDouble() : double.tryParse(lon?.toString() ?? ''),
+      latitude: (lat is num)
+          ? lat.toDouble()
+          : double.tryParse(lat?.toString() ?? ''),
+      longitude: (lon is num)
+          ? lon.toDouble()
+          : double.tryParse(lon?.toString() ?? ''),
       shopAddress: addr?.toString(),
       shopName: sName?.toString(),
       isOwner: isOwner,
@@ -85,13 +96,16 @@ class DiscoveryReelCard extends BaseDiscoveryCard {
       onToggleVisibility: onToggleVisibility,
       onChat: () {
         ref.read(chatNavigationProvider).navigateToChat(
-          context: context,
-          shopId: shopId,
-          sellerUserId: reel['userId'] ?? reel['creatorId'],
-          displayName: reel['shop']?['shopName'] ?? reel['channel']?['shopName'] ?? context.l10n.shop,
-          displayImage: reel['shop']?['logoUrl'] ?? reel['channel']?['logoUrl'] ?? '',
-          prefilledItem: reel,
-        );
+              context: context,
+              shopId: shopId,
+              sellerUserId: reel['userId'] ?? reel['creatorId'],
+              displayName: reel['shop']?['shopName'] ??
+                  reel['channel']?['shopName'] ??
+                  context.l10n.shop,
+              displayImage:
+                  reel['shop']?['logoUrl'] ?? reel['channel']?['logoUrl'] ?? '',
+              prefilledItem: reel,
+            );
       },
       onTap: () {
         final reelId = (reel['id'] ?? reel['reelId'] ?? '').toString();

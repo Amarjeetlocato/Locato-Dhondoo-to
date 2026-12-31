@@ -53,12 +53,32 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
   String _visibility = 'PUBLIC';
   String _badges = 'REGULAR';
 
-  static const List<String> _orderTypeOptions = ['STANDARD', 'BOOKING', 'ON_SITE', 'REMOTE'];
-  static const List<String> _suggestionOptions = ['DEFAULT', 'RECOMMENDED', 'POPULAR', 'BEST_VALUE'];
-  static const List<String> _visibilityOptions = ['PUBLIC', 'PRIVATE', 'HIDDEN'];
-  static const List<String> _badgeOptions = ['REGULAR', 'FEATURED', 'TOP_RATED', 'NEW'];
+  static const List<String> _orderTypeOptions = [
+    'STANDARD',
+    'BOOKING',
+    'ON_SITE',
+    'REMOTE'
+  ];
+  static const List<String> _suggestionOptions = [
+    'DEFAULT',
+    'RECOMMENDED',
+    'POPULAR',
+    'BEST_VALUE'
+  ];
+  static const List<String> _visibilityOptions = [
+    'PUBLIC',
+    'PRIVATE',
+    'HIDDEN'
+  ];
+  static const List<String> _badgeOptions = [
+    'REGULAR',
+    'FEATURED',
+    'TOP_RATED',
+    'NEW'
+  ];
 
-  bool get _isEditMode => _editingServiceId != null && _editingServiceId!.isNotEmpty;
+  bool get _isEditMode =>
+      _editingServiceId != null && _editingServiceId!.isNotEmpty;
 
   @override
   void initState() {
@@ -67,8 +87,10 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
       final parsed = ServiceModel.fromJson(widget.initialData!);
       _editingServiceId = parsed.serviceId.isNotEmpty
           ? parsed.serviceId
-          : (widget.initialData!['serviceId'] ?? widget.initialData!['id'])?.toString();
-      _initialBusinessId = parsed.businessId.isNotEmpty ? parsed.businessId : null;
+          : (widget.initialData!['serviceId'] ?? widget.initialData!['id'])
+              ?.toString();
+      _initialBusinessId =
+          parsed.businessId.isNotEmpty ? parsed.businessId : null;
 
       _nameController.text = parsed.name;
       if (widget.initialData!['price'] != null) {
@@ -76,17 +98,26 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
       }
       _descController.text = parsed.description;
       _categoryController.text = parsed.category;
-      _durationController.text = parsed.duration.isNotEmpty ? parsed.duration : '1 Hour';
+      _durationController.text =
+          parsed.duration.isNotEmpty ? parsed.duration : '1 Hour';
 
-      _thumbnailUrl = parsed.thumbnailUrl.isNotEmpty ? parsed.thumbnailUrl : null;
+      _thumbnailUrl =
+          parsed.thumbnailUrl.isNotEmpty ? parsed.thumbnailUrl : null;
       _videoUrl = parsed.videoUrl.isNotEmpty ? parsed.videoUrl : null;
       _originalThumbnailUrl = _thumbnailUrl;
       _originalVideoUrl = _videoUrl;
 
-      _orderType = parsed.orderType.isNotEmpty ? parsed.orderType.toUpperCase() : 'STANDARD';
-      _suggestion = parsed.suggestion.isNotEmpty ? parsed.suggestion.toUpperCase() : 'DEFAULT';
-      _visibility = _visibilityOptions.contains(parsed.visibility) ? parsed.visibility : 'PUBLIC';
-      _badges = parsed.badges.isNotEmpty ? parsed.badges.toUpperCase() : 'REGULAR';
+      _orderType = parsed.orderType.isNotEmpty
+          ? parsed.orderType.toUpperCase()
+          : 'STANDARD';
+      _suggestion = parsed.suggestion.isNotEmpty
+          ? parsed.suggestion.toUpperCase()
+          : 'DEFAULT';
+      _visibility = _visibilityOptions.contains(parsed.visibility)
+          ? parsed.visibility
+          : 'PUBLIC';
+      _badges =
+          parsed.badges.isNotEmpty ? parsed.badges.toUpperCase() : 'REGULAR';
     }
   }
 
@@ -102,8 +133,10 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
 
   Future<void> _pickMedia(bool isVideo) async {
     final media = await (isVideo
-        ? MediaSourceBottomSheet.show(context, allowVideo: true, allowImage: false)
-        : MediaSourceBottomSheet.show(context, allowVideo: false, allowImage: true));
+        ? MediaSourceBottomSheet.show(context,
+            allowVideo: true, allowImage: false)
+        : MediaSourceBottomSheet.show(context,
+            allowVideo: false, allowImage: true));
 
     if (media == null || !mounted) return;
 
@@ -116,14 +149,16 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
         rawBytes,
         shape: CropShape.square,
         title: 'Adjust Service Photo (1:1)',
-        subtitle: 'Position service photo inside the square. What you see is exactly what gets cut and uploaded.',
+        subtitle:
+            'Position service photo inside the square. What you see is exactly what gets cut and uploaded.',
       );
       if (croppedBytes == null || !mounted) return;
 
       final fileName = 'service_${DateTime.now().millisecondsSinceEpoch}.png';
       XFile xfileToUpload;
       if (kIsWeb) {
-        xfileToUpload = XFile.fromData(croppedBytes, name: fileName, mimeType: 'image/png');
+        xfileToUpload =
+            XFile.fromData(croppedBytes, name: fileName, mimeType: 'image/png');
       } else {
         final tempDir = await getTemporaryDirectory();
         final file = File('${tempDir.path}/$fileName');
@@ -145,13 +180,14 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
   }
 
   Future<void> _uploadXFileMedia(XFile xFile, bool isVideo) async {
-    setState(() => isVideo ? _isUploadingVideo = true : _isUploadingThumbnail = true);
+    setState(() =>
+        isVideo ? _isUploadingVideo = true : _isUploadingThumbnail = true);
     try {
       final res = await ref.read(mediaServiceProvider).uploadXFile(
-        xFile,
-        folder: 'services',
-        isVideo: isVideo,
-      );
+            xFile,
+            folder: 'services',
+            isVideo: isVideo,
+          );
       if (res != null && mounted) {
         setState(() {
           if (isVideo) {
@@ -164,24 +200,28 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(ErrorTranslator.translate(context, e.toString()))),
+          SnackBar(
+              content: Text(ErrorTranslator.translate(context, e.toString()))),
         );
       }
     } finally {
       if (mounted) {
-        setState(() => isVideo ? _isUploadingVideo = false : _isUploadingThumbnail = false);
+        setState(() => isVideo
+            ? _isUploadingVideo = false
+            : _isUploadingThumbnail = false);
       }
     }
   }
 
   Future<void> _uploadMediaFile(MediaFile media, bool isVideo) async {
-    setState(() => isVideo ? _isUploadingVideo = true : _isUploadingThumbnail = true);
+    setState(() =>
+        isVideo ? _isUploadingVideo = true : _isUploadingThumbnail = true);
     try {
       final res = await ref.read(mediaServiceProvider).uploadXFile(
-        XFile(media.path, name: media.fileName),
-        folder: 'services',
-        isVideo: isVideo,
-      );
+            XFile(media.path, name: media.fileName),
+            folder: 'services',
+            isVideo: isVideo,
+          );
       if (res != null && mounted) {
         setState(() {
           if (isVideo) {
@@ -194,12 +234,15 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(ErrorTranslator.translate(context, e.toString()))),
+          SnackBar(
+              content: Text(ErrorTranslator.translate(context, e.toString()))),
         );
       }
     } finally {
       if (mounted) {
-        setState(() => isVideo ? _isUploadingVideo = false : _isUploadingThumbnail = false);
+        setState(() => isVideo
+            ? _isUploadingVideo = false
+            : _isUploadingThumbnail = false);
       }
     }
   }
@@ -250,14 +293,17 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
     setState(() => _isSaving = true);
     try {
       if (_isEditMode) {
-        await ref.read(serviceRepositoryProvider).updateService(_editingServiceId!, payload);
+        await ref
+            .read(serviceRepositoryProvider)
+            .updateService(_editingServiceId!, payload);
       } else {
         await ref.read(serviceRepositoryProvider).addService(payload);
       }
 
       // Clean up replaced media from R2 after successful save
       final mediaService = ref.read(mediaServiceProvider);
-      if (_originalThumbnailUrl != null && _originalThumbnailUrl != _thumbnailUrl) {
+      if (_originalThumbnailUrl != null &&
+          _originalThumbnailUrl != _thumbnailUrl) {
         mediaService.deleteMedia(_originalThumbnailUrl!);
       }
       if (_originalVideoUrl != null && _originalVideoUrl != _videoUrl) {
@@ -269,7 +315,10 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
       if (mounted) {
         final container = ProviderScope.containerOf(context, listen: false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_isEditMode ? 'Service updated successfully' : 'Service added successfully')),
+          SnackBar(
+              content: Text(_isEditMode
+                  ? 'Service updated successfully'
+                  : 'Service added successfully')),
         );
         Navigator.pop(context);
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -290,7 +339,8 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${context.l10n.failedToSaveService}: ${ErrorTranslator.translate(context, errText)}'),
+            content: Text(
+                '${context.l10n.failedToSaveService}: ${ErrorTranslator.translate(context, errText)}'),
             backgroundColor: isLimitError ? Colors.amber.shade900 : null,
             action: isLimitError
                 ? SnackBarAction(
@@ -307,7 +357,8 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
     }
   }
 
-  List<DropdownMenuItem<String>> _buildDynamicItems(List<String> base, String current) {
+  List<DropdownMenuItem<String>> _buildDynamicItems(
+      List<String> base, String current) {
     final items = {...base, if (current.isNotEmpty) current}.toList();
     return items
         .map(
@@ -343,7 +394,8 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('Service Thumbnail (Photo) *', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              const Text('Service Thumbnail (Photo) *',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
               InkWell(
                 onTap: _isUploadingThumbnail ? null : () => _pickMedia(false),
@@ -353,7 +405,8 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
                   decoration: BoxDecoration(
                     color: isDark ? Colors.grey[900] : Colors.grey[100],
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
+                    border:
+                        Border.all(color: Colors.grey.withValues(alpha: 0.3)),
                   ),
                   child: _isUploadingThumbnail
                       ? const Center(child: CircularProgressIndicator())
@@ -363,17 +416,21 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
                               children: [
                                 ClipRRect(
                                   borderRadius: BorderRadius.circular(12),
-                                  child: CommonNetworkImage(imageUrl: _thumbnailUrl, fit: BoxFit.cover),
+                                  child: CommonNetworkImage(
+                                      imageUrl: _thumbnailUrl,
+                                      fit: BoxFit.cover),
                                 ),
                                 Positioned(
                                   top: 8,
                                   right: 8,
                                   child: InkWell(
-                                    onTap: () => setState(() => _thumbnailUrl = null),
+                                    onTap: () =>
+                                        setState(() => _thumbnailUrl = null),
                                     child: const CircleAvatar(
                                       radius: 14,
                                       backgroundColor: Colors.black54,
-                                      child: Icon(Icons.close, size: 15, color: Colors.white),
+                                      child: Icon(Icons.close,
+                                          size: 15, color: Colors.white),
                                     ),
                                   ),
                                 ),
@@ -382,15 +439,20 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
                           : Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.add_photo_alternate, size: 36, color: theme.colorScheme.primary),
+                                Icon(Icons.add_photo_alternate,
+                                    size: 36, color: theme.colorScheme.primary),
                                 const SizedBox(height: 8),
-                                Text('Upload Service Photo', style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.bold)),
+                                Text('Upload Service Photo',
+                                    style: TextStyle(
+                                        color: theme.colorScheme.primary,
+                                        fontWeight: FontWeight.bold)),
                               ],
                             ),
                 ),
               ),
               const SizedBox(height: 20),
-              const Text('Service Promo Video (Optional)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              const Text('Service Promo Video (Optional)',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
               InkWell(
                 onTap: _isUploadingVideo ? null : () => _pickMedia(true),
@@ -400,7 +462,8 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
                   decoration: BoxDecoration(
                     color: isDark ? Colors.grey[900] : Colors.grey[100],
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
+                    border:
+                        Border.all(color: Colors.grey.withValues(alpha: 0.3)),
                   ),
                   child: _isUploadingVideo
                       ? const Center(child: CircularProgressIndicator())
@@ -408,21 +471,29 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
                           ? Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(Icons.video_file, color: Colors.green, size: 32),
+                                const Icon(Icons.video_file,
+                                    color: Colors.green, size: 32),
                                 const SizedBox(width: 8),
-                                const Text('Video Uploaded', style: TextStyle(fontWeight: FontWeight.bold)),
+                                const Text('Video Uploaded',
+                                    style:
+                                        TextStyle(fontWeight: FontWeight.bold)),
                                 IconButton(
-                                  icon: const Icon(Icons.delete, color: Colors.red),
-                                  onPressed: () => setState(() => _videoUrl = null),
+                                  icon: const Icon(Icons.delete,
+                                      color: Colors.red),
+                                  onPressed: () =>
+                                      setState(() => _videoUrl = null),
                                 ),
                               ],
                             )
                           : Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.video_call, size: 32, color: theme.colorScheme.primary),
+                                Icon(Icons.video_call,
+                                    size: 32, color: theme.colorScheme.primary),
                                 const SizedBox(height: 6),
-                                Text('Add Short Video', style: TextStyle(color: theme.colorScheme.primary)),
+                                Text('Add Short Video',
+                                    style: TextStyle(
+                                        color: theme.colorScheme.primary)),
                               ],
                             ),
                 ),
@@ -433,9 +504,12 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
                 maxLength: 150,
                 decoration: InputDecoration(
                   labelText: 'Service Name *',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12)),
                 ),
-                validator: (v) => (v == null || v.trim().length < 2) ? 'Service name must be at least 2 characters' : null,
+                validator: (v) => (v == null || v.trim().length < 2)
+                    ? 'Service name must be at least 2 characters'
+                    : null,
               ),
               const SizedBox(height: 12),
               Row(
@@ -443,14 +517,17 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
                   Expanded(
                     child: TextFormField(
                       controller: _priceController,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
                       decoration: InputDecoration(
                         labelText: 'Starting Price (₹) *',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12)),
                       ),
                       validator: (v) {
                         final val = double.tryParse(v?.trim() ?? '');
-                        if (val == null || val < 0) return 'Valid price required';
+                        if (val == null || val < 0)
+                          return 'Valid price required';
                         return null;
                       },
                     ),
@@ -461,9 +538,12 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
                       controller: _durationController,
                       decoration: InputDecoration(
                         labelText: 'Duration * (e.g. 1 Hour)',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12)),
                       ),
-                      validator: (v) => (v == null || v.trim().isEmpty) ? 'Duration is required' : null,
+                      validator: (v) => (v == null || v.trim().isEmpty)
+                          ? 'Duration is required'
+                          : null,
                     ),
                   ),
                 ],
@@ -473,9 +553,12 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
                 controller: _categoryController,
                 decoration: InputDecoration(
                   labelText: 'Category *',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12)),
                 ),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Category is required' : null,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Category is required'
+                    : null,
               ),
               const SizedBox(height: 16),
               Row(
@@ -486,8 +569,10 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
                       isExpanded: true,
                       decoration: InputDecoration(
                         labelText: 'Order Type *',
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 14),
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12)),
                       ),
                       items: _buildDynamicItems(_orderTypeOptions, _orderType),
                       onChanged: (v) {
@@ -502,10 +587,13 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
                       isExpanded: true,
                       decoration: InputDecoration(
                         labelText: 'Visibility *',
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 14),
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12)),
                       ),
-                      items: _buildDynamicItems(_visibilityOptions, _visibility),
+                      items:
+                          _buildDynamicItems(_visibilityOptions, _visibility),
                       onChanged: (v) {
                         if (v != null) setState(() => _visibility = v);
                       },
@@ -522,10 +610,13 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
                       isExpanded: true,
                       decoration: InputDecoration(
                         labelText: 'Suggestion *',
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 14),
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12)),
                       ),
-                      items: _buildDynamicItems(_suggestionOptions, _suggestion),
+                      items:
+                          _buildDynamicItems(_suggestionOptions, _suggestion),
                       onChanged: (v) {
                         if (v != null) setState(() => _suggestion = v);
                       },
@@ -538,8 +629,10 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
                       isExpanded: true,
                       decoration: InputDecoration(
                         labelText: 'Badge *',
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 14),
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12)),
                       ),
                       items: _buildDynamicItems(_badgeOptions, _badges),
                       onChanged: (v) {
@@ -555,16 +648,23 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
                 maxLines: 3,
                 decoration: InputDecoration(
                   labelText: 'Service Description *',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12)),
                 ),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Description is required' : null,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Description is required'
+                    : null,
               ),
               const SizedBox(height: 24),
               ElevatedButton(
-                onPressed: (_isSaving || _isUploadingThumbnail || _isUploadingVideo) ? null : _submit,
+                onPressed:
+                    (_isSaving || _isUploadingThumbnail || _isUploadingVideo)
+                        ? null
+                        : _submit,
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
                 ),
                 child: _isSaving
                     ? const SizedBox(
@@ -574,7 +674,8 @@ class _AddServicePageState extends ConsumerState<AddServicePage> {
                       )
                     : Text(
                         _isEditMode ? 'Update Service' : l10n.addService,
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 16),
                       ),
               ),
             ],

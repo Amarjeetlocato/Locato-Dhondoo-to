@@ -1887,7 +1887,7 @@ class AppLocalizationsOr extends AppLocalizations {
   String get openInGoogleMaps => 'Google Maps / Uber ରେ ଖୋଲନ୍ତୁ 🗺️';
 
   @override
-  String get customerDeliveryLocation => 'ଗ୍ରାହକଙ୍କ ଡେଲିଭରି ସ୍ଥାନ';
+  String get customerDeliveryLocation => 'ଗ୍ରାହକଙ୍କ ଡେଲିଭରୀ ସ୍ଥାନ';
 
   @override
   String get confirmDispatchNotifyCustomer =>
@@ -2739,7 +2739,7 @@ class AppLocalizationsOr extends AppLocalizations {
   String get slugLabel => 'ସ୍ଲଗ୍';
 
   @override
-  String get statusLabel => 'ସ୍ଥିତି';
+  String get statusLabel => 'ସ୍ଥିତି:';
 
   @override
   String get changeProfileLogo => 'ପ୍ରୋଫାଇଲ୍ ଲୋଗୋ ବଦଳାନ୍ତୁ';
@@ -3087,11 +3087,11 @@ class AppLocalizationsOr extends AppLocalizations {
   String get pincode6DigitsRequired => '୬-ଅଙ୍କ ପିନକୋଡ୍ ଆବଶ୍ୟକ';
 
   @override
-  String get hideProductsWhenClosed => 'ବନ୍ଦ ଥିବାବେଳେ ଉତ୍ପାଦ ଲୁଚାନ୍ତୁ';
+  String get hideProductsWhenClosed => 'ବନ୍ଦ ଥିବାବେଳେ ଉତ୍ପାଦ ଗୁଡ଼ିକୁ ଲୁଚାନ୍ତୁ';
 
   @override
   String get hideProductsWhenClosedSub =>
-      'ଦୋକାନ ବନ୍ଦ ଥିବାବେଳେ ସନ୍ଧାନରେ ଉତ୍ପାଦ ଦେଖାଯିବ ନାହିଁ';
+      'ଷ୍ଟୋର୍ CLOSED ଥିବାବେଳେ କ୍ୟାଟାଲଗ୍ ଲୁଚାନ୍ତୁ |';
 
   @override
   String get exactMapPin => 'ସଠିକ୍ ମାନଚିତ୍ର ପିନ୍';
@@ -4028,7 +4028,7 @@ class AppLocalizationsOr extends AppLocalizations {
   String get driverNameExample => 'ଯଥା ରମେଶ';
 
   @override
-  String get driverPhoneNumber => 'ଡ୍ରାଇଭର୍ ଫୋନ୍ ନମ୍ବର';
+  String get driverPhoneNumber => 'ଡ୍ରାଇଭରଙ୍କ ଫୋନ୍ ନମ୍ବର';
 
   @override
   String get statusMessageDeliveryNote => 'ସ୍ଥିତି ବାର୍ତ୍ତା / ଡେଲିଭରି ଟିପ୍ପଣୀ';
@@ -4059,10 +4059,10 @@ class AppLocalizationsOr extends AppLocalizations {
   }
 
   @override
-  String get storePickupLocation => 'ଦୋକାନ ପିକଅପ୍ ସ୍ଥାନ';
+  String get storePickupLocation => 'ଷ୍ଟୋର୍ ପିକଅପ୍ ସ୍ଥାନ';
 
   @override
-  String get customerDropoffDestination => 'ଗ୍ରାହକ ଡେଲିଭରି ଗନ୍ତବ୍ୟ';
+  String get customerDropoffDestination => 'ଗ୍ରାହକ ଡ୍ରପ୍-ଅଫ୍ ଗନ୍ତବ୍ୟସ୍ଥଳ';
 
   @override
   String get callAgent => 'ଏଜେଣ୍ଟଙ୍କୁ କଲ୍ କରନ୍ତୁ';
@@ -4625,7 +4625,7 @@ class AppLocalizationsOr extends AppLocalizations {
   @override
   String districtMismatchNotice(
       String detectedDistrict, String enteredDistrict) {
-    return 'Notice: Detected district is \"$detectedDistrict\", but you entered \"$enteredDistrict\". Please verify on map.';
+    return 'ସୂଚନା: ଚିହ୍ନଟ ହୋଇଥିବା ଜିଲ୍ଲା ହେଉଛି \"$detectedDistrict\", କିନ୍ତୁ ଆପଣ \"$enteredDistrict\" ପ୍ରବେଶ କରିଛନ୍ତି | କୃପା କରି ମାନଚିତ୍ରରେ ଯାଞ୍ଚ କରନ୍ତୁ |';
   }
 
   @override
@@ -5099,4 +5099,132 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get selectMessages => 'ସନ୍ଦେଶ ଚୟନ କରନ୍ତୁ';
+
+  @override
+  String get statusUpdate => 'ଷ୍ଟାଟସ ଅପଡେଟ';
+
+  @override
+  String customPaymentAmount(String amount) {
+    return 'କଷ୍ଟମ ପେମେଣ୍ଟ • ₹$amount';
+  }
+
+  @override
+  String get deleteShop => 'ଦୋକାନ ହଟାନ୍ତୁ';
+
+  @override
+  String get subtotal => 'ସବଟୋଟାଲ୍';
+
+  @override
+  String get deliveryFee => 'ଡେଲିଭରୀ ଫି';
+
+  @override
+  String get billedTo => 'ବିଲ୍ କରାଯାଇଛି';
+
+  @override
+  String get priceHeader => 'ମୂଲ୍ୟ';
+
+  @override
+  String get totalHeader => 'ମୋଟ';
+
+  @override
+  String get qtyHeader => 'ପରିମାଣ';
+
+  @override
+  String get receiptNo => 'ରସିଦ ନଂ:';
+
+  @override
+  String get fulfillmentLabel => 'ପୂରଣ:';
+
+  @override
+  String get notesLabel => 'ଟିପ୍ପଣୀ:';
+
+  @override
+  String get dynamicGeneratedQrPreview =>
+      'ଡାଇନାମିକ୍ ଭାବରେ ସୃଷ୍ଟି ହୋଇଥିବା QR ପୂର୍ବାବଲୋକନ';
+
+  @override
+  String get pleaseEnterValidUpiFirst =>
+      'କୃପା କରି ପ୍ରଥମେ ଗୋଟିଏ ବୈଧ UPI ID ପ୍ରବେଶ କରନ୍ତୁ |';
+
+  @override
+  String get refreshQrCode => 'QR କୋଡ୍ ରିଫ୍ରେସ୍ କରନ୍ତୁ';
+
+  @override
+  String get gotIt => 'ବୁଝିଗଲି';
+
+  @override
+  String get openingTime => 'ଖୋଲିବା ସମୟ';
+
+  @override
+  String get closingTime => 'ବନ୍ଦ ହେବା ସମୟ';
+
+  @override
+  String get acceptingCustomerOrders => 'ଗ୍ରାହକ ଅର୍ଡର ଗ୍ରହଣ କରାଯାଉଛି';
+
+  @override
+  String get turnOnAcceptOrdersSub =>
+      'ଆପ୍ ମାଧ୍ୟମରେ ଅର୍ଡର ଗ୍ରହଣ କରିବାକୁ ઓନ୍ କରନ୍ତୁ |';
+
+  @override
+  String get autoOperationalStatus => 'ସ୍ବୟଂଚାଳିତ କାର୍ଯ୍ୟସ୍ଥଳୀ ସ୍ଥିତି';
+
+  @override
+  String get openNow => 'ବର୍ତ୍ତମାନ ଖୋଲା ଅଛି';
+
+  @override
+  String get visitStorefront => 'ଷ୍ଟୋର୍-ଫ୍ରଣ୍ଟ ଦେଖନ୍ତୁ';
+
+  @override
+  String get removeLogo => 'ଲୋଗୋ ହଟାନ୍ତୁ';
+
+  @override
+  String get stockAvailabilityStatus => 'ଷ୍ଟକ୍ ଉପଲବ୍ଧତା ସ୍ଥିତି';
+
+  @override
+  String get qualityTier => 'ଗୁଣବତ୍ତା ସ୍ତର';
+
+  @override
+  String get displayBadge => 'ଡିସପ୍ଲେ ବ୍ୟାଜ୍';
+
+  @override
+  String get suggestionTag => 'ପରାମର୍ଶ ଟ୍ୟାଗ୍';
+
+  @override
+  String get customDurationClock => 'କଷ୍ଟମ ଅବଧି ଘଣ୍ଟା';
+
+  @override
+  String get setDuration => 'ଅବଧି ସେଟ୍ କରନ୍ତୁ';
+
+  @override
+  String get setCustomTimeRequired => 'ଏହି ସେବା ପାଇଁ ଆବଶ୍ୟକ ସମୟ ସେଟ୍ କରନ୍ତୁ:';
+
+  @override
+  String get deleteStatusTitle => 'ଷ୍ଟାଟସ୍ ହଟାଇବେ?';
+
+  @override
+  String get deleteStatusConfirm =>
+      'ଆପଣ ନିଜର ଲାଇଭ୍ ଷ୍ଟାଟସ୍ ହଟାଇବାକୁ ନିଶ୍ଚିତ କି?';
+
+  @override
+  String get dailyStatusRemoved => 'ଦୈନିକ ଷ୍ଟାଟସ୍ ହଟାଗଲା';
+
+  @override
+  String get applyTextToCanvas => 'କ୍ୟାନଭାସରେ ଲେଖା ପ୍ରୟୋଗ କରନ୍ତୁ';
+
+  @override
+  String get fontStyle => 'ଫଣ୍ଟ ଶୈଳୀ:';
+
+  @override
+  String get textColor => 'ଲେଖାର ରଙ୍ଗ:';
+
+  @override
+  String get textBackgroundTag => 'ଲେଖା ପୃଷ୍ଠଭୂମି ଟ୍ୟାଗ୍:';
+
+  @override
+  String get pleaseEnterStatusOrPhoto =>
+      'କୃପା କରି ଷ୍ଟାଟସ୍ ଲେଖନ୍ତୁ କିମ୍ବା ଫଟୋ ଯୋଡ଼ନ୍ତୁ';
+
+  @override
+  String get dailyStatusPublished =>
+      'ଦୈନିକ ଷ୍ଟାଟସ୍ ପ୍ରକାଶିତ! ଆନିମେଟେଡ୍ ରିଙ୍ଗ୍ ସକ୍ରିୟ ହେଲା |';
 }

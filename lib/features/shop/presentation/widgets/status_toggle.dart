@@ -17,22 +17,24 @@ class StatusToggle extends StatelessWidget {
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          gradient: value 
-            ? const LinearGradient(
-                colors: [Color(0xFF00E676), Color(0xFF1DE9B6)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              )
-            : LinearGradient(
-                colors: [Colors.grey[300]!, Colors.grey[400]!],
-              ),
-          boxShadow: value ? [
-            BoxShadow(
-              color: const Color(0xFF00E676).withValues(alpha: 0.3),
-              blurRadius: 10,
-              spreadRadius: 2,
-            )
-          ] : [],
+          gradient: value
+              ? const LinearGradient(
+                  colors: [Color(0xFF00E676), Color(0xFF1DE9B6)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                )
+              : LinearGradient(
+                  colors: [Colors.grey[300]!, Colors.grey[400]!],
+                ),
+          boxShadow: value
+              ? [
+                  BoxShadow(
+                    color: const Color(0xFF00E676).withValues(alpha: 0.3),
+                    blurRadius: 10,
+                    spreadRadius: 2,
+                  )
+                ]
+              : [],
         ),
         child: AnimatedAlign(
           duration: const Duration(milliseconds: 300),
@@ -44,7 +46,8 @@ class StatusToggle extends StatelessWidget {
               shape: BoxShape.circle,
               color: Colors.white,
               boxShadow: [
-                BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2))
+                BoxShadow(
+                    color: Colors.black12, blurRadius: 4, offset: Offset(0, 2))
               ],
             ),
           ),

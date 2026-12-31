@@ -86,7 +86,8 @@ class VerificationProgressTracker extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final currentStatus = verification?.verificationStatus.toUpperCase() ?? 'VERIFICATION_STARTED';
+    final currentStatus = verification?.verificationStatus.toUpperCase() ??
+        'VERIFICATION_STARTED';
     final currentStep = _getStepIndex(currentStatus);
 
     final isRejected = currentStatus == 'REJECTED';
@@ -157,7 +158,9 @@ class VerificationProgressTracker extends StatelessWidget {
                   Icon(
                     isRejected
                         ? Icons.cancel
-                        : (isReupload ? Icons.warning_amber_rounded : Icons.timeline),
+                        : (isReupload
+                            ? Icons.warning_amber_rounded
+                            : Icons.timeline),
                     color: isRejected
                         ? Colors.red
                         : (isReupload ? Colors.amber.shade800 : Colors.blue),
@@ -171,11 +174,14 @@ class VerificationProgressTracker extends StatelessWidget {
                 ],
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: isRejected
                       ? Colors.red.shade100
-                      : (isReupload ? Colors.amber.shade100 : Colors.blue.shade50),
+                      : (isReupload
+                          ? Colors.amber.shade100
+                          : Colors.blue.shade50),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -185,7 +191,9 @@ class VerificationProgressTracker extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                     color: isRejected
                         ? Colors.red.shade900
-                        : (isReupload ? Colors.amber.shade900 : Colors.blue.shade900),
+                        : (isReupload
+                            ? Colors.amber.shade900
+                            : Colors.blue.shade900),
                   ),
                 ),
               ),
@@ -211,7 +219,10 @@ class VerificationProgressTracker extends StatelessWidget {
                     child: Text(
                       verification?.reviewerComment ??
                           'Verification rejected by admin review. Please contact support.',
-                      style: const TextStyle(fontSize: 12, color: Colors.red, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.red,
+                          fontWeight: FontWeight.bold),
                     ),
                   ),
                 ],
@@ -230,13 +241,17 @@ class VerificationProgressTracker extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.replay_circle_filled, color: Colors.amber.shade900, size: 20),
+                  Icon(Icons.replay_circle_filled,
+                      color: Colors.amber.shade900, size: 20),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       verification?.reviewerComment ??
                           'Re-upload required: Please record and submit a new verification video.',
-                      style: TextStyle(fontSize: 12, color: Colors.amber.shade900, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.amber.shade900,
+                          fontWeight: FontWeight.bold),
                     ),
                   ),
                 ],
@@ -254,12 +269,16 @@ class VerificationProgressTracker extends StatelessWidget {
               ),
               child: const Row(
                 children: [
-                  Icon(Icons.history_toggle_off, color: Colors.black54, size: 20),
+                  Icon(Icons.history_toggle_off,
+                      color: Colors.black54, size: 20),
                   SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       'Verification session expired. Please refresh to restart verification.',
-                      style: TextStyle(fontSize: 12, color: Colors.black87, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.black87,
+                          fontWeight: FontWeight.bold),
                     ),
                   ),
                 ],
@@ -302,7 +321,9 @@ class VerificationProgressTracker extends StatelessWidget {
                           radius: 14,
                           backgroundColor: circleBg,
                           child: Icon(
-                            isCompleted ? Icons.check : (isCurrent ? stepIcon : stepIcon),
+                            isCompleted
+                                ? Icons.check
+                                : (isCurrent ? stepIcon : stepIcon),
                             size: 16,
                             color: circleIconColor,
                           ),
@@ -312,7 +333,9 @@ class VerificationProgressTracker extends StatelessWidget {
                             child: Container(
                               width: 2,
                               margin: const EdgeInsets.symmetric(vertical: 4),
-                              color: isCompleted ? Colors.green : Colors.grey.shade300,
+                              color: isCompleted
+                                  ? Colors.green
+                                  : Colors.grey.shade300,
                             ),
                           ),
                       ],
@@ -332,18 +355,27 @@ class VerificationProgressTracker extends StatelessWidget {
                                   stepTitle,
                                   style: TextStyle(
                                     fontSize: 14,
-                                    fontWeight: isCurrent || isCompleted ? FontWeight.bold : FontWeight.normal,
+                                    fontWeight: isCurrent || isCompleted
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
                                     color: isCurrent
-                                        ? (isReupload ? Colors.amber.shade900 : Colors.blue)
-                                        : (isCompleted ? Colors.green : theme.colorScheme.onSurface),
+                                        ? (isReupload
+                                            ? Colors.amber.shade900
+                                            : Colors.blue)
+                                        : (isCompleted
+                                            ? Colors.green
+                                            : theme.colorScheme.onSurface),
                                   ),
                                 ),
                                 if (isCurrent) ...[
                                   const SizedBox(width: 8),
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 6, vertical: 2),
                                     decoration: BoxDecoration(
-                                      color: isReupload ? Colors.amber.shade100 : Colors.blue.shade100,
+                                      color: isReupload
+                                          ? Colors.amber.shade100
+                                          : Colors.blue.shade100,
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Text(
@@ -351,7 +383,9 @@ class VerificationProgressTracker extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: 9,
                                         fontWeight: FontWeight.bold,
-                                        color: isReupload ? Colors.amber.shade900 : Colors.blue.shade900,
+                                        color: isReupload
+                                            ? Colors.amber.shade900
+                                            : Colors.blue.shade900,
                                       ),
                                     ),
                                   ),
@@ -363,7 +397,8 @@ class VerificationProgressTracker extends StatelessWidget {
                               stepSub,
                               style: TextStyle(
                                 fontSize: 11,
-                                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.6),
                               ),
                             ),
                           ],

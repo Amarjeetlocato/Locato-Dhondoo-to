@@ -45,47 +45,77 @@ class Reel {
 
   factory Reel.fromJson(Map<String, dynamic> json) {
     Map<String, dynamic>? shopData;
-    if (json['channel'] is Map) shopData = Map<String, dynamic>.from(json['channel']);
-    if (shopData == null && json['shop'] is Map) shopData = Map<String, dynamic>.from(json['shop']);
-    
+    if (json['channel'] is Map)
+      shopData = Map<String, dynamic>.from(json['channel']);
+    if (shopData == null && json['shop'] is Map)
+      shopData = Map<String, dynamic>.from(json['shop']);
+
     // Extract shop/business ID from various places
     String? extractedShopId = json['businessId']?.toString() ??
-                            json['shopId']?.toString() ?? 
-                            shopData?['businessId']?.toString() ??
-                            shopData?['id']?.toString() ?? 
-                            shopData?['shopId']?.toString() ??
-                            shopData?['email']?.toString();
+        json['shopId']?.toString() ??
+        shopData?['businessId']?.toString() ??
+        shopData?['id']?.toString() ??
+        shopData?['shopId']?.toString() ??
+        shopData?['email']?.toString();
 
     // If no shop object but we have an ID, create a minimal shop object
-    if (shopData == null && extractedShopId != null && extractedShopId != 'null' && extractedShopId.isNotEmpty) {
+    if (shopData == null &&
+        extractedShopId != null &&
+        extractedShopId != 'null' &&
+        extractedShopId.isNotEmpty) {
       shopData = {'id': extractedShopId};
-    } else if (shopData != null && (shopData['id'] == null || shopData['id'] == 'null')) {
+    } else if (shopData != null &&
+        (shopData['id'] == null || shopData['id'] == 'null')) {
       shopData['id'] = extractedShopId;
     }
 
     final resolvedId = json['reelId']?.toString() ?? json['id']?.toString();
-    final resolvedTitle = json['reelTitle']?.toString() ?? json['title']?.toString() ?? json['name']?.toString();
-    final resolvedDesc = json['reelDescription']?.toString() ?? json['description']?.toString();
-    final resolvedVideo = json['reelVideo']?.toString() ?? json['videoUrl']?.toString();
-    final resolvedThumb = json['reelThumbnail']?.toString() ?? json['thumbnailUrl']?.toString() ?? json['imageUrl']?.toString();
+    final resolvedTitle = json['reelTitle']?.toString() ??
+        json['title']?.toString() ??
+        json['name']?.toString();
+    final resolvedDesc =
+        json['reelDescription']?.toString() ?? json['description']?.toString();
+    final resolvedVideo =
+        json['reelVideo']?.toString() ?? json['videoUrl']?.toString();
+    final resolvedThumb = json['reelThumbnail']?.toString() ??
+        json['thumbnailUrl']?.toString() ??
+        json['imageUrl']?.toString();
     final rawRatings = json['ratings'];
-    final parsedRatings = rawRatings is num ? rawRatings.toDouble() : (double.tryParse(rawRatings?.toString() ?? '') ?? 0.0);
+    final parsedRatings = rawRatings is num
+        ? rawRatings.toDouble()
+        : (double.tryParse(rawRatings?.toString() ?? '') ?? 0.0);
     final rawLikes = json['reelLikes'] ?? json['metrics']?['likes'];
-    final parsedLikes = rawLikes is num ? rawLikes.toInt() : (int.tryParse(rawLikes?.toString() ?? '') ?? 0);
+    final parsedLikes = rawLikes is num
+        ? rawLikes.toInt()
+        : (int.tryParse(rawLikes?.toString() ?? '') ?? 0);
 
     return Reel(
       id: resolvedId,
-      businessId: (extractedShopId != null && extractedShopId != 'null') ? extractedShopId : null,
-      userId: json['userId']?.toString() ?? json['creatorId']?.toString() ?? extractedShopId,
+      businessId: (extractedShopId != null && extractedShopId != 'null')
+          ? extractedShopId
+          : null,
+      userId: json['userId']?.toString() ??
+          json['creatorId']?.toString() ??
+          extractedShopId,
       title: resolvedTitle,
       videoUrl: resolvedVideo,
       thumbnailUrl: resolvedThumb,
-      creator: json['creator'] != null ? CreatorInfo.fromJson(json['creator']) : null,
-      shop: (shopData != null && shopData['id'] != null && shopData['id'] != 'null') ? ShopInfo.fromJson(shopData) : null,
-      featuredProduct: json['featuredProduct'] != null ? ProductInfo.fromJson(json['featuredProduct']) : null,
+      creator: json['creator'] != null
+          ? CreatorInfo.fromJson(json['creator'])
+          : null,
+      shop: (shopData != null &&
+              shopData['id'] != null &&
+              shopData['id'] != 'null')
+          ? ShopInfo.fromJson(shopData)
+          : null,
+      featuredProduct: json['featuredProduct'] != null
+          ? ProductInfo.fromJson(json['featuredProduct'])
+          : null,
       description: resolvedDesc,
       caption: json['caption']?.toString() ?? resolvedTitle ?? resolvedDesc,
-      metrics: json['metrics'] != null ? ReelMetrics.fromJson(json['metrics']) : null,
+      metrics: json['metrics'] != null
+          ? ReelMetrics.fromJson(json['metrics'])
+          : null,
       ratings: parsedRatings,
       reelLikes: parsedLikes,
       reelReviews: json['reelReviews']?.toString(),
@@ -97,46 +127,46 @@ class Reel {
     );
   }
 
-  /// Canonical payload matching backend `com.whoami.launch.entity.Reel`
+  /// Canonical payload matching Spring Boot `CreateReelRequestDTO` & `Reel` entity
   Map<String, dynamic> toBackendPayload() => {
-    if (id != null && id!.isNotEmpty) 'reelId': id,
-    if (businessId != null && businessId!.isNotEmpty) 'businessId': businessId,
-    'reelTitle': title ?? caption ?? '',
-    'reelDescription': description ?? caption ?? '',
-    'reelVideo': videoUrl ?? '',
-    'reelThumbnail': thumbnailUrl ?? '',
-    'ratings': ratings,
-    'reelLikes': reelLikes,
-    if (reelReviews != null) 'reelReviews': reelReviews,
-  };
+        if (id != null && id!.isNotEmpty) 'reelId': id,
+        if (businessId != null && businessId!.isNotEmpty)
+          'businessId': businessId,
+        'reelTitle': title ?? caption ?? '',
+        'reelDescription': description ?? caption ?? '',
+        'reelVideo': videoUrl ?? '',
+        'reelThumbnail': thumbnailUrl ?? '',
+        if (reelReviews != null && reelReviews!.isNotEmpty)
+          'reelReviews': reelReviews,
+      };
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'reelId': id,
-    'businessId': businessId,
-    'userId': userId,
-    'title': title,
-    'reelTitle': title,
-    'videoUrl': videoUrl,
-    'reelVideo': videoUrl,
-    'thumbnailUrl': thumbnailUrl,
-    'reelThumbnail': thumbnailUrl,
-    'creator': creator?.toJson(),
-    'channel': shop?.toJson(),
-    'description': description,
-    'reelDescription': description,
-    'caption': caption ?? title ?? description,
-    'featuredProduct': featuredProduct?.toJson(),
-    'metrics': metrics?.toJson(),
-    'ratings': ratings,
-    'reelLikes': reelLikes,
-    if (reelReviews != null) 'reelReviews': reelReviews,
-    'isLiked': isLiked,
-    'isFollowing': isFollowing,
-    'originalLanguage': originalLanguage,
-    'englishCaption': englishCaption,
-    'englishDescription': englishDescription,
-  };
+        'id': id,
+        'reelId': id,
+        'businessId': businessId,
+        'userId': userId,
+        'title': title,
+        'reelTitle': title,
+        'videoUrl': videoUrl,
+        'reelVideo': videoUrl,
+        'thumbnailUrl': thumbnailUrl,
+        'reelThumbnail': thumbnailUrl,
+        'creator': creator?.toJson(),
+        'channel': shop?.toJson(),
+        'description': description,
+        'reelDescription': description,
+        'caption': caption ?? title ?? description,
+        'featuredProduct': featuredProduct?.toJson(),
+        'metrics': metrics?.toJson(),
+        'ratings': ratings,
+        'reelLikes': reelLikes,
+        if (reelReviews != null) 'reelReviews': reelReviews,
+        'isLiked': isLiked,
+        'isFollowing': isFollowing,
+        'originalLanguage': originalLanguage,
+        'englishCaption': englishCaption,
+        'englishDescription': englishDescription,
+      };
 
   Reel copyWith({
     String? id,
@@ -196,11 +226,11 @@ class CreatorInfo {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': name,
-    'avatarUrl': avatarUrl,
-    'isVerified': isVerified,
-  };
+        'id': id,
+        'name': name,
+        'avatarUrl': avatarUrl,
+        'isVerified': isVerified,
+      };
 }
 
 class ShopInfo {
@@ -240,12 +270,26 @@ class ShopInfo {
 
   factory ShopInfo.fromJson(Map<String, dynamic> json) {
     return ShopInfo(
-      id: json['id']?.toString() ?? json['shopId']?.toString() ?? json['businessId']?.toString() ?? json['email']?.toString(),
-      name: json['name']?.toString() ?? json['shopName']?.toString() ?? json['businessName']?.toString(),
-      shopName: json['shopName']?.toString() ?? json['businessName']?.toString(),
-      fullName: json['fullName']?.toString() ?? json['businessName']?.toString(),
-      logoUrl: json['logoUrl']?.toString() ?? json['logo_url']?.toString() ?? json['customerLogo']?.toString() ?? json['imageUrl']?.toString() ?? json['logo']?.toString(),
-      bannerUrl: json['bannerUrl']?.toString() ?? json['banner_url']?.toString() ?? json['customerBanner']?.toString() ?? json['banner']?.toString(),
+      id: json['id']?.toString() ??
+          json['shopId']?.toString() ??
+          json['businessId']?.toString() ??
+          json['email']?.toString(),
+      name: json['name']?.toString() ??
+          json['shopName']?.toString() ??
+          json['businessName']?.toString(),
+      shopName:
+          json['shopName']?.toString() ?? json['businessName']?.toString(),
+      fullName:
+          json['fullName']?.toString() ?? json['businessName']?.toString(),
+      logoUrl: json['logoUrl']?.toString() ??
+          json['logo_url']?.toString() ??
+          json['customerLogo']?.toString() ??
+          json['imageUrl']?.toString() ??
+          json['logo']?.toString(),
+      bannerUrl: json['bannerUrl']?.toString() ??
+          json['banner_url']?.toString() ??
+          json['customerBanner']?.toString() ??
+          json['banner']?.toString(),
       rating: (json['rating'] as num?)?.toDouble(),
       reviewCount: json['reviewCount'] as int?,
       followerCount: json['followerCount'] ?? 0,
@@ -258,21 +302,21 @@ class ShopInfo {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': name,
-    'shopName': shopName,
-    'fullName': fullName,
-    'logoUrl': logoUrl,
-    'bannerUrl': bannerUrl,
-    'rating': rating,
-    'reviewCount': reviewCount,
-    'followerCount': followerCount,
-    'distanceKm': distanceKm,
-    'isVerified': isVerified,
-    'isFollowing': isFollowing,
-    'originalLanguage': originalLanguage,
-    'englishName': englishName,
-  };
+        'id': id,
+        'name': name,
+        'shopName': shopName,
+        'fullName': fullName,
+        'logoUrl': logoUrl,
+        'bannerUrl': bannerUrl,
+        'rating': rating,
+        'reviewCount': reviewCount,
+        'followerCount': followerCount,
+        'distanceKm': distanceKm,
+        'isVerified': isVerified,
+        'isFollowing': isFollowing,
+        'originalLanguage': originalLanguage,
+        'englishName': englishName,
+      };
 }
 
 class ProductInfo {
@@ -283,7 +327,13 @@ class ProductInfo {
   final String? originalLanguage;
   final String? englishName;
 
-  ProductInfo({this.id, this.name, this.price, this.currency, this.originalLanguage, this.englishName});
+  ProductInfo(
+      {this.id,
+      this.name,
+      this.price,
+      this.currency,
+      this.originalLanguage,
+      this.englishName});
 
   factory ProductInfo.fromJson(Map<String, dynamic> json) {
     return ProductInfo(
@@ -297,13 +347,13 @@ class ProductInfo {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': name,
-    'price': price,
-    'currency': currency,
-    'originalLanguage': originalLanguage,
-    'englishName': englishName,
-  };
+        'id': id,
+        'name': name,
+        'price': price,
+        'currency': currency,
+        'originalLanguage': originalLanguage,
+        'englishName': englishName,
+      };
 }
 
 class ReelMetrics {
@@ -322,8 +372,8 @@ class ReelMetrics {
   }
 
   Map<String, dynamic> toJson() => {
-    'likes': likes,
-    'comments': comments,
-    'shares': shares,
-  };
+        'likes': likes,
+        'comments': comments,
+        'shares': shares,
+      };
 }

@@ -8,7 +8,8 @@ class ListManualEntryPage extends ConsumerStatefulWidget {
   const ListManualEntryPage({super.key});
 
   @override
-  ConsumerState<ListManualEntryPage> createState() => _ListManualEntryPageState();
+  ConsumerState<ListManualEntryPage> createState() =>
+      _ListManualEntryPageState();
 }
 
 class _ListManualEntryPageState extends ConsumerState<ListManualEntryPage> {
@@ -19,10 +20,10 @@ class _ListManualEntryPageState extends ConsumerState<ListManualEntryPage> {
   void _addItem() {
     if (_nameController.text.isNotEmpty) {
       ref.read(shoppingListControllerProvider.notifier).addItem(
-        _nameController.text,
-        quantity: double.tryParse(_qtyController.text) ?? 1.0,
-        unit: _unitController.text,
-      );
+            _nameController.text,
+            quantity: double.tryParse(_qtyController.text) ?? 1.0,
+            unit: _unitController.text,
+          );
       _nameController.clear();
       _qtyController.text = '1';
       _unitController.text = 'pcs';
@@ -105,7 +106,9 @@ class _ListManualEntryPageState extends ConsumerState<ListManualEntryPage> {
                         subtitle: Text('${item.quantity} ${item.unit}'),
                         trailing: IconButton(
                           icon: const Icon(Icons.close, color: Colors.red),
-                          onPressed: () => ref.read(shoppingListControllerProvider.notifier).removeItem(item.id),
+                          onPressed: () => ref
+                              .read(shoppingListControllerProvider.notifier)
+                              .removeItem(item.id),
                         ),
                       );
                     },
@@ -117,15 +120,19 @@ class _ListManualEntryPageState extends ConsumerState<ListManualEntryPage> {
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: ElevatedButton(
-            onPressed: items.isEmpty ? null : () {
-              context.push('/shopping-list/review');
-            },
+            onPressed: items.isEmpty
+                ? null
+                : () {
+                    context.push('/shopping-list/review');
+                  },
             style: ElevatedButton.styleFrom(
               minimumSize: const Size(double.infinity, 50),
               backgroundColor: theme.colorScheme.onSurface,
               foregroundColor: theme.colorScheme.surface,
             ),
-            child: Text(context.l10n.confirmList, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            child: Text(context.l10n.confirmList,
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           ),
         ),
       ),

@@ -34,12 +34,15 @@ class _BusinessVerificationInfoPageState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final status = (widget.dashboard['verificationStatus'] ?? '').toString().toUpperCase();
+      final status = (widget.dashboard['verificationStatus'] ?? '')
+          .toString()
+          .toUpperCase();
       if (status.isNotEmpty &&
           status != 'NOT_STARTED' &&
           status != 'VERIFICATION_STARTED' &&
           status != 'PAYMENT_INITIATED') {
-        debugPrint('🔄 [VERIFICATION INFO] Payment already completed ($status). Auto-redirecting to Dashboard...');
+        debugPrint(
+            '🔄 [VERIFICATION INFO] Payment already completed ($status). Auto-redirecting to Dashboard...');
         if (mounted) {
           context.pushReplacementNamed(
             AppRoutes.verificationDashboard,
@@ -95,8 +98,11 @@ class _BusinessVerificationInfoPageState
             // Business Header Badge
             Builder(
               builder: (context) {
-                final cachedShop = ref.watch(resolvedShopProfileProvider(widget.businessId)).value;
-                final custProfile = ref.watch(customerProfileControllerProvider).value;
+                final cachedShop = ref
+                    .watch(resolvedShopProfileProvider(widget.businessId))
+                    .value;
+                final custProfile =
+                    ref.watch(customerProfileControllerProvider).value;
                 final logoUrl = cachedShop?['logoUrl']?.toString() ??
                     cachedShop?['logo_url']?.toString() ??
                     custProfile?.logoUrl ??
@@ -115,7 +121,9 @@ class _BusinessVerificationInfoPageState
                   ),
                   child: Row(
                     children: [
-                      if (logoUrl != null && logoUrl.trim().isNotEmpty && logoUrl != 'null')
+                      if (logoUrl != null &&
+                          logoUrl.trim().isNotEmpty &&
+                          logoUrl != 'null')
                         ClipRRect(
                           borderRadius: BorderRadius.circular(24),
                           child: SizedBox(
@@ -128,7 +136,8 @@ class _BusinessVerificationInfoPageState
                               fit: BoxFit.cover,
                               errorWidget: Container(
                                 color: Colors.blue.shade100,
-                                child: const Icon(Icons.store, color: Colors.blue, size: 26),
+                                child: const Icon(Icons.store,
+                                    color: Colors.blue, size: 26),
                               ),
                             ),
                           ),
@@ -137,7 +146,8 @@ class _BusinessVerificationInfoPageState
                         const CircleAvatar(
                           backgroundColor: Colors.blue,
                           radius: 24,
-                          child: Icon(Icons.store, color: Colors.white, size: 26),
+                          child:
+                              Icon(Icons.store, color: Colors.white, size: 26),
                         ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -159,14 +169,16 @@ class _BusinessVerificationInfoPageState
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.7),
                               ),
                             ),
                           ],
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
                           color: Colors.amber.shade100,
                           borderRadius: BorderRadius.circular(12),
@@ -224,7 +236,8 @@ class _BusinessVerificationInfoPageState
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
                           color: Colors.amber,
                           borderRadius: BorderRadius.circular(20),
@@ -305,7 +318,8 @@ class _BusinessVerificationInfoPageState
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1E293B) : const Color(0xFFEFF6FF),
+                color:
+                    isDark ? const Color(0xFF1E293B) : const Color(0xFFEFF6FF),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: Colors.blue.shade300, width: 1.5),
               ),
@@ -314,7 +328,8 @@ class _BusinessVerificationInfoPageState
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.info_outline, color: Colors.blue.shade700, size: 20),
+                      Icon(Icons.info_outline,
+                          color: Colors.blue.shade700, size: 20),
                       const SizedBox(width: 8),
                       Text(
                         l10n.verificationProcessingPolicy,
@@ -328,10 +343,12 @@ class _BusinessVerificationInfoPageState
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    l10n.verificationPolicySub(verificationPrice.toStringAsFixed(0)),
+                    l10n.verificationPolicySub(
+                        verificationPrice.toStringAsFixed(0)),
                     style: TextStyle(
                       fontSize: 12,
-                      color: isDark ? Colors.blue.shade100 : Colors.blue.shade900,
+                      color:
+                          isDark ? Colors.blue.shade100 : Colors.blue.shade900,
                       height: 1.4,
                     ),
                   ),
@@ -353,7 +370,8 @@ class _BusinessVerificationInfoPageState
             _buildStepTile(number: '1', title: l10n.verificationStep1),
             _buildStepTile(
               number: '2',
-              title: l10n.verificationStep2(verificationPrice.toStringAsFixed(2)),
+              title:
+                  l10n.verificationStep2(verificationPrice.toStringAsFixed(2)),
             ),
             _buildStepTile(number: '3', title: l10n.verificationStep3),
             _buildStepTile(number: '4', title: l10n.verificationStep4),
@@ -382,7 +400,8 @@ class _BusinessVerificationInfoPageState
                   activeColor: Colors.blue,
                   title: Text(
                     l10n.verificationGuidelinesAgreement,
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, height: 1.4),
+                    style: const TextStyle(
+                        fontSize: 12, fontWeight: FontWeight.w600, height: 1.4),
                   ),
                   controlAffinity: ListTileControlAffinity.leading,
                 ),
@@ -406,11 +425,15 @@ class _BusinessVerificationInfoPageState
                     Expanded(
                       child: Text(
                         paymentState.errorMessage!,
-                        style: const TextStyle(color: Colors.red, fontSize: 12, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                            color: Colors.red,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold),
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, size: 18, color: Colors.red),
+                      icon:
+                          const Icon(Icons.close, size: 18, color: Colors.red),
                       onPressed: paymentController.resetError,
                     ),
                   ],
@@ -436,21 +459,25 @@ class _BusinessVerificationInfoPageState
                     ? const SizedBox(
                         width: 20,
                         height: 20,
-                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                        child: CircularProgressIndicator(
+                            color: Colors.white, strokeWidth: 2),
                       )
                     : const Icon(Icons.payment),
                 label: Text(
                   paymentState.isLoading
                       ? l10n.processingBillingTransaction
-                      : l10n.payAndContinueVerification(verificationPrice.toStringAsFixed(2)),
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      : l10n.payAndContinueVerification(
+                          verificationPrice.toStringAsFixed(2)),
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 18),
                   backgroundColor: Colors.blue.shade800,
                   foregroundColor: Colors.white,
                   disabledBackgroundColor: Colors.grey.shade400,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
                   elevation: 0,
                 ),
               ),
@@ -520,7 +547,10 @@ class _BusinessVerificationInfoPageState
             backgroundColor: Colors.grey.shade300,
             child: Text(
               number,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.black87),
+              style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87),
             ),
           ),
           const SizedBox(width: 10),
@@ -535,7 +565,8 @@ class _BusinessVerificationInfoPageState
     );
   }
 
-  Widget _buildSuccessCard(BuildContext context, BusinessVerificationPaymentState paymentState) {
+  Widget _buildSuccessCard(
+      BuildContext context, BusinessVerificationPaymentState paymentState) {
     final payment = paymentState.payment;
     final transaction = paymentState.transaction;
     final l10n = context.l10n;
@@ -555,13 +586,17 @@ class _BusinessVerificationInfoPageState
           Text(
             l10n.paymentInitiationVerified,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.green),
+            style: const TextStyle(
+                fontSize: 18, fontWeight: FontWeight.bold, color: Colors.green),
           ),
           const SizedBox(height: 8),
           Text(
             'Transaction ID: ${transaction?.id ?? 'Created'}',
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12, color: Colors.black87, fontWeight: FontWeight.w600),
+            style: const TextStyle(
+                fontSize: 12,
+                color: Colors.black87,
+                fontWeight: FontWeight.w600),
           ),
           if (payment?.gatewayOrderId != null)
             Text(
@@ -591,19 +626,22 @@ class _BusinessVerificationInfoPageState
                 );
               },
               icon: const Icon(Icons.verified_user),
-              label: Text(l10n.continueToVerificationDashboard, style: const TextStyle(fontWeight: FontWeight.bold)),
+              label: Text(l10n.continueToVerificationDashboard,
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 backgroundColor: Colors.green.shade800,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10)),
               ),
             ),
           ),
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(l10n.backToBusinessManagement, style: const TextStyle(color: Colors.black54)),
+            child: Text(l10n.backToBusinessManagement,
+                style: const TextStyle(color: Colors.black54)),
           ),
         ],
       ),

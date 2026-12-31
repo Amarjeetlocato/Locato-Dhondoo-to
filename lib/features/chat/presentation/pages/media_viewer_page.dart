@@ -48,8 +48,12 @@ class FullScreenImageViewer extends StatelessWidget {
             child: url.startsWith('http')
                 ? CachedNetworkImage(
                     imageUrl: url,
-                    placeholder: (context, url) => const CircularProgressIndicator(color: Colors.white),
-                    errorWidget: (context, url, error) => const Icon(Icons.broken_image, color: Colors.white, size: 50),
+                    placeholder: (context, url) =>
+                        const CircularProgressIndicator(color: Colors.white),
+                    errorWidget: (context, url, error) => const Icon(
+                        Icons.broken_image,
+                        color: Colors.white,
+                        size: 50),
                   )
                 : Image.file(File(url)),
           ),

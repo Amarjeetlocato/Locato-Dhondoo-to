@@ -9,7 +9,8 @@ class NotificationWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return IconButton(
-      icon: Icon(Icons.notifications_none_outlined, color: theme.colorScheme.onSurface),
+      icon: Icon(Icons.notifications_none_outlined,
+          color: theme.colorScheme.onSurface),
       tooltip: 'Activity Feed',
       onPressed: () => context.push(AppRoutes.activityFeed),
     );

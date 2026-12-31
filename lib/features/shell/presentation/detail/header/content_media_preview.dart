@@ -105,7 +105,8 @@ class _ContentMediaPreviewState extends State<ContentMediaPreview> {
         height: widget.height,
         width: widget.width,
         color: Colors.grey[200],
-        child: const Icon(Icons.image_not_supported_outlined, color: Colors.grey),
+        child:
+            const Icon(Icons.image_not_supported_outlined, color: Colors.grey),
       );
     }
 
@@ -124,7 +125,10 @@ class _ContentMediaPreviewState extends State<ContentMediaPreview> {
           final isVideo = _isVideo(url);
           final isAsset = _isAsset(url);
 
-          if (isVideo && !isAsset && _videoController != null && _isVideoInitialized) {
+          if (isVideo &&
+              !isAsset &&
+              _videoController != null &&
+              _isVideoInitialized) {
             return Stack(
               fit: StackFit.expand,
               children: [
@@ -140,7 +144,8 @@ class _ContentMediaPreviewState extends State<ContentMediaPreview> {
                   Positioned.fill(
                     child: VideoControls(controller: _videoController!),
                   ),
-                if (!widget.showVideoControls && !_videoController!.value.isPlaying)
+                if (!widget.showVideoControls &&
+                    !_videoController!.value.isPlaying)
                   const Center(
                       child: Icon(Icons.play_circle_outline,
                           color: Colors.white, size: 50)),
@@ -156,8 +161,9 @@ class _ContentMediaPreviewState extends State<ContentMediaPreview> {
             fit: StackFit.expand,
             children: [
               CommonNetworkImage(
-                imageUrl:
-                    isVideo ? _getVideoThumbnail(url) : _getCloudinaryImageUrl(url),
+                imageUrl: isVideo
+                    ? _getVideoThumbnail(url)
+                    : _getCloudinaryImageUrl(url),
                 fit: widget.fit,
                 placeholderAsset: widget.placeholderAsset,
               ),

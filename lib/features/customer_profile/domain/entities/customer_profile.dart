@@ -16,14 +16,18 @@ class CustomerProfile {
   });
 
   factory CustomerProfile.fromJson(Map<String, dynamic> json) {
-    final name = json['fullName']?.toString() ?? json['name']?.toString() ?? json['username']?.toString();
+    final name = json['fullName']?.toString() ??
+        json['name']?.toString() ??
+        json['username']?.toString();
     return CustomerProfile(
       customerId: json['customerId']?.toString(),
       userId: json['userId']?.toString(),
       fullName: name,
       email: json['email']?.toString(),
       logoUrl: json['logoUrl']?.toString(),
-      customerBannerUrl: (json['customerBannerUrl'] ?? json['customer_banner_url'])?.toString(),
+      customerBannerUrl:
+          (json['customerBannerUrl'] ?? json['customer_banner_url'])
+              ?.toString(),
     );
   }
 

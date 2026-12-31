@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/core/router/app_router.dart';
 import 'package:locato/core/router/route_names.dart';
+import 'package:locato/features/forms/services/service_form_screen.dart';
 import 'package:locato/features/services/presentation/controllers/service_controller.dart';
-import 'package:locato/features/services/presentation/pages/add_service_page.dart';
 import 'package:locato/features/services/presentation/pages/service_detail_page.dart';
 import 'package:locato/l10n/app_localizations.dart';
 
@@ -25,13 +25,22 @@ final List<RouteBase> serviceRoutes = [
     path: '${AppRoutes.account}/${AppRoutes.addService}',
     name: 'add-service',
     parentNavigatorKey: rootNavigatorKey,
-    builder: (context, state) => const AddServicePage(),
+    builder: (context, state) =>
+        ServiceFormScreen(initialData: state.extra as Map<String, dynamic>?),
   ),
   GoRoute(
     path: '${AppRoutes.account}/${AppRoutes.editService}',
     name: 'edit-service',
     parentNavigatorKey: rootNavigatorKey,
-    builder: (context, state) => AddServicePage(initialData: state.extra as Map<String, dynamic>?),
+    builder: (context, state) =>
+        ServiceFormScreen(initialData: state.extra as Map<String, dynamic>?),
+  ),
+  GoRoute(
+    path: '${AppRoutes.account}/${AppRoutes.formService}',
+    name: 'form-service',
+    parentNavigatorKey: rootNavigatorKey,
+    builder: (context, state) =>
+        ServiceFormScreen(initialData: state.extra as Map<String, dynamic>?),
   ),
 ];
 

@@ -26,7 +26,8 @@ class Conversation {
     this.shopId,
   });
 
-  factory Conversation.fromJson(Map<String, dynamic> json, {String? currentUserId, String? currentUserEmail}) {
+  factory Conversation.fromJson(Map<String, dynamic> json,
+      {String? currentUserId, String? currentUserEmail}) {
     final id = (json['conversationId'] ?? json['id'] ?? '').toString();
     final List<dynamic> participants = json['participants'] ?? [];
 
@@ -48,18 +49,23 @@ class Conversation {
           final String cleanPid = pidStr.replaceAll('user_', '').trim();
           final String cleanMyId = myId.replaceAll('user_', '').trim();
 
-          if (pidStr.contains('_') && (myId.isNotEmpty && (pidStr.contains(myId) || cleanPid.contains(cleanMyId)) ||
-                                       myEmail.isNotEmpty && pidStr.contains(myEmail))) {
+          if (pidStr.contains('_') &&
+              (myId.isNotEmpty &&
+                      (pidStr.contains(myId) || cleanPid.contains(cleanMyId)) ||
+                  myEmail.isNotEmpty && pidStr.contains(myEmail))) {
             final parts = pidStr.split('_');
             final hasOther = parts.any((part) {
-              final cleanPart = part.toLowerCase().trim().replaceAll('user', '');
-              return cleanPart.isNotEmpty && cleanPart != cleanMyId && cleanPart != myEmail;
+              final cleanPart =
+                  part.toLowerCase().trim().replaceAll('user', '');
+              return cleanPart.isNotEmpty &&
+                  cleanPart != cleanMyId &&
+                  cleanPart != myEmail;
             });
             if (hasOther) return true;
           }
 
           final bool isMe = (cleanMyId.isNotEmpty && cleanPid == cleanMyId) ||
-                            (myEmail.isNotEmpty && pidStr == myEmail);
+              (myEmail.isNotEmpty && pidStr == myEmail);
           return !isMe;
         },
         orElse: () => null,
@@ -68,12 +74,18 @@ class Conversation {
       otherParticipant ??= participants.first;
 
       if (otherParticipant is Map) {
-        otherId = (otherParticipant['userId'] ?? otherParticipant['email'] ?? otherParticipant['id'] ?? '').toString();
+        otherId = (otherParticipant['userId'] ??
+                otherParticipant['email'] ??
+                otherParticipant['id'] ??
+                '')
+            .toString();
       } else {
         otherId = otherParticipant.toString();
       }
 
-      if (RegExp(r'USER_.*USER_', caseSensitive: false).hasMatch(otherId) || (otherId.contains('_') && !otherId.toLowerCase().startsWith('user_'))) {
+      if (RegExp(r'USER_.*USER_', caseSensitive: false).hasMatch(otherId) ||
+          (otherId.contains('_') &&
+              !otherId.toLowerCase().startsWith('user_'))) {
         final matches = RegExp(r'USER_[a-zA-Z0-9]+', caseSensitive: false)
             .allMatches(otherId)
             .map((e) => e.group(0)!)
@@ -81,28 +93,40 @@ class Conversation {
 
         if (matches.isNotEmpty) {
           otherId = matches.firstWhere(
-            (p) => p.toLowerCase().trim() != myId && p.toLowerCase().trim() != myEmail,
+            (p) =>
+                p.toLowerCase().trim() != myId &&
+                p.toLowerCase().trim() != myEmail,
             orElse: () => matches.first,
           );
         } else if (otherId.contains('_')) {
           final parts = otherId.split('_');
           otherId = parts.firstWhere(
-            (p) => p.toLowerCase().trim() != myId && p.toLowerCase().trim() != myEmail,
+            (p) =>
+                p.toLowerCase().trim() != myId &&
+                p.toLowerCase().trim() != myEmail,
             orElse: () => parts.first,
           );
         }
       }
 
       otherId = otherId.trim();
-      otherName = (otherParticipant is Map) ? (otherParticipant['shopName'] ?? otherParticipant['fullName'] ?? otherParticipant['name'] ?? '') : '';
-      otherImage = (otherParticipant is Map) ? (otherParticipant['logoUrl'] ?? otherParticipant['imageUrl'] ?? '') : '';
+      otherName = (otherParticipant is Map)
+          ? (otherParticipant['shopName'] ??
+              otherParticipant['fullName'] ??
+              otherParticipant['name'] ??
+              '')
+          : '';
+      otherImage = (otherParticipant is Map)
+          ? (otherParticipant['logoUrl'] ?? otherParticipant['imageUrl'] ?? '')
+          : '';
     }
 
     if (otherName.isEmpty) {
       otherName = json['otherUserName'] ?? '';
       if (otherName.isEmpty) {
         otherName = otherId.contains('@') ? otherId.split('@')[0] : otherId;
-        if (otherName.startsWith('USER_')) otherName = otherName.replaceFirst('USER_', '');
+        if (otherName.startsWith('USER_'))
+          otherName = otherName.replaceFirst('USER_', '');
       }
     }
 
@@ -111,7 +135,8 @@ class Conversation {
     }
 
     final List<dynamic> messagesJson = json['messages'] ?? [];
-    final List<ChatMessage> messagesList = messagesJson.map((m) => ChatMessage.fromJson(m)).toList();
+    final List<ChatMessage> messagesList =
+        messagesJson.map((m) => ChatMessage.fromJson(m)).toList();
 
     String displayLastMessage = json['lastMessage'] ?? '';
     DateTime displayTimestamp = DateTime.now();
@@ -174,10 +199,15 @@ class Conversation {
     }
 
     final bool isShop = (otherParticipant is Map)
-        ? (otherParticipant['isShop'] == true || otherParticipant['shopId'] != null || otherParticipant['businessId'] != null)
-        : (json['isShop'] == true || json['shopId'] != null || json['businessId'] != null);
+        ? (otherParticipant['isShop'] == true ||
+            otherParticipant['shopId'] != null ||
+            otherParticipant['businessId'] != null)
+        : (json['isShop'] == true ||
+            json['shopId'] != null ||
+            json['businessId'] != null);
     final String? shopId = (otherParticipant is Map)
-        ? (otherParticipant['shopId'] ?? otherParticipant['businessId'])?.toString()
+        ? (otherParticipant['shopId'] ?? otherParticipant['businessId'])
+            ?.toString()
         : (json['shopId'] ?? json['businessId'])?.toString();
 
     return Conversation(

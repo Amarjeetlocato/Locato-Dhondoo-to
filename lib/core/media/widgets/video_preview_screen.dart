@@ -24,10 +24,10 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
   @override
   void initState() {
     super.initState();
-    _controller = kIsWeb 
+    _controller = kIsWeb
         ? VideoPlayerController.networkUrl(Uri.parse(widget.videoPath))
         : VideoPlayerController.file(File(widget.videoPath));
-        
+
     _controller.initialize().then((_) {
       if (mounted) {
         setState(() => _isInitialized = true);
@@ -77,13 +77,17 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
             Center(
               child: IconButton(
                 icon: Icon(
-                  _controller.value.isPlaying ? Icons.pause_circle_outline : Icons.play_circle_outline,
+                  _controller.value.isPlaying
+                      ? Icons.pause_circle_outline
+                      : Icons.play_circle_outline,
                   color: Colors.white.withValues(alpha: 0.7),
                   size: 80,
                 ),
                 onPressed: () {
                   setState(() {
-                    _controller.value.isPlaying ? _controller.pause() : _controller.play();
+                    _controller.value.isPlaying
+                        ? _controller.pause()
+                        : _controller.play();
                   });
                 },
               ),

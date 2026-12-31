@@ -25,7 +25,8 @@ class ChatBody extends ConsumerWidget {
 
     return conversationsAsync.when(
       data: (conversations) {
-        final unreadCountTotal = conversations.where((c) => c.unreadCount > 0).length;
+        final unreadCountTotal =
+            conversations.where((c) => c.unreadCount > 0).length;
 
         var displayList = conversations.where((convo) {
           if (filter == ChatFilter.unread) return convo.unreadCount > 0;
@@ -33,29 +34,37 @@ class ChatBody extends ConsumerWidget {
         }).toList();
 
         if (searchQuery.isNotEmpty) {
-          displayList = displayList.where((c) =>
-            c.otherUserName.toLowerCase().contains(searchQuery.toLowerCase()) ||
-            c.lastMessage.toLowerCase().contains(searchQuery.toLowerCase())
-          ).toList();
+          displayList = displayList
+              .where((c) =>
+                  c.otherUserName
+                      .toLowerCase()
+                      .contains(searchQuery.toLowerCase()) ||
+                  c.lastMessage
+                      .toLowerCase()
+                      .contains(searchQuery.toLowerCase()))
+              .toList();
         }
 
         return Expanded(
           child: Column(
             children: [
-              _buildDynamicFilterChips(context, ref, conversations, filter, unreadCountTotal),
+              _buildDynamicFilterChips(
+                  context, ref, conversations, filter, unreadCountTotal),
               Expanded(
                 child: RefreshIndicator(
-                  onRefresh: () => ref.read(conversationControllerProvider.notifier).refresh(),
+                  onRefresh: () => ref
+                      .read(conversationControllerProvider.notifier)
+                      .refresh(),
                   child: displayList.isEmpty
-                    ? ChatEmptyState(
-                        title: l10n.noMessagesYet,
-                        subtitle: l10n.startConversation,
-                      )
-                    : ChatListWidget(
-                        conversations: displayList,
-                        currentUserEmail: currentUser?.email ?? '',
-                        currentUserId: currentUser?.userId ?? '',
-                      ),
+                      ? ChatEmptyState(
+                          title: l10n.noMessagesYet,
+                          subtitle: l10n.startConversation,
+                        )
+                      : ChatListWidget(
+                          conversations: displayList,
+                          currentUserEmail: currentUser?.email ?? '',
+                          currentUserId: currentUser?.userId ?? '',
+                        ),
                 ),
               ),
             ],
@@ -75,11 +84,16 @@ class ChatBody extends ConsumerWidget {
         children: [
           const Icon(Icons.error_outline, size: 48, color: Colors.redAccent),
           const SizedBox(height: 16),
-          Text(l10n.somethingWentWrong, style: TextStyle(color: Colors.grey[800], fontWeight: FontWeight.w600)),
+          Text(l10n.somethingWentWrong,
+              style: TextStyle(
+                  color: Colors.grey[800], fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
-          Text(ErrorTranslator.translate(context, err.toString()), textAlign: TextAlign.center, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+          Text(ErrorTranslator.translate(context, err.toString()),
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.grey, fontSize: 12)),
           TextButton(
-            onPressed: () => ref.read(conversationControllerProvider.notifier).refresh(),
+            onPressed: () =>
+                ref.read(conversationControllerProvider.notifier).refresh(),
             child: Text(l10n.retry.toUpperCase()),
           ),
         ],
@@ -87,33 +101,46 @@ class ChatBody extends ConsumerWidget {
     );
   }
 
-  Widget _buildDynamicFilterChips(BuildContext context, WidgetRef ref, List<Conversation> conversations, ChatFilter currentFilter, int unreadCount) {
+  Widget _buildDynamicFilterChips(
+      BuildContext context,
+      WidgetRef ref,
+      List<Conversation> conversations,
+      ChatFilter currentFilter,
+      int unreadCount) {
     final l10n = AppLocalizations.of(context)!;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
-          _filterChip(ref, l10n.all, ChatFilter.all, isSelected: currentFilter == ChatFilter.all),
+          _filterChip(ref, l10n.all, ChatFilter.all,
+              isSelected: currentFilter == ChatFilter.all),
           if (unreadCount > 0)
-            _filterChip(ref, l10n.unread, ChatFilter.unread, count: unreadCount, isSelected: currentFilter == ChatFilter.unread),
-          _filterChip(ref, l10n.business, ChatFilter.groups, isSelected: currentFilter == ChatFilter.groups),
-          _filterChip(ref, l10n.favorites, ChatFilter.favorites, isSelected: currentFilter == ChatFilter.favorites),
+            _filterChip(ref, l10n.unread, ChatFilter.unread,
+                count: unreadCount,
+                isSelected: currentFilter == ChatFilter.unread),
+          _filterChip(ref, l10n.business, ChatFilter.groups,
+              isSelected: currentFilter == ChatFilter.groups),
+          _filterChip(ref, l10n.favorites, ChatFilter.favorites,
+              isSelected: currentFilter == ChatFilter.favorites),
         ],
       ),
     );
   }
 
-  Widget _filterChip(WidgetRef ref, String label, ChatFilter filter, {bool isSelected = false, int? count}) {
+  Widget _filterChip(WidgetRef ref, String label, ChatFilter filter,
+      {bool isSelected = false, int? count}) {
     return GestureDetector(
-      onTap: () => ref.read(chatFilterControllerProvider.notifier).setFilter(filter),
+      onTap: () =>
+          ref.read(chatFilterControllerProvider.notifier).setFilter(filter),
       child: Container(
         margin: const EdgeInsets.only(right: 8),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected ? Colors.black : Colors.white,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: isSelected ? Colors.black : const Color(0xFFE8E8E8)),
+          border: Border.all(
+              color: isSelected ? Colors.black : const Color(0xFFE8E8E8)),
         ),
         child: Row(
           children: [

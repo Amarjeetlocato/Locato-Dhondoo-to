@@ -21,7 +21,8 @@ class ManageBusinessPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Text(l10n.manageBusiness, style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(l10n.manageBusiness,
+            style: const TextStyle(fontWeight: FontWeight.bold)),
         elevation: 0,
         backgroundColor: theme.scaffoldBackgroundColor,
       ),
@@ -34,13 +35,17 @@ class ManageBusinessPage extends ConsumerWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.store_outlined, size: 64, color: Colors.grey),
+                    const Icon(Icons.store_outlined,
+                        size: 64, color: Colors.grey),
                     const SizedBox(height: 16),
-                    Text(l10n.noBusinessRegisteredYet, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    Text(l10n.noBusinessRegisteredYet,
+                        style: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 16),
                     ElevatedButton(
                       onPressed: () {
-                        if (!CreateShopPlatformValidator.validateMobileForShopCreation(context)) {
+                        if (!CreateShopPlatformValidator
+                            .validateMobileForShopCreation(context)) {
                           return;
                         }
                         context.push('/account/create-shop');
@@ -77,7 +82,8 @@ class ManageBusinessPage extends ConsumerWidget {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Center(child: Text('${l10n.somethingWentWrong}: $err')),
+        error: (err, _) =>
+            Center(child: Text('${l10n.somethingWentWrong}: $err')),
       ),
     );
   }

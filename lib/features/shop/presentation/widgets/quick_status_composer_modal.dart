@@ -71,7 +71,8 @@ class QuickStatusComposerModal {
                   ElevatedButton.icon(
                     onPressed: () async {
                       final picker = ImagePicker();
-                      final picked = await picker.pickImage(source: ImageSource.gallery);
+                      final picked =
+                          await picker.pickImage(source: ImageSource.gallery);
                       if (picked != null) {
                         final bytes = await picked.readAsBytes();
                         setModalState(() {
@@ -80,14 +81,18 @@ class QuickStatusComposerModal {
                       }
                     },
                     icon: const Icon(Icons.add_a_photo_outlined, size: 18),
-                    label: Text(selectedImageBytes != null ? 'Photo Attached ✓' : 'Add Photo'),
+                    label: Text(selectedImageBytes != null
+                        ? 'Photo Attached ✓'
+                        : 'Add Photo'),
                   ),
                   const Spacer(),
                   if (currentText != null && currentText.isNotEmpty)
                     TextButton(
                       onPressed: () async {
                         Navigator.pop(ctx);
-                        await ref.read(shopManagementControllerProvider.notifier).patchShop(
+                        await ref
+                            .read(shopManagementControllerProvider.notifier)
+                            .patchShop(
                           shopId: shopId,
                           details: {
                             'dailyStatus': '',
@@ -96,7 +101,8 @@ class QuickStatusComposerModal {
                           },
                         );
                       },
-                      child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
+                      child: Text(l10n.delete,
+                          style: const TextStyle(color: Colors.red)),
                     ),
                 ],
               ),
@@ -115,32 +121,40 @@ class QuickStatusComposerModal {
                           final text = textCtrl.text.trim();
                           if (text.isEmpty && selectedImageBytes == null) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Please enter status text or attach a photo')),
+                              SnackBar(
+                                  content: Text(l10n.pleaseEnterStatusOrPhoto)),
                             );
                             return;
                           }
 
                           setModalState(() => isUploading = true);
                           try {
-                            await ref.read(shopManagementControllerProvider.notifier).patchShop(
+                            await ref
+                                .read(shopManagementControllerProvider.notifier)
+                                .patchShop(
                               shopId: shopId,
                               details: {
                                 'dailyStatus': text,
                                 'dailyStatusText': text,
-                                'dailyStatusUpdatedAt': DateTime.now().toIso8601String(),
+                                'dailyStatusUpdatedAt':
+                                    DateTime.now().toIso8601String(),
                               },
                             );
                             if (ctx.mounted) {
                               Navigator.pop(ctx);
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Daily Status published! Animated ring activated.')),
+                                SnackBar(
+                                    content: Text(l10n.dailyStatusPublished)),
                               );
                             }
                           } finally {
-                            if (ctx.mounted) setModalState(() => isUploading = false);
+                            if (ctx.mounted)
+                              setModalState(() => isUploading = false);
                           }
                         },
-                  child: Text(isUploading ? '${l10n.pleaseWait}...' : 'Publish Daily Status'),
+                  child: Text(isUploading
+                      ? '${l10n.pleaseWait}...'
+                      : 'Publish Daily Status'),
                 ),
               ),
             ],

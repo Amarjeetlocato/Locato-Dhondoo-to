@@ -44,12 +44,18 @@ class ShopCardWidget extends ConsumerWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(l10n.nearbyShops, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+              Text(l10n.nearbyShops,
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w900)),
               Consumer(
                 builder: (context, ref, child) {
-                  final isLoading = ref.watch(shopControllerProvider.select((s) => s.isLoading));
+                  final isLoading = ref
+                      .watch(shopControllerProvider.select((s) => s.isLoading));
                   return isLoading
-                      ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                      ? const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(strokeWidth: 2))
                       : const SizedBox.shrink();
                 },
               ),
@@ -71,24 +77,41 @@ class ShopCardWidget extends ConsumerWidget {
               final isLoggedIn = ref.watch(isLoggedInProvider);
               final authAsync = ref.watch(authControllerProvider);
               final loggedIn = isLoggedIn || authAsync.value != null;
-              final dashboardAsync = loggedIn ? ref.watch(shopkeeperDashboardControllerProvider) : null;
+              final dashboardAsync = loggedIn
+                  ? ref.watch(shopkeeperDashboardControllerProvider)
+                  : null;
               final dashboard = dashboardAsync?.value;
-              final resolvedShopId = (dashboard?['businessId'] ?? dashboard?['shopId'] ?? dashboard?['id'])?.toString().trim();
-              final hasShop = resolvedShopId != null && resolvedShopId.isNotEmpty && resolvedShopId != 'null';
+              final resolvedShopId = (dashboard?['businessId'] ??
+                      dashboard?['shopId'] ??
+                      dashboard?['id'])
+                  ?.toString()
+                  .trim();
+              final hasShop = resolvedShopId != null &&
+                  resolvedShopId.isNotEmpty &&
+                  resolvedShopId != 'null';
               final showCreateShopHook = !loggedIn
                   ? !authAsync.isLoading
-                  : (dashboardAsync != null && dashboardAsync.hasValue && !hasShop);
+                  : (dashboardAsync != null &&
+                      dashboardAsync.hasValue &&
+                      !hasShop);
 
               return Column(
                 children: [
                   Container(
                     margin: const EdgeInsets.fromLTRB(16, 6, 16, 0),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 10),
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+                      color: Theme.of(context)
+                          .colorScheme
+                          .primary
+                          .withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.25),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .primary
+                            .withValues(alpha: 0.25),
                       ),
                     ),
                     child: Row(
@@ -98,17 +121,24 @@ class ShopCardWidget extends ConsumerWidget {
                         Expanded(
                           child: Text(
                             'No shops within ${currentRadius < 1.0 ? "${(currentRadius * 1000).toInt()}m" : "${currentRadius.toInt()}km"} of this point.',
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                            style: const TextStyle(
+                                fontSize: 12, fontWeight: FontWeight.w600),
                           ),
                         ),
                         if (nextRadius != null)
                           TextButton(
-                            onPressed: () => ref.read(nearbyRadiusProvider.notifier).setRadius(nextRadius!),
-                            child: Text('Try ${nextRadius.toInt()}km', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                            onPressed: () => ref
+                                .read(nearbyRadiusProvider.notifier)
+                                .setRadius(nextRadius!),
+                            child: Text('Try ${nextRadius.toInt()}km',
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.bold, fontSize: 12)),
                           ),
                         TextButton(
                           onPressed: () => _openLocationPicker(context, ref),
-                          child: const Text('Change Pin', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                          child: const Text('Change Pin',
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.bold, fontSize: 12)),
                         ),
                       ],
                     ),
@@ -117,9 +147,11 @@ class ShopCardWidget extends ConsumerWidget {
                     GrowthHookWidget(
                       text: l10n.beFirstInArea,
                       buttonLabel: l10n.createShopNow,
-                      youtubeUrl: 'https://youtube.com/@whoami-amarjeet?si=pPjKqsA_V9j0n2sD',
+                      youtubeUrl:
+                          'https://youtube.com/@whoami-amarjeet?si=pPjKqsA_V9j0n2sD',
                       onButtonPressed: () {
-                        if (!CreateShopPlatformValidator.validateMobileForShopCreation(context)) {
+                        if (!CreateShopPlatformValidator
+                            .validateMobileForShopCreation(context)) {
                           return;
                         }
                         GoRouter.of(context).push('/account/create-shop');
@@ -154,13 +186,18 @@ class ShopCardWidget extends ConsumerWidget {
                   };
                   return Padding(
                     padding: const EdgeInsets.only(right: 12),
-                    child: DiscoveryShopCard(key: ValueKey(item.id), shop: shopData, width: 220, height: 100),
+                    child: DiscoveryShopCard(
+                        key: ValueKey(item.id),
+                        shop: shopData,
+                        width: 220,
+                        height: 100),
                   );
                 },
               ),
             );
           },
-          loading: () => const SizedBox(height: 180, child: Center(child: CircularProgressIndicator())),
+          loading: () => const SizedBox(
+              height: 180, child: Center(child: CircularProgressIndicator())),
           error: (e, _) => Container(
             width: double.infinity,
             height: 180,
@@ -176,7 +213,9 @@ class ShopCardWidget extends ConsumerWidget {
                 children: [
                   const Icon(Icons.error_outline, color: Colors.red, size: 24),
                   const SizedBox(height: 4),
-                  Text('${l10n.somethingWentWrong}: $e', style: const TextStyle(color: Colors.red, fontSize: 12), textAlign: TextAlign.center),
+                  Text('${l10n.somethingWentWrong}: $e',
+                      style: const TextStyle(color: Colors.red, fontSize: 12),
+                      textAlign: TextAlign.center),
                 ],
               ),
             ),

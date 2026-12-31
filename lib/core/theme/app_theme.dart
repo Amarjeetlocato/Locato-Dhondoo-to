@@ -35,7 +35,6 @@ class AppTheme {
       canvasColor: backgroundColor,
       cardColor: cardColor,
       dividerColor: dividerColor,
-
       colorScheme: const ColorScheme.light(
         primary: primaryColor,
         onPrimary: Colors.white,
@@ -54,7 +53,6 @@ class AppTheme {
         outline: borderColor,
         outlineVariant: dividerColor,
       ),
-
       appBarTheme: const AppBarTheme(
         backgroundColor: surfaceColor,
         elevation: 0,
@@ -69,7 +67,6 @@ class AppTheme {
           letterSpacing: -0.2,
         ),
       ),
-
       cardTheme: CardThemeData(
         color: cardColor,
         elevation: 0,
@@ -79,7 +76,6 @@ class AppTheme {
           side: const BorderSide(color: borderColor, width: 1),
         ),
       ),
-
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: primaryColor,
@@ -95,7 +91,6 @@ class AppTheme {
           ),
         ),
       ),
-
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: primaryColor,
@@ -111,7 +106,6 @@ class AppTheme {
           ),
         ),
       ),
-
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: primaryColor,
@@ -126,11 +120,11 @@ class AppTheme {
           ),
         ),
       ),
-
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: borderColor),
@@ -150,7 +144,6 @@ class AppTheme {
         labelStyle: const TextStyle(color: textSecondaryColor, fontSize: 14),
         hintStyle: const TextStyle(color: textMutedColor, fontSize: 14),
       ),
-
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: surfaceColor,
         elevation: 2,
@@ -158,7 +151,8 @@ class AppTheme {
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const TextStyle(color: primaryColor, fontWeight: FontWeight.bold, fontSize: 12);
+            return const TextStyle(
+                color: primaryColor, fontWeight: FontWeight.bold, fontSize: 12);
           }
           return const TextStyle(color: textSecondaryColor, fontSize: 12);
         }),
@@ -169,13 +163,13 @@ class AppTheme {
           return const IconThemeData(color: textSecondaryColor, size: 24);
         }),
       ),
-
       tabBarTheme: const TabBarThemeData(
         labelColor: primaryColor,
         unselectedLabelColor: textSecondaryColor,
         indicatorColor: primaryColor,
         labelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-        unselectedLabelStyle: TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
+        unselectedLabelStyle:
+            TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
       ),
     );
   }

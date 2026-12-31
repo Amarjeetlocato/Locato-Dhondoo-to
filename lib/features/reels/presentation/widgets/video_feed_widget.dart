@@ -18,7 +18,8 @@ class VideoFeedWidget extends StatefulWidget {
   State<VideoFeedWidget> createState() => _VideoFeedWidgetState();
 }
 
-class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingObserver {
+class _VideoFeedWidgetState extends State<VideoFeedWidget>
+    with WidgetsBindingObserver {
   VideoPlayerController? _controller;
   bool _initialized = false;
   String? _error;
@@ -64,7 +65,8 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
     }
 
     try {
-      final controller = VideoPlayerController.networkUrl(Uri.parse(widget.reel.videoUrl!));
+      final controller =
+          VideoPlayerController.networkUrl(Uri.parse(widget.reel.videoUrl!));
       _controller = controller;
       controller.initialize().then((_) {
         if (mounted && _controller == controller) {
@@ -98,7 +100,10 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
     if (!_initialized || ctrl == null) return;
 
     // Play ONLY if the tab is active, screen is visible, app is active, AND user didn't manually pause
-    if (widget.isVisible && _isScreenVisible && _isAppActive && !_userPausedManually) {
+    if (widget.isVisible &&
+        _isScreenVisible &&
+        _isAppActive &&
+        !_userPausedManually) {
       if (!ctrl.value.isPlaying) {
         ctrl.play();
       }
@@ -199,12 +204,14 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.error_outline, color: Colors.white54, size: 50),
+                      const Icon(Icons.error_outline,
+                          color: Colors.white54, size: 50),
                       const SizedBox(height: 10),
                       Text(
                         _error!,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.white70, fontSize: 14),
+                        style: const TextStyle(
+                            color: Colors.white70, fontSize: 14),
                       ),
                       const SizedBox(height: 20),
                       ElevatedButton(
@@ -221,10 +228,14 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
                   ),
                 )
               else if (!_initialized)
-                const Center(child: CircularProgressIndicator(color: Colors.white)),
+                const Center(
+                    child: CircularProgressIndicator(color: Colors.white)),
 
               // Pause / Play Indicator Overlay on Tap
-              if (_initialized && ctrl != null && !ctrl.value.isPlaying && _error == null)
+              if (_initialized &&
+                  ctrl != null &&
+                  !ctrl.value.isPlaying &&
+                  _error == null)
                 AnimatedOpacity(
                   duration: const Duration(milliseconds: 200),
                   opacity: 1.0,
@@ -257,7 +268,9 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
                         border: Border.all(color: Colors.white24, width: 1),
                       ),
                       child: Icon(
-                        _isMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+                        _isMuted
+                            ? Icons.volume_off_rounded
+                            : Icons.volume_up_rounded,
                         color: Colors.white,
                         size: 20,
                       ),
@@ -290,16 +303,20 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 2),
                               child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Row(
                                     children: [
                                       GestureDetector(
                                         onTap: _togglePlayPause,
                                         child: Icon(
-                                          value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                                          value.isPlaying
+                                              ? Icons.pause_rounded
+                                              : Icons.play_arrow_rounded,
                                           color: Colors.white,
                                           size: 22,
                                         ),
@@ -311,7 +328,11 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
                                           color: Colors.white,
                                           fontSize: 11,
                                           fontWeight: FontWeight.w600,
-                                          shadows: [Shadow(color: Colors.black, blurRadius: 4)],
+                                          shadows: [
+                                            Shadow(
+                                                color: Colors.black,
+                                                blurRadius: 4)
+                                          ],
                                         ),
                                       ),
                                     ],
@@ -327,7 +348,8 @@ class _VideoFeedWidgetState extends State<VideoFeedWidget> with WidgetsBindingOb
                                 allowScrubbing: true,
                                 padding: EdgeInsets.zero,
                                 colors: VideoProgressColors(
-                                  playedColor: Theme.of(context).colorScheme.primary,
+                                  playedColor:
+                                      Theme.of(context).colorScheme.primary,
                                   bufferedColor: Colors.white30,
                                   backgroundColor: Colors.white12,
                                 ),

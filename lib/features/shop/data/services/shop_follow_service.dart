@@ -8,9 +8,14 @@ class ShopFollowService {
 
   ShopFollowService(this._dio);
 
-  Future<FollowShopResponse> followShop(String businessId, String userId) async {
-    if (businessId.isEmpty || businessId == 'null' || userId.isEmpty || userId == 'null') {
-      return FollowShopResponse(shopId: businessId, following: false, followersCount: 0);
+  Future<FollowShopResponse> followShop(
+      String businessId, String userId) async {
+    if (businessId.isEmpty ||
+        businessId == 'null' ||
+        userId.isEmpty ||
+        userId == 'null') {
+      return FollowShopResponse(
+          shopId: businessId, following: false, followersCount: 0);
     }
     try {
       final response = await _dio.post(
@@ -20,16 +25,24 @@ class ShopFollowService {
       final raw = response.data;
       final data = raw is Map && raw.containsKey('data') ? raw['data'] : raw;
       return FollowShopResponse.fromJson(
-        data is Map<String, dynamic> ? data : {'shopId': businessId, 'following': true},
+        data is Map<String, dynamic>
+            ? data
+            : {'shopId': businessId, 'following': true},
       );
     } catch (_) {
-      return FollowShopResponse(shopId: businessId, following: true, followersCount: 1);
+      return FollowShopResponse(
+          shopId: businessId, following: true, followersCount: 1);
     }
   }
 
-  Future<FollowShopResponse> unfollowShop(String businessId, String userId) async {
-    if (businessId.isEmpty || businessId == 'null' || userId.isEmpty || userId == 'null') {
-      return FollowShopResponse(shopId: businessId, following: false, followersCount: 0);
+  Future<FollowShopResponse> unfollowShop(
+      String businessId, String userId) async {
+    if (businessId.isEmpty ||
+        businessId == 'null' ||
+        userId.isEmpty ||
+        userId == 'null') {
+      return FollowShopResponse(
+          shopId: businessId, following: false, followersCount: 0);
     }
     try {
       final response = await _dio.delete(
@@ -39,16 +52,24 @@ class ShopFollowService {
       final raw = response.data;
       final data = raw is Map && raw.containsKey('data') ? raw['data'] : raw;
       return FollowShopResponse.fromJson(
-        data is Map<String, dynamic> ? data : {'shopId': businessId, 'following': false},
+        data is Map<String, dynamic>
+            ? data
+            : {'shopId': businessId, 'following': false},
       );
     } catch (_) {
-      return FollowShopResponse(shopId: businessId, following: false, followersCount: 0);
+      return FollowShopResponse(
+          shopId: businessId, following: false, followersCount: 0);
     }
   }
 
-  Future<FollowShopResponse> getFollowStatus(String businessId, String userId) async {
-    if (businessId.isEmpty || businessId == 'null' || userId.isEmpty || userId == 'null') {
-      return FollowShopResponse(shopId: businessId, following: false, followersCount: 0);
+  Future<FollowShopResponse> getFollowStatus(
+      String businessId, String userId) async {
+    if (businessId.isEmpty ||
+        businessId == 'null' ||
+        userId.isEmpty ||
+        userId == 'null') {
+      return FollowShopResponse(
+          shopId: businessId, following: false, followersCount: 0);
     }
     try {
       final response = await _dio.get(
@@ -58,10 +79,13 @@ class ShopFollowService {
       final raw = response.data;
       final data = raw is Map && raw.containsKey('data') ? raw['data'] : raw;
       return FollowShopResponse.fromJson(
-        data is Map<String, dynamic> ? data : {'shopId': businessId, 'following': false},
+        data is Map<String, dynamic>
+            ? data
+            : {'shopId': businessId, 'following': false},
       );
     } catch (_) {
-      return FollowShopResponse(shopId: businessId, following: false, followersCount: 0);
+      return FollowShopResponse(
+          shopId: businessId, following: false, followersCount: 0);
     }
   }
 }

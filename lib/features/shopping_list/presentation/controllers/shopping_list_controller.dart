@@ -47,4 +47,6 @@ class ShoppingListNotifier extends Notifier<List<ShoppingListItem>> {
   }
 }
 
-final shoppingListControllerProvider = NotifierProvider<ShoppingListNotifier, List<ShoppingListItem>>(ShoppingListNotifier.new);
+final shoppingListControllerProvider =
+    NotifierProvider<ShoppingListNotifier, List<ShoppingListItem>>(
+        ShoppingListNotifier.new);

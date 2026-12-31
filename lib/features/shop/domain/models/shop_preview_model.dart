@@ -88,15 +88,21 @@ class ShopPreviewModel {
   }
 
   factory ShopPreviewModel.fromJson(Map<String, dynamic> json) {
-    final businessId = (json['businessId'] ?? json['shopId'] ?? json['id'] ?? '').toString();
-    final businessName = (json['businessName'] ?? json['shopName'] ?? json['name'] ?? 'Business').toString();
+    final businessId =
+        (json['businessId'] ?? json['shopId'] ?? json['id'] ?? '').toString();
+    final businessName =
+        (json['businessName'] ?? json['shopName'] ?? json['name'] ?? 'Business')
+            .toString();
     final lat = json['latitude'] ?? json['lat'];
     final lon = json['longitude'] ?? json['lng'];
     final addr = json['address']?.toString();
     final logo = (json['businessLogoUrl'] ?? json['logoUrl'] ?? '').toString();
     final banner = (json['bannerUrl'] ?? '').toString();
     final cleanLogo = (logo == 'null' || logo == 'undefined') ? '' : logo;
-    final cleanBanner = (banner == 'null' || banner == 'undefined' || banner.trim().isEmpty) ? null : banner;
+    final cleanBanner =
+        (banner == 'null' || banner == 'undefined' || banner.trim().isEmpty)
+            ? null
+            : banner;
 
     return ShopPreviewModel(
       shopId: businessId,
@@ -107,10 +113,13 @@ class ShopPreviewModel {
       rating: _parseNum(json['averageRating'] ?? json['rating']),
       followersCount: _parseInt(json['followers'] ?? json['followerCount']),
       distance: _parseNum(json['distance'] ?? json['distanceKm']),
-      latitude: lat is num ? lat.toDouble() : double.tryParse(lat?.toString() ?? ''),
-      longitude: lon is num ? lon.toDouble() : double.tryParse(lon?.toString() ?? ''),
+      latitude:
+          lat is num ? lat.toDouble() : double.tryParse(lat?.toString() ?? ''),
+      longitude:
+          lon is num ? lon.toDouble() : double.tryParse(lon?.toString() ?? ''),
       address: addr,
-      isOpen: _parseBool(json['isOpen'], json['businessStatus'] ?? json['status']),
+      isOpen:
+          _parseBool(json['isOpen'], json['businessStatus'] ?? json['status']),
       isVerified: json['verified'] == true || json['isVerified'] == true,
       verificationVideoUrl: json['verificationVideoUrl']?.toString(),
       dailyStatus: json['dailyStatus']?.toString(),

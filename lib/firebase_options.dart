@@ -64,7 +64,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '1004247711648',
     projectId: 'locato-c7a7a',
     storageBucket: 'locato-c7a7a.firebasestorage.app',
-    iosClientId: '1004247711648-e56gh7gp0q70qob4qt1iq5p6b6h127ub.apps.googleusercontent.com',
+    iosClientId:
+        '1004247711648-e56gh7gp0q70qob4qt1iq5p6b6h127ub.apps.googleusercontent.com',
     iosBundleId: 'com.whoami.locato',
   );
 
@@ -74,7 +75,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '1004247711648',
     projectId: 'locato-c7a7a',
     storageBucket: 'locato-c7a7a.firebasestorage.app',
-    iosClientId: '1004247711648-e56gh7gp0q70qob4qt1iq5p6b6h127ub.apps.googleusercontent.com',
+    iosClientId:
+        '1004247711648-e56gh7gp0q70qob4qt1iq5p6b6h127ub.apps.googleusercontent.com',
     iosBundleId: 'com.whoami.locato',
   );
 

@@ -28,8 +28,12 @@ class ReelComment {
       userId: (json['userId'] ?? '').toString(),
       comment: json['comment']?.toString() ?? '',
       status: json['status']?.toString() ?? 'APPROVED',
-      createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'].toString()) : null,
-      updatedAt: json['updatedAt'] != null ? DateTime.tryParse(json['updatedAt'].toString()) : null,
+      createdAt: json['createdAt'] != null
+          ? DateTime.tryParse(json['createdAt'].toString())
+          : null,
+      updatedAt: json['updatedAt'] != null
+          ? DateTime.tryParse(json['updatedAt'].toString())
+          : null,
       userName: json['userName']?.toString() ?? json['user']?['fullName'],
       userAvatar: json['userAvatar']?.toString() ?? json['user']?['logoUrl'],
     );

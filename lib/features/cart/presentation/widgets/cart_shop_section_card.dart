@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/features/cart/domain/entities/cart_item.dart';
 import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
 import 'cart_item_card.dart';
@@ -50,8 +51,8 @@ class CartShopSectionCard extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Shop Subtotal:',
-                    style: TextStyle(
+                Text(context.l10n.shopSubtotal,
+                    style: const TextStyle(
                         color: Colors.grey,
                         fontSize: 12,
                         fontWeight: FontWeight.bold)),

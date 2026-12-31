@@ -92,7 +92,8 @@ class SubscriptionModel {
       'customerId': customerId,
       'planId': planId,
       'gateway': gateway,
-      if (gatewaySubscriptionId != null) 'gatewaySubscriptionId': gatewaySubscriptionId,
+      if (gatewaySubscriptionId != null)
+        'gatewaySubscriptionId': gatewaySubscriptionId,
       'status': status,
       if (startDate != null) 'startDate': startDate,
       if (nextBillingDate != null) 'nextBillingDate': nextBillingDate,

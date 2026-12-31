@@ -35,7 +35,7 @@ class DeviceInfoService {
   static Future<DeviceData> getInfo() async {
     final deviceInfo = DeviceInfoPlugin();
     final packageInfo = await PackageInfo.fromPlatform();
-    
+
     String platform = 'UNKNOWN';
     String model = 'UNKNOWN';
     String manufacturer = 'UNKNOWN';

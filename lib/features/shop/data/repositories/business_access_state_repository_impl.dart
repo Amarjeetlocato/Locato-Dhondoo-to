@@ -4,7 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:locato/core/api/api_client.dart';
 import 'package:locato/features/shop/domain/repositories/business_access_state_repository.dart';
 
-final businessAccessStateRepositoryProvider = Provider<BusinessAccessStateRepository>((ref) {
+final businessAccessStateRepositoryProvider =
+    Provider<BusinessAccessStateRepository>((ref) {
   return BusinessAccessStateRepositoryImpl(ref.watch(dioProvider));
 });
 
@@ -16,11 +17,13 @@ class _CacheEntry<T> {
   bool get isExpired => DateTime.now().isAfter(expiry);
 }
 
-class BusinessAccessStateRepositoryImpl implements BusinessAccessStateRepository {
+class BusinessAccessStateRepositoryImpl
+    implements BusinessAccessStateRepository {
   final Dio _dio;
   BusinessAccessStateRepositoryImpl(this._dio);
 
-  static final Map<String, _CacheEntry<Map<String, dynamic>>> _accessStateCache = {};
+  static final Map<String, _CacheEntry<Map<String, dynamic>>>
+      _accessStateCache = {};
 
   @override
   void clearCache() {
@@ -28,9 +31,15 @@ class BusinessAccessStateRepositoryImpl implements BusinessAccessStateRepository
   }
 
   @override
-  Future<Map<String, dynamic>> getBusinessAccessState(String businessId, {bool forceRefresh = false}) async {
+  Future<Map<String, dynamic>> getBusinessAccessState(String businessId,
+      {bool forceRefresh = false}) async {
     if (businessId.isEmpty || businessId == 'null') {
-      return {'verified': false, 'isVerified': false, 'subscriptionActive': false, 'paymentCompleted': false};
+      return {
+        'verified': false,
+        'isVerified': false,
+        'subscriptionActive': false,
+        'paymentCompleted': false
+      };
     }
     if (!forceRefresh) {
       final cached = _accessStateCache[businessId];
@@ -42,7 +51,8 @@ class BusinessAccessStateRepositoryImpl implements BusinessAccessStateRepository
       try {
         res = await _dio.get(
           '/api/businesses/$businessId/access-state',
-          options: Options(validateStatus: (status) => status != null && status < 500),
+          options: Options(
+              validateStatus: (status) => status != null && status < 500),
         );
       } catch (_) {}
 
@@ -50,14 +60,21 @@ class BusinessAccessStateRepositoryImpl implements BusinessAccessStateRepository
         try {
           res = await _dio.get(
             '/internal/businesses/$businessId/access-state',
-            options: Options(validateStatus: (status) => status != null && status < 500),
+            options: Options(
+                validateStatus: (status) => status != null && status < 500),
           );
         } catch (_) {}
       }
 
-      if (res != null && res.statusCode != null && res.statusCode! < 400 && res.data != null) {
+      if (res != null &&
+          res.statusCode != null &&
+          res.statusCode! < 400 &&
+          res.data != null) {
         final data = Map<String, dynamic>.from(res.data as Map);
-        final verifStatus = (data['verificationStatus'] ?? data['verification_status'] ?? '').toString().toUpperCase();
+        final verifStatus =
+            (data['verificationStatus'] ?? data['verification_status'] ?? '')
+                .toString()
+                .toUpperCase();
         final isVerified = data['verified'] == true ||
             data['isVerified'] == true ||
             data['is_verified'] == true ||
@@ -83,7 +100,9 @@ class BusinessAccessStateRepositoryImpl implements BusinessAccessStateRepository
           'isVerified': isVerified,
           'subscriptionActive': isSubActive,
           'paymentCompleted': isPayCompleted,
-          'verificationStatus': verifStatus.isNotEmpty ? verifStatus : (isVerified ? 'VERIFICATION_APPROVED' : ''),
+          'verificationStatus': verifStatus.isNotEmpty
+              ? verifStatus
+              : (isVerified ? 'VERIFICATION_APPROVED' : ''),
         };
         _accessStateCache[businessId] = _CacheEntry(state);
         return state;

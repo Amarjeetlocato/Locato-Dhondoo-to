@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/core/router/app_router.dart';
 import 'package:locato/core/router/route_names.dart';
+import 'package:locato/features/forms/product/product_form_screen.dart';
 import 'package:locato/features/products/presentation/controllers/product_controller.dart';
-import 'package:locato/features/products/presentation/pages/add_product_page.dart';
 import 'package:locato/features/products/presentation/pages/product_detail_page.dart';
 import 'package:locato/features/services/presentation/pages/service_detail_page.dart';
 import 'package:locato/l10n/app_localizations.dart';
@@ -26,13 +26,22 @@ final List<RouteBase> productRoutes = [
     path: '${AppRoutes.account}/${AppRoutes.addProduct}',
     name: 'add-product',
     parentNavigatorKey: rootNavigatorKey,
-    builder: (context, state) => const AddProductPage(),
+    builder: (context, state) =>
+        ProductFormScreen(initialData: state.extra as Map<String, dynamic>?),
   ),
   GoRoute(
     path: '${AppRoutes.account}/${AppRoutes.editProduct}',
     name: 'edit-product',
     parentNavigatorKey: rootNavigatorKey,
-    builder: (context, state) => AddProductPage(initialData: state.extra as Map<String, dynamic>?),
+    builder: (context, state) =>
+        ProductFormScreen(initialData: state.extra as Map<String, dynamic>?),
+  ),
+  GoRoute(
+    path: '${AppRoutes.account}/${AppRoutes.formProduct}',
+    name: 'form-product',
+    parentNavigatorKey: rootNavigatorKey,
+    builder: (context, state) =>
+        ProductFormScreen(initialData: state.extra as Map<String, dynamic>?),
   ),
   GoRoute(
     path: '/product-detail',
@@ -45,7 +54,9 @@ final List<RouteBase> productRoutes = [
 
       final map = data is Map<String, dynamic>
           ? data
-          : (data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{});
+          : (data is Map
+              ? Map<String, dynamic>.from(data)
+              : <String, dynamic>{});
       final isService = map['duration'] != null || map['serviceName'] != null;
 
       if (isService) {

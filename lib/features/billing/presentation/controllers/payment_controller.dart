@@ -42,10 +42,8 @@ class PaymentState {
   }
 }
 
-final paymentControllerProvider = NotifierProvider.family<
-    PaymentControllerNotifier,
-    PaymentState,
-    String>(
+final paymentControllerProvider =
+    NotifierProvider.family<PaymentControllerNotifier, PaymentState, String>(
   (arg) => PaymentControllerNotifier(arg),
 );
 
@@ -112,10 +110,13 @@ class PaymentControllerNotifier extends Notifier<PaymentState> {
         currency: 'INR',
         businessName: planName,
         userEmail: (dashboard['email'] ?? '').toString(),
-        userPhone: (dashboard['mobileNumber'] ?? dashboard['phone'] ?? '').toString(),
+        userPhone:
+            (dashboard['mobileNumber'] ?? dashboard['phone'] ?? '').toString(),
         onSuccess: (Map<String, dynamic> response) async {
-          final razorpayPaymentId = (response['razorpay_payment_id'] ?? '').toString();
-          final razorpaySignature = (response['razorpay_signature'] ?? '').toString();
+          final razorpayPaymentId =
+              (response['razorpay_payment_id'] ?? '').toString();
+          final razorpaySignature =
+              (response['razorpay_signature'] ?? '').toString();
 
           try {
             // 3. Verify Payment Signature via Backend (PUT /api/billing/payments/{id}/success)

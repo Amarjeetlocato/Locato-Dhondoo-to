@@ -113,7 +113,8 @@ class PaymentFooterWidget extends StatelessWidget {
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.notes_rounded, color: Color(0xFF2563EB), size: 18),
+                    Icon(Icons.notes_rounded,
+                        color: Color(0xFF2563EB), size: 18),
                     SizedBox(width: 6),
                     Text(
                       'Shop Payment Note',

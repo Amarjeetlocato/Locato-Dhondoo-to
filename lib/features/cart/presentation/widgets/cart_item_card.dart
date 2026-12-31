@@ -46,21 +46,24 @@ class CartItemCard extends ConsumerWidget {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    _buildQtyBtn(Icons.remove, isUpdating
-                        ? null
-                        : () {
-                            ref
-                                .read(cartControllerProvider.notifier)
-                                .updateQuantity(
-                                  item.id,
-                                  item.quantity - 1,
-                                  productId: item.productId,
-                                  shopId: item.shopId,
-                                  productName: item.productName,
-                                  imageUrl: item.imageUrl ?? '',
-                                  price: item.price,
-                                );
-                          }, isUpdating: isUpdating),
+                    _buildQtyBtn(
+                        Icons.remove,
+                        isUpdating
+                            ? null
+                            : () {
+                                ref
+                                    .read(cartControllerProvider.notifier)
+                                    .updateQuantity(
+                                      item.id,
+                                      item.quantity - 1,
+                                      productId: item.productId,
+                                      shopId: item.shopId,
+                                      productName: item.productName,
+                                      imageUrl: item.imageUrl ?? '',
+                                      price: item.price,
+                                    );
+                              },
+                        isUpdating: isUpdating),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: isUpdating
@@ -72,21 +75,24 @@ class CartItemCard extends ConsumerWidget {
                               style: const TextStyle(
                                   fontWeight: FontWeight.bold, fontSize: 16)),
                     ),
-                    _buildQtyBtn(Icons.add, isUpdating
-                        ? null
-                        : () {
-                            ref
-                                .read(cartControllerProvider.notifier)
-                                .updateQuantity(
-                                  item.id,
-                                  item.quantity + 1,
-                                  productId: item.productId,
-                                  shopId: item.shopId,
-                                  productName: item.productName,
-                                  imageUrl: item.imageUrl ?? '',
-                                  price: item.price,
-                                );
-                          }, isUpdating: isUpdating),
+                    _buildQtyBtn(
+                        Icons.add,
+                        isUpdating
+                            ? null
+                            : () {
+                                ref
+                                    .read(cartControllerProvider.notifier)
+                                    .updateQuantity(
+                                      item.id,
+                                      item.quantity + 1,
+                                      productId: item.productId,
+                                      shopId: item.shopId,
+                                      productName: item.productName,
+                                      imageUrl: item.imageUrl ?? '',
+                                      price: item.price,
+                                    );
+                              },
+                        isUpdating: isUpdating),
                     const Spacer(),
                     IconButton(
                       icon: Icon(Icons.delete_outline,

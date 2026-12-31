@@ -5,7 +5,8 @@ import 'package:locato/core/api/api_client.dart';
 import 'package:locato/features/customer_profile/domain/entities/customer_profile.dart';
 import 'package:locato/features/customer_profile/domain/repositories/customer_profile_repository.dart';
 
-final customerProfileRepositoryProvider = Provider<CustomerProfileRepository>((ref) {
+final customerProfileRepositoryProvider =
+    Provider<CustomerProfileRepository>((ref) {
   return CustomerProfileRepositoryImpl(ref.watch(dioProvider));
 });
 
@@ -28,15 +29,18 @@ class CustomerProfileRepositoryImpl implements CustomerProfileRepository {
         }
       }
     } catch (e) {
-      debugPrint('⚠️ [CUSTOMER PROFILE REPO] Fetch profile error for $userId: $e');
+      debugPrint(
+          '⚠️ [CUSTOMER PROFILE REPO] Fetch profile error for $userId: $e');
     }
     return null;
   }
 
   @override
-  Future<CustomerProfile?> updateCustomerProfile(String customerId, CustomerProfile profile) async {
+  Future<CustomerProfile?> updateCustomerProfile(
+      String customerId, CustomerProfile profile) async {
     try {
-      final res = await _dio.put('/api/customer-profiles/$customerId', data: profile.toJson());
+      final res = await _dio.put('/api/customer-profiles/$customerId',
+          data: profile.toJson());
       final raw = res.data;
       if (raw is Map) {
         final data = raw['data'] is Map

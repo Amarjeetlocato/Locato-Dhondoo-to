@@ -1886,7 +1886,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get openInGoogleMaps => 'Google Maps / Uber میں کھولیں 🗺️';
 
   @override
-  String get customerDeliveryLocation => 'صارف کی ڈیلیوری لوکیشن';
+  String get customerDeliveryLocation => 'گاہک کی ترسیل کا مقام';
 
   @override
   String get confirmDispatchNotifyCustomer =>
@@ -2734,7 +2734,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get slugLabel => 'سلگ';
 
   @override
-  String get statusLabel => 'حیثیت';
+  String get statusLabel => 'حالت:';
 
   @override
   String get changeProfileLogo => 'پروفائل لوگو تبدیل کریں';
@@ -3081,11 +3081,11 @@ class AppLocalizationsUr extends AppLocalizations {
   String get pincode6DigitsRequired => '6 ہندسوں کا پن کوڈ درکار ہے';
 
   @override
-  String get hideProductsWhenClosed => 'بند ہونے پر مصنوعات چھپائیں';
+  String get hideProductsWhenClosed => 'بند ہونے پر پروڈکٹس چھپائیں';
 
   @override
   String get hideProductsWhenClosedSub =>
-      'دکان بند ہونے پر مصنوعات تلاش میں نظر نہیں آئیں گی';
+      'اسٹور CLOSED ہونے پر کیٹلاگ چھپائیں۔';
 
   @override
   String get exactMapPin => 'عین مطابق نقشہ پن';
@@ -4053,10 +4053,10 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get storePickupLocation => 'اسٹور پک اپ مقام';
+  String get storePickupLocation => 'اسٹور پک اپ کا مقام';
 
   @override
-  String get customerDropoffDestination => 'صارف ڈراپ آف منزل';
+  String get customerDropoffDestination => 'گاہک کی ڈراپ آف منزل';
 
   @override
   String get callAgent => 'ایجنٹ کو کال کریں';
@@ -4616,7 +4616,7 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String districtMismatchNotice(
       String detectedDistrict, String enteredDistrict) {
-    return 'Notice: Detected district is \"$detectedDistrict\", but you entered \"$enteredDistrict\". Please verify on map.';
+    return 'نوٹس: معلوم شدہ ضلع \"$detectedDistrict\" ہے، لیکن آپ نے \"$enteredDistrict\" درج کیا ہے۔ برائے مہربانی نقشے پر تصدیق کریں۔';
   }
 
   @override
@@ -5083,4 +5083,132 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get selectMessages => 'پیغامات منتخب کریں';
+
+  @override
+  String get statusUpdate => 'اسٹیٹس اپ ڈیٹ';
+
+  @override
+  String customPaymentAmount(String amount) {
+    return 'کسٹم ادائیگی • ₹$amount';
+  }
+
+  @override
+  String get deleteShop => 'دکان حذف کریں';
+
+  @override
+  String get subtotal => 'ذیلی کل';
+
+  @override
+  String get deliveryFee => 'ڈیلیوری فیس';
+
+  @override
+  String get billedTo => 'بل بھیجا گیا';
+
+  @override
+  String get priceHeader => 'قیمت';
+
+  @override
+  String get totalHeader => 'کل';
+
+  @override
+  String get qtyHeader => 'مقدار';
+
+  @override
+  String get receiptNo => 'رسید نمبر:';
+
+  @override
+  String get fulfillmentLabel => 'تکمیل:';
+
+  @override
+  String get notesLabel => 'نوٹس:';
+
+  @override
+  String get dynamicGeneratedQrPreview =>
+      'ڈائنامک طور پر تیار کردہ QR کا پیش نظارہ';
+
+  @override
+  String get pleaseEnterValidUpiFirst =>
+      'برائے مہربانی پہلے ایک درست UPI ID درج کریں۔';
+
+  @override
+  String get refreshQrCode => 'کیو آر کوڈ کو تازہ کریں';
+
+  @override
+  String get gotIt => 'سمجھ گیا';
+
+  @override
+  String get openingTime => 'کھولنے کا وقت';
+
+  @override
+  String get closingTime => 'بند ہونے کا وقت';
+
+  @override
+  String get acceptingCustomerOrders => 'گاہک کے آرڈرز قبول کیے جا رہے ہیں';
+
+  @override
+  String get turnOnAcceptOrdersSub =>
+      'ایپ کے ذریعے آرڈرز قبول کرنے کے لیے آن کریں۔';
+
+  @override
+  String get autoOperationalStatus => 'خودکار فعال حالت';
+
+  @override
+  String get openNow => 'ابھی کھلا ہے';
+
+  @override
+  String get visitStorefront => 'اسٹور فرنٹ دیکھیں';
+
+  @override
+  String get removeLogo => 'لوگو ہٹائیں';
+
+  @override
+  String get stockAvailabilityStatus => 'اسٹاک کی دستیابی کی حالت';
+
+  @override
+  String get qualityTier => 'معیار کا درجہ';
+
+  @override
+  String get displayBadge => 'ڈسپلے بیج';
+
+  @override
+  String get suggestionTag => 'تجویز کردہ ٹیگ';
+
+  @override
+  String get customDurationClock => 'کسٹم مدت کی گھڑی';
+
+  @override
+  String get setDuration => 'مدت مقرر کریں';
+
+  @override
+  String get setCustomTimeRequired => 'اس سروس کے لیے درکار وقت سیٹ کریں:';
+
+  @override
+  String get deleteStatusTitle => 'اسٹیٹس حذف کریں؟';
+
+  @override
+  String get deleteStatusConfirm =>
+      'کیا آپ واقعی اپنا لائیو اسٹیٹس ہٹانا چاہتے ہیں؟';
+
+  @override
+  String get dailyStatusRemoved => 'روزانہ کا اسٹیٹس ہٹا دیا گیا';
+
+  @override
+  String get applyTextToCanvas => 'کینوس پر متن لاگو کریں';
+
+  @override
+  String get fontStyle => 'فونٹ کا انداز:';
+
+  @override
+  String get textColor => 'متن کا رنگ:';
+
+  @override
+  String get textBackgroundTag => 'متن کے پس منظر ਦਾ ٹیگ:';
+
+  @override
+  String get pleaseEnterStatusOrPhoto =>
+      'برائے مہربانی اسٹیٹس ٹیکسٹ درج کریں یا تصویر منسلک کریں';
+
+  @override
+  String get dailyStatusPublished =>
+      'روزانہ کا اسٹیٹس شائع ہو گیا! اینیمیٹڈ رنگ فعال ہو گئی۔';
 }

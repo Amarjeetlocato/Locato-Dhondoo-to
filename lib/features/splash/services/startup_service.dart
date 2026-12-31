@@ -28,10 +28,18 @@ class StartupService {
     final isLoggedIn = ref.read(isLoggedInProvider);
     if (isLoggedIn) {
       // Trigger background provider fetches asynchronously without blocking splash navigation!
-      unawaited(ref.read(customerProfileControllerProvider.future).then((_) => null, onError: (_, __) {}));
-      unawaited(ref.read(shopkeeperDashboardControllerProvider.future).then((_) => null, onError: (_, __) {}));
-      unawaited(ref.read(cartControllerProvider.notifier).fetchCart(isBackground: true));
-      unawaited(ref.read(locationServiceProvider.notifier).getCurrentLocation(fallbackToDefault: true));
+      unawaited(ref
+          .read(customerProfileControllerProvider.future)
+          .then((_) => null, onError: (_, __) {}));
+      unawaited(ref
+          .read(shopkeeperDashboardControllerProvider.future)
+          .then((_) => null, onError: (_, __) {}));
+      unawaited(ref
+          .read(cartControllerProvider.notifier)
+          .fetchCart(isBackground: true));
+      unawaited(ref
+          .read(locationServiceProvider.notifier)
+          .getCurrentLocation(fallbackToDefault: true));
     }
 
     onStatusChange("STARTUP_ALMOST_READY");

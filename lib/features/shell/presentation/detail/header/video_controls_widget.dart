@@ -56,7 +56,9 @@ class _VideoControlsState extends State<VideoControls> {
               Center(
                 child: IconButton(
                   icon: Icon(
-                    widget.controller.value.isPlaying ? Icons.pause : Icons.play_arrow,
+                    widget.controller.value.isPlaying
+                        ? Icons.pause
+                        : Icons.play_arrow,
                     color: Colors.white,
                     size: 50,
                   ),
@@ -90,13 +92,16 @@ class _VideoControlsState extends State<VideoControls> {
                         const SizedBox(width: 12),
                         IconButton(
                           icon: Icon(
-                            widget.controller.value.volume > 0 ? Icons.volume_up : Icons.volume_off,
+                            widget.controller.value.volume > 0
+                                ? Icons.volume_up
+                                : Icons.volume_off,
                             color: Colors.white,
                             size: 20,
                           ),
                           onPressed: () {
                             setState(() {
-                              widget.controller.setVolume(widget.controller.value.volume > 0 ? 0 : 1);
+                              widget.controller.setVolume(
+                                  widget.controller.value.volume > 0 ? 0 : 1);
                             });
                           },
                         ),

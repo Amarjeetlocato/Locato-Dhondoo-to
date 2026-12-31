@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
+import 'package:locato/features/shell/presentation/special/avatar/business_avatar_widget.dart';
 
+/// Receipt Header Component: Renders Shop Logo Avatar, Name, Address & QR
 class ReceiptShopInfo extends StatelessWidget {
   final String shopLogo;
   final String shopId;
@@ -28,18 +29,20 @@ class ReceiptShopInfo extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        // Shop Logo & Address Info
+        // Shop Logo Avatar & Address Info
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  VerifiedBadgeAvatar(
-                    logoUrl: shopLogo.isNotEmpty ? shopLogo : null,
-                    radius: 22,
+                  BusinessAvatarWidget(
                     shopId: shopId,
                     shopName: shopName,
+                    logoUrl: shopLogo.isNotEmpty ? shopLogo : null,
+                    radius: 22,
+                    showName: false,
+                    showStatusRing: true,
                   ),
                   const SizedBox(width: 8),
                   Expanded(

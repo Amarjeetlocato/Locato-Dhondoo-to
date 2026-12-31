@@ -6,7 +6,8 @@ import 'package:geolocator/geolocator.dart';
 
 import 'package:locato/l10n/app_localizations.dart';
 
-final geocodingServiceProvider = Provider<GeocodingService>((ref) => GeocodingService());
+final geocodingServiceProvider =
+    Provider<GeocodingService>((ref) => GeocodingService());
 
 class GeocodedAddress {
   final String? village;
@@ -66,7 +67,8 @@ class GeocodedAddress {
         .toSet()
         .toList();
     if (parts.isNotEmpty) return parts.take(2).join(', ');
-    if (pincode != null && pincode!.trim().isNotEmpty) return 'PIN ${pincode!.trim()}';
+    if (pincode != null && pincode!.trim().isNotEmpty)
+      return 'PIN ${pincode!.trim()}';
     return displayName ?? '';
   }
 
@@ -123,7 +125,8 @@ class IndiaPostInfo {
 
 class GeocodingService {
   final Dio _dio;
-  final native_geo.Geocoding? _nativeGeocoder = kIsWeb ? null : native_geo.Geocoding();
+  final native_geo.Geocoding? _nativeGeocoder =
+      kIsWeb ? null : native_geo.Geocoding();
   final Map<String, GeocodedAddress> _reverseCache = {};
   final Map<String, IndiaPostInfo> _pincodeCache = {};
 
@@ -131,14 +134,19 @@ class GeocodingService {
       : _dio = dio ??
             Dio(
               BaseOptions(
-                headers: kIsWeb ? {} : {'User-Agent': 'DhondooToApp/1.0 (dhondooto@gmail.com)'},
+                headers: kIsWeb
+                    ? {}
+                    : {'User-Agent': 'DhondooToApp/1.0 (dhondooto@gmail.com)'},
                 connectTimeout: const Duration(seconds: 5),
                 receiveTimeout: const Duration(seconds: 6),
               ),
             );
 
   static bool _isMeaningful(String? s) =>
-      s != null && s.trim().isNotEmpty && s.trim().toLowerCase() != 'null' && s.trim().toUpperCase() != 'NA';
+      s != null &&
+      s.trim().isNotEmpty &&
+      s.trim().toLowerCase() != 'null' &&
+      s.trim().toUpperCase() != 'NA';
 
   static String? _firstNonEmpty(List<dynamic> candidates) {
     for (final c in candidates) {
@@ -153,11 +161,13 @@ class GeocodingService {
   /// 2. Native Android/iOS Google Play Geocoder
   /// 3. Photon OSM Reverse
   /// 4. Nominatim OSM Reverse + India Post Pincode Enrichment
-  Future<GeocodedAddress?> reverseGeocode(double latitude, double longitude) async {
+  Future<GeocodedAddress?> reverseGeocode(
+      double latitude, double longitude) async {
     if (latitude.abs() > 90 || longitude.abs() > 180) return null;
     if (latitude == 0.0 && longitude == 0.0) return null;
 
-    final cacheKey = '${latitude.toStringAsFixed(4)},${longitude.toStringAsFixed(4)}';
+    final cacheKey =
+        '${latitude.toStringAsFixed(4)},${longitude.toStringAsFixed(4)}';
     final cached = _reverseCache[cacheKey];
     if (cached != null) return cached;
 
@@ -187,9 +197,13 @@ class GeocodingService {
         final postInfo = await lookupIndianPincode(pin);
         if (postInfo != null) {
           result = result.copyWith(
-            village: _isMeaningful(result.village) ? result.village : postInfo.postOffice,
+            village: _isMeaningful(result.village)
+                ? result.village
+                : postInfo.postOffice,
             block: _isMeaningful(result.block) ? result.block : postInfo.block,
-            district: _isMeaningful(result.district) ? result.district : postInfo.district,
+            district: _isMeaningful(result.district)
+                ? result.district
+                : postInfo.district,
             state: _isMeaningful(result.state) ? result.state : postInfo.state,
           );
         }
@@ -214,19 +228,27 @@ class GeocodingService {
         _isMeaningful(addr.pincode);
   }
 
-  GeocodedAddress? _mergeAddresses({GeocodedAddress? primary, GeocodedAddress? secondary}) {
+  GeocodedAddress? _mergeAddresses(
+      {GeocodedAddress? primary, GeocodedAddress? secondary}) {
     if (primary == null) return secondary;
     if (secondary == null) return primary;
     return GeocodedAddress(
-      village: _isMeaningful(primary.village) ? primary.village : secondary.village,
+      village:
+          _isMeaningful(primary.village) ? primary.village : secondary.village,
       block: _isMeaningful(primary.block) ? primary.block : secondary.block,
-      district: _isMeaningful(primary.district) ? primary.district : secondary.district,
+      district: _isMeaningful(primary.district)
+          ? primary.district
+          : secondary.district,
       state: _isMeaningful(primary.state) ? primary.state : secondary.state,
-      country: _isMeaningful(primary.country) ? primary.country : secondary.country,
-      pincode: _isMeaningful(primary.pincode) ? primary.pincode : secondary.pincode,
+      country:
+          _isMeaningful(primary.country) ? primary.country : secondary.country,
+      pincode:
+          _isMeaningful(primary.pincode) ? primary.pincode : secondary.pincode,
       latitude: primary.latitude ?? secondary.latitude,
       longitude: primary.longitude ?? secondary.longitude,
-      displayName: _isMeaningful(primary.displayName) ? primary.displayName : secondary.displayName,
+      displayName: _isMeaningful(primary.displayName)
+          ? primary.displayName
+          : secondary.displayName,
       source: primary.source ?? secondary.source,
     );
   }
@@ -243,7 +265,9 @@ class GeocodingService {
       final village = _firstNonEmpty([
         p.subLocality,
         p.thoroughfare,
-        p.name != null && !RegExp(r'^[A-Z0-9+]+$').hasMatch(p.name!) ? p.name : null,
+        p.name != null && !RegExp(r'^[A-Z0-9+]+$').hasMatch(p.name!)
+            ? p.name
+            : null,
         p.locality,
       ]);
       final block = _firstNonEmpty([p.locality, p.subAdministrativeArea]);
@@ -297,15 +321,20 @@ class GeocodingService {
             props['name'],
           ]);
           final block = _firstNonEmpty([props['county'], props['city']]);
-          final district = _firstNonEmpty([props['county'], props['city'], props['state']]);
+          final district =
+              _firstNonEmpty([props['county'], props['city'], props['state']]);
           final state = _firstNonEmpty([props['state']]);
           final country = _firstNonEmpty([props['country']]) ?? 'India';
           final pincode = _firstNonEmpty([props['postcode']]);
 
-          final parts = [props['name'], props['street'], props['locality'], props['city'], props['state'], props['postcode']]
-              .where((s) => _isMeaningful(s?.toString()))
-              .toSet()
-              .join(', ');
+          final parts = [
+            props['name'],
+            props['street'],
+            props['locality'],
+            props['city'],
+            props['state'],
+            props['postcode']
+          ].where((s) => _isMeaningful(s?.toString())).toSet().join(', ');
 
           return GeocodedAddress(
             village: village,
@@ -388,7 +417,8 @@ class GeocodingService {
         );
       }
     } catch (e) {
-      debugPrint('⚠️ [GEOCODING] Nominatim reverse geocode error for ($lat, $lng): $e');
+      debugPrint(
+          '⚠️ [GEOCODING] Nominatim reverse geocode error for ($lat, $lng): $e');
     }
     return null;
   }
@@ -400,10 +430,15 @@ class GeocodingService {
     if (_pincodeCache.containsKey(cleanPin)) return _pincodeCache[cleanPin];
 
     try {
-      final res = await _dio.get('https://api.postalpincode.in/pincode/$cleanPin');
-      if (res.statusCode == 200 && res.data is List && (res.data as List).isNotEmpty) {
+      final res =
+          await _dio.get('https://api.postalpincode.in/pincode/$cleanPin');
+      if (res.statusCode == 200 &&
+          res.data is List &&
+          (res.data as List).isNotEmpty) {
         final first = (res.data as List).first as Map;
-        if (first['Status'] == 'Success' && first['PostOffice'] is List && (first['PostOffice'] as List).isNotEmpty) {
+        if (first['Status'] == 'Success' &&
+            first['PostOffice'] is List &&
+            (first['PostOffice'] as List).isNotEmpty) {
           final po = (first['PostOffice'] as List).first as Map;
           final info = IndiaPostInfo(
             postOffice: _firstNonEmpty([po['Name']]),
@@ -471,7 +506,9 @@ class GeocodingService {
           options: options,
         );
 
-        if (res.statusCode == 200 && res.data is List && (res.data as List).isNotEmpty) {
+        if (res.statusCode == 200 &&
+            res.data is List &&
+            (res.data as List).isNotEmpty) {
           for (final raw in (res.data as List)) {
             if (raw is! Map) continue;
             final addr = (raw['address'] as Map?) ?? {};
@@ -481,16 +518,33 @@ class GeocodingService {
 
             final displayLabel = [
               trimmed,
-              _firstNonEmpty([addr['suburb'], addr['village'], addr['neighbourhood'], postInfo?.postOffice]),
-              _firstNonEmpty([addr['district'], addr['city'], addr['town'], postInfo?.district]),
+              _firstNonEmpty([
+                addr['suburb'],
+                addr['village'],
+                addr['neighbourhood'],
+                postInfo?.postOffice
+              ]),
+              _firstNonEmpty([
+                addr['district'],
+                addr['city'],
+                addr['town'],
+                postInfo?.district
+              ]),
               _firstNonEmpty([addr['state'], postInfo?.state]),
               'India',
             ].where((s) => _isMeaningful(s)).toSet().join(', ');
 
             results.add(GeocodedAddress(
-              village: _firstNonEmpty([addr['village'], addr['suburb'], postInfo?.postOffice]),
-              block: _firstNonEmpty([addr['subdistrict'], addr['county'], postInfo?.block]),
-              district: _firstNonEmpty([addr['district'], addr['city'], addr['town'], postInfo?.district]),
+              village: _firstNonEmpty(
+                  [addr['village'], addr['suburb'], postInfo?.postOffice]),
+              block: _firstNonEmpty(
+                  [addr['subdistrict'], addr['county'], postInfo?.block]),
+              district: _firstNonEmpty([
+                addr['district'],
+                addr['city'],
+                addr['town'],
+                postInfo?.district
+              ]),
               state: _firstNonEmpty([addr['state'], postInfo?.state]),
               country: 'India',
               pincode: trimmed,
@@ -502,7 +556,8 @@ class GeocodingService {
           }
         }
       } catch (e) {
-        debugPrint('⚠️ [GEOCODING] Nominatim structured pincode search failed: $e');
+        debugPrint(
+            '⚠️ [GEOCODING] Nominatim structured pincode search failed: $e');
       }
     }
 
@@ -540,7 +595,9 @@ class GeocodingService {
           'lon': 78.6569,
         },
       );
-      if (res.statusCode == 200 && res.data is Map && res.data['features'] is List) {
+      if (res.statusCode == 200 &&
+          res.data is Map &&
+          res.data['features'] is List) {
         for (final feat in (res.data['features'] as List)) {
           if (feat is! Map) continue;
           final coords = feat['geometry']?['coordinates'];
@@ -558,12 +615,15 @@ class GeocodingService {
             ].where((s) => _isMeaningful(s?.toString())).toSet().join(', ');
 
             results.add(GeocodedAddress(
-              village: _firstNonEmpty([props['locality'], props['name'], postInfo?.postOffice]),
+              village: _firstNonEmpty(
+                  [props['locality'], props['name'], postInfo?.postOffice]),
               block: _firstNonEmpty([props['county'], postInfo?.block]),
-              district: _firstNonEmpty([props['city'], props['county'], postInfo?.district]),
+              district: _firstNonEmpty(
+                  [props['city'], props['county'], postInfo?.district]),
               state: _firstNonEmpty([props['state'], postInfo?.state]),
               country: _firstNonEmpty([props['country']]) ?? 'India',
-              pincode: _firstNonEmpty([props['postcode'], isIndianPincode ? trimmed : null]),
+              pincode: _firstNonEmpty(
+                  [props['postcode'], isIndianPincode ? trimmed : null]),
               latitude: lat,
               longitude: lon,
               displayName: label.isNotEmpty ? label : effectiveQuery,
@@ -596,12 +656,20 @@ class GeocodingService {
             if (lat == null || lon == null) continue;
 
             results.add(GeocodedAddress(
-              village: _firstNonEmpty([addr['village'], addr['suburb'], postInfo?.postOffice]),
-              block: _firstNonEmpty([addr['subdistrict'], addr['county'], postInfo?.block]),
-              district: _firstNonEmpty([addr['district'], addr['city'], addr['state_district'], postInfo?.district]),
+              village: _firstNonEmpty(
+                  [addr['village'], addr['suburb'], postInfo?.postOffice]),
+              block: _firstNonEmpty(
+                  [addr['subdistrict'], addr['county'], postInfo?.block]),
+              district: _firstNonEmpty([
+                addr['district'],
+                addr['city'],
+                addr['state_district'],
+                postInfo?.district
+              ]),
               state: _firstNonEmpty([addr['state'], postInfo?.state]),
               country: _firstNonEmpty([addr['country']]) ?? 'India',
-              pincode: _firstNonEmpty([addr['postcode'], isIndianPincode ? trimmed : null]),
+              pincode: _firstNonEmpty(
+                  [addr['postcode'], isIndianPincode ? trimmed : null]),
               latitude: lat,
               longitude: lon,
               displayName: raw['display_name']?.toString(),
@@ -641,7 +709,8 @@ class GeocodingService {
   }
 
   /// Calculate distance between two GPS coordinates in kilometers
-  double calculateDistanceInKm(double lat1, double lng1, double lat2, double lng2) {
+  double calculateDistanceInKm(
+      double lat1, double lng1, double lat2, double lng2) {
     return Geolocator.distanceBetween(lat1, lng1, lat2, lng2) / 1000.0;
   }
 
@@ -665,7 +734,8 @@ class GeocodingService {
     double? gpsLngForDriftCheck,
     double? gpsAccuracyMeters,
   }) async {
-    final detected = cachedDetectedAddress ?? await reverseGeocode(gpsLat, gpsLng);
+    final detected =
+        cachedDetectedAddress ?? await reverseGeocode(gpsLat, gpsLng);
 
     final normEnteredState = _normalize(enteredState);
     final normEnteredDistrict = _normalize(enteredDistrict);
@@ -685,7 +755,8 @@ class GeocodingService {
 
     // 2. Indian postal circle prefix check (first 2 digits represent postal circle)
     final cleanEnteredPin = enteredPincode.trim().replaceAll(RegExp(r'\D'), '');
-    final cleanDetectedPin = detected?.pincode?.trim().replaceAll(RegExp(r'\D'), '') ?? '';
+    final cleanDetectedPin =
+        detected?.pincode?.trim().replaceAll(RegExp(r'\D'), '') ?? '';
     if (cleanEnteredPin.length == 6 && cleanDetectedPin.length == 6) {
       final p1 = cleanEnteredPin.substring(0, 2);
       final p2 = cleanDetectedPin.substring(0, 2);
@@ -737,7 +808,8 @@ class GeocodingService {
       'India',
     ];
     final enteredGeocoded = await forwardGeocode(queryParts.join(', '));
-    if (enteredGeocoded?.latitude != null && enteredGeocoded?.longitude != null) {
+    if (enteredGeocoded?.latitude != null &&
+        enteredGeocoded?.longitude != null) {
       final distKm = calculateDistanceInKm(
         gpsLat,
         gpsLng,
@@ -771,7 +843,8 @@ class GeocodingService {
         return LocationValidationResult(
           isValid: true,
           severity: LocationMismatchSeverity.minorWarning,
-          message: l10n.districtMismatchNotice(detected.district!, enteredDistrict),
+          message:
+              l10n.districtMismatchNotice(detected.district!, enteredDistrict),
           detectedAddress: detected,
         );
       }

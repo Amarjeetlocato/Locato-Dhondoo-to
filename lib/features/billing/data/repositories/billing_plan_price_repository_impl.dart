@@ -5,7 +5,8 @@ import 'package:locato/core/api/api_client.dart';
 import 'package:locato/features/billing/domain/repositories/billing_plan_price_repository.dart';
 export 'package:locato/features/billing/domain/repositories/billing_plan_price_repository.dart';
 
-final billingPlanPriceRepositoryProvider = Provider<BillingPlanPriceRepository>((ref) {
+final billingPlanPriceRepositoryProvider =
+    Provider<BillingPlanPriceRepository>((ref) {
   return BillingPlanPriceRepositoryImpl(ref.watch(dioProvider));
 });
 
@@ -41,7 +42,8 @@ class BillingPlanPriceRepositoryImpl implements BillingPlanPriceRepository {
       }
       throw Exception('Invalid price format received for daily pass');
     } catch (e) {
-      debugPrint('❌ [BILLING PLAN PRICE REPO] getDailySubscriptionPrice Error: $e');
+      debugPrint(
+          '❌ [BILLING PLAN PRICE REPO] getDailySubscriptionPrice Error: $e');
       rethrow;
     }
   }
@@ -57,7 +59,8 @@ class BillingPlanPriceRepositoryImpl implements BillingPlanPriceRepository {
       }
       throw Exception('Invalid price format received for monthly plan');
     } catch (e) {
-      debugPrint('❌ [BILLING PLAN PRICE REPO] getMonthlySubscriptionPrice Error: $e');
+      debugPrint(
+          '❌ [BILLING PLAN PRICE REPO] getMonthlySubscriptionPrice Error: $e');
       rethrow;
     }
   }

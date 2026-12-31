@@ -67,15 +67,22 @@ class ShopDetailsSummaryBar extends ConsumerWidget {
     // Do NOT show distance if distance is null or invalid.
     double? displayDistance;
     final userLocation = ref.watch(locationServiceProvider).value;
-    if (latitude != null && longitude != null && latitude != 0.0 && longitude != 0.0 &&
-        userLocation != null && userLocation.latitude != 0.0 && userLocation.longitude != 0.0 &&
-        !LocationService.isDefaultLocation(userLocation.latitude, userLocation.longitude)) {
+    if (latitude != null &&
+        longitude != null &&
+        latitude != 0.0 &&
+        longitude != 0.0 &&
+        userLocation != null &&
+        userLocation.latitude != 0.0 &&
+        userLocation.longitude != 0.0 &&
+        !LocationService.isDefaultLocation(
+            userLocation.latitude, userLocation.longitude)) {
       displayDistance = Geolocator.distanceBetween(
-        userLocation.latitude,
-        userLocation.longitude,
-        latitude!,
-        longitude!,
-      ) / 1000.0;
+            userLocation.latitude,
+            userLocation.longitude,
+            latitude!,
+            longitude!,
+          ) /
+          1000.0;
     } else if (distance != null && distance! >= 0.0) {
       displayDistance = distance;
     }
@@ -97,7 +104,9 @@ class ShopDetailsSummaryBar extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             // 1. Rating (Hidden in production)
-            if (showRating && rating > 0 && !EnvironmentConfig.isProduction) ...[
+            if (showRating &&
+                rating > 0 &&
+                !EnvironmentConfig.isProduction) ...[
               const Icon(Icons.star_rounded, color: Colors.amber, size: 14),
               const SizedBox(width: 2),
               Text(
@@ -112,8 +121,11 @@ class ShopDetailsSummaryBar extends ConsumerWidget {
             ],
 
             // 2. Followers (Hidden in production)
-            if (showFollowers && shopId.isNotEmpty && !EnvironmentConfig.isProduction) ...[
-              Icon(Icons.people_alt_outlined, color: theme.colorScheme.onSurfaceVariant, size: 13),
+            if (showFollowers &&
+                shopId.isNotEmpty &&
+                !EnvironmentConfig.isProduction) ...[
+              Icon(Icons.people_alt_outlined,
+                  color: theme.colorScheme.onSurfaceVariant, size: 13),
               const SizedBox(width: 2),
               Text(
                 _formatCount(displayFollowers),
@@ -127,8 +139,11 @@ class ShopDetailsSummaryBar extends ConsumerWidget {
             ],
 
             // 3. Distance (Supports < 10 m when distance is 0.0 km)
-            if (showDistance && displayDistance != null && displayDistance >= 0.0) ...[
-              Icon(Icons.location_on_outlined, color: theme.colorScheme.onSurfaceVariant, size: 13),
+            if (showDistance &&
+                displayDistance != null &&
+                displayDistance >= 0.0) ...[
+              Icon(Icons.location_on_outlined,
+                  color: theme.colorScheme.onSurfaceVariant, size: 13),
               const SizedBox(width: 2),
               Text(
                 NavigationLauncher.formatDistance(displayDistance),
@@ -153,7 +168,10 @@ class ShopDetailsSummaryBar extends ConsumerWidget {
               ),
               const SizedBox(width: 4),
               Text(
-                statusText ?? (isOpen ? (l10n?.open ?? 'Open') : (l10n?.closed ?? 'Closed')),
+                statusText ??
+                    (isOpen
+                        ? (l10n?.open ?? 'Open')
+                        : (l10n?.closed ?? 'Closed')),
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
@@ -199,18 +217,24 @@ class ShopDetailsSummaryBar extends ConsumerWidget {
           ),
 
         // 2. Followers Pill (Hidden in production)
-        if (showFollowers && shopId.isNotEmpty && !EnvironmentConfig.isProduction)
+        if (showFollowers &&
+            shopId.isNotEmpty &&
+            !EnvironmentConfig.isProduction)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+              color: theme.colorScheme.surfaceContainerHighest
+                  .withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.3)),
+              border: Border.all(
+                  color:
+                      theme.colorScheme.outlineVariant.withValues(alpha: 0.3)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.people_alt_outlined, size: 14, color: theme.colorScheme.onSurfaceVariant),
+                Icon(Icons.people_alt_outlined,
+                    size: 14, color: theme.colorScheme.onSurfaceVariant),
                 const SizedBox(width: 4),
                 Text(
                   '${_formatCount(displayFollowers)} ${l10n?.followers ?? 'Followers'}',
@@ -229,14 +253,18 @@ class ShopDetailsSummaryBar extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+              color: theme.colorScheme.surfaceContainerHighest
+                  .withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.3)),
+              border: Border.all(
+                  color:
+                      theme.colorScheme.outlineVariant.withValues(alpha: 0.3)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.near_me_outlined, size: 14, color: theme.colorScheme.primary),
+                Icon(Icons.near_me_outlined,
+                    size: 14, color: theme.colorScheme.primary),
                 const SizedBox(width: 4),
                 Text(
                   NavigationLauncher.formatDistance(displayDistance),
@@ -259,14 +287,19 @@ class ShopDetailsSummaryBar extends ConsumerWidget {
                   : Colors.green.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(20),
               child: InkWell(
-                onTap: onStatusToggle ?? () {
-                  if (!ModularLogic.validateShopOwnership(context, ref)) return;
-                  final newStatus = isOpen ? 'CLOSED' : 'OPEN';
-                  ref.read(shopManagementControllerProvider.notifier).updateShopStatus(shopId, newStatus);
-                },
+                onTap: onStatusToggle ??
+                    () {
+                      if (!ModularLogic.validateShopOwnership(context, ref))
+                        return;
+                      final newStatus = isOpen ? 'CLOSED' : 'OPEN';
+                      ref
+                          .read(shopManagementControllerProvider.notifier)
+                          .updateShopStatus(shopId, newStatus);
+                    },
                 borderRadius: BorderRadius.circular(20),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
@@ -277,7 +310,9 @@ class ShopDetailsSummaryBar extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        isOpen ? Icons.do_not_disturb_on_outlined : Icons.check_circle_outline,
+                        isOpen
+                            ? Icons.do_not_disturb_on_outlined
+                            : Icons.check_circle_outline,
                         size: 14,
                         color: isOpen ? Colors.red : Colors.green,
                       ),
@@ -299,10 +334,12 @@ class ShopDetailsSummaryBar extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: (isOpen ? Colors.green : Colors.red).withValues(alpha: 0.1),
+                color:
+                    (isOpen ? Colors.green : Colors.red).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: (isOpen ? Colors.green : Colors.red).withValues(alpha: 0.3),
+                  color: (isOpen ? Colors.green : Colors.red)
+                      .withValues(alpha: 0.3),
                 ),
               ),
               child: Row(
@@ -318,7 +355,10 @@ class ShopDetailsSummaryBar extends ConsumerWidget {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    statusText ?? (isOpen ? (l10n?.open ?? 'Open') : (l10n?.closed ?? 'Closed')),
+                    statusText ??
+                        (isOpen
+                            ? (l10n?.open ?? 'Open')
+                            : (l10n?.closed ?? 'Closed')),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,

@@ -2730,7 +2730,7 @@ class AppLocalizationsMr extends AppLocalizations {
   String get slugLabel => 'स्लग';
 
   @override
-  String get statusLabel => 'स्थिती';
+  String get statusLabel => 'स्थिती:';
 
   @override
   String get changeProfileLogo => 'प्रोफाइल लोगो बदला';
@@ -3080,8 +3080,7 @@ class AppLocalizationsMr extends AppLocalizations {
   String get hideProductsWhenClosed => 'बंद असताना उत्पादने लपवा';
 
   @override
-  String get hideProductsWhenClosedSub =>
-      'दुकान बंद असताना उत्पादने शोधामध्ये दिसणार नाहीत';
+  String get hideProductsWhenClosedSub => 'स्टोअर CLOSED असताना कॅटलॉग लपवा.';
 
   @override
   String get exactMapPin => 'अचूक नकाशा पिन';
@@ -4019,7 +4018,7 @@ class AppLocalizationsMr extends AppLocalizations {
   String get driverNameExample => 'उदा. रमेश';
 
   @override
-  String get driverPhoneNumber => 'ड्रायव्हर फोन क्रमांक';
+  String get driverPhoneNumber => 'ड्रायव्हरचा फोन नंबर';
 
   @override
   String get statusMessageDeliveryNote => 'स्थिती संदेश / डिलिव्हरी टीप';
@@ -4050,10 +4049,10 @@ class AppLocalizationsMr extends AppLocalizations {
   }
 
   @override
-  String get storePickupLocation => 'दुकान पिकअप ठिकाण';
+  String get storePickupLocation => 'स्टोअर पिकअप ठिकाण';
 
   @override
-  String get customerDropoffDestination => 'ग्राहक डिलिव्हरी गंतव्य';
+  String get customerDropoffDestination => 'ग्राहक ड्रॉप-ऑफ ठिकाण';
 
   @override
   String get callAgent => 'एजंटला कॉल करा';
@@ -4611,7 +4610,7 @@ class AppLocalizationsMr extends AppLocalizations {
   @override
   String districtMismatchNotice(
       String detectedDistrict, String enteredDistrict) {
-    return 'Notice: Detected district is \"$detectedDistrict\", but you entered \"$enteredDistrict\". Please verify on map.';
+    return 'सूचना: ओळखलेला जिल्हा \"$detectedDistrict\" आहे, पण तुम्ही \"$enteredDistrict\" प्रविष्ट केला आहे. कृपया नकाशावर तपासा.';
   }
 
   @override
@@ -5085,4 +5084,131 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get selectMessages => 'संदेश निवडा';
+
+  @override
+  String get statusUpdate => 'स्टेटस अपडेट';
+
+  @override
+  String customPaymentAmount(String amount) {
+    return 'कस्टम पेमेंट • ₹$amount';
+  }
+
+  @override
+  String get deleteShop => 'दुकान हटवा';
+
+  @override
+  String get subtotal => 'उप-एकूण';
+
+  @override
+  String get deliveryFee => 'डिलिव्हरी शुल्क';
+
+  @override
+  String get billedTo => 'बिल धारक';
+
+  @override
+  String get priceHeader => 'किंमत';
+
+  @override
+  String get totalHeader => 'एकूण';
+
+  @override
+  String get qtyHeader => 'प्रमाण';
+
+  @override
+  String get receiptNo => 'पावती क्र:';
+
+  @override
+  String get fulfillmentLabel => 'पूर्तता:';
+
+  @override
+  String get notesLabel => 'टीपा:';
+
+  @override
+  String get dynamicGeneratedQrPreview =>
+      'डायनॅमिकली जनरेट केलेले QR पूर्वावलोकन';
+
+  @override
+  String get pleaseEnterValidUpiFirst => 'कृपया प्रथम वैध UPI ID प्रविष्ट करा.';
+
+  @override
+  String get refreshQrCode => 'QR कोड रिफ्रेश करा';
+
+  @override
+  String get gotIt => 'समजले';
+
+  @override
+  String get openingTime => 'उघडण्याची वेळ';
+
+  @override
+  String get closingTime => 'बंद होण्याची वेळ';
+
+  @override
+  String get acceptingCustomerOrders => 'ग्राहकांचे ऑर्डर स्वीकारत आहे';
+
+  @override
+  String get turnOnAcceptOrdersSub =>
+      'अॅपद्वारे ग्राहक ऑर्डर स्वीकारण्यासाठी चालू करा.';
+
+  @override
+  String get autoOperationalStatus => 'स्वयंचलित कार्यप्रणाली स्थिती';
+
+  @override
+  String get openNow => 'आता उघडे आहे';
+
+  @override
+  String get visitStorefront => 'स्टोअरफ्रंटला भेट द्या';
+
+  @override
+  String get removeLogo => 'लोगो हटवा';
+
+  @override
+  String get stockAvailabilityStatus => 'स्टॉक उपलब्धता स्थिती';
+
+  @override
+  String get qualityTier => 'गुणवत्ता स्तर';
+
+  @override
+  String get displayBadge => 'डिस्प्ले बॅज';
+
+  @override
+  String get suggestionTag => 'सुचवलेले टॅग';
+
+  @override
+  String get customDurationClock => 'कस्टम कालावधी घड्याळ';
+
+  @override
+  String get setDuration => 'कालावधी ठरवा';
+
+  @override
+  String get setCustomTimeRequired => 'या सेवेसाठी आवश्यक वेळ ठरवा:';
+
+  @override
+  String get deleteStatusTitle => 'स्टेटस हटवायचे?';
+
+  @override
+  String get deleteStatusConfirm =>
+      'तुम्हाला खात्री आहे की तुम्ही तुमचे लाईव्ह स्टेटस हटवू इच्छिता?';
+
+  @override
+  String get dailyStatusRemoved => 'दैनिक स्टेटस हटवले';
+
+  @override
+  String get applyTextToCanvas => 'कॅनव्हासवर मजकूर लागू करा';
+
+  @override
+  String get fontStyle => 'फॉन्ट शैली:';
+
+  @override
+  String get textColor => 'मजकुराचा रंग:';
+
+  @override
+  String get textBackgroundTag => 'मजकूर पार्श्वभूमी टॅग:';
+
+  @override
+  String get pleaseEnterStatusOrPhoto =>
+      'कृपया स्टेटस मजकूर टाका किंवा फोटो जोडा';
+
+  @override
+  String get dailyStatusPublished =>
+      'दैनिक स्टेटस प्रकाशित! ॲनिमेटेड रिंग सक्रिय झाली.';
 }

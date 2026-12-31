@@ -13,13 +13,13 @@ class MediaPermissionService {
     if (Platform.isAndroid) {
       // Android 13+ (API 33)
       if (await _isAndroid13OrHigher()) {
-        final status = isVideo 
-            ? await Permission.videos.request() 
+        final status = isVideo
+            ? await Permission.videos.request()
             : await Permission.photos.request();
         debugPrint('MediaPermissionService: Gallery (API 33+) status: $status');
         return status.isGranted || status.isLimited;
       }
-      
+
       // Legacy Android
       final status = await Permission.storage.request();
       debugPrint('MediaPermissionService: Storage status: $status');
@@ -38,9 +38,9 @@ class MediaPermissionService {
     // which handles the check internally for photos/videos vs storage.
     // However, specifically checking API level is safer.
     // For simplicity, let's assume permission_handler handles it.
-    return true; 
+    return true;
   }
-  
+
   static Future<bool> openSettings() async {
     return await openAppSettings();
   }

@@ -3,7 +3,8 @@ import 'package:locato/features/billing/data/repositories/billing_plan_price_rep
 
 /// 📜 Dynamic Server-Enforced Plan Prices Map Provider
 /// Fetches all 4 backend prices from BillingPlanController (/api/billing/plans/price/*) in parallel.
-final billingPlanPricesProvider = FutureProvider<Map<String, double>>((ref) async {
+final billingPlanPricesProvider =
+    FutureProvider<Map<String, double>>((ref) async {
   final repo = ref.watch(billingPlanPriceRepositoryProvider);
 
   final results = await Future.wait([

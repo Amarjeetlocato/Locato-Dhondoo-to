@@ -130,7 +130,8 @@ class _ChatComposerState extends State<ChatComposer> {
                   margin: const EdgeInsets.symmetric(vertical: 4),
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                    color: theme.colorScheme.surfaceContainerHighest
+                        .withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(24),
                   ),
                   child: AutoSemantics(
@@ -146,7 +147,8 @@ class _ChatComposerState extends State<ChatComposer> {
                         hintText: '${l10n.messages}...',
                         border: InputBorder.none,
                         isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                        contentPadding:
+                            const EdgeInsets.symmetric(vertical: 10),
                       ),
                     ),
                   ),
@@ -163,7 +165,10 @@ class _ChatComposerState extends State<ChatComposer> {
                     onPressed: canSend ? _onSend : null,
                     icon: Icon(
                       Icons.send_rounded,
-                      color: canSend ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.38),
+                      color: canSend
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.onSurfaceVariant
+                              .withValues(alpha: 0.38),
                     ),
                     padding: const EdgeInsets.all(10),
                   ),
@@ -214,7 +219,9 @@ class _ChatComposerState extends State<ChatComposer> {
       padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        border: Border(top: BorderSide(color: theme.colorScheme.outlineVariant, width: 0.5)),
+        border: Border(
+            top: BorderSide(
+                color: theme.colorScheme.outlineVariant, width: 0.5)),
       ),
       child: Row(
         children: [
@@ -242,7 +249,8 @@ class _ChatComposerState extends State<ChatComposer> {
                 Row(
                   children: [
                     if (icon != null) ...[
-                      Icon(icon, size: 14, color: theme.colorScheme.onSurfaceVariant),
+                      Icon(icon,
+                          size: 14, color: theme.colorScheme.onSurfaceVariant),
                       const SizedBox(width: 4),
                     ],
                     Expanded(

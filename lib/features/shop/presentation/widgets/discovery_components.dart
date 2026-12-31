@@ -70,7 +70,8 @@ abstract class BaseDiscoveryCard extends ConsumerWidget {
             Stack(
               children: [
                 ClipRRect(
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(12)),
                   child: AspectRatio(
                     aspectRatio: 1,
                     child: mediaWidget,
@@ -107,7 +108,8 @@ abstract class BaseDiscoveryCard extends ConsumerWidget {
                       title: title ?? context.l10n.noData,
                       price: price?.replaceAll('₹', '') ?? '',
                     ),
-                    onChat: onChat ?? () => AppNav.toShop(context, shopId, tab: 'Chat'),
+                    onChat: onChat ??
+                        () => AppNav.toShop(context, shopId, tab: 'Chat'),
                   ),
                 ),
                 if (cartQuantityWidget != null)
@@ -121,7 +123,8 @@ abstract class BaseDiscoveryCard extends ConsumerWidget {
                     bottom: 4,
                     left: 4,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 4, vertical: 1),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.7),
                         borderRadius: BorderRadius.circular(4),
@@ -141,7 +144,8 @@ abstract class BaseDiscoveryCard extends ConsumerWidget {
                     bottom: 4,
                     right: 4,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.75),
                         borderRadius: BorderRadius.circular(4),
@@ -227,57 +231,80 @@ class DiscoveryShopCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    
-    final id = (shop['shopId'] ?? shop['id'] ?? shop['businessId'] ?? shop['email'] ?? '').toString();
+
+    final id = (shop['shopId'] ??
+            shop['id'] ??
+            shop['businessId'] ??
+            shop['email'] ??
+            '')
+        .toString();
     final shopkeeperId = (shop['userId'] ?? id).toString();
-    
+
     // Resolve images via userId profile if possible or cached shop details
-    final resolvedAsync = shopkeeperId.startsWith('USER_') 
+    final resolvedAsync = shopkeeperId.startsWith('USER_')
         ? ref.watch(resolvedShopProfileProvider(shopkeeperId))
         : const AsyncValue.data({'logoUrl': null, 'bannerUrl': null});
 
     final cachedShop = ShopRepositoryImpl.getCachedShop(id);
 
-    final rawBanner = (shop['bannerUrl'] != null && shop['bannerUrl'].toString().isNotEmpty)
+    final rawBanner = (shop['bannerUrl'] != null &&
+            shop['bannerUrl'].toString().isNotEmpty)
         ? shop['bannerUrl'].toString()
-        : (shop['banner_url'] != null && shop['banner_url'].toString().isNotEmpty)
+        : (shop['banner_url'] != null &&
+                shop['banner_url'].toString().isNotEmpty)
             ? shop['banner_url'].toString()
             : (shop['banner'] != null && shop['banner'].toString().isNotEmpty)
                 ? shop['banner'].toString()
-                : (cachedShop?['bannerUrl'] != null && cachedShop!['bannerUrl'].toString().isNotEmpty)
+                : (cachedShop?['bannerUrl'] != null &&
+                        cachedShop!['bannerUrl'].toString().isNotEmpty)
                     ? cachedShop['bannerUrl'].toString()
-                    : (resolvedAsync.value?['bannerUrl'] != null && resolvedAsync.value!['bannerUrl']!.isNotEmpty)
+                    : (resolvedAsync.value?['bannerUrl'] != null &&
+                            resolvedAsync.value!['bannerUrl']!.isNotEmpty)
                         ? resolvedAsync.value!['bannerUrl']
                         : shop['customerBanner']?.toString();
 
     final cleanedBanner = CommonNetworkImage.cleanUrl(rawBanner);
-    final bannerUrl = (cleanedBanner != null && cleanedBanner.isNotEmpty && !cleanedBanner.contains('null'))
+    final bannerUrl = (cleanedBanner != null &&
+            cleanedBanner.isNotEmpty &&
+            !cleanedBanner.contains('null'))
         ? cleanedBanner
         : 'assets/images/default_banner.png';
 
-    final rawLogo = (shop['logoUrl'] != null && shop['logoUrl'].toString().isNotEmpty)
+    final rawLogo = (shop['logoUrl'] != null &&
+            shop['logoUrl'].toString().isNotEmpty)
         ? shop['logoUrl'].toString()
         : (shop['logo_url'] != null && shop['logo_url'].toString().isNotEmpty)
             ? shop['logo_url'].toString()
-            : (shop['imageUrl'] != null && shop['imageUrl'].toString().isNotEmpty)
+            : (shop['imageUrl'] != null &&
+                    shop['imageUrl'].toString().isNotEmpty)
                 ? shop['imageUrl'].toString()
                 : (shop['logo'] != null && shop['logo'].toString().isNotEmpty)
                     ? shop['logo'].toString()
-                    : (cachedShop?['logoUrl'] != null && cachedShop!['logoUrl'].toString().isNotEmpty)
+                    : (cachedShop?['logoUrl'] != null &&
+                            cachedShop!['logoUrl'].toString().isNotEmpty)
                         ? cachedShop['logoUrl'].toString()
-                        : (resolvedAsync.value?['logoUrl'] != null && resolvedAsync.value!['logoUrl']!.isNotEmpty)
+                        : (resolvedAsync.value?['logoUrl'] != null &&
+                                resolvedAsync.value!['logoUrl']!.isNotEmpty)
                             ? resolvedAsync.value!['logoUrl']
                             : shop['image']?.toString();
 
     final cleanedLogo = CommonNetworkImage.cleanUrl(rawLogo);
-    final logoUrl = (cleanedLogo != null && cleanedLogo.isNotEmpty && !cleanedLogo.contains('null'))
+    final logoUrl = (cleanedLogo != null &&
+            cleanedLogo.isNotEmpty &&
+            !cleanedLogo.contains('null'))
         ? cleanedLogo
         : 'assets/images/default_logo.png';
 
-    final lat = shop['latitude'] ?? shop['lat'] ?? shop['location']?['latitude'];
-    final lon = shop['longitude'] ?? shop['lng'] ?? shop['lon'] ?? shop['location']?['longitude'];
-    final address = shop['address'] ?? shop['fullAddress'] ?? shop['location']?['address'];
-    final sName = (shop['shopName'] ?? shop['name'] ?? context.l10n.shop).toString();
+    final lat =
+        shop['latitude'] ?? shop['lat'] ?? shop['location']?['latitude'];
+    final lon = shop['longitude'] ??
+        shop['lng'] ??
+        shop['lon'] ??
+        shop['location']?['longitude'];
+    final address =
+        shop['address'] ?? shop['fullAddress'] ?? shop['location']?['address'];
+    final sName =
+        (shop['shopName'] ?? shop['name'] ?? context.l10n.shop).toString();
 
     return Container(
       width: width,
@@ -285,10 +312,13 @@ class DiscoveryShopCard extends ConsumerWidget {
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isDark ? Colors.grey[900]! : Colors.grey[200]!),
+        border:
+            Border.all(color: isDark ? Colors.grey[900]! : Colors.grey[200]!),
         boxShadow: [
           BoxShadow(
-            color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.05),
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.05)
+                : Colors.black.withValues(alpha: 0.05),
             blurRadius: 4,
             offset: const Offset(0, 2),
           )
@@ -304,7 +334,8 @@ class DiscoveryShopCard extends ConsumerWidget {
             Stack(
               children: [
                 ClipRRect(
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(12)),
                   child: CommonNetworkImage(
                     imageUrl: bannerUrl,
                     height: height,
@@ -319,19 +350,25 @@ class DiscoveryShopCard extends ConsumerWidget {
                     color: Colors.white,
                     size: 16,
                     shopId: id,
-                    latitude: (lat is num) ? lat.toDouble() : double.tryParse(lat?.toString() ?? ''),
-                    longitude: (lon is num) ? lon.toDouble() : double.tryParse(lon?.toString() ?? ''),
+                    latitude: (lat is num)
+                        ? lat.toDouble()
+                        : double.tryParse(lat?.toString() ?? ''),
+                    longitude: (lon is num)
+                        ? lon.toDouble()
+                        : double.tryParse(lon?.toString() ?? ''),
                     shopAddress: address?.toString(),
                     shopName: sName,
-                    onChat: () => ref.read(chatNavigationProvider).navigateToChat(
-                      context: context,
-                      shopId: id,
-                      sellerUserId: shopkeeperId,
-                      displayName: sName,
-                      displayImage: logoUrl,
-                      prefilledItem: shop,
-                    ),
-                    onShare: () => ModularLogic.share(context: context, title: sName, price: '0'),
+                    onChat: () =>
+                        ref.read(chatNavigationProvider).navigateToChat(
+                              context: context,
+                              shopId: id,
+                              sellerUserId: shopkeeperId,
+                              displayName: sName,
+                              displayImage: logoUrl,
+                              prefilledItem: shop,
+                            ),
+                    onShare: () => ModularLogic.share(
+                        context: context, title: sName, price: '0'),
                   ),
                 ),
                 Positioned(
@@ -339,21 +376,26 @@ class DiscoveryShopCard extends ConsumerWidget {
                   right: 0,
                   child: Builder(
                     builder: (context) {
-                      final bType = (shop['businessType'] ?? shop['type'] ?? '').toString().toUpperCase();
+                      final bType = (shop['businessType'] ?? shop['type'] ?? '')
+                          .toString()
+                          .toUpperCase();
                       final isStreetVendor = bType == 'STREET_VENDOR';
                       return Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
                           color: isStreetVendor
                               ? Colors.orange[900]
                               : (isDark ? Colors.deepPurple : Colors.black),
-                          borderRadius: const BorderRadius.only(topLeft: Radius.circular(8)),
+                          borderRadius: const BorderRadius.only(
+                              topLeft: Radius.circular(8)),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             if (isStreetVendor) ...[
-                              const Icon(Icons.directions_walk_rounded, size: 10, color: Colors.white),
+                              const Icon(Icons.directions_walk_rounded,
+                                  size: 10, color: Colors.white),
                               const SizedBox(width: 3),
                             ],
                             Text(
@@ -382,17 +424,29 @@ class DiscoveryShopCard extends ConsumerWidget {
                   shopName: sName,
                   logoUrl: logoUrl ?? '',
                   rating: (shop['rating'] as num?)?.toDouble() ?? 4.5,
-                  followersCount: (shop['followerCount'] as num?)?.toInt() ?? (shop['followersCount'] as num?)?.toInt() ?? 0,
-                  distance: (shop['distanceKm'] ?? shop['distance'] as num?)?.toDouble() ?? 0.0,
-                  latitude: (lat is num) ? lat.toDouble() : double.tryParse(lat?.toString() ?? ''),
-                  longitude: (lon is num) ? lon.toDouble() : double.tryParse(lon?.toString() ?? ''),
+                  followersCount: (shop['followerCount'] as num?)?.toInt() ??
+                      (shop['followersCount'] as num?)?.toInt() ??
+                      0,
+                  distance: (shop['distanceKm'] ?? shop['distance'] as num?)
+                          ?.toDouble() ??
+                      0.0,
+                  latitude: (lat is num)
+                      ? lat.toDouble()
+                      : double.tryParse(lat?.toString() ?? ''),
+                  longitude: (lon is num)
+                      ? lon.toDouble()
+                      : double.tryParse(lon?.toString() ?? ''),
                   address: address?.toString(),
                   isOpen: shop['isOpen'] == true,
                   isVerified: shop['isVerified'] == true,
                 ),
                 compact: true,
-                fallbackLatitude: (lat is num) ? lat.toDouble() : double.tryParse(lat?.toString() ?? ''),
-                fallbackLongitude: (lon is num) ? lon.toDouble() : double.tryParse(lon?.toString() ?? ''),
+                fallbackLatitude: (lat is num)
+                    ? lat.toDouble()
+                    : double.tryParse(lat?.toString() ?? ''),
+                fallbackLongitude: (lon is num)
+                    ? lon.toDouble()
+                    : double.tryParse(lon?.toString() ?? ''),
                 fallbackAddress: address?.toString(),
               ),
             ),
@@ -403,12 +457,6 @@ class DiscoveryShopCard extends ConsumerWidget {
     );
   }
 }
-
-
-
-
-
-
 
 class DiscoveryAddCard extends StatelessWidget {
   final String label;
@@ -428,7 +476,8 @@ class DiscoveryAddCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? Colors.grey[900] : Colors.grey[50],
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isDark ? Colors.grey[800]! : Colors.grey[200]!, width: 1.5),
+        border: Border.all(
+            color: isDark ? Colors.grey[800]! : Colors.grey[200]!, width: 1.5),
       ),
       child: InkWell(
         onTap: onTap,
@@ -438,7 +487,8 @@ class DiscoveryAddCard extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.add_circle_outline, size: 40, color: theme.colorScheme.primary),
+              Icon(Icons.add_circle_outline,
+                  size: 40, color: theme.colorScheme.primary),
               const SizedBox(height: 12),
               Text(
                 label,
@@ -460,18 +510,34 @@ class DiscoveryAddCard extends StatelessWidget {
 class DiscoverySidebarCard extends StatelessWidget {
   final dynamic item;
   final String type;
-  const DiscoverySidebarCard({super.key, required this.item, required this.type});
+  const DiscoverySidebarCard(
+      {super.key, required this.item, required this.type});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
 
-    String title = item['name'] ?? item['productName'] ?? item['serviceName'] ?? item['caption'] ?? l10n.noData;
+    String title = item['name'] ??
+        item['productName'] ??
+        item['serviceName'] ??
+        item['caption'] ??
+        l10n.noData;
     String price = '₹${item['price'] ?? item['productPrice'] ?? ''}';
-    final shopId = (item['businessId'] ?? item['shopId'] ?? item['id'] ?? item['shop']?['businessId'] ?? item['shop']?['shopId'] ?? item['channel']?['email'] ?? '').toString();
-    final imageUrl = (item['media'] as List?)?.firstOrNull ?? item['imageUrl'] ?? item['thumbnailUrl'] ?? '';
-    final videoUrl = item['promoVideoUrl'] ?? item['reelVideo'] ?? item['videoUrl'];
+    final shopId = (item['businessId'] ??
+            item['shopId'] ??
+            item['id'] ??
+            item['shop']?['businessId'] ??
+            item['shop']?['shopId'] ??
+            item['channel']?['email'] ??
+            '')
+        .toString();
+    final imageUrl = (item['media'] as List?)?.firstOrNull ??
+        item['imageUrl'] ??
+        item['thumbnailUrl'] ??
+        '';
+    final videoUrl =
+        item['promoVideoUrl'] ?? item['reelVideo'] ?? item['videoUrl'];
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
@@ -487,8 +553,13 @@ class DiscoverySidebarCard extends StatelessWidget {
                   child: SizedBox(
                     width: 120,
                     height: 80,
-                    child: (videoUrl != null && (type.toLowerCase() == 'service' || type.toLowerCase() == 'reel'))
-                        ? ModularVideoPreview(videoUrl: videoUrl.toString(), thumbnailUrl: imageUrl, placeholderAsset: _getTypePlaceholder(type))
+                    child: (videoUrl != null &&
+                            (type.toLowerCase() == 'service' ||
+                                type.toLowerCase() == 'reel'))
+                        ? ModularVideoPreview(
+                            videoUrl: videoUrl.toString(),
+                            thumbnailUrl: imageUrl,
+                            placeholderAsset: _getTypePlaceholder(type))
                         : CommonNetworkImage(
                             imageUrl: imageUrl,
                             fit: BoxFit.cover,
@@ -500,11 +571,17 @@ class DiscoverySidebarCard extends StatelessWidget {
                   bottom: 4,
                   right: 4,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                    decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.75), borderRadius: BorderRadius.circular(4)),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                    decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.75),
+                        borderRadius: BorderRadius.circular(4)),
                     child: Text(
                       _getTypeLabel(type),
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 8),
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 8),
                     ),
                   ),
                 ),
@@ -515,11 +592,21 @@ class DiscoverySidebarCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: theme.colorScheme.onSurface)),
+                  Text(title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          color: theme.colorScheme.onSurface)),
                   const SizedBox(height: 4),
                   UniversalShopPreviewCard(shopId: shopId, compact: true),
                   const SizedBox(height: 4),
-                  Text(price, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: theme.colorScheme.primary)),
+                  Text(price,
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                          color: theme.colorScheme.primary)),
                 ],
               ),
             ),
@@ -531,31 +618,47 @@ class DiscoverySidebarCard extends StatelessWidget {
 
   String _getTypeLabel(String type) {
     switch (type.toLowerCase()) {
-      case 'product': return 'Product';
-      case 'service': return 'Service';
-      case 'reel': return 'Reel';
-      case 'shop': return 'Shop';
-      default: return type.toUpperCase();
+      case 'product':
+        return 'Product';
+      case 'service':
+        return 'Service';
+      case 'reel':
+        return 'Reel';
+      case 'shop':
+        return 'Shop';
+      default:
+        return type.toUpperCase();
     }
   }
 
   String _getTypePlaceholder(String type) {
     switch (type.toLowerCase()) {
-      case 'product': return 'assets/images/product.png';
-      case 'service': return 'assets/images/service.png';
-      case 'reel': return 'assets/images/reel.png';
-      default: return 'assets/images/default_banner.png';
+      case 'product':
+        return 'assets/images/product.png';
+      case 'service':
+        return 'assets/images/service.png';
+      case 'reel':
+        return 'assets/images/reel.png';
+      default:
+        return 'assets/images/default_banner.png';
     }
   }
 }
 
 // --- Shared UI Components ---
 
-
 class DiscoveryActionMenu extends ConsumerWidget {
   final Color? color;
   final double size;
-  final VoidCallback? onAddToCart, onDirections, onShare, onChat, onReport, onEdit, onDelete, onToggleVisibility, onUpdateStock;
+  final VoidCallback? onAddToCart,
+      onDirections,
+      onShare,
+      onChat,
+      onReport,
+      onEdit,
+      onDelete,
+      onToggleVisibility,
+      onUpdateStock;
   final bool isOwner;
   final String? visibility;
   final String? shopId;
@@ -565,13 +668,13 @@ class DiscoveryActionMenu extends ConsumerWidget {
   final String? shopName;
 
   const DiscoveryActionMenu({
-    super.key, 
-    this.color, 
-    this.size = 20, 
-    this.onAddToCart, 
+    super.key,
+    this.color,
+    this.size = 20,
+    this.onAddToCart,
     this.onDirections,
-    this.onShare, 
-    this.onChat, 
+    this.onShare,
+    this.onChat,
     this.onReport,
     this.onEdit,
     this.onDelete,
@@ -603,7 +706,7 @@ class DiscoveryActionMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    
+
     final List<String> options = [];
     if (isOwner) {
       options.addAll([
@@ -614,7 +717,14 @@ class DiscoveryActionMenu extends ConsumerWidget {
         'DELETE',
       ]);
     } else {
-      options.addAll(['DIRECTION', 'SHOPS', 'SHARE', 'CHAT', if (!EnvironmentConfig.isProduction) 'RATINGS', 'REPORT']);
+      options.addAll([
+        'DIRECTION',
+        'SHOPS',
+        'SHARE',
+        'CHAT',
+        if (!EnvironmentConfig.isProduction) 'RATINGS',
+        'REPORT'
+      ]);
     }
 
     return Container(
@@ -628,99 +738,134 @@ class DiscoveryActionMenu extends ConsumerWidget {
         constraints: const BoxConstraints(minWidth: 180),
         color: theme.colorScheme.surface,
         surfaceTintColor: Colors.transparent,
-      onSelected: (value) {
-        switch (value.toUpperCase()) {
-          case 'EDIT':
-            onEdit?.call();
-            break;
-          case 'UPDATE_STOCK':
-            onUpdateStock?.call();
-            break;
-          case 'DELETE':
-            onDelete?.call();
-            break;
-          case 'MAKE_PRIVATE':
-          case 'MAKE_PUBLIC':
-            onToggleVisibility?.call();
-            break;
-          case 'DIRECTION':
-            if (onDirections != null) {
-              onDirections!.call();
-            } else if (latitude != null && longitude != null && latitude != 0.0 && longitude != 0.0) {
-              NavigationLauncher.navigateToDestination(
-                latitude: latitude!,
-                longitude: longitude!,
-                name: shopName,
-                address: shopAddress,
-              );
-            } else if (shopId != null && shopId!.isNotEmpty) {
-              // Asynchronously fetch shop detail coordinates from repository before launching
-              () async {
-                try {
-                  final detail = await ref.read(shopRepositoryProvider).getShopDetail(shopId!);
-                  final lat = (detail['latitude'] ?? detail['lat'] ?? detail['location']?['latitude'] as num?)?.toDouble() ??
-                      double.tryParse((detail['latitude'] ?? detail['lat'] ?? detail['location']?['latitude'])?.toString() ?? '');
-                  final lon = (detail['longitude'] ?? detail['lng'] ?? detail['location']?['longitude'] as num?)?.toDouble() ??
-                      double.tryParse((detail['longitude'] ?? detail['lng'] ?? detail['location']?['longitude'])?.toString() ?? '');
-                  final addr = (detail['address'] ?? detail['fullAddress'] ?? shopAddress)?.toString();
-                  final name = (detail['shopName'] ?? detail['businessName'] ?? shopName)?.toString();
-                  if (context.mounted) {
-                    NavigationLauncher.navigateToDestination(
-                      latitude: lat ?? 0.0,
-                      longitude: lon ?? 0.0,
-                      name: name,
-                      address: addr,
-                    );
+        onSelected: (value) {
+          switch (value.toUpperCase()) {
+            case 'EDIT':
+              onEdit?.call();
+              break;
+            case 'UPDATE_STOCK':
+              onUpdateStock?.call();
+              break;
+            case 'DELETE':
+              onDelete?.call();
+              break;
+            case 'MAKE_PRIVATE':
+            case 'MAKE_PUBLIC':
+              onToggleVisibility?.call();
+              break;
+            case 'DIRECTION':
+              if (onDirections != null) {
+                onDirections!.call();
+              } else if (latitude != null &&
+                  longitude != null &&
+                  latitude != 0.0 &&
+                  longitude != 0.0) {
+                NavigationLauncher.navigateToDestination(
+                  latitude: latitude!,
+                  longitude: longitude!,
+                  name: shopName,
+                  address: shopAddress,
+                );
+              } else if (shopId != null && shopId!.isNotEmpty) {
+                // Asynchronously fetch shop detail coordinates from repository before launching
+                () async {
+                  try {
+                    final detail = await ref
+                        .read(shopRepositoryProvider)
+                        .getShopDetail(shopId!);
+                    final lat = (detail['latitude'] ??
+                                detail['lat'] ??
+                                detail['location']?['latitude'] as num?)
+                            ?.toDouble() ??
+                        double.tryParse((detail['latitude'] ??
+                                    detail['lat'] ??
+                                    detail['location']?['latitude'])
+                                ?.toString() ??
+                            '');
+                    final lon = (detail['longitude'] ??
+                                detail['lng'] ??
+                                detail['location']?['longitude'] as num?)
+                            ?.toDouble() ??
+                        double.tryParse((detail['longitude'] ??
+                                    detail['lng'] ??
+                                    detail['location']?['longitude'])
+                                ?.toString() ??
+                            '');
+                    final addr = (detail['address'] ??
+                            detail['fullAddress'] ??
+                            shopAddress)
+                        ?.toString();
+                    final name = (detail['shopName'] ??
+                            detail['businessName'] ??
+                            shopName)
+                        ?.toString();
+                    if (context.mounted) {
+                      NavigationLauncher.navigateToDestination(
+                        latitude: lat ?? 0.0,
+                        longitude: lon ?? 0.0,
+                        name: name,
+                        address: addr,
+                      );
+                    }
+                  } catch (_) {
+                    if (context.mounted) {
+                      NavigationLauncher.navigateToDestination(
+                        latitude: latitude ?? 0.0,
+                        longitude: longitude ?? 0.0,
+                        name: shopName,
+                        address: shopAddress,
+                      );
+                    }
                   }
-                } catch (_) {
-                  if (context.mounted) {
-                    NavigationLauncher.navigateToDestination(
-                      latitude: latitude ?? 0.0,
-                      longitude: longitude ?? 0.0,
-                      name: shopName,
-                      address: shopAddress,
-                    );
-                  }
-                }
-              }();
-            } else {
-              NavigationLauncher.navigateToDestination(
-                latitude: latitude ?? 0.0,
-                longitude: longitude ?? 0.0,
-                name: shopName,
-                address: shopAddress,
-              );
-            }
-            break;
-          case 'ADD_TO_CART':
-            if (!ModularLogic.checkAuthOrLogin(context, ref)) return;
-            onAddToCart?.call();
-            break;
-          case 'SHARE':
-            onShare?.call();
-            break;
-          case 'CHAT':
-            if (!ModularLogic.checkAuthOrLogin(context, ref)) return;
-            onChat?.call();
-            break;
-          case 'REPORT':
-            if (onReport != null) {
-              onReport!.call();
-            } else {
-              ReportBottomSheet.show(context, ref, ReportTargetType.SHOP, shopName ?? '');
-            }
-            break;
-        }
-      },
-      itemBuilder: (_) => options
-          .map((c) => PopupMenuItem(
-              value: c,
-              child: Row(children: [
-                Icon(_getMenuIcon(c), size: 18, color: c == 'DELETE' ? Colors.red : theme.colorScheme.onSurface),
-                const SizedBox(width: 12),
-                Text(_getMenuLabel(context, c), style: TextStyle(fontSize: 14, color: c == 'DELETE' ? Colors.red : theme.colorScheme.onSurface))
-              ])))
-          .toList(),
+                }();
+              } else {
+                NavigationLauncher.navigateToDestination(
+                  latitude: latitude ?? 0.0,
+                  longitude: longitude ?? 0.0,
+                  name: shopName,
+                  address: shopAddress,
+                );
+              }
+              break;
+            case 'ADD_TO_CART':
+              if (!ModularLogic.checkAuthOrLogin(context, ref)) return;
+              onAddToCart?.call();
+              break;
+            case 'SHARE':
+              onShare?.call();
+              break;
+            case 'CHAT':
+              if (!ModularLogic.checkAuthOrLogin(context, ref)) return;
+              onChat?.call();
+              break;
+            case 'REPORT':
+              if (onReport != null) {
+                onReport!.call();
+              } else {
+                ReportBottomSheet.show(
+                    context, ref, ReportTargetType.SHOP, shopName ?? '');
+              }
+              break;
+          }
+        },
+        itemBuilder: (_) => options
+            .map((c) => PopupMenuItem(
+                value: c,
+                child: Row(children: [
+                  Icon(_getMenuIcon(c),
+                      size: 18,
+                      color: c == 'DELETE'
+                          ? Colors.red
+                          : theme.colorScheme.onSurface),
+                  const SizedBox(width: 12),
+                  Text(_getMenuLabel(context, c),
+                      style: TextStyle(
+                          fontSize: 14,
+                          color: c == 'DELETE'
+                              ? Colors.red
+                              : theme.colorScheme.onSurface))
+                ])))
+            .toList(),
       ),
     );
   }
@@ -728,19 +873,32 @@ class DiscoveryActionMenu extends ConsumerWidget {
   String _getMenuLabel(BuildContext context, String value) {
     final l10n = context.l10n;
     switch (value.toUpperCase()) {
-      case 'EDIT': return l10n.update;
-      case 'UPDATE_STOCK': return l10n.stockStatus;
-      case 'DELETE': return l10n.delete;
-      case 'MAKE_PRIVATE': return l10n.private;
-      case 'MAKE_PUBLIC': return l10n.public;
-      case 'DIRECTION': return l10n.direction;
-      case 'ADD_TO_CART': return l10n.addToCart;
-      case 'SHOPS': return l10n.shops;
-      case 'SHARE': return l10n.share;
-      case 'CHAT': return l10n.chat;
-      case 'RATINGS': return l10n.reviews;
-      case 'REPORT': return l10n.report;
-      default: return value;
+      case 'EDIT':
+        return l10n.update;
+      case 'UPDATE_STOCK':
+        return l10n.stockStatus;
+      case 'DELETE':
+        return l10n.delete;
+      case 'MAKE_PRIVATE':
+        return l10n.private;
+      case 'MAKE_PUBLIC':
+        return l10n.public;
+      case 'DIRECTION':
+        return l10n.direction;
+      case 'ADD_TO_CART':
+        return l10n.addToCart;
+      case 'SHOPS':
+        return l10n.shops;
+      case 'SHARE':
+        return l10n.share;
+      case 'CHAT':
+        return l10n.chat;
+      case 'RATINGS':
+        return l10n.reviews;
+      case 'REPORT':
+        return l10n.report;
+      default:
+        return value;
     }
   }
 

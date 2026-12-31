@@ -7,6 +7,7 @@ import 'package:locato/features/orders/domain/entities/order.dart';
 import 'package:locato/features/orders/presentation/pages/customer/customer_order_actions.dart';
 import 'package:locato/features/orders/presentation/pages/shopkeeper/shopkeeper_order_actions.dart';
 import 'package:locato/features/orders/presentation/widgets/order_status_components.dart';
+import 'package:locato/features/shell/presentation/special/avatar/customer_avatar_widget.dart';
 import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
 import 'package:locato/l10n/app_localizations.dart';
 
@@ -68,7 +69,8 @@ void showOrderDetailsBottomSheet(
                               CommonCircleAvatar(
                                 order.businessLogo,
                                 radius: 18,
-                                placeholderAsset: 'assets/images/default_logo.png',
+                                placeholderAsset:
+                                    'assets/images/default_logo.png',
                               ),
                               const SizedBox(width: 10),
                               Expanded(
@@ -76,7 +78,9 @@ void showOrderDetailsBottomSheet(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     if (order.businessName != null &&
-                                        order.businessName!.trim().isNotEmpty) ...[
+                                        order.businessName!
+                                            .trim()
+                                            .isNotEmpty) ...[
                                       Text(
                                         order.businessName!.trim(),
                                         style: TextStyle(
@@ -138,9 +142,12 @@ void showOrderDetailsBottomSheet(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       children: [
                         // Universal Shop Preview Card (Logo, Verified Badge, Rating, Followers, Distance, Status)
-                        if (order.businessId.isNotEmpty || order.shopId.isNotEmpty) ...[
+                        if (order.businessId.isNotEmpty ||
+                            order.shopId.isNotEmpty) ...[
                           UniversalShopPreviewCard(
-                            shopId: order.businessId.isNotEmpty ? order.businessId : order.shopId,
+                            shopId: order.businessId.isNotEmpty
+                                ? order.businessId
+                                : order.shopId,
                             fallbackAddress: order.businessAddress,
                             fallbackLatitude: order.businessLat,
                             fallbackLongitude: order.businessLng,
@@ -191,11 +198,12 @@ void showOrderDetailsBottomSheet(
                                 padding: const EdgeInsets.only(top: 8),
                                 child: Row(
                                   children: [
-                                    Icon(Icons.person_outline,
-                                        size: 14,
-                                        color: theme.colorScheme.onSurface
-                                            .withValues(alpha: 0.6)),
-                                    const SizedBox(width: 6),
+                                    const CustomerAvatarWidget(
+                                      radius: 12,
+                                      showName: false,
+                                      showBadge: true,
+                                    ),
+                                    const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
                                         label,
@@ -250,7 +258,8 @@ void showOrderDetailsBottomSheet(
                                             style: TextStyle(
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.bold,
-                                                color: theme.colorScheme.onSurface
+                                                color: theme
+                                                    .colorScheme.onSurface
                                                     .withValues(alpha: 0.7)),
                                           ),
                                         ),

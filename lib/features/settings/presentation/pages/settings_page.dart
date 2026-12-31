@@ -63,7 +63,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 onTap: () => context.push(AppRoutes.languageSelection),
               ),
               ListTile(
-                leading: Icon(theme.brightness == Brightness.dark ? Icons.light_mode : Icons.dark_mode),
+                leading: Icon(theme.brightness == Brightness.dark
+                    ? Icons.light_mode
+                    : Icons.dark_mode),
                 title: Text(l10n.themeModeSystem),
                 onTap: () {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -97,18 +99,24 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 onTap: () => context.push(AppRoutes.privacy),
               ),
               ListTile(
-                leading: const Icon(Icons.system_update_outlined, color: Colors.blue),
+                leading: const Icon(Icons.system_update_outlined,
+                    color: Colors.blue),
                 title: Text(l10n.checkForUpdates),
                 trailing: deploymentState.isChecking
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.chevron_right),
-                onTap: () => _handleCheckForUpdates(context, ref, deploymentState),
+                onTap: () =>
+                    _handleCheckForUpdates(context, ref, deploymentState),
               ),
               const Divider(),
               _buildSectionHeader(l10n.dangerZone, color: Colors.red),
               ListTile(
                 leading: const Icon(Icons.logout, color: Colors.red),
-                title: Text(l10n.logout, style: const TextStyle(color: Colors.red)),
+                title: Text(l10n.logout,
+                    style: const TextStyle(color: Colors.red)),
                 onTap: () async {
                   await ref.read(isLoggedInProvider.notifier).logout();
                   if (context.mounted) context.go(AppRoutes.login);
@@ -116,14 +124,17 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               ),
               ListTile(
                 leading: const Icon(Icons.delete_outline, color: Colors.red),
-                title: Text(l10n.deleteAccount, style: const TextStyle(color: Colors.red)),
+                title: Text(l10n.deleteAccount,
+                    style: const TextStyle(color: Colors.red)),
                 onTap: () => _showDeleteAccountDialog(context),
               ),
               if (!EnvironmentConfig.isProduction) ...[
                 const Divider(),
-                _buildSectionHeader(l10n.developerOptions, color: Colors.orange),
+                _buildSectionHeader(l10n.developerOptions,
+                    color: Colors.orange),
                 ListTile(
-                  leading: const Icon(Icons.developer_mode, color: Colors.orange),
+                  leading:
+                      const Icon(Icons.developer_mode, color: Colors.orange),
                   title: Text(l10n.developerTools),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push(AppRoutes.devTools),
@@ -146,7 +157,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     );
   }
 
-  Future<void> _handleCheckForUpdates(BuildContext context, WidgetRef ref, DeploymentVersionState state) async {
+  Future<void> _handleCheckForUpdates(
+      BuildContext context, WidgetRef ref, DeploymentVersionState state) async {
     final notifier = ref.read(deploymentVersionProvider.notifier);
     final l10n = context.l10n;
     await notifier.checkForUpdates();
@@ -158,12 +170,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Row(
             children: [
               const Icon(Icons.system_update_rounded, color: Colors.blue),
               const SizedBox(width: 8),
-              Text(l10n.updateAvailable, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              Text(l10n.updateAvailable,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 16)),
             ],
           ),
           content: Text(
@@ -181,7 +196,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 notifier.moveToLatestDeployment();
               },
               icon: const Icon(Icons.rocket_launch_rounded, size: 18),
-              label: Text(l10n.updateNow, style: const TextStyle(fontWeight: FontWeight.bold)),
+              label: Text(l10n.updateNow,
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.blue.shade700,
                 foregroundColor: Colors.white,
@@ -195,7 +211,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         SnackBar(
           content: Row(
             children: [
-              const Icon(Icons.check_circle_outline, color: Colors.greenAccent, size: 18),
+              const Icon(Icons.check_circle_outline,
+                  color: Colors.greenAccent, size: 18),
               const SizedBox(width: 8),
               Text(context.l10n.runningLatestVersion),
             ],
@@ -206,7 +223,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     }
   }
 
-  Widget _buildDeploymentCard(BuildContext context, WidgetRef ref, DeploymentVersionState state) {
+  Widget _buildDeploymentCard(
+      BuildContext context, WidgetRef ref, DeploymentVersionState state) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final l10n = context.l10n;
@@ -234,7 +252,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   state.hasNewDeployment
                       ? Icons.system_update_rounded
                       : Icons.cloud_done_rounded,
-                  color: state.hasNewDeployment ? Colors.amber.shade800 : Colors.green,
+                  color: state.hasNewDeployment
+                      ? Colors.amber.shade800
+                      : Colors.green,
                   size: 24,
                 ),
                 const SizedBox(width: 10),
@@ -250,7 +270,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
                           color: state.hasNewDeployment
-                              ? (isDark ? Colors.amber.shade400 : Colors.amber.shade900)
+                              ? (isDark
+                                  ? Colors.amber.shade400
+                                  : Colors.amber.shade900)
                               : (isDark ? Colors.white : Colors.black87),
                         ),
                       ),
@@ -276,7 +298,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     icon: const Icon(Icons.refresh, size: 20),
                     tooltip: l10n.checkForDeploymentUpdates,
                     onPressed: () {
-                      ref.read(deploymentVersionProvider.notifier).checkForUpdates();
+                      ref
+                          .read(deploymentVersionProvider.notifier)
+                          .checkForUpdates();
                     },
                   ),
               ],
@@ -287,7 +311,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: isDark ? Colors.amber.shade900.withValues(alpha: 0.3) : Colors.amber.shade50,
+                  color: isDark
+                      ? Colors.amber.shade900.withValues(alpha: 0.3)
+                      : Colors.amber.shade50,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: Colors.amber.shade400),
                 ),
@@ -299,7 +325,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.amber.shade200 : Colors.amber.shade900,
+                        color: isDark
+                            ? Colors.amber.shade200
+                            : Colors.amber.shade900,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -323,12 +351,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           ),
                         ),
                         onPressed: () {
-                          ref.read(deploymentVersionProvider.notifier).moveToLatestDeployment();
+                          ref
+                              .read(deploymentVersionProvider.notifier)
+                              .moveToLatestDeployment();
                         },
                         icon: const Icon(Icons.rocket_launch_rounded),
                         label: Text(
                           l10n.moveToLatestDeployment,
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                          style: const TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 13),
                         ),
                       ),
                     ),
@@ -365,7 +396,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 style: const TextStyle(color: Colors.grey, fontSize: 10),
               ),
             ],
-            if (state.serverCommit != null && state.serverCommit != 'unknown') ...[
+            if (state.serverCommit != null &&
+                state.serverCommit != 'unknown') ...[
               const SizedBox(height: 2),
               Text(
                 'Latest Server Commit: ${state.serverCommit}',
@@ -380,7 +412,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             const SizedBox(height: 4),
             Text(
               'Environment: ${EnvironmentConfig.environment.toUpperCase()}',
-              style: const TextStyle(color: Colors.orange, fontSize: 10, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                  color: Colors.orange,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold),
             ),
           ],
         ],
@@ -404,9 +439,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   void _showEditNameDialog(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final currentName = ref.read(customerProfileControllerProvider).value?.fullName ??
-        ref.read(authControllerProvider).value?.fullName ??
-        '';
+    final currentName =
+        ref.read(customerProfileControllerProvider).value?.fullName ??
+            ref.read(authControllerProvider).value?.fullName ??
+            '';
     final controller = TextEditingController(text: currentName);
     showDialog(
       context: context,
@@ -417,14 +453,18 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           decoration: InputDecoration(labelText: l10n.fullName),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.cancel)),
           ElevatedButton(
             onPressed: () async {
               final val = controller.text.trim();
               if (val.length < 2) return;
               setState(() => _isLoading = true);
               try {
-                await ref.read(customerProfileControllerProvider.notifier).updateProfile(fullName: val);
+                await ref
+                    .read(customerProfileControllerProvider.notifier)
+                    .updateProfile(fullName: val);
                 if (context.mounted) {
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -450,9 +490,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   void _showChangeEmailDialog(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final currentEmail = ref.read(customerProfileControllerProvider).value?.email ??
-        ref.read(authControllerProvider).value?.email ??
-        '';
+    final currentEmail =
+        ref.read(customerProfileControllerProvider).value?.email ??
+            ref.read(authControllerProvider).value?.email ??
+            '';
     final controller = TextEditingController(text: currentEmail);
     showDialog(
       context: context,
@@ -464,12 +505,16 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           keyboardType: TextInputType.emailAddress,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.cancel)),
           ElevatedButton(
             onPressed: () async {
               setState(() => _isLoading = true);
               try {
-                await ref.read(customerProfileControllerProvider.notifier).updateProfile(email: controller.text.trim());
+                await ref
+                    .read(customerProfileControllerProvider.notifier)
+                    .updateProfile(email: controller.text.trim());
                 if (context.mounted) {
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -479,7 +524,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               } catch (e) {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(l10n.failedToUpdateEmail(e.toString()))),
+                    SnackBar(
+                        content: Text(l10n.failedToUpdateEmail(e.toString()))),
                   );
                 }
               } finally {
@@ -498,23 +544,30 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(l10n.deleteAccount, style: const TextStyle(color: Colors.red)),
+        title:
+            Text(l10n.deleteAccount, style: const TextStyle(color: Colors.red)),
         content: Text(l10n.confirmDeleteAccount),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.cancel)),
           ElevatedButton(
             onPressed: () async {
-              final error = await ref.read(isLoggedInProvider.notifier).deleteAccount();
+              final error =
+                  await ref.read(isLoggedInProvider.notifier).deleteAccount();
               if (context.mounted) {
                 Navigator.pop(context);
                 if (error != null) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ErrorTranslator.translate(context, error))));
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      content:
+                          Text(ErrorTranslator.translate(context, error))));
                 } else {
                   context.go(AppRoutes.login);
                 }
               }
             },
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red, foregroundColor: Colors.white),
             child: Text(l10n.delete),
           ),
         ],

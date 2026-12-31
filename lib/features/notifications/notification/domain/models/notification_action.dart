@@ -26,8 +26,7 @@ class NotificationAction {
       type: json['type'] ?? '',
       endpoint: json['endpoint'],
       method: json['method'],
-      authenticationRequired:
-          json['authenticationRequired'] ?? false,
+      authenticationRequired: json['authenticationRequired'] ?? false,
     );
   }
 }

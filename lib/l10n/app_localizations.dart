@@ -5169,7 +5169,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusLabel.
   ///
   /// In en, this message translates to:
-  /// **'Status'**
+  /// **'Status:'**
   String get statusLabel;
 
   /// No description provided for @changeProfileLogo.
@@ -5763,7 +5763,7 @@ abstract class AppLocalizations {
   /// No description provided for @hideProductsWhenClosedSub.
   ///
   /// In en, this message translates to:
-  /// **'Products will not appear in discovery when shop is closed'**
+  /// **'Hide catalog from public discovery when store status is CLOSED'**
   String get hideProductsWhenClosedSub;
 
   /// No description provided for @exactMapPin.
@@ -9252,6 +9252,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select Messages'**
   String get selectMessages;
+
+  /// No description provided for @statusUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Status Update'**
+  String get statusUpdate;
+
+  /// No description provided for @customPaymentAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Payment • ₹{amount}'**
+  String customPaymentAmount(String amount);
+
+  /// No description provided for @deleteShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Shop'**
+  String get deleteShop;
+
+  /// No description provided for @subtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get subtotal;
+
+  /// No description provided for @deliveryFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Fee'**
+  String get deliveryFee;
+
+  /// No description provided for @billedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Billed To'**
+  String get billedTo;
+
+  /// No description provided for @priceHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get priceHeader;
+
+  /// No description provided for @totalHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get totalHeader;
+
+  /// No description provided for @qtyHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'QTY'**
+  String get qtyHeader;
+
+  /// No description provided for @receiptNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt No:'**
+  String get receiptNo;
+
+  /// No description provided for @fulfillmentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fulfillment:'**
+  String get fulfillmentLabel;
+
+  /// No description provided for @notesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes:'**
+  String get notesLabel;
+
+  /// No description provided for @dynamicGeneratedQrPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Dynamic Generated QR Preview'**
+  String get dynamicGeneratedQrPreview;
+
+  /// No description provided for @pleaseEnterValidUpiFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid UPI ID first to test payment launch.'**
+  String get pleaseEnterValidUpiFirst;
+
+  /// No description provided for @refreshQrCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh QR Code'**
+  String get refreshQrCode;
+
+  /// No description provided for @gotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got It'**
+  String get gotIt;
+
+  /// No description provided for @openingTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening Time'**
+  String get openingTime;
+
+  /// No description provided for @closingTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing Time'**
+  String get closingTime;
+
+  /// No description provided for @acceptingCustomerOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepting Customer Orders'**
+  String get acceptingCustomerOrders;
+
+  /// No description provided for @turnOnAcceptOrdersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on to accept customer orders through app.'**
+  String get turnOnAcceptOrdersSub;
+
+  /// No description provided for @autoOperationalStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto Operational Status'**
+  String get autoOperationalStatus;
+
+  /// No description provided for @openNow.
+  ///
+  /// In en, this message translates to:
+  /// **'OPEN NOW'**
+  String get openNow;
+
+  /// No description provided for @visitStorefront.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit Storefront'**
+  String get visitStorefront;
+
+  /// No description provided for @removeLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Logo'**
+  String get removeLogo;
+
+  /// No description provided for @stockAvailabilityStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Availability Status'**
+  String get stockAvailabilityStatus;
+
+  /// No description provided for @qualityTier.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality Tier'**
+  String get qualityTier;
+
+  /// No description provided for @displayBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Display Badge'**
+  String get displayBadge;
+
+  /// No description provided for @suggestionTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion Tag'**
+  String get suggestionTag;
+
+  /// No description provided for @customDurationClock.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Duration Clock'**
+  String get customDurationClock;
+
+  /// No description provided for @setDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Duration'**
+  String get setDuration;
+
+  /// No description provided for @setCustomTimeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Set custom time required for this service:'**
+  String get setCustomTimeRequired;
+
+  /// No description provided for @deleteStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Status?'**
+  String get deleteStatusTitle;
+
+  /// No description provided for @deleteStatusConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to remove your live status?'**
+  String get deleteStatusConfirm;
+
+  /// No description provided for @dailyStatusRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily status removed'**
+  String get dailyStatusRemoved;
+
+  /// No description provided for @applyTextToCanvas.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Text to Canvas'**
+  String get applyTextToCanvas;
+
+  /// No description provided for @fontStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Font Style:'**
+  String get fontStyle;
+
+  /// No description provided for @textColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Text Color:'**
+  String get textColor;
+
+  /// No description provided for @textBackgroundTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Text Background Tag:'**
+  String get textBackgroundTag;
+
+  /// No description provided for @pleaseEnterStatusOrPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter status text or attach a photo'**
+  String get pleaseEnterStatusOrPhoto;
+
+  /// No description provided for @dailyStatusPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Status published! Animated ring activated.'**
+  String get dailyStatusPublished;
 }
 
 class _AppLocalizationsDelegate

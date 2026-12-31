@@ -38,7 +38,8 @@ class Product {
   bool get isOutOfStock => stock == 'OUT_OF_STOCK' || quantity <= 0;
 
   /// True if stock status is LOW_STOCK or quantity between 1 and 5
-  bool get isLowStock => stock == 'LOW_STOCK' || (!isOutOfStock && quantity <= 5);
+  bool get isLowStock =>
+      stock == 'LOW_STOCK' || (!isOutOfStock && quantity <= 5);
 
   /// True if product is in stock and available for purchase
   bool get isAvailable => !isOutOfStock;
@@ -50,21 +51,33 @@ class Product {
 
     List<String> parseImages(dynamic raw) {
       if (raw is List) {
-        return raw.map((e) => e.toString().trim()).where((e) => e.isNotEmpty).toList();
+        return raw
+            .map((e) => e.toString().trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
       } else if (raw is String && raw.trim().isNotEmpty) {
         if (raw.startsWith('[') && raw.endsWith(']')) {
           final clean = raw.substring(1, raw.length - 1);
-          return clean.split(',').map((e) => e.replaceAll('"', '').replaceAll("'", '').trim()).where((e) => e.isNotEmpty).toList();
+          return clean
+              .split(',')
+              .map((e) => e.replaceAll('"', '').replaceAll("'", '').trim())
+              .where((e) => e.isNotEmpty)
+              .toList();
         }
         return [raw.trim()];
       }
       return const [];
     }
 
-    final parsedImages = parseImages(json['images'] ?? json['productImages'] ?? json['imageUrls']);
-    if (parsedImages.isEmpty && json['image'] != null && json['image'].toString().trim().isNotEmpty) {
+    final parsedImages = parseImages(
+        json['images'] ?? json['productImages'] ?? json['imageUrls']);
+    if (parsedImages.isEmpty &&
+        json['image'] != null &&
+        json['image'].toString().trim().isNotEmpty) {
       parsedImages.add(json['image'].toString().trim());
-    } else if (parsedImages.isEmpty && json['imageUrl'] != null && json['imageUrl'].toString().trim().isNotEmpty) {
+    } else if (parsedImages.isEmpty &&
+        json['imageUrl'] != null &&
+        json['imageUrl'].toString().trim().isNotEmpty) {
       parsedImages.add(json['imageUrl'].toString().trim());
     }
 
@@ -85,7 +98,9 @@ class Product {
         json['status'];
 
     String parsedStock;
-    if (rawStock != null && rawStock.toString().trim().isNotEmpty && rawStock != 'null') {
+    if (rawStock != null &&
+        rawStock.toString().trim().isNotEmpty &&
+        rawStock != 'null') {
       parsedStock = rawStock.toString().trim().toUpperCase();
     } else if (parsedQty <= 0) {
       parsedStock = 'OUT_OF_STOCK';
@@ -99,7 +114,8 @@ class Product {
       businessId: bid,
       name: pName,
       images: parsedImages.toSet().toList(),
-      description: (json['description'] ?? json['productDescription'] ?? '').toString(),
+      description:
+          (json['description'] ?? json['productDescription'] ?? '').toString(),
       price: parsedPrice,
       quantity: parsedQty,
       stock: parsedStock,

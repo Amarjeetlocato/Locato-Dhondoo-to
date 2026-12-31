@@ -133,7 +133,6 @@ const Map<String, List<LegalSection>> privacyContentPart1 = {
           '• Governing Law: Republic of India.',
     ),
   ],
-
   'hi': [
     LegalSection(
       title: '1. परिचय और कार्यक्षेत्र',
@@ -205,8 +204,7 @@ const Map<String, List<LegalSection>> privacyContentPart1 = {
     ),
     LegalSection(
       title: '10. थर्ड-पार्टी इंफ्रास्ट्रक्चर और कानूनी प्रकटीकरण',
-      content:
-          '• Cloudflare R2 एवं Cloudinary: सुरक्षित मीडिया स्टोरेज;\n'
+      content: '• Cloudflare R2 एवं Cloudinary: सुरक्षित मीडिया स्टोरेज;\n'
           '• Firebase Cloud Messaging (FCM): पुश नोटिफिकेशन;\n'
           '• Razorpay: सब्सक्रिप्शन भुगतान गेटवे।\n\n'
           'कानूनी प्रकटीकरण: केवल भारतीय न्यायालय के आदेश या CrPC/BNSS धारा 91 / IT धारा 69 के तहत वैध सरकारी आदेश पर ही डेटा साझा किया जाता है।',
@@ -223,8 +221,7 @@ const Map<String, List<LegalSection>> privacyContentPart1 = {
     ),
     LegalSection(
       title: '13. डेटा प्रतिधारण और इन-ऐप खाता विलोपन (Account Deletion)',
-      content:
-          '• सक्रिय अवधि: डेटा केवल खाता सक्रिय रहने तक रखा जाता है।\n'
+      content: '• सक्रिय अवधि: डेटा केवल खाता सक्रिय रहने तक रखा जाता है।\n'
           '• सीधा विलोपन: उपयोगकर्ता ऐप में Account → Settings → Delete Account पर जाकर या privacy@dhondooto.com पर लिखकर अपना खाता हटा सकते हैं।\n'
           '• समय-सीमा: 30 दिनों के भीतर मुख्य डेटाबेस से आपका व्यक्तिगत डेटा और मीडिया स्थायी रूप से हटा दिया जाएगा (कानूनी/टैक्स रिकॉर्ड को छोड़कर)।',
     ),
@@ -249,7 +246,6 @@ const Map<String, List<LegalSection>> privacyContentPart1 = {
           '• समय-सीमा: 24 घंटे में पावती; 15 दिनों में समाधान। देश: भारत गणराज्य।',
     ),
   ],
-
   'bn': [
     LegalSection(
       title: '১. ভূমিকা ও পরিধি',
@@ -275,8 +271,7 @@ const Map<String, List<LegalSection>> privacyContentPart1 = {
     ),
     LegalSection(
       title: '৪. ডিভাইস অনুমতি (Permissions)',
-      content:
-          '• লোকেশন: কাছাকাছি দোকান খোঁজার জন্য।\n'
+      content: '• লোকেশন: কাছাকাছি দোকান খোঁজার জন্য।\n'
           '• ক্যামেরা ও গ্যালারি: পণ্যের ছবি, রিলস ও যাচাইকরণ ভিডিও আপলোডের জন্য।\n'
           '• মাইক্রোফোন: ভিডিও রেকর্ডিংয়ের অডিওর জন্য।\n'
           '• নোটিফিকেশন: অর্ডার ও চ্যাট সতর্কতার জন্য। ডিভাইস সেটিংস থেকে যেকোনো সময় বন্ধ করা যাবে।',
@@ -288,8 +283,7 @@ const Map<String, List<LegalSection>> privacyContentPart1 = {
     ),
     LegalSection(
       title: '৬. ফিচার উন্নয়ন, অ্যানালিটিক্স ও AI অপ্টিমাইজেশন',
-      content:
-          'অ্যাপের মানোন্নয়নের জন্য আমরা ডেটা বিশ্লেষণ করি:\n'
+      content: 'অ্যাপের মানোন্নয়নের জন্য আমরা ডেটা বিশ্লেষণ করি:\n'
           '• স্থানীয় সার্চ ও র‍্যাঙ্কিং উন্নত করা (১ কিমি–১০০ কিমি);\n'
           '• রিলস ও পণ্যের সুপারিশ উন্নত করা;\n'
           '• বাগ ও ক্র্যাশ সমাধান করা;\n'
@@ -330,8 +324,7 @@ const Map<String, List<LegalSection>> privacyContentPart1 = {
     ),
     LegalSection(
       title: '১৩. ডেটা সংরক্ষণ ও অ্যাকাউন্ট মুছে ফেলা',
-      content:
-          '• অ্যাকাউন্ট সক্রিয় থাকা পর্যন্ত ডেটা রাখা হয়।\n'
+      content: '• অ্যাকাউন্ট সক্রিয় থাকা পর্যন্ত ডেটা রাখা হয়।\n'
           '• সরাসরি মুছুন: Account → Settings → Delete Account থেকে অথবা privacy@dhondooto.com-এ ইমেল করে অ্যাকাউন্ট মুছে ফেলা যায়।\n'
           '• ৩০ দিনের মধ্যে মূল সার্ভার থেকে সমস্ত ব্যক্তিগত ডেটা মুছে ফেলা হয় (আইনি/ট্যাক্স রেকর্ড ব্যতীত)।',
     ),
@@ -356,7 +349,6 @@ const Map<String, List<LegalSection>> privacyContentPart1 = {
           '• সময়সীমা: ২৪ ঘণ্টায় প্রাপ্তিস্বীকার, ১৫ দিনে সমাধান। প্রযোজ্য আইন: ভারতীয় প্রজাতন্ত্র।',
     ),
   ],
-
   'mr': [
     LegalSection(
       title: '१. परिचय आणि व्याप्ती',
@@ -382,8 +374,7 @@ const Map<String, List<LegalSection>> privacyContentPart1 = {
     ),
     LegalSection(
       title: '४. डिव्हाइस परवानग्या (Permissions)',
-      content:
-          '• लोकेशन: जवळची दुकाने शोधण्यासाठी.\n'
+      content: '• लोकेशन: जवळची दुकाने शोधण्यासाठी.\n'
           '• कॅमेरा आणि गॅलरी: उत्पादनाचे फोटो, रील्स आणि पडताळणी व्हिडिओसाठी.\n'
           '• मायक्रोफोन: व्हिडिओ रेकॉर्डिंगमधील ऑडिओसाठी.\n'
           '• नोटिफिकेशन्स: ऑर्डर आणि चॅट अलर्टसाठी. फोन सेटिंग्जमधून कधीही बदलता येते.',
@@ -395,8 +386,7 @@ const Map<String, List<LegalSection>> privacyContentPart1 = {
     ),
     LegalSection(
       title: '६. वैशिष्ट्य सुधारणा, अ‍ॅनालिटिक्स आणि AI सुधारणा',
-      content:
-          'अ‍ॅप अधिक चांगले करण्यासाठी आम्ही डेटाचे विश्लेषण करतो:\n'
+      content: 'अ‍ॅप अधिक चांगले करण्यासाठी आम्ही डेटाचे विश्लेषण करतो:\n'
           '• स्थानिक शोध आणि रँकिंग सुधारणा (१ किमी–१०० किमी);\n'
           '• रील्स आणि उत्पादनांच्या शिफारसी सुधारणे;\n'
           '• बग आणि क्रॅश दुरुस्त करणे;\n'
@@ -437,8 +427,7 @@ const Map<String, List<LegalSection>> privacyContentPart1 = {
     ),
     LegalSection(
       title: '१३. डेटा साठवणूक आणि खाते हटवणे (Account Deletion)',
-      content:
-          '• खाते सक्रिय असेपर्यंत डेटा ठेवला जातो.\n'
+      content: '• खाते सक्रिय असेपर्यंत डेटा ठेवला जातो.\n'
           '• थेट हटवा: अ‍ॅपमध्ये Account → Settings → Delete Account द्वारे किंवा privacy@dhondooto.com वर ईमेल करून खाते हटवता येते.\n'
           '• ३० दिवसांत सर्व वैयक्तिक डेटा कायमचा हटवला जातो (कायदेशीर/कर नोंदी वगळून).',
     ),

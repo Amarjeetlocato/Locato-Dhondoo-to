@@ -173,7 +173,8 @@ class NotificationPreferencesEntity {
       promotionNotification: json['promotionNotification'] ?? true,
       reelNotification: json['reelNotification'] ?? true,
       productNotification: json['productNotification'] ?? true,
-      shopNotification: json['shopNotification'] ?? json['businessNotification'] ?? true,
+      shopNotification:
+          json['shopNotification'] ?? json['businessNotification'] ?? true,
       serviceNotification: json['serviceNotification'] ?? true,
       adminNotification: json['adminNotification'] ?? true,
       followNotification: json['followNotification'] ?? true,
@@ -211,7 +212,8 @@ class NotificationPreferencesEntity {
       userId: userId ?? this.userId,
       orderNotification: orderNotification ?? this.orderNotification,
       chatNotification: chatNotification ?? this.chatNotification,
-      promotionNotification: promotionNotification ?? this.promotionNotification,
+      promotionNotification:
+          promotionNotification ?? this.promotionNotification,
       reelNotification: reelNotification ?? this.reelNotification,
       productNotification: productNotification ?? this.productNotification,
       shopNotification: shopNotification ?? this.shopNotification,

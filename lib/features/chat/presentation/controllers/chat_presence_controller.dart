@@ -22,8 +22,12 @@ class ChatPresenceState {
     bool clearActiveId = false,
   }) {
     return ChatPresenceState(
-      activeConversationId: clearActiveId ? null : (activeConversationId ?? this.activeConversationId),
-      backendConversationId: clearActiveId ? null : (backendConversationId ?? this.backendConversationId),
+      activeConversationId: clearActiveId
+          ? null
+          : (activeConversationId ?? this.activeConversationId),
+      backendConversationId: clearActiveId
+          ? null
+          : (backendConversationId ?? this.backendConversationId),
       isChatScreenVisible: isChatScreenVisible ?? this.isChatScreenVisible,
       lifecycleState: lifecycleState ?? this.lifecycleState,
     );
@@ -67,7 +71,7 @@ class ChatPresenceController extends Notifier<ChatPresenceState> {
   bool shouldSuppressNotification(String? conversationId) {
     if (state.lifecycleState != AppLifecycleState.resumed) return false;
     if (!state.isChatScreenVisible) return false;
-    
+
     if (conversationId == null || conversationId.isEmpty) return false;
 
     // Fuzzy Match Helper
@@ -79,12 +83,14 @@ class ChatPresenceController extends Notifier<ChatPresenceState> {
     }
 
     final bool matchUI = fuzzyMatch(state.activeConversationId, conversationId);
-    final bool matchBackend = fuzzyMatch(state.backendConversationId, conversationId);
-    
+    final bool matchBackend =
+        fuzzyMatch(state.backendConversationId, conversationId);
+
     return matchUI || matchBackend;
   }
 }
 
-final chatPresenceProvider = NotifierProvider<ChatPresenceController, ChatPresenceState>(
+final chatPresenceProvider =
+    NotifierProvider<ChatPresenceController, ChatPresenceState>(
   ChatPresenceController.new,
 );

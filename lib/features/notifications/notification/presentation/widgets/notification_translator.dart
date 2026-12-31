@@ -47,7 +47,8 @@ class NotificationTranslator {
     }
   }
 
-  static String getMessage(BuildContext context, NotificationModel notification) {
+  static String getMessage(
+      BuildContext context, NotificationModel notification) {
     if (_isMeaningfulText(notification.message)) {
       return notification.message;
     }

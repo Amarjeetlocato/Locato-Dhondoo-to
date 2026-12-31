@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'package:locato/core/l10n/l10n_extension.dart';
@@ -13,6 +14,7 @@ import 'package:locato/features/customer_profile/domain/entities/customer_profil
 import 'package:locato/features/customer_profile/presentation/controllers/customer_profile_controller.dart';
 import 'package:locato/features/shell/presentation/profile/body/profile_body.dart';
 import 'package:locato/features/shell/presentation/profile/header/profile_header.dart';
+import 'package:locato/features/shell/presentation/special/avatar/customer_avatar_widget.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/l10n/app_localizations.dart';
 
@@ -53,16 +55,23 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       final response = await mediaService.uploadXFile(xFile, folder: 'logos');
 
       if (response != null) {
-        final currentProfile = ref.read(customerProfileControllerProvider).value;
+        final currentProfile =
+            ref.read(customerProfileControllerProvider).value;
         final oldLogo = currentProfile?.logoUrl;
-        await ref.read(customerProfileControllerProvider.notifier).updateProfile(logoUrl: response.url);
+        await ref
+            .read(customerProfileControllerProvider.notifier)
+            .updateProfile(logoUrl: response.url);
         if (oldLogo != null && oldLogo.isNotEmpty && oldLogo != response.url) {
           ref.read(mediaServiceProvider).deleteMedia(oldLogo);
         }
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.logoUpdated)));
+        if (mounted)
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(l10n.logoUpdated)));
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.failedToUpdateLogo(e.toString()))));
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.failedToUpdateLogo(e.toString()))));
     } finally {
       if (mounted) setState(() => _isUpdating = false);
     }
@@ -94,16 +103,25 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       final response = await mediaService.uploadXFile(xFile, folder: 'banners');
 
       if (response != null) {
-        final currentProfile = ref.read(customerProfileControllerProvider).value;
+        final currentProfile =
+            ref.read(customerProfileControllerProvider).value;
         final oldBanner = currentProfile?.customerBannerUrl;
-        await ref.read(customerProfileControllerProvider.notifier).updateProfile(customerBannerUrl: response.url);
-        if (oldBanner != null && oldBanner.isNotEmpty && oldBanner != response.url) {
+        await ref
+            .read(customerProfileControllerProvider.notifier)
+            .updateProfile(customerBannerUrl: response.url);
+        if (oldBanner != null &&
+            oldBanner.isNotEmpty &&
+            oldBanner != response.url) {
           ref.read(mediaServiceProvider).deleteMedia(oldBanner);
         }
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.bannerUpdated)));
+        if (mounted)
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(l10n.bannerUpdated)));
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.failedToUpdateBanner(e.toString()))));
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.failedToUpdateBanner(e.toString()))));
     } finally {
       if (mounted) setState(() => _isUpdating = false);
     }
@@ -126,12 +144,15 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(color: Colors.white, width: 4),
-                    boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10)],
+                    boxShadow: const [
+                      BoxShadow(color: Colors.black26, blurRadius: 10)
+                    ],
                   ),
                   child: ClipOval(
                     child: url != null && url.isNotEmpty
                         ? Image.network(url, fit: BoxFit.cover)
-                        : Image.asset('assets/images/default_logo.png', fit: BoxFit.cover),
+                        : Image.asset('assets/images/default_logo.png',
+                            fit: BoxFit.cover),
                   ),
                 ),
                 const SizedBox(height: 30),
@@ -186,7 +207,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     await showDialog(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        title: const Text('Edit Customer Profile', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text('Edit Customer Profile',
+            style: TextStyle(fontWeight: FontWeight.bold)),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -250,7 +272,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               Navigator.pop(dialogCtx);
               setState(() => _isUpdating = true);
               try {
-                await ref.read(customerProfileControllerProvider.notifier).updateProfile(
+                await ref
+                    .read(customerProfileControllerProvider.notifier)
+                    .updateProfile(
                       fullName: newName.isNotEmpty ? newName : null,
                       email: newEmail.isNotEmpty ? newEmail : null,
                     );
@@ -287,12 +311,61 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: ProfileHeader(
-        onEditProfile: () => _showEditProfileDialog(context, userAsync.value, customerProfile),
+        onEditProfile: () =>
+            _showEditProfileDialog(context, userAsync.value, customerProfile),
       ),
       body: userAsync.when(
         data: (user) {
+          if (user == null) {
+            return Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const CustomerAvatarWidget(
+                      radius: 40,
+                      showName: false,
+                      showBadge: false,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Welcome to Dhondoo To',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Sign in or create an account to start shopping and managing your local business.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                    const SizedBox(height: 20),
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.orange.shade800,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 24, vertical: 12),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
+                      ),
+                      onPressed: () => context.go('/login'),
+                      icon: const Icon(Icons.login),
+                      label: const Text('Sign In / Create Account',
+                          style: TextStyle(fontWeight: FontWeight.bold)),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+
           final dashboard = dashboardAsync.value ?? {};
-          final isInitialLoading = dashboardAsync.isLoading && dashboard.isEmpty;
+          final isInitialLoading =
+              dashboardAsync.isLoading && dashboard.isEmpty;
 
           if (isInitialLoading) {
             return const Center(child: CircularProgressIndicator());
@@ -301,12 +374,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           return _buildContent(context, dashboard, user, customerProfile);
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Center(child: Text(l10n.errorLoadingAccount(err.toString()))),
+        error: (err, _) =>
+            Center(child: Text(l10n.errorLoadingAccount(err.toString()))),
       ),
     );
   }
 
-  Widget _buildContent(BuildContext context, Map<String, dynamic> dashboard, User? user, CustomerProfile? customerProfile) {
+  Widget _buildContent(BuildContext context, Map<String, dynamic> dashboard,
+      User? user, CustomerProfile? customerProfile) {
     final l10n = AppLocalizations.of(context)!;
 
     String? clean(dynamic value) {
@@ -337,17 +412,21 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       if (currentUserId != null && currentUserId.isNotEmpty) {
         final cleanId = currentUserId.trim().toUpperCase();
         final strippedId = cleanId.replaceFirst('USER_', '');
-        if (upper == cleanId || upper == strippedId || upper == 'USER $strippedId') {
+        if (upper == cleanId ||
+            upper == strippedId ||
+            upper == 'USER $strippedId') {
           return false;
         }
       }
-      if (RegExp(r'^User\s+[A-Za-z0-9_-]{6,}$', caseSensitive: false).hasMatch(v)) {
+      if (RegExp(r'^User\s+[A-Za-z0-9_-]{6,}$', caseSensitive: false)
+          .hasMatch(v)) {
         return false;
       }
       return true;
     }
 
-    final rawShopName = clean(dashboard['shopName']) ?? clean(dashboard['businessName']);
+    final rawShopName =
+        clean(dashboard['shopName']) ?? clean(dashboard['businessName']);
     final validShopName = (hasShop &&
             isValidDisplayName(rawShopName) &&
             rawShopName != 'Your Business' &&
@@ -356,7 +435,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         : null;
 
     String? emailPrefix;
-    if (user?.email != null && user!.email.contains('@') && !user.email.endsWith('@dhondoto.com')) {
+    if (user?.email != null &&
+        user!.email.contains('@') &&
+        !user.email.endsWith('@dhondoto.com')) {
       final prefix = user.email.split('@').first.trim();
       if (isValidDisplayName(prefix)) {
         emailPrefix = prefix;
@@ -372,7 +453,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 : validShopName ?? emailPrefix ?? l10n.profile;
 
     final topName = userFullNameCandidate;
-    final phone = clean(dashboard['mobileNumber']) ?? clean(dashboard['phone']) ?? '';
+    final phone =
+        clean(dashboard['mobileNumber']) ?? clean(dashboard['phone']) ?? '';
     final address = clean(dashboard['address']) ?? '';
 
     String? firstNonEmpty(List<dynamic> candidates) {
@@ -410,15 +492,19 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         } catch (_) {}
       }
       if (raw is List) {
-        return raw.map((item) {
-          if (item is Map) {
-            return {
-              'platform': (item['platform'] ?? item['type'] ?? 'website').toString(),
-              'url': (item['url'] ?? item['link'] ?? '').toString(),
-            };
-          }
-          return <String, String>{};
-        }).where((map) => map['url'] != null && map['url']!.isNotEmpty).toList();
+        return raw
+            .map((item) {
+              if (item is Map) {
+                return {
+                  'platform': (item['platform'] ?? item['type'] ?? 'website')
+                      .toString(),
+                  'url': (item['url'] ?? item['link'] ?? '').toString(),
+                };
+              }
+              return <String, String>{};
+            })
+            .where((map) => map['url'] != null && map['url']!.isNotEmpty)
+            .toList();
       }
       return const [];
     }

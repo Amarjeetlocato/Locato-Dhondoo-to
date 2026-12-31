@@ -5,30 +5,39 @@ import 'package:locato/features/shop/presentation/controllers/shop_provider.dart
 
 // ================= READ (GET BY ID) =================
 // Matches Backend ProductController GET /api/products/{productId}
-final productDetailProvider = FutureProvider.family<Map<String, dynamic>, String>((ref, id) async {
-  final product = await ref.watch(productRepositoryProvider).getProductDetail(id);
+final productDetailProvider =
+    FutureProvider.family<Map<String, dynamic>, String>((ref, id) async {
+  final product =
+      await ref.watch(productRepositoryProvider).getProductDetail(id);
   return product?.toJson() ?? {};
 });
 
-final productEntityProvider = FutureProvider.family<Product?, String>((ref, id) async {
+final productEntityProvider =
+    FutureProvider.family<Product?, String>((ref, id) async {
   return ref.watch(productRepositoryProvider).getProductDetail(id);
 });
 
 // ================= READ (GET BY BUSINESS) =================
 // Matches Backend ProductController GET /api/products/business/{businessId}
-final businessProductsProvider = FutureProvider.family<List<Product>, String>((ref, businessId) async {
-  return ref.watch(productRepositoryProvider).getProducts(businessId: businessId);
+final businessProductsProvider =
+    FutureProvider.family<List<Product>, String>((ref, businessId) async {
+  return ref
+      .watch(productRepositoryProvider)
+      .getProducts(businessId: businessId);
 });
 
 // ================= SEARCH =================
 // Matches Backend ProductController GET /api/products/search/query?query={query}
-final searchProductsProvider = FutureProvider.family<List<Product>, String>((ref, query) async {
+final searchProductsProvider =
+    FutureProvider.family<List<Product>, String>((ref, query) async {
   return ref.watch(productRepositoryProvider).getProducts(query: query);
 });
 
 // ================= CRUD CONTROLLER =================
 // Matches Backend ProductController POST / PUT / DELETE /api/products
-final productControllerProvider = NotifierProvider<ProductController, AsyncValue<void>>(ProductController.new);
+final productControllerProvider =
+    NotifierProvider<ProductController, AsyncValue<void>>(
+        ProductController.new);
 
 class ProductController extends Notifier<AsyncValue<void>> {
   @override
@@ -63,7 +72,9 @@ class ProductController extends Notifier<AsyncValue<void>> {
         'quality': quality ?? 'NEW',
         'orderType': orderType ?? 'STANDARD',
         'visibility': visibility ?? 'PUBLIC',
-        'badges': badges is List ? badges.join(',') : (badges?.toString() ?? 'REGULAR'),
+        'badges': badges is List
+            ? badges.join(',')
+            : (badges?.toString() ?? 'REGULAR'),
         'category': category ?? 'General',
       });
       _invalidateRelatedProviders(shopId);
@@ -101,7 +112,9 @@ class ProductController extends Notifier<AsyncValue<void>> {
         'quality': quality ?? 'NEW',
         'orderType': orderType ?? 'STANDARD',
         'visibility': visibility ?? 'PUBLIC',
-        'badges': badges is List ? badges.join(',') : (badges?.toString() ?? 'REGULAR'),
+        'badges': badges is List
+            ? badges.join(',')
+            : (badges?.toString() ?? 'REGULAR'),
         'category': category ?? 'General',
       });
       _invalidateRelatedProviders(shopId, productId: id);

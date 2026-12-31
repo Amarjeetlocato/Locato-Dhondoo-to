@@ -2,7 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 enum ShopRole { customer, shopkeeper }
 
-final shopRoleControllerProvider = NotifierProvider<ShopRoleController, ShopRole>(ShopRoleController.new);
+final shopRoleControllerProvider =
+    NotifierProvider<ShopRoleController, ShopRole>(ShopRoleController.new);
 
 class ShopRoleController extends Notifier<ShopRole> {
   @override
@@ -12,7 +13,8 @@ class ShopRoleController extends Notifier<ShopRole> {
   }
 
   void toggleRole() {
-    state = state == ShopRole.customer ? ShopRole.shopkeeper : ShopRole.customer;
+    state =
+        state == ShopRole.customer ? ShopRole.shopkeeper : ShopRole.customer;
   }
 
   void setRole(ShopRole role) {

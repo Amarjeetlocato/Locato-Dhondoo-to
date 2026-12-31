@@ -39,8 +39,7 @@ class CustomerOrderActions extends ConsumerWidget {
                   .read(customerOrdersProvider.notifier)
                   .updateOrderStatus(order.orderId, 'DELIVERED'),
               icon: const Icon(Icons.check_circle_outline, size: 16),
-              label: Text(
-                  l10n.confirmParcelReceived,
+              label: Text(l10n.confirmParcelReceived,
                   style: const TextStyle(fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.green,

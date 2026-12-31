@@ -16,7 +16,8 @@ class HelpSupportPage extends ConsumerWidget {
   Future<void> _launchUrlString(BuildContext context, String urlString) async {
     try {
       final Uri uri = Uri.parse(urlString);
-      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      final launched =
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
       if (!launched && context.mounted) {
         await launchUrl(uri);
       }
@@ -24,7 +25,8 @@ class HelpSupportPage extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(context.l10n.couldNotOpenLink(e.toString(), urlString)),
+            content:
+                Text(context.l10n.couldNotOpenLink(e.toString(), urlString)),
             backgroundColor: AppTheme.errorColor,
           ),
         );
@@ -36,7 +38,8 @@ class HelpSupportPage extends ConsumerWidget {
     final user = ref.read(authControllerProvider).value;
     final userId = user?.userId ?? 'Anonymous';
     final email = user?.email ?? 'N/A';
-    final devicePlatform = kIsWeb ? 'Web' : (Platform.isIOS ? 'iOS' : 'Android');
+    final devicePlatform =
+        kIsWeb ? 'Web' : (Platform.isIOS ? 'iOS' : 'Android');
 
     final subject = Uri.encodeComponent('Support Request - Dhondoo To');
     final body = Uri.encodeComponent(
@@ -48,8 +51,10 @@ class HelpSupportPage extends ConsumerWidget {
   }
 
   Future<void> _launchWhatsApp(BuildContext context) async {
-    final message = Uri.encodeComponent('Hi Dhondoo Support! I need help with my account/order.');
-    final whatsappUrl = 'https://whatsapp.com/channel/0029VbE2nPu2Jl8JPsYZpp3x?text=$message';
+    final message = Uri.encodeComponent(
+        'Hi Dhondoo Support! I need help with my account/order.');
+    final whatsappUrl =
+        'https://whatsapp.com/channel/0029VbE2nPu2Jl8JPsYZpp3x?text=$message';
     await _launchUrlString(context, whatsappUrl);
   }
 
@@ -93,7 +98,8 @@ class HelpSupportPage extends ConsumerWidget {
                       color: Colors.blue.withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.support_agent_rounded, color: Colors.blue, size: 32),
+                    child: const Icon(Icons.support_agent_rounded,
+                        color: Colors.blue, size: 32),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -113,7 +119,8 @@ class HelpSupportPage extends ConsumerWidget {
                           l10n.helpHubSubtitle,
                           style: TextStyle(
                             fontSize: 12,
-                            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.7),
                             height: 1.3,
                           ),
                         ),
@@ -173,7 +180,8 @@ class HelpSupportPage extends ConsumerWidget {
               icon: Icons.play_circle_fill_rounded,
               iconColor: const Color(0xFFFF0000),
               badgeColor: const Color(0xFFFEE2E2),
-              onTap: () => _launchUrlString(context, 'https://youtube.com/@dhondooto?si=A0zpBt-CL7dJrFVh'),
+              onTap: () => _launchUrlString(context,
+                  'https://youtube.com/@dhondooto?si=A0zpBt-CL7dJrFVh'),
             ),
 
             const SizedBox(height: 12),
@@ -186,7 +194,8 @@ class HelpSupportPage extends ConsumerWidget {
               icon: Icons.camera_alt_rounded,
               iconColor: const Color(0xFFE1306C),
               badgeColor: const Color(0xFFFCE7F3),
-              onTap: () => _launchUrlString(context, 'https://www.instagram.com/dhondooto?xtok=MW1mZ3NidHFlMjBybw=='),
+              onTap: () => _launchUrlString(context,
+                  'https://www.instagram.com/dhondooto?xtok=MW1mZ3NidHFlMjBybw=='),
             ),
 
             const SizedBox(height: 12),
@@ -199,7 +208,8 @@ class HelpSupportPage extends ConsumerWidget {
               icon: Icons.facebook_rounded,
               iconColor: const Color(0xFF1877F2),
               badgeColor: const Color(0xFFE0F2FE),
-              onTap: () => _launchUrlString(context, 'https://www.facebook.com/profile.php?id=61595925161057&mibextid=rS40aB7S9Ucbxw6v'),
+              onTap: () => _launchUrlString(context,
+                  'https://www.facebook.com/profile.php?id=61595925161057&mibextid=rS40aB7S9Ucbxw6v'),
             ),
 
             const SizedBox(height: 32),
@@ -242,7 +252,8 @@ class HelpSupportPage extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: isDark ? iconColor.withValues(alpha: 0.18) : badgeColor,
+                  color:
+                      isDark ? iconColor.withValues(alpha: 0.18) : badgeColor,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(icon, color: iconColor, size: 24),
@@ -265,7 +276,8 @@ class HelpSupportPage extends ConsumerWidget {
                       subtitle,
                       style: TextStyle(
                         fontSize: 11,
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                        color:
+                            theme.colorScheme.onSurface.withValues(alpha: 0.6),
                         height: 1.3,
                       ),
                     ),

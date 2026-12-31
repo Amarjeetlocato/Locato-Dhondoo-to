@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:locato/core/widgets/common_circle_avatar.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
 import 'package:locato/features/feed/domain/entities/feed_item.dart';
+import 'package:locato/features/shell/presentation/special/avatar/business_avatar_widget.dart';
 
 class DailyStatusFeedCard extends StatelessWidget {
   final FeedItem item;
@@ -11,13 +11,6 @@ class DailyStatusFeedCard extends StatelessWidget {
     super.key,
     required this.item,
   });
-
-  String _formatDistance(double km) {
-    if (km < 1.0) {
-      return '${(km * 1000).round()} m';
-    }
-    return '${km.toStringAsFixed(1)} km';
-  }
 
   String _formatTime(DateTime? dt) {
     if (dt == null) return '';
@@ -62,14 +55,21 @@ class DailyStatusFeedCard extends StatelessWidget {
       payload['dailyStatusImageUrl'] ?? payload['imageUrl'] ?? payload['image'],
     );
 
-    final bgColorHex = (payload['dailyStatusBgColor'] ?? payload['bgColor'])?.toString();
-    final customBgColor = bgColorHex != null ? _parseHexColor(bgColorHex, Colors.transparent) : null;
-    final hasCustomBg = customBgColor != null && customBgColor != Colors.transparent;
+    final bgColorHex =
+        (payload['dailyStatusBgColor'] ?? payload['bgColor'])?.toString();
+    final customBgColor = bgColorHex != null
+        ? _parseHexColor(bgColorHex, Colors.transparent)
+        : null;
+    final hasCustomBg =
+        customBgColor != null && customBgColor != Colors.transparent;
 
-    final logoUrl = item.businessLogoUrl ?? CommonNetworkImage.cleanUrl(payload['businessLogoUrl'] ?? payload['logoUrl']);
+    final logoUrl = item.businessLogoUrl ??
+        CommonNetworkImage.cleanUrl(
+            payload['businessLogoUrl'] ?? payload['logoUrl']);
     final name = (item.businessName != null && item.businessName!.isNotEmpty)
         ? item.businessName!
-        : (payload['businessName'] ?? payload['shopName'] ?? 'Local Shop').toString();
+        : (payload['businessName'] ?? payload['shopName'] ?? 'Local Shop')
+            .toString();
     final timeLabel = _formatTime(item.createdAt);
 
     return Material(
@@ -94,76 +94,19 @@ class DailyStatusFeedCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Header with glowing status ring
+              // Header with Business Avatar & status ring
               Padding(
                 padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(2),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: LinearGradient(
-                          colors: [Colors.orange.shade700, Colors.deepOrange.shade400],
-                        ),
-                      ),
-                      child: Container(
-                        padding: const EdgeInsets.all(1),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: theme.colorScheme.surface,
-                        ),
-                        child: CommonCircleAvatar(logoUrl, radius: 14),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: theme.colorScheme.onSurface,
-                            ),
-                          ),
-                          Row(
-                            children: [
-                              if (item.distanceKm != null)
-                                Text(
-                                  _formatDistance(item.distanceKm!),
-                                  style: TextStyle(
-                                    fontSize: 9.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: theme.colorScheme.primary,
-                                  ),
-                                ),
-                              if (item.distanceKm != null && timeLabel.isNotEmpty)
-                                Text(
-                                  ' • ',
-                                  style: TextStyle(
-                                    fontSize: 9.5,
-                                    color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                                  ),
-                                ),
-                              if (timeLabel.isNotEmpty)
-                                Text(
-                                  timeLabel,
-                                  style: TextStyle(
-                                    fontSize: 9.5,
-                                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                child: BusinessAvatarWidget(
+                  shopId: item.businessId,
+                  shopName: name,
+                  logoUrl: logoUrl,
+                  distanceKm: item.distanceKm,
+                  dailyStatus: statusText,
+                  radius: 14,
+                  showName: true,
+                  showStatusRing: true,
+                  showDistanceAndStatus: true,
                 ),
               ),
 
@@ -203,7 +146,9 @@ class DailyStatusFeedCard extends StatelessWidget {
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
                           height: 1.3,
-                          color: customBgColor.computeLuminance() < 0.5 ? Colors.white : Colors.black87,
+                          color: customBgColor.computeLuminance() < 0.5
+                              ? Colors.white
+                              : Colors.black87,
                         ),
                       ),
                     ),
@@ -211,7 +156,9 @@ class DailyStatusFeedCard extends StatelessWidget {
                 ),
 
               // Status Text Caption below image (if image exists)
-              if (imageUrl != null && imageUrl.isNotEmpty && statusText.isNotEmpty)
+              if (imageUrl != null &&
+                  imageUrl.isNotEmpty &&
+                  statusText.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(8, 6, 8, 4),
                   child: Text(
@@ -226,7 +173,9 @@ class DailyStatusFeedCard extends StatelessWidget {
                     ),
                   ),
                 )
-              else if (imageUrl == null && !hasCustomBg && statusText.isNotEmpty)
+              else if (imageUrl == null &&
+                  !hasCustomBg &&
+                  statusText.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(8, 6, 8, 4),
                   child: Container(
@@ -260,7 +209,8 @@ class DailyStatusFeedCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 7, vertical: 3),
                       decoration: BoxDecoration(
                         color: Colors.orange.withValues(alpha: 0.16),
                         borderRadius: BorderRadius.circular(6),
@@ -268,7 +218,8 @@ class DailyStatusFeedCard extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.bolt, size: 10, color: Colors.orange.shade900),
+                          Icon(Icons.bolt,
+                              size: 10, color: Colors.orange.shade900),
                           const SizedBox(width: 3),
                           Text(
                             'DAILY STATUS',

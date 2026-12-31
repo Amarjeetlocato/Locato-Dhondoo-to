@@ -8,7 +8,8 @@ import 'package:locato/features/notifications/notification/domain/entities/notif
 import 'package:locato/features/notifications/notification/domain/entities/notification_type.dart';
 import 'package:locato/features/shop/presentation/widgets/universal_shop_preview_card.dart';
 import 'package:locato/core/router/route_helpers.dart';
-import 'package:locato/features/notifications/notification/presentation/controllers/notification_controller.dart' hide NotificationModel;
+import 'package:locato/features/notifications/notification/presentation/controllers/notification_controller.dart'
+    hide NotificationModel;
 import 'package:locato/core/l10n/l10n_extension.dart';
 
 import 'notification_translator.dart';
@@ -159,9 +160,8 @@ class OSStyleNotificationCard extends ConsumerWidget {
                                 context, notification),
                             style: TextStyle(
                               fontSize: 16,
-                              fontWeight: isUnread
-                                  ? FontWeight.w900
-                                  : FontWeight.bold,
+                              fontWeight:
+                                  isUnread ? FontWeight.w900 : FontWeight.bold,
                               color: theme.colorScheme.onSurface,
                             ),
                           ),
@@ -300,7 +300,8 @@ class OSStyleNotificationCard extends ConsumerWidget {
       }));
     } else if (effective.isProduct) {
       actions.add(_osButton(l10n.buyNow, () => onTap?.call(), primary: true));
-      if (notification.targetId != null && notification.targetId!.startsWith('BUSINESS_')) {
+      if (notification.targetId != null &&
+          notification.targetId!.startsWith('BUSINESS_')) {
         actions.add(_osButton(
           l10n.viewShop,
           () => AppNav.openShop(context, notification.targetId!),
@@ -308,15 +309,15 @@ class OSStyleNotificationCard extends ConsumerWidget {
       }
     } else if (effective.isService) {
       actions.add(_osButton(l10n.open, () => onTap?.call(), primary: true));
-      if (notification.targetId != null && notification.targetId!.startsWith('BUSINESS_')) {
+      if (notification.targetId != null &&
+          notification.targetId!.startsWith('BUSINESS_')) {
         actions.add(_osButton(
           l10n.viewShop,
           () => AppNav.openShop(context, notification.targetId!),
         ));
       }
     } else if (effective.isReel) {
-      actions
-          .add(_osButton(l10n.watchNow, () => onTap?.call(), primary: true));
+      actions.add(_osButton(l10n.watchNow, () => onTap?.call(), primary: true));
       actions.add(_osButton(l10n.markAsRead, () {
         ref
             .read(notificationListProvider(listType).notifier)
@@ -376,8 +377,9 @@ class OSStyleNotificationCard extends ConsumerWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w900,
-              color:
-                  primary ? Colors.blue : Colors.blueGrey.withValues(alpha: 0.6),
+              color: primary
+                  ? Colors.blue
+                  : Colors.blueGrey.withValues(alpha: 0.6),
               letterSpacing: 0.8,
             ),
           ),

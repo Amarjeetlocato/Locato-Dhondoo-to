@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 class EnvironmentConfig {
   // --- Compile-time constants injected via --dart-define or --dart-define-from-file ---
-  
+
   static const String environment = String.fromEnvironment(
     'ENV',
     defaultValue: kReleaseMode ? 'production' : 'development',
@@ -52,7 +52,9 @@ class EnvironmentConfig {
     );
     if (kIsWeb) {
       final origin = Uri.base.origin;
-      if (origin.isNotEmpty && !origin.contains('localhost') && !origin.contains('127.0.0.1')) {
+      if (origin.isNotEmpty &&
+          !origin.contains('localhost') &&
+          !origin.contains('127.0.0.1')) {
         return origin;
       }
     }
@@ -93,8 +95,6 @@ class EnvironmentConfig {
     'MEDIA_API_TOKEN',
     defaultValue: 'dhondooto_media_secret_token',
   );
-
-
 
   static const String appVersion = String.fromEnvironment(
     'APP_VERSION',

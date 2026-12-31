@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
-import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
-import 'package:locato/features/reels/domain/entities/reel.dart';
-import 'package:locato/features/reels/presentation/controllers/reels_controller.dart';
 import 'package:locato/core/widgets/action_button.dart';
+import 'package:locato/features/reels/domain/entities/reel.dart';
+import 'package:locato/features/shell/presentation/special/avatar/business_avatar_widget.dart';
+import 'package:locato/features/shop/presentation/controllers/shop_provider.dart';
 import 'package:locato/l10n/app_localizations.dart';
 
 class ReelActionBar extends ConsumerWidget {
@@ -63,10 +62,13 @@ class ReelActionBar extends ConsumerWidget {
   Widget _buildShopAvatar(BuildContext context, WidgetRef ref) {
     final shop = reel.shop;
     final shopId = shop?.id ?? reel.businessId;
-    if (shopId == null || shopId.isEmpty || shopId == 'null') return const SizedBox.shrink();
+    if (shopId == null || shopId.isEmpty || shopId == 'null')
+      return const SizedBox.shrink();
 
     final cachedProfile = ref.watch(resolvedShopProfileProvider(shopId)).value;
-    final logoUrl = (shop?.logoUrl != null && shop!.logoUrl!.isNotEmpty && shop.logoUrl != 'null')
+    final logoUrl = (shop?.logoUrl != null &&
+            shop!.logoUrl!.isNotEmpty &&
+            shop.logoUrl != 'null')
         ? shop.logoUrl
         : cachedProfile?['logoUrl'];
 
@@ -76,20 +78,14 @@ class ReelActionBar extends ConsumerWidget {
         alignment: Alignment.bottomCenter,
         clipBehavior: Clip.none,
         children: [
-          Container(
-            padding: const EdgeInsets.all(2),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-            ),
-            child: VerifiedBadgeAvatar(
-              logoUrl: logoUrl,
-              radius: 25,
-              shopId: shopId,
-              shopName: shop?.displayName ?? 'Shop',
-              isVerified: shop?.isVerified ?? false,
-              showBadge: false,
-            ),
+          BusinessAvatarWidget(
+            shopId: shopId,
+            shopName: shop?.displayName ?? 'Shop',
+            logoUrl: logoUrl,
+            radius: 25,
+            showName: false,
+            showStatusRing: true,
+            onTap: onShopClick,
           ),
           if (shop?.isVerified ?? false)
             Positioned(

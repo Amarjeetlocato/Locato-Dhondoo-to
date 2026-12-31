@@ -29,7 +29,8 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
       ref.read(analyticsSalesProvider.notifier).fetchNextPage();
     }
   }
@@ -67,7 +68,8 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
         onRefresh: _onRefresh,
         child: CustomScrollView(
           controller: _scrollController,
-          physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+          physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics()),
           slivers: [
             // 1. Date Filter Chips
             SliverToBoxAdapter(
@@ -103,7 +105,8 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
                     _buildMetricCard(
                       context: context,
                       title: l10n.totalRevenue,
-                      value: l10n.priceDisplay(summary.totalRevenue.toStringAsFixed(2)),
+                      value: l10n.priceDisplay(
+                          summary.totalRevenue.toStringAsFixed(2)),
                       icon: Icons.currency_rupee,
                       color: Colors.green,
                     ),
@@ -130,12 +133,14 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
                     ),
                   ],
                 ),
-                loading: () => SliverToBoxAdapter(child: _buildSummaryShimmer(isDark)),
+                loading: () =>
+                    SliverToBoxAdapter(child: _buildSummaryShimmer(isDark)),
                 error: (err, _) => SliverToBoxAdapter(
                   child: Center(
                     child: Padding(
                       padding: const EdgeInsets.all(24),
-                      child: Text('${l10n.somethingWentWrong}: $err', style: const TextStyle(color: Colors.red)),
+                      child: Text('${l10n.somethingWentWrong}: $err',
+                          style: const TextStyle(color: Colors.red)),
                     ),
                   ),
                 ),
@@ -163,11 +168,13 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
                       child: Center(
                         child: Column(
                           children: [
-                            Icon(Icons.receipt_long_outlined, size: 48, color: Colors.grey[400]),
+                            Icon(Icons.receipt_long_outlined,
+                                size: 48, color: Colors.grey[400]),
                             const SizedBox(height: 12),
                             Text(
                               'No sales recorded yet',
-                              style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                              style: TextStyle(
+                                  fontSize: 14, color: Colors.grey[600]),
                             ),
                           ],
                         ),
@@ -184,19 +191,22 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
                       }
                       return const Padding(
                         padding: EdgeInsets.symmetric(vertical: 16),
-                        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                        child: Center(
+                            child: CircularProgressIndicator(strokeWidth: 2)),
                       );
                     },
                     childCount: sales.length + (salesAsync.isLoading ? 1 : 0),
                   ),
                 );
               },
-              loading: () => SliverToBoxAdapter(child: _buildSalesShimmer(isDark)),
+              loading: () =>
+                  SliverToBoxAdapter(child: _buildSalesShimmer(isDark)),
               error: (err, _) => SliverToBoxAdapter(
                 child: Center(
                   child: Padding(
                     padding: const EdgeInsets.all(24),
-                    child: Text('${l10n.somethingWentWrong}: $err', style: const TextStyle(color: Colors.red)),
+                    child: Text('${l10n.somethingWentWrong}: $err',
+                        style: const TextStyle(color: Colors.red)),
                   ),
                 ),
               ),
@@ -222,7 +232,9 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
       },
       selectedColor: theme.colorScheme.primary,
       labelStyle: TextStyle(
-        color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
+        color: isSelected
+            ? theme.colorScheme.onPrimary
+            : theme.colorScheme.onSurface,
         fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
       ),
     );
@@ -249,7 +261,8 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
         ),
         boxShadow: [
           BoxShadow(
-            color: isDark ? Colors.black38 : Colors.black.withValues(alpha: 0.04),
+            color:
+                isDark ? Colors.black38 : Colors.black.withValues(alpha: 0.04),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -277,14 +290,17 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
             children: [
               Text(
                 value,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style:
+                    const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 2),
               Text(
                 title,
-                style: TextStyle(fontSize: 11, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
+                style: TextStyle(
+                    fontSize: 11,
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -334,21 +350,26 @@ class _AnalyticsPageState extends ConsumerState<AnalyticsPage> {
               children: [
                 Text(
                   item.name,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 14),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
                 Text(
                   '$timeStr • Qty: ${item.quantity}',
-                  style: TextStyle(fontSize: 11, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
+                  style: TextStyle(
+                      fontSize: 11,
+                      color:
+                          theme.colorScheme.onSurface.withValues(alpha: 0.6)),
                 ),
               ],
             ),
           ),
           Text(
             context.l10n.priceDisplay(item.amount.toStringAsFixed(2)),
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.green),
+            style: const TextStyle(
+                fontWeight: FontWeight.bold, fontSize: 14, color: Colors.green),
           ),
         ],
       ),

@@ -39,8 +39,12 @@ class ServiceModel {
     final bid = (json['businessId'] ?? json['shopId'] ?? '').toString();
     final sName = (json['name'] ?? json['serviceName'] ?? '').toString();
 
-    final thumb = (json['thumbnailUrl'] ?? json['imageUrl'] ?? json['thumbnail'] ?? '').toString();
-    final vid = (json['videoUrl'] ?? json['promoVideoUrl'] ?? json['video'] ?? '').toString();
+    final thumb =
+        (json['thumbnailUrl'] ?? json['imageUrl'] ?? json['thumbnail'] ?? '')
+            .toString();
+    final vid =
+        (json['videoUrl'] ?? json['promoVideoUrl'] ?? json['video'] ?? '')
+            .toString();
 
     final rawPrice = json['price'];
     final parsedPrice = rawPrice is num
@@ -54,7 +58,8 @@ class ServiceModel {
       name: sName,
       thumbnailUrl: thumb,
       videoUrl: vid,
-      description: (json['description'] ?? json['serviceDescription'] ?? '').toString(),
+      description:
+          (json['description'] ?? json['serviceDescription'] ?? '').toString(),
       price: parsedPrice,
       duration: (json['duration'] ?? '1 Hour').toString(),
       orderType: (json['orderType'] ?? 'STANDARD').toString(),

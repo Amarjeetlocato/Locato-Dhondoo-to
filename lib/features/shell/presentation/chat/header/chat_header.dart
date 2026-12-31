@@ -26,7 +26,10 @@ class ChatHeader extends StatelessWidget {
             children: [
               Text(
                 l10n.messages,
-                style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, letterSpacing: -1),
+                style: const TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: -1),
               ),
               const SettingsWidget(),
             ],

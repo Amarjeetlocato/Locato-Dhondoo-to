@@ -35,7 +35,8 @@ class CameraState {
   }
 }
 
-final cameraControllerProvider = NotifierProvider<CameraController, CameraState>(CameraController.new);
+final cameraControllerProvider =
+    NotifierProvider<CameraController, CameraState>(CameraController.new);
 
 class CameraController extends Notifier<CameraState> {
   @override
@@ -55,12 +56,14 @@ class CameraController extends Notifier<CameraState> {
 
   void toggleCamera() {
     state = state.copyWith(isFrontCamera: !state.isFrontCamera);
-    _service.logEvent('Camera switched: ${state.isFrontCamera ? 'Front' : 'Back'}');
+    _service
+        .logEvent('Camera switched: ${state.isFrontCamera ? 'Front' : 'Back'}');
   }
 
   void setRecording(bool isRecording) {
     state = state.copyWith(isRecording: isRecording);
-    _service.logEvent(isRecording ? 'Video recording started' : 'Video recording stopped');
+    _service.logEvent(
+        isRecording ? 'Video recording started' : 'Video recording stopped');
   }
 
   void setZoom(double zoom) {

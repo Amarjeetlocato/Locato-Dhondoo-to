@@ -94,7 +94,9 @@ class ReelHeader extends ConsumerWidget {
               : Colors.black.withValues(alpha: 0.45),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected ? Colors.orange : Colors.white.withValues(alpha: 0.25),
+            color: isSelected
+                ? Colors.orange
+                : Colors.white.withValues(alpha: 0.25),
             width: 1.0,
           ),
           boxShadow: isSelected

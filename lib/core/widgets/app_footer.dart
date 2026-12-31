@@ -17,7 +17,9 @@ class AppFooter extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Divider(height: 1, color: theme.colorScheme.onSurface.withValues(alpha: 0.1)),
+          Divider(
+              height: 1,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.1)),
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -37,20 +39,26 @@ class AppFooter extends StatelessWidget {
                 onTap: () => context.push(AppRoutes.helpSupport),
                 borderRadius: BorderRadius.circular(16),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: Colors.blue.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.blue.withValues(alpha: 0.3)),
+                    border:
+                        Border.all(color: Colors.blue.withValues(alpha: 0.3)),
                   ),
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.headset_mic_rounded, size: 13, color: Colors.blue),
+                      Icon(Icons.headset_mic_rounded,
+                          size: 13, color: Colors.blue),
                       SizedBox(width: 4),
                       Text(
                         'Support',
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.blue),
+                        style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.blue),
                       ),
                     ],
                   ),

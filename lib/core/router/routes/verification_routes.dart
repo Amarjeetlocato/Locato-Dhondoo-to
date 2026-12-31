@@ -16,8 +16,14 @@ final List<RouteBase> verificationRoutes = [
     parentNavigatorKey: rootNavigatorKey,
     builder: (context, state) {
       final extra = state.extra as Map<String, dynamic>? ?? {};
-      final businessId = extra['businessId']?.toString() ?? extra['shopId']?.toString() ?? state.uri.queryParameters['businessId'] ?? '';
-      final businessName = extra['businessName']?.toString() ?? extra['shopName']?.toString() ?? AppLocalizations.of(context)?.business ?? 'Business';
+      final businessId = extra['businessId']?.toString() ??
+          extra['shopId']?.toString() ??
+          state.uri.queryParameters['businessId'] ??
+          '';
+      final businessName = extra['businessName']?.toString() ??
+          extra['shopName']?.toString() ??
+          AppLocalizations.of(context)?.business ??
+          'Business';
       return BusinessVerificationInfoPage(
         businessId: businessId,
         businessName: businessName,
@@ -31,8 +37,14 @@ final List<RouteBase> verificationRoutes = [
     parentNavigatorKey: rootNavigatorKey,
     builder: (context, state) {
       final extra = state.extra as Map<String, dynamic>? ?? {};
-      final businessId = extra['businessId']?.toString() ?? extra['shopId']?.toString() ?? state.uri.queryParameters['businessId'] ?? '';
-      final businessName = extra['businessName']?.toString() ?? extra['shopName']?.toString() ?? AppLocalizations.of(context)?.business ?? 'Business';
+      final businessId = extra['businessId']?.toString() ??
+          extra['shopId']?.toString() ??
+          state.uri.queryParameters['businessId'] ??
+          '';
+      final businessName = extra['businessName']?.toString() ??
+          extra['shopName']?.toString() ??
+          AppLocalizations.of(context)?.business ??
+          'Business';
       return VerificationVideoUploadPage(
         businessId: businessId,
         businessName: businessName,
@@ -46,8 +58,14 @@ final List<RouteBase> verificationRoutes = [
     parentNavigatorKey: rootNavigatorKey,
     builder: (context, state) {
       final extra = state.extra as Map<String, dynamic>? ?? {};
-      final businessId = extra['businessId']?.toString() ?? extra['shopId']?.toString() ?? state.uri.queryParameters['businessId'] ?? '';
-      final businessName = extra['businessName']?.toString() ?? extra['shopName']?.toString() ?? AppLocalizations.of(context)?.business ?? 'Business';
+      final businessId = extra['businessId']?.toString() ??
+          extra['shopId']?.toString() ??
+          state.uri.queryParameters['businessId'] ??
+          '';
+      final businessName = extra['businessName']?.toString() ??
+          extra['shopName']?.toString() ??
+          AppLocalizations.of(context)?.business ??
+          'Business';
       return VerificationApplicationStepsPage(
         businessId: businessId,
         businessName: businessName,
@@ -62,8 +80,14 @@ final List<RouteBase> verificationRoutes = [
     parentNavigatorKey: rootNavigatorKey,
     builder: (context, state) {
       final extra = state.extra as Map<String, dynamic>? ?? {};
-      final businessId = extra['businessId']?.toString() ?? extra['shopId']?.toString() ?? state.uri.queryParameters['businessId'] ?? '';
-      final businessName = extra['businessName']?.toString() ?? extra['shopName']?.toString() ?? AppLocalizations.of(context)?.business ?? 'Business';
+      final businessId = extra['businessId']?.toString() ??
+          extra['shopId']?.toString() ??
+          state.uri.queryParameters['businessId'] ??
+          '';
+      final businessName = extra['businessName']?.toString() ??
+          extra['shopName']?.toString() ??
+          AppLocalizations.of(context)?.business ??
+          'Business';
       return VerificationHistoryPage(
         businessId: businessId,
         businessName: businessName,
@@ -77,8 +101,14 @@ final List<RouteBase> verificationRoutes = [
     parentNavigatorKey: rootNavigatorKey,
     builder: (context, state) {
       final extra = state.extra as Map<String, dynamic>? ?? {};
-      final businessId = extra['businessId']?.toString() ?? extra['shopId']?.toString() ?? state.uri.queryParameters['businessId'] ?? '';
-      final businessName = extra['businessName']?.toString() ?? extra['shopName']?.toString() ?? AppLocalizations.of(context)?.business ?? 'Business';
+      final businessId = extra['businessId']?.toString() ??
+          extra['shopId']?.toString() ??
+          state.uri.queryParameters['businessId'] ??
+          '';
+      final businessName = extra['businessName']?.toString() ??
+          extra['shopName']?.toString() ??
+          AppLocalizations.of(context)?.business ??
+          'Business';
       return VerificationDashboardPage(
         businessId: businessId,
         businessName: businessName,

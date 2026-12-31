@@ -18,7 +18,8 @@ class SocialPreviewCardWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Social Media Handles Preview', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        const Text('Social Media Handles Preview',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
         const SizedBox(height: 8),
         ShopSocialFooter(
           socialLinks: socialLinks,

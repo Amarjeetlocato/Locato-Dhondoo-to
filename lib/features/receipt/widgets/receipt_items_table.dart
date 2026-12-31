@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/features/orders/domain/entities/order.dart';
 
 class ReceiptItemsTable extends StatelessWidget {
@@ -25,9 +26,9 @@ class ReceiptItemsTable extends StatelessWidget {
               top: BorderSide(color: Colors.black, width: 1.5),
             ),
           ),
-          child: const Row(
+          child: Row(
             children: [
-              Expanded(
+              const Expanded(
                 flex: 4,
                 child: Text('ITEM / PARTICULAR',
                     style: TextStyle(
@@ -37,27 +38,27 @@ class ReceiptItemsTable extends StatelessWidget {
               ),
               SizedBox(
                 width: 32,
-                child: Text('QTY',
+                child: Text(context.l10n.qtyHeader.toUpperCase(),
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                         color: Colors.black)),
               ),
               SizedBox(
                 width: 55,
-                child: Text('PRICE',
+                child: Text(context.l10n.priceHeader.toUpperCase(),
                     textAlign: TextAlign.right,
-                    style: TextStyle(
+                    style: const TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                         color: Colors.black)),
               ),
               SizedBox(
                 width: 65,
-                child: Text('TOTAL',
+                child: Text(context.l10n.totalHeader.toUpperCase(),
                     textAlign: TextAlign.right,
-                    style: TextStyle(
+                    style: const TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                         color: Colors.black)),

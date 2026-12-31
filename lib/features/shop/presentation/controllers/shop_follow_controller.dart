@@ -37,19 +37,19 @@ class ShopFollowController extends Notifier<ShopFollowState> {
   @override
   ShopFollowState build() {
     final user = ref.watch(authControllerProvider).value;
-    
+
     // Read cached shop detail snapshot instead of watching it synchronously,
     // preventing TickerMode-resume flush() from triggering cross-provider
     // invalidateSelf() during widget build.
     final shopDetail = ref.read(shopDetailControllerProvider(shopId)).value;
-    
+
     if (shopDetail != null) {
       if (user != null && user.userId != null) {
         Future.microtask(() {
           if (ref.mounted) loadStatus(user.userId!);
         });
       }
-      
+
       return ShopFollowState(
         following: shopDetail['isFollowing'] ?? false,
         followersCount: (shopDetail['followerCount'] ?? 0).toInt(),
@@ -69,7 +69,9 @@ class ShopFollowController extends Notifier<ShopFollowState> {
     if (!ref.mounted) return;
     state = state.copyWith(isLoading: true);
     try {
-      final res = await ref.read(shopRepositoryProvider).getFollowStatus(shopId, userId);
+      final res = await ref
+          .read(shopRepositoryProvider)
+          .getFollowStatus(shopId, userId);
       if (!ref.mounted) return;
       state = state.copyWith(
         isLoading: false,
@@ -87,11 +89,12 @@ class ShopFollowController extends Notifier<ShopFollowState> {
 
     final oldState = state;
     final isFollowing = state.following;
-    
+
     // Optimistic Update
     state = state.copyWith(
       following: !isFollowing,
-      followersCount: isFollowing ? state.followersCount - 1 : state.followersCount + 1,
+      followersCount:
+          isFollowing ? state.followersCount - 1 : state.followersCount + 1,
     );
 
     try {
@@ -100,7 +103,7 @@ class ShopFollowController extends Notifier<ShopFollowState> {
       } else {
         await ref.read(shopRepositoryProvider).followShop(shopId, userId);
       }
-      
+
       // Invalidate shop details to keep other components in sync
       if (ref.mounted) {
         ref.invalidate(shopDetailControllerProvider(shopId));
@@ -114,6 +117,7 @@ class ShopFollowController extends Notifier<ShopFollowState> {
   }
 }
 
-final shopFollowControllerProvider = NotifierProvider.family<ShopFollowController, ShopFollowState, String>(
+final shopFollowControllerProvider =
+    NotifierProvider.family<ShopFollowController, ShopFollowState, String>(
   (arg) => ShopFollowController(arg),
 );

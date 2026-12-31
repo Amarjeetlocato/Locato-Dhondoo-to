@@ -52,7 +52,8 @@ class OrdersListTab extends ConsumerWidget {
     return bId != null && bId.isNotEmpty && bId != 'null';
   }
 
-  Widget _buildCreateReceiptBanner(BuildContext context, ThemeData theme, dynamic l10n) {
+  Widget _buildCreateReceiptBanner(
+      BuildContext context, ThemeData theme, dynamic l10n) {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 12),
@@ -92,7 +93,8 @@ class OrdersListTab extends ConsumerWidget {
               padding: const EdgeInsets.all(16),
               physics: const AlwaysScrollableScrollPhysics(),
               children: [
-                if (canCreateReceipt) _buildCreateReceiptBanner(context, theme, l10n),
+                if (canCreateReceipt)
+                  _buildCreateReceiptBanner(context, theme, l10n),
                 SizedBox(height: MediaQuery.of(context).size.height * 0.2),
                 Center(
                   child: Column(
@@ -107,9 +109,7 @@ class OrdersListTab extends ConsumerWidget {
                               .withValues(alpha: 0.2)),
                       const SizedBox(height: 16),
                       Text(
-                        isShopView
-                            ? l10n.noOrdersReceived
-                            : l10n.noOrdersYet,
+                        isShopView ? l10n.noOrdersReceived : l10n.noOrdersYet,
                         style: TextStyle(
                             color: theme.colorScheme.onSurface
                                 .withValues(alpha: 0.5)),
@@ -133,8 +133,8 @@ class OrdersListTab extends ConsumerWidget {
         final Map<DateTime, List<Order>> groupedByDate = {};
         for (final order in sortedOrders) {
           final localCreated = order.createdAt.toLocal();
-          final dayKey = DateTime(
-              localCreated.year, localCreated.month, localCreated.day);
+          final dayKey =
+              DateTime(localCreated.year, localCreated.month, localCreated.day);
           groupedByDate.putIfAbsent(dayKey, () => []).add(order);
         }
 
@@ -146,10 +146,8 @@ class OrdersListTab extends ConsumerWidget {
           final activeTotal = dayOrders.where((o) {
             final s = o.status.toUpperCase();
             return s != 'CANCELLED' && s != 'REJECTED';
-          }).fold<double>(
-              0.0,
-              (sum, o) =>
-                  sum + (o.grandTotal > 0 ? o.grandTotal : o.subtotal));
+          }).fold<double>(0.0,
+              (sum, o) => sum + (o.grandTotal > 0 ? o.grandTotal : o.subtotal));
           entries.add(_OrderDateHeader(
             day: day,
             count: dayOrders.length,
@@ -188,25 +186,24 @@ class OrdersListTab extends ConsumerWidget {
 
                 final countLabel =
                     '${entry.count} ${entry.count == 1 ? l10n.notificationOrder : l10n.orders}';
-                final totalLabel = entry.totalAmount.truncateToDouble() ==
-                        entry.totalAmount
-                    ? '₹${entry.totalAmount.toInt()}'
-                    : '₹${entry.totalAmount.toStringAsFixed(2)}';
+                final totalLabel =
+                    entry.totalAmount.truncateToDouble() == entry.totalAmount
+                        ? '₹${entry.totalAmount.toInt()}'
+                        : '₹${entry.totalAmount.toStringAsFixed(2)}';
 
                 return Padding(
-                  padding: EdgeInsets.only(
-                      top: index == 0 ? 0 : 8, bottom: 10),
+                  padding: EdgeInsets.only(top: index == 0 ? 0 : 8, bottom: 10),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 8),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
                       color: isDark
                           ? theme.colorScheme.primary.withValues(alpha: 0.14)
                           : theme.colorScheme.primary.withValues(alpha: 0.07),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: theme.colorScheme.primary
-                            .withValues(alpha: 0.18),
+                        color:
+                            theme.colorScheme.primary.withValues(alpha: 0.18),
                       ),
                     ),
                     child: Row(
@@ -302,9 +299,14 @@ class OrdersListTab extends ConsumerWidget {
                 ),
                 child: InkWell(
                   onTap: () {
-                    final targetBusinessId = order.businessId.isNotEmpty ? order.businessId : order.shopId;
-                    if (targetBusinessId.isNotEmpty && targetBusinessId != 'null') {
-                      ref.read(orderPaymentRepositoryProvider).fetchShopPaymentDetails(targetBusinessId);
+                    final targetBusinessId = order.businessId.isNotEmpty
+                        ? order.businessId
+                        : order.shopId;
+                    if (targetBusinessId.isNotEmpty &&
+                        targetBusinessId != 'null') {
+                      ref
+                          .read(orderPaymentRepositoryProvider)
+                          .fetchShopPaymentDetails(targetBusinessId);
                     }
                     showOrderDetailsBottomSheet(
                         context, ref, order, isShopView, theme);
@@ -316,9 +318,12 @@ class OrdersListTab extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Universal Shop Preview Card for Business Info (Logo, Name, Rating, Distance, Status)
-                        if (order.businessId.isNotEmpty || order.shopId.isNotEmpty) ...[
+                        if (order.businessId.isNotEmpty ||
+                            order.shopId.isNotEmpty) ...[
                           UniversalShopPreviewCard(
-                            shopId: order.businessId.isNotEmpty ? order.businessId : order.shopId,
+                            shopId: order.businessId.isNotEmpty
+                                ? order.businessId
+                                : order.shopId,
                             disableTap: true,
                             fallbackAddress: order.businessAddress,
                             fallbackLatitude: order.businessLat,
@@ -357,8 +362,7 @@ class OrdersListTab extends ConsumerWidget {
                                       decoration: BoxDecoration(
                                         color: theme.colorScheme.onSurface
                                             .withValues(alpha: 0.06),
-                                        borderRadius:
-                                            BorderRadius.circular(6),
+                                        borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: Text(
                                         '$totalItemsCount ${totalItemsCount == 1 ? 'item' : 'items'}',
@@ -423,8 +427,8 @@ class OrdersListTab extends ConsumerWidget {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(
-          child: Text(ErrorTranslator.translate(context, e.toString()))),
+      error: (e, _) =>
+          Center(child: Text(ErrorTranslator.translate(context, e.toString()))),
     );
   }
 }

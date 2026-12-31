@@ -26,10 +26,12 @@ class ListScannerBottomSheet extends ConsumerStatefulWidget {
   }
 
   @override
-  ConsumerState<ListScannerBottomSheet> createState() => _ListScannerBottomSheetState();
+  ConsumerState<ListScannerBottomSheet> createState() =>
+      _ListScannerBottomSheetState();
 }
 
-class _ListScannerBottomSheetState extends ConsumerState<ListScannerBottomSheet> {
+class _ListScannerBottomSheetState
+    extends ConsumerState<ListScannerBottomSheet> {
   TextRecognitionScript _selectedScript = TextRecognitionScript.latin;
 
   @override
@@ -54,16 +56,22 @@ class _ListScannerBottomSheetState extends ConsumerState<ListScannerBottomSheet>
                 spacing: 8,
                 runSpacing: 4,
                 children: [
-                  Text('${l10n.ocrLanguage}: ', style: const TextStyle(fontSize: 14)),
+                  Text('${l10n.ocrLanguage}: ',
+                      style: const TextStyle(fontSize: 14)),
                   ChoiceChip(
-                    label: Text(l10n.english, style: const TextStyle(fontSize: 12)),
+                    label: Text(l10n.english,
+                        style: const TextStyle(fontSize: 12)),
                     selected: _selectedScript == TextRecognitionScript.latin,
-                    onSelected: (val) => setState(() => _selectedScript = TextRecognitionScript.latin),
+                    onSelected: (val) => setState(
+                        () => _selectedScript = TextRecognitionScript.latin),
                   ),
                   ChoiceChip(
-                    label: Text(l10n.hindi, style: const TextStyle(fontSize: 12)),
-                    selected: _selectedScript == TextRecognitionScript.devanagiri,
-                    onSelected: (val) => setState(() => _selectedScript = TextRecognitionScript.devanagiri),
+                    label:
+                        Text(l10n.hindi, style: const TextStyle(fontSize: 12)),
+                    selected:
+                        _selectedScript == TextRecognitionScript.devanagiri,
+                    onSelected: (val) => setState(() =>
+                        _selectedScript = TextRecognitionScript.devanagiri),
                   ),
                 ],
               ),
@@ -120,7 +128,7 @@ class _ListScannerBottomSheetState extends ConsumerState<ListScannerBottomSheet>
   Future<void> _handleGallery(BuildContext context, WidgetRef ref) async {
     final picker = ImagePicker();
     final image = await picker.pickImage(source: ImageSource.gallery);
-    
+
     if (image != null && mounted) {
       final croppedPath = await _cropImage(image.path);
       if (croppedPath != null && mounted) {
@@ -154,7 +162,7 @@ class _ListScannerBottomSheetState extends ConsumerState<ListScannerBottomSheet>
   }
 
   Future<void> _processImage(
-    BuildContext context, 
+    BuildContext context,
     String path,
     OCRService ocrService,
     ShoppingListNotifier listNotifier,
@@ -168,10 +176,11 @@ class _ListScannerBottomSheetState extends ConsumerState<ListScannerBottomSheet>
     );
 
     try {
-      final text = await ocrService.recognizeText(path, script: _selectedScript);
+      final text =
+          await ocrService.recognizeText(path, script: _selectedScript);
       debugPrint('Raw OCR Text: $text');
       listNotifier.parseAndSet(text);
-      
+
       // Dismiss loading dialog using root navigator
       if (context.mounted) {
         Navigator.of(context, rootNavigator: true).pop();

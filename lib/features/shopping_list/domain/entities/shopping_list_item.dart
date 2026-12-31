@@ -25,8 +25,8 @@ class ShoppingListItem {
   }
 
   Map<String, dynamic> toJson() => {
-    'name': name,
-    'quantity': quantity,
-    'unit': unit,
-  };
+        'name': name,
+        'quantity': quantity,
+        'unit': unit,
+      };
 }

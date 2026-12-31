@@ -17,7 +17,8 @@ class CalculatorNotifier extends Notifier<CalculatorState> {
 }
 
 final calculatorStateProvider =
-    NotifierProvider<CalculatorNotifier, CalculatorState>(CalculatorNotifier.new);
+    NotifierProvider<CalculatorNotifier, CalculatorState>(
+        CalculatorNotifier.new);
 
 class ActiveToolNotifier extends Notifier<String?> {
   @override
@@ -36,7 +37,7 @@ RadialActionSpec getCalculatorActionSpec({
   final l10n = context.l10n;
 
   return RadialActionSpec(
-    label: (l10n as dynamic).calculator ?? 'Calculator',
+    label: l10n.calculator,
     colors: const [Color(0xFF14B8A6), Color(0xFF0F766E)],
     iconBuilder: (_) => const ModernCalculatorGlyph(size: 24),
     onTap: () {
@@ -155,7 +156,8 @@ class _CalculatorWidgetState extends ConsumerState<CalculatorWidget> {
                   children: [
                     IconButton(
                       onPressed: widget.onMinimize,
-                      icon: const Icon(Icons.remove, color: Colors.grey, size: 20),
+                      icon: const Icon(Icons.remove,
+                          color: Colors.grey, size: 20),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                     ),
@@ -169,7 +171,8 @@ class _CalculatorWidgetState extends ConsumerState<CalculatorWidget> {
                     ),
                     IconButton(
                       onPressed: widget.onCancel,
-                      icon: const Icon(Icons.close, color: Colors.grey, size: 20),
+                      icon:
+                          const Icon(Icons.close, color: Colors.grey, size: 20),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                     ),
@@ -188,9 +191,7 @@ class _CalculatorWidgetState extends ConsumerState<CalculatorWidget> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                          fontSize: 18,
-                          color: Colors.grey,
-                          letterSpacing: 1.1),
+                          fontSize: 18, color: Colors.grey, letterSpacing: 1.1),
                     ),
                     const SizedBox(height: 2),
                     FittedBox(

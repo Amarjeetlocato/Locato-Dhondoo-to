@@ -26,21 +26,27 @@ class NotificationSettingsScreen extends ConsumerWidget {
               l10n.orderNotificationsSub,
               Icons.shopping_bag_outlined,
               prefs.orderNotification,
-              (val) => ref.read(notificationPreferencesProvider.notifier).updatePreference(prefs.copyWith(orderNotification: val)),
+              (val) => ref
+                  .read(notificationPreferencesProvider.notifier)
+                  .updatePreference(prefs.copyWith(orderNotification: val)),
             ),
             _buildToggle(
               l10n.chatNotifications,
               l10n.chatNotificationsSub,
               Icons.chat_outlined,
               prefs.chatNotification,
-              (val) => ref.read(notificationPreferencesProvider.notifier).updatePreference(prefs.copyWith(chatNotification: val)),
+              (val) => ref
+                  .read(notificationPreferencesProvider.notifier)
+                  .updatePreference(prefs.copyWith(chatNotification: val)),
             ),
             _buildToggle(
               l10n.reelNotifications,
               l10n.reelNotificationsSub,
               Icons.movie_outlined,
               prefs.reelNotification,
-              (val) => ref.read(notificationPreferencesProvider.notifier).updatePreference(prefs.copyWith(reelNotification: val)),
+              (val) => ref
+                  .read(notificationPreferencesProvider.notifier)
+                  .updatePreference(prefs.copyWith(reelNotification: val)),
             ),
             _buildSection(context, l10n.shopping),
             _buildToggle(
@@ -48,14 +54,18 @@ class NotificationSettingsScreen extends ConsumerWidget {
               l10n.productUpdatesSub,
               Icons.inventory_2_outlined,
               prefs.productNotification,
-              (val) => ref.read(notificationPreferencesProvider.notifier).updatePreference(prefs.copyWith(productNotification: val)),
+              (val) => ref
+                  .read(notificationPreferencesProvider.notifier)
+                  .updatePreference(prefs.copyWith(productNotification: val)),
             ),
             _buildToggle(
               l10n.shopUpdates,
               l10n.shopUpdatesSub,
               Icons.storefront_outlined,
               prefs.shopNotification,
-              (val) => ref.read(notificationPreferencesProvider.notifier).updatePreference(prefs.copyWith(shopNotification: val)),
+              (val) => ref
+                  .read(notificationPreferencesProvider.notifier)
+                  .updatePreference(prefs.copyWith(shopNotification: val)),
             ),
             _buildSection(context, l10n.other),
             _buildToggle(
@@ -63,26 +73,35 @@ class NotificationSettingsScreen extends ConsumerWidget {
               l10n.promotionsSub,
               Icons.local_offer_outlined,
               prefs.promotionNotification,
-              (val) => ref.read(notificationPreferencesProvider.notifier).updatePreference(prefs.copyWith(promotionNotification: val)),
+              (val) => ref
+                  .read(notificationPreferencesProvider.notifier)
+                  .updatePreference(prefs.copyWith(promotionNotification: val)),
             ),
             _buildToggle(
               l10n.followersNotification,
               l10n.followersNotificationSub,
               Icons.person_add_outlined,
               prefs.followNotification,
-              (val) => ref.read(notificationPreferencesProvider.notifier).updatePreference(prefs.copyWith(followNotification: val)),
+              (val) => ref
+                  .read(notificationPreferencesProvider.notifier)
+                  .updatePreference(prefs.copyWith(followNotification: val)),
             ),
             _buildToggle(
               l10n.adminMessages,
               l10n.adminMessagesSub,
               Icons.admin_panel_settings_outlined,
               prefs.adminNotification,
-              (val) => ref.read(notificationPreferencesProvider.notifier).updatePreference(prefs.copyWith(adminNotification: val)),
+              (val) => ref
+                  .read(notificationPreferencesProvider.notifier)
+                  .updatePreference(prefs.copyWith(adminNotification: val)),
             ),
           ],
         ),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Center(child: Text(EnvironmentConfig.isProduction ? l10n.somethingWentWrong : '${l10n.somethingWentWrong}: $err')),
+        error: (err, _) => Center(
+            child: Text(EnvironmentConfig.isProduction
+                ? l10n.somethingWentWrong
+                : '${l10n.somethingWentWrong}: $err')),
       ),
     );
   }
@@ -101,7 +120,8 @@ class NotificationSettingsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildToggle(String title, String subtitle, IconData icon, bool value, ValueChanged<bool> onChanged) {
+  Widget _buildToggle(String title, String subtitle, IconData icon, bool value,
+      ValueChanged<bool> onChanged) {
     return ListTile(
       leading: Icon(icon),
       title: Text(title),

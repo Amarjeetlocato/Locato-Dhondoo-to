@@ -59,7 +59,8 @@ final blendedReelsFeedProvider = FutureProvider<List<dynamic>>((ref) async {
 
 // ================= READ (GET ALL & NEARBY) =================
 // Matches Backend ReelController GET /api/reels & /api/nearby/reels
-final reelsControllerProvider = AsyncNotifierProvider<ReelsController, List<Reel>>(ReelsController.new);
+final reelsControllerProvider =
+    AsyncNotifierProvider<ReelsController, List<Reel>>(ReelsController.new);
 
 class ReelsController extends AsyncNotifier<List<Reel>> {
   @override
@@ -77,7 +78,8 @@ class ReelsController extends AsyncNotifier<List<Reel>> {
         query: search,
       ),
       loading: () => repository.getReels(query: search, radiusKm: radius),
-      error: (err, stack) => repository.getReels(query: search, radiusKm: radius),
+      error: (err, stack) =>
+          repository.getReels(query: search, radiusKm: radius),
     );
   }
 
@@ -89,29 +91,34 @@ class ReelsController extends AsyncNotifier<List<Reel>> {
 
 // ================= READ (GET BY ID) =================
 // Matches Backend ReelController GET /api/reels/{reelId}
-final reelDetailProvider = FutureProvider.family<Reel?, String>((ref, id) async {
+final reelDetailProvider =
+    FutureProvider.family<Reel?, String>((ref, id) async {
   return ref.watch(reelsRepositoryProvider).getReelById(id);
 });
 
-final reelEntityProvider = FutureProvider.family<Reel?, String>((ref, id) async {
+final reelEntityProvider =
+    FutureProvider.family<Reel?, String>((ref, id) async {
   return ref.watch(reelsRepositoryProvider).getReelById(id);
 });
 
 // ================= READ (GET BY BUSINESS) =================
 // Matches Backend ReelController GET /api/businesses/{businessId}/reels
-final businessReelsProvider = FutureProvider.family<List<Reel>, String>((ref, businessId) async {
+final businessReelsProvider =
+    FutureProvider.family<List<Reel>, String>((ref, businessId) async {
   return ref.watch(reelsRepositoryProvider).getBusinessReels(businessId);
 });
 
 // ================= SEARCH =================
 // Matches Backend ReelController GET /api/reels?query={query}
-final searchReelsProvider = FutureProvider.family<List<Reel>, String>((ref, query) async {
+final searchReelsProvider =
+    FutureProvider.family<List<Reel>, String>((ref, query) async {
   return ref.watch(reelsRepositoryProvider).getReels(query: query);
 });
 
 // ================= REEL LIKES CONTROLLER =================
 // Matches Backend ReelLikeController POST /api/users/{userId}/reels/{reelId}/like
-final reelLikesProvider = AsyncNotifierProvider.family<ReelLikesNotifier, ReelLike, String>(
+final reelLikesProvider =
+    AsyncNotifierProvider.family<ReelLikesNotifier, ReelLike, String>(
   (arg) => ReelLikesNotifier(arg),
 );
 
@@ -128,12 +135,14 @@ class ReelLikesNotifier extends AsyncNotifier<ReelLike> {
 
     if (userId.isEmpty) {
       final count = await repo.getLikeCount(reelId);
-      return ReelLike(reelId: reelId, totalLikes: count, likedByCurrentUser: false);
+      return ReelLike(
+          reelId: reelId, totalLikes: count, likedByCurrentUser: false);
     }
 
     final isLiked = await repo.isLiked(userId, reelId);
     final count = await repo.getLikeCount(reelId);
-    return ReelLike(reelId: reelId, totalLikes: count, likedByCurrentUser: isLiked);
+    return ReelLike(
+        reelId: reelId, totalLikes: count, likedByCurrentUser: isLiked);
   }
 
   Future<void> toggleLike() async {
@@ -145,12 +154,16 @@ class ReelLikesNotifier extends AsyncNotifier<ReelLike> {
     if (current != null) {
       // Optimistic UI Update
       final nextLiked = !current.likedByCurrentUser;
-      final nextCount = nextLiked ? current.totalLikes + 1 : (current.totalLikes > 0 ? current.totalLikes - 1 : 0);
-      state = AsyncValue.data(current.copyWith(likedByCurrentUser: nextLiked, totalLikes: nextCount));
+      final nextCount = nextLiked
+          ? current.totalLikes + 1
+          : (current.totalLikes > 0 ? current.totalLikes - 1 : 0);
+      state = AsyncValue.data(current.copyWith(
+          likedByCurrentUser: nextLiked, totalLikes: nextCount));
     }
 
     try {
-      final updated = await ref.read(reelsRepositoryProvider).toggleLike(userId, arg);
+      final updated =
+          await ref.read(reelsRepositoryProvider).toggleLike(userId, arg);
       state = AsyncValue.data(updated);
       ref.invalidate(reelsControllerProvider);
     } catch (e) {
@@ -161,7 +174,8 @@ class ReelLikesNotifier extends AsyncNotifier<ReelLike> {
 
 // ================= REEL COMMENTS CONTROLLER =================
 // Matches Backend ReelCommentController GET & POST /api/reels/{reelId}/comments
-final reelCommentsProvider = AsyncNotifierProvider.family<ReelCommentsNotifier, List<ReelComment>, String>(
+final reelCommentsProvider = AsyncNotifierProvider.family<ReelCommentsNotifier,
+    List<ReelComment>, String>(
   (arg) => ReelCommentsNotifier(arg),
 );
 
@@ -179,7 +193,9 @@ class ReelCommentsNotifier extends AsyncNotifier<List<ReelComment>> {
     final userId = user?.userId ?? user?.email ?? '';
     if (userId.isEmpty || comment.trim().isEmpty) return;
 
-    final newComment = await ref.read(reelsRepositoryProvider).addComment(userId, arg, comment.trim());
+    final newComment = await ref
+        .read(reelsRepositoryProvider)
+        .addComment(userId, arg, comment.trim());
     state = AsyncValue.data([newComment, ...(state.value ?? [])]);
   }
 
@@ -188,8 +204,12 @@ class ReelCommentsNotifier extends AsyncNotifier<List<ReelComment>> {
     final userId = user?.userId ?? user?.email ?? '';
     if (userId.isEmpty || newComment.trim().isEmpty) return;
 
-    final updated = await ref.read(reelsRepositoryProvider).updateComment(userId, commentId, arg, newComment.trim());
-    state = AsyncValue.data((state.value ?? []).map((c) => c.commentId == commentId ? updated : c).toList());
+    final updated = await ref
+        .read(reelsRepositoryProvider)
+        .updateComment(userId, commentId, arg, newComment.trim());
+    state = AsyncValue.data((state.value ?? [])
+        .map((c) => c.commentId == commentId ? updated : c)
+        .toList());
   }
 
   Future<void> deleteComment(String commentId) async {
@@ -198,13 +218,16 @@ class ReelCommentsNotifier extends AsyncNotifier<List<ReelComment>> {
     if (userId.isEmpty) return;
 
     await ref.read(reelsRepositoryProvider).deleteComment(userId, commentId);
-    state = AsyncValue.data((state.value ?? []).where((c) => c.commentId != commentId).toList());
+    state = AsyncValue.data(
+        (state.value ?? []).where((c) => c.commentId != commentId).toList());
   }
 }
 
 // ================= CRUD CONTROLLER =================
 // Matches Backend ReelController POST / PUT / DELETE /api/reels
-final reelManagementControllerProvider = NotifierProvider<ReelManagementController, AsyncValue<void>>(ReelManagementController.new);
+final reelManagementControllerProvider =
+    NotifierProvider<ReelManagementController, AsyncValue<void>>(
+        ReelManagementController.new);
 
 class ReelManagementController extends Notifier<AsyncValue<void>> {
   @override

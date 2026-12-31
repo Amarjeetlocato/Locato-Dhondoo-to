@@ -33,10 +33,8 @@ class ActivityLogState {
   }
 }
 
-final activityLogControllerProvider = NotifierProvider.family<
-    ActivityLogController,
-    ActivityLogState,
-    String>(
+final activityLogControllerProvider =
+    NotifierProvider.family<ActivityLogController, ActivityLogState, String>(
   (userId) => ActivityLogController(userId),
 );
 

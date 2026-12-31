@@ -25,13 +25,18 @@ class CommonNetworkImage extends StatelessWidget {
   static String? cleanUrl(dynamic value) {
     if (value == null) return null;
     var s = value.toString().trim();
-    if (s.isEmpty || s == 'null' || s == 'undefined' || s == '[]' || s == '""') return null;
+    if (s.isEmpty || s == 'null' || s == 'undefined' || s == '[]' || s == '""')
+      return null;
 
     // Handle JSON array string format like ["https://..."] or ["assets/..."]
     if (s.startsWith('["') && s.endsWith('"]')) {
       s = s.substring(2, s.length - 2).replaceAll(r'\"', '').trim();
     } else if (s.startsWith('[') && s.endsWith(']')) {
-      s = s.substring(1, s.length - 1).replaceAll('"', '').replaceAll("'", '').trim();
+      s = s
+          .substring(1, s.length - 1)
+          .replaceAll('"', '')
+          .replaceAll("'", '')
+          .trim();
       if (s.contains(',')) {
         s = s.split(',').first.trim();
       }
@@ -42,7 +47,9 @@ class CommonNetworkImage extends StatelessWidget {
     if (s.startsWith('assets/')) {
       return s;
     }
-    if (s.startsWith('blob:') || s.startsWith('data:') || s.startsWith('file:')) {
+    if (s.startsWith('blob:') ||
+        s.startsWith('data:') ||
+        s.startsWith('file:')) {
       return s;
     }
 
@@ -83,9 +90,11 @@ class CommonNetworkImage extends StatelessWidget {
     }
 
     if (s.contains(':808')) {
-      s = s.replaceAll(RegExp(r'http://[^:/]+:808\d'), EnvironmentConfig.apiUrl);
+      s = s.replaceAll(
+          RegExp(r'http://[^:/]+:808\d'), EnvironmentConfig.apiUrl);
     }
-    if (s.contains(' ') && (s.startsWith('http://') || s.startsWith('https://'))) {
+    if (s.contains(' ') &&
+        (s.startsWith('http://') || s.startsWith('https://'))) {
       s = Uri.encodeFull(s);
     }
     return s;
@@ -143,7 +152,8 @@ class CommonNetworkImage extends StatelessWidget {
           if (loadingProgress == null) return child;
           return _buildShimmer(isDark);
         },
-        errorBuilder: (context, error, stackTrace) => errorWidget ?? _buildPlaceholder(),
+        errorBuilder: (context, error, stackTrace) =>
+            errorWidget ?? _buildPlaceholder(),
       );
     }
 

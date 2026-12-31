@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 
 class StatusTextDialog {
   static void show(
@@ -65,47 +66,73 @@ class StatusTextDialog {
               const SizedBox(height: 14),
 
               // Font Style Chooser
-              const Text('Font Style:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+              Text(context.l10n.fontStyle,
+                  style: const TextStyle(
+                      fontSize: 12, fontWeight: FontWeight.bold)),
               const SizedBox(height: 6),
               Row(
                 children: [
-                  _fontChip('Modern', dialogFont == 'Modern', () => setModalState(() => dialogFont = 'Modern')),
+                  _fontChip('Modern', dialogFont == 'Modern',
+                      () => setModalState(() => dialogFont = 'Modern')),
                   const SizedBox(width: 8),
-                  _fontChip('Bold', dialogFont == 'Bold', () => setModalState(() => dialogFont = 'Bold')),
+                  _fontChip('Bold', dialogFont == 'Bold',
+                      () => setModalState(() => dialogFont = 'Bold')),
                   const SizedBox(width: 8),
-                  _fontChip('Mono', dialogFont == 'Mono', () => setModalState(() => dialogFont = 'Mono')),
+                  _fontChip('Mono', dialogFont == 'Mono',
+                      () => setModalState(() => dialogFont = 'Mono')),
                 ],
               ),
               const SizedBox(height: 14),
 
               // Text Color Chooser
-              const Text('Text Color:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+              Text(context.l10n.textColor,
+                  style: const TextStyle(
+                      fontSize: 12, fontWeight: FontWeight.bold)),
               const SizedBox(height: 6),
               Row(
                 children: [
-                  _colorCircle(Colors.black87, dialogTextColor, (c) => setModalState(() => dialogTextColor = c)),
+                  _colorCircle(Colors.black87, dialogTextColor,
+                      (c) => setModalState(() => dialogTextColor = c)),
                   const SizedBox(width: 8),
-                  _colorCircle(Colors.white, dialogTextColor, (c) => setModalState(() => dialogTextColor = c)),
+                  _colorCircle(Colors.white, dialogTextColor,
+                      (c) => setModalState(() => dialogTextColor = c)),
                   const SizedBox(width: 8),
-                  _colorCircle(Colors.orange.shade800, dialogTextColor, (c) => setModalState(() => dialogTextColor = c)),
+                  _colorCircle(Colors.orange.shade800, dialogTextColor,
+                      (c) => setModalState(() => dialogTextColor = c)),
                   const SizedBox(width: 8),
-                  _colorCircle(Colors.purple, dialogTextColor, (c) => setModalState(() => dialogTextColor = c)),
+                  _colorCircle(Colors.purple, dialogTextColor,
+                      (c) => setModalState(() => dialogTextColor = c)),
                   const SizedBox(width: 8),
-                  _colorCircle(Colors.blue.shade700, dialogTextColor, (c) => setModalState(() => dialogTextColor = c)),
+                  _colorCircle(Colors.blue.shade700, dialogTextColor,
+                      (c) => setModalState(() => dialogTextColor = c)),
                 ],
               ),
               const SizedBox(height: 14),
 
               // Text Background Tag
-              const Text('Text Background Tag:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+              Text(context.l10n.textBackgroundTag,
+                  style: const TextStyle(
+                      fontSize: 12, fontWeight: FontWeight.bold)),
               const SizedBox(height: 6),
               Row(
                 children: [
-                  _bgTagChip('None', dialogBgColor == Colors.transparent, () => setModalState(() => dialogBgColor = Colors.transparent)),
+                  _bgTagChip(
+                      'None',
+                      dialogBgColor == Colors.transparent,
+                      () => setModalState(
+                          () => dialogBgColor = Colors.transparent)),
                   const SizedBox(width: 8),
-                  _bgTagChip('Dark Tag', dialogBgColor == Colors.black87.withValues(alpha: 0.75), () => setModalState(() => dialogBgColor = Colors.black87.withValues(alpha: 0.75))),
+                  _bgTagChip(
+                      'Dark Tag',
+                      dialogBgColor == Colors.black87.withValues(alpha: 0.75),
+                      () => setModalState(() => dialogBgColor =
+                          Colors.black87.withValues(alpha: 0.75))),
                   const SizedBox(width: 8),
-                  _bgTagChip('White Tag', dialogBgColor == Colors.white.withValues(alpha: 0.9), () => setModalState(() => dialogBgColor = Colors.white.withValues(alpha: 0.9))),
+                  _bgTagChip(
+                      'White Tag',
+                      dialogBgColor == Colors.white.withValues(alpha: 0.9),
+                      () => setModalState(() =>
+                          dialogBgColor = Colors.white.withValues(alpha: 0.9))),
                 ],
               ),
               const SizedBox(height: 20),
@@ -137,7 +164,7 @@ class StatusTextDialog {
                     );
                     Navigator.pop(ctx);
                   },
-                  child: const Text('Apply Text to Canvas'),
+                  child: Text(context.l10n.applyTextToCanvas),
                 ),
               ),
             ],
@@ -156,7 +183,8 @@ class StatusTextDialog {
     );
   }
 
-  static Widget _colorCircle(Color color, Color selectedColor, Function(Color) onSelect) {
+  static Widget _colorCircle(
+      Color color, Color selectedColor, Function(Color) onSelect) {
     final isSelected = selectedColor == color;
     return GestureDetector(
       onTap: () => onSelect(color),

@@ -17,7 +17,8 @@ class CloudinaryTestScreen extends ConsumerStatefulWidget {
   const CloudinaryTestScreen({super.key});
 
   @override
-  ConsumerState<CloudinaryTestScreen> createState() => _CloudinaryTestScreenState();
+  ConsumerState<CloudinaryTestScreen> createState() =>
+      _CloudinaryTestScreenState();
 }
 
 class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
@@ -57,7 +58,9 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
       final isVideo = response.type == RetrieveType.video;
       final result = CameraResult(
         path: file.path,
-        name: file.name.isNotEmpty ? file.name : 'upload_${DateTime.now().millisecondsSinceEpoch}.${isVideo ? 'mp4' : 'jpg'}',
+        name: file.name.isNotEmpty
+            ? file.name
+            : 'upload_${DateTime.now().millisecondsSinceEpoch}.${isVideo ? 'mp4' : 'jpg'}',
         type: isVideo ? MediaType.video : MediaType.image,
         size: stats.size,
         captureTime: DateTime.now(),
@@ -91,9 +94,14 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
       return;
     }
 
-    final XFile? file = isVideo 
-        ? await _picker.pickVideo(source: ImageSource.camera, maxDuration: const Duration(minutes: 1))
-        : await _picker.pickImage(source: ImageSource.camera, maxWidth: 1280, maxHeight: 1280, imageQuality: 75);
+    final XFile? file = isVideo
+        ? await _picker.pickVideo(
+            source: ImageSource.camera, maxDuration: const Duration(minutes: 1))
+        : await _picker.pickImage(
+            source: ImageSource.camera,
+            maxWidth: 1280,
+            maxHeight: 1280,
+            imageQuality: 75);
 
     if (file != null) {
       int fileSize = 0;
@@ -107,7 +115,9 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
 
       final result = CameraResult(
         path: file.path,
-        name: file.name.isNotEmpty ? file.name : 'upload_${DateTime.now().millisecondsSinceEpoch}.${isVideo ? 'mp4' : 'jpg'}',
+        name: file.name.isNotEmpty
+            ? file.name
+            : 'upload_${DateTime.now().millisecondsSinceEpoch}.${isVideo ? 'mp4' : 'jpg'}',
         type: isVideo ? MediaType.video : MediaType.image,
         size: fileSize,
         captureTime: DateTime.now(),
@@ -119,7 +129,8 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
       if (isVideo) {
         _videoController?.dispose();
         if (kIsWeb) {
-          _videoController = VideoPlayerController.networkUrl(Uri.parse(file.path));
+          _videoController =
+              VideoPlayerController.networkUrl(Uri.parse(file.path));
         } else {
           _videoController = VideoPlayerController.file(File(result.path));
         }
@@ -142,9 +153,11 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
             if (result.type == MediaType.video) {
               _videoController?.dispose();
               if (kIsWeb) {
-                _videoController = VideoPlayerController.networkUrl(Uri.parse(result.path));
+                _videoController =
+                    VideoPlayerController.networkUrl(Uri.parse(result.path));
               } else {
-                _videoController = VideoPlayerController.file(File(result.path));
+                _videoController =
+                    VideoPlayerController.file(File(result.path));
               }
               await _videoController!.initialize();
               setState(() {});
@@ -160,27 +173,27 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
     if (_capturedMedia == null) return;
     final l10n = context.l10n;
     setState(() => _isUploading = true);
-    
+
     final service = ref.read(cameraServiceProvider);
     service.logEvent('Upload Started', data: {
       'file': _capturedMedia!.name,
       'type': _capturedMedia!.type.name,
       'folder': _selectedFolder,
     });
-    
+
     final stopwatch = Stopwatch()..start();
-    
+
     try {
       final mediaService = ref.read(mediaServiceProvider);
       final xFile = XFile(_capturedMedia!.path, name: _capturedMedia!.name);
-      
+
       final result = await mediaService.uploadXFile(
-        xFile, 
+        xFile,
         folder: _selectedFolder,
         isVideo: _capturedMedia!.type == MediaType.video,
       );
       stopwatch.stop();
-      
+
       if (result != null) {
         service.logEvent('Upload Completed', data: {
           'url': result.url,
@@ -198,12 +211,17 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
           };
         });
       } else {
-        service.logEvent('Upload Failed', data: {'error': 'Upload returned null'});
-        setState(() => _uploadResult = {l10n.status: l10n.failed, 'Error': 'Upload returned null'});
+        service
+            .logEvent('Upload Failed', data: {'error': 'Upload returned null'});
+        setState(() => _uploadResult = {
+              l10n.status: l10n.failed,
+              'Error': 'Upload returned null'
+            });
       }
     } catch (e, stack) {
       service.logError('Upload Failed', e, stack);
-      setState(() => _uploadResult = {l10n.status: 'Error', 'Exception': e.toString()});
+      setState(() =>
+          _uploadResult = {l10n.status: 'Error', 'Exception': e.toString()});
     } finally {
       setState(() => _isUploading = false);
     }
@@ -220,7 +238,9 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(ok ? 'Deleted successfully from R2: $key' : 'Failed to delete key: $key'),
+            content: Text(ok
+                ? 'Deleted successfully from R2: $key'
+                : 'Failed to delete key: $key'),
             backgroundColor: ok ? Colors.green : Colors.red,
           ),
         );
@@ -264,18 +284,21 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
                         SizedBox(width: 8),
                         Text(
                           'Upload Destination: Cloudflare R2',
-                          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blue),
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, color: Colors.blue),
                         ),
                       ],
                     ),
                     const SizedBox(height: 6),
                     Text(
                       'API Worker: ${EnvironmentConfig.mediaApiUrl}',
-                      style: const TextStyle(fontSize: 12, color: Colors.black87),
+                      style:
+                          const TextStyle(fontSize: 12, color: Colors.black87),
                     ),
                     Text(
                       'Public CDN: ${EnvironmentConfig.mediaCdnUrl}',
-                      style: const TextStyle(fontSize: 12, color: Colors.black87),
+                      style:
+                          const TextStyle(fontSize: 12, color: Colors.black87),
                     ),
                   ],
                 ),
@@ -291,12 +314,14 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
                 side: BorderSide(color: Colors.grey.shade300),
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Row(
                   children: [
                     const Icon(Icons.folder_outlined, color: Colors.deepPurple),
                     const SizedBox(width: 12),
-                    const Text('Target Folder:', style: TextStyle(fontWeight: FontWeight.bold)),
+                    const Text('Target Folder:',
+                        style: TextStyle(fontWeight: FontWeight.bold)),
                     const Spacer(),
                     DropdownButton<String>(
                       value: _selectedFolder,
@@ -306,7 +331,9 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
                           value: f,
                           child: Text(
                             f,
-                            style: const TextStyle(fontWeight: FontWeight.w600, color: Colors.deepPurple),
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: Colors.deepPurple),
                           ),
                         );
                       }).toList(),
@@ -325,20 +352,27 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.cloud_upload_outlined, size: 64, color: Colors.grey),
+                    const Icon(Icons.cloud_upload_outlined,
+                        size: 64, color: Colors.grey),
                     const SizedBox(height: 24),
                     ElevatedButton.icon(
                       onPressed: () => _pickNative(false),
                       icon: const Icon(Icons.camera_alt),
-                      label: Text(kIsWeb ? 'Take Photo / Pick Image' : 'Capture Photo (Native Camera)'),
-                      style: ElevatedButton.styleFrom(minimumSize: const Size(260, 50)),
+                      label: Text(kIsWeb
+                          ? 'Take Photo / Pick Image'
+                          : 'Capture Photo (Native Camera)'),
+                      style: ElevatedButton.styleFrom(
+                          minimumSize: const Size(260, 50)),
                     ),
                     const SizedBox(height: 12),
                     ElevatedButton.icon(
                       onPressed: () => _pickNative(true),
                       icon: const Icon(Icons.videocam),
-                      label: Text(kIsWeb ? 'Record / Pick Video' : 'Record Video (Native Camera)'),
-                      style: ElevatedButton.styleFrom(minimumSize: const Size(260, 50)),
+                      label: Text(kIsWeb
+                          ? 'Record / Pick Video'
+                          : 'Record Video (Native Camera)'),
+                      style: ElevatedButton.styleFrom(
+                          minimumSize: const Size(260, 50)),
                     ),
                     if (!kIsWeb) ...[
                       const SizedBox(height: 12),
@@ -346,7 +380,8 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
                         onPressed: () => _capture(CameraMode.photo),
                         icon: const Icon(Icons.camera),
                         label: const Text('Capture with CamerAwesome'),
-                        style: OutlinedButton.styleFrom(minimumSize: const Size(260, 44)),
+                        style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(260, 44)),
                       ),
                     ],
                   ],
@@ -388,15 +423,23 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
                 ),
               if (_uploadResult != null) ...[
                 const SizedBox(height: 24),
-                Text(l10n.uploadResult, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                Text(l10n.uploadResult,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 18)),
                 const Divider(),
-                ..._uploadResult!.entries.map((e) => _buildResultItem(e.key, e.value.toString())),
+                ..._uploadResult!.entries
+                    .map((e) => _buildResultItem(e.key, e.value.toString())),
                 const SizedBox(height: 16),
-                if (_uploadResult?['R2 Key / ID'] != null && _uploadResult?['Deleted'] != 'YES') ...[
+                if (_uploadResult?['R2 Key / ID'] != null &&
+                    _uploadResult?['Deleted'] != 'YES') ...[
                   ElevatedButton.icon(
                     onPressed: _isDeleting ? null : _deleteUploaded,
                     icon: _isDeleting
-                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: Colors.white))
                         : const Icon(Icons.delete_outline),
                     label: const Text('Delete from R2 Storage'),
                     style: ElevatedButton.styleFrom(
@@ -431,9 +474,11 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
       return Container(
         height: 300,
         width: double.infinity,
-        decoration: BoxDecoration(border: Border.all(color: Colors.grey.shade300), borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(
+            border: Border.all(color: Colors.grey.shade300),
+            borderRadius: BorderRadius.circular(12)),
         clipBehavior: Clip.antiAlias,
-        child: kIsWeb 
+        child: kIsWeb
             ? Image.network(_capturedMedia!.path, fit: BoxFit.contain)
             : Image.file(File(_capturedMedia!.path), fit: BoxFit.contain),
       );
@@ -442,7 +487,9 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
         return Container(
           height: 300,
           width: double.infinity,
-          decoration: BoxDecoration(border: Border.all(color: Colors.grey.shade300), borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(
+              border: Border.all(color: Colors.grey.shade300),
+              borderRadius: BorderRadius.circular(12)),
           clipBehavior: Clip.antiAlias,
           child: AspectRatio(
             aspectRatio: _videoController!.value.aspectRatio,
@@ -450,7 +497,8 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
           ),
         );
       }
-      return const SizedBox(height: 300, child: Center(child: CircularProgressIndicator()));
+      return const SizedBox(
+          height: 300, child: Center(child: CircularProgressIndicator()));
     }
   }
 
@@ -460,7 +508,11 @@ class _CloudinaryTestScreenState extends ConsumerState<CloudinaryTestScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(color: Colors.grey, fontSize: 12, fontWeight: FontWeight.bold)),
+          Text(label,
+              style: const TextStyle(
+                  color: Colors.grey,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold)),
           const SizedBox(height: 2),
           SelectableText(value, style: const TextStyle(fontSize: 14)),
         ],

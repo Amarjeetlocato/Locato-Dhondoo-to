@@ -18,7 +18,8 @@ class SocialRepositoryImpl implements SocialRepository {
   // --- REVIEWS ---
 
   @override
-  Future<List<Review>> getReviews(ReviewTargetType targetType, String targetId, {int page = 0, int size = 10}) async {
+  Future<List<Review>> getReviews(ReviewTargetType targetType, String targetId,
+      {int page = 0, int size = 10}) async {
     try {
       final response = await _dio.get('/api/reviews', queryParameters: {
         'targetType': targetType.name,
@@ -26,7 +27,7 @@ class SocialRepositoryImpl implements SocialRepository {
         'page': page,
         'size': size,
       });
-      
+
       if (response.data != null && response.data['success'] == true) {
         final rawData = response.data['data'];
         List dataList = [];
@@ -35,7 +36,9 @@ class SocialRepositoryImpl implements SocialRepository {
         } else if (rawData is Map && rawData.containsKey('content')) {
           dataList = rawData['content'] as List;
         }
-        return dataList.map((e) => Review.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+        return dataList
+            .map((e) => Review.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList();
       }
       return [];
     } catch (_) {
@@ -44,15 +47,19 @@ class SocialRepositoryImpl implements SocialRepository {
   }
 
   @override
-  Future<ReviewStats> getReviewStats(ReviewTargetType targetType, String targetId) async {
+  Future<ReviewStats> getReviewStats(
+      ReviewTargetType targetType, String targetId) async {
     try {
       final response = await _dio.get('/api/reviews/stats', queryParameters: {
         'targetType': targetType.name,
         'targetId': targetId,
       });
-      
-      if (response.data != null && response.data['success'] == true && response.data['data'] != null) {
-        return ReviewStats.fromJson(Map<String, dynamic>.from(response.data['data'] as Map));
+
+      if (response.data != null &&
+          response.data['success'] == true &&
+          response.data['data'] != null) {
+        return ReviewStats.fromJson(
+            Map<String, dynamic>.from(response.data['data'] as Map));
       }
       return ReviewStats(averageRating: 0.0, totalReviews: 0);
     } catch (_) {
@@ -62,13 +69,16 @@ class SocialRepositoryImpl implements SocialRepository {
 
   @override
   Future<bool> createReview(String userId, Review review) async {
-    final response = await _dio.post('/api/users/$userId/reviews', data: review.toJson());
+    final response =
+        await _dio.post('/api/users/$userId/reviews', data: review.toJson());
     return response.data['success'] == true;
   }
 
   @override
-  Future<bool> updateReview(String userId, String reviewId, Review review) async {
-    final response = await _dio.put('/api/users/$userId/reviews/$reviewId', data: review.toJson());
+  Future<bool> updateReview(
+      String userId, String reviewId, Review review) async {
+    final response = await _dio.put('/api/users/$userId/reviews/$reviewId',
+        data: review.toJson());
     return response.data['success'] == true;
   }
 
@@ -82,7 +92,8 @@ class SocialRepositoryImpl implements SocialRepository {
 
   @override
   Future<bool> createReport(String userId, Report report) async {
-    final response = await _dio.post('/api/users/$userId/reports', data: report.toJson());
+    final response =
+        await _dio.post('/api/users/$userId/reports', data: report.toJson());
     return response.data['success'] == true;
   }
 }

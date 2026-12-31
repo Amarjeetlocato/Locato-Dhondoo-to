@@ -288,7 +288,9 @@ class _AccessibilityActionMenuState
         child: CalculatorWidget(
           onCancel: () {
             ref.read(activeToolProvider.notifier).set(null);
-            ref.read(calculatorStateProvider.notifier).update(CalculatorState());
+            ref
+                .read(calculatorStateProvider.notifier)
+                .update(CalculatorState());
             Navigator.pop(context);
           },
           onMinimize: () {
@@ -330,9 +332,7 @@ class _AccessibilityActionMenuState
               ),
             ),
           ),
-
         if (_isOpen) _buildSpinnerContainer(),
-
         if (activeTool == 'calculator' && !_isOpen)
           Positioned(
             right: 8,
@@ -351,7 +351,6 @@ class _AccessibilityActionMenuState
               ),
             ),
           ),
-
         AnimatedBuilder(
           animation: _shiftAnimation,
           builder: (context, child) {
@@ -403,7 +402,8 @@ class _AccessibilityActionMenuState
         onToggle: _toggle,
         onOpenCalculator: _openCalculator,
       ),
-      getCustomAmountQrActionSpec(context: context, ref: ref, onToggle: _toggle),
+      getCustomAmountQrActionSpec(
+          context: context, ref: ref, onToggle: _toggle),
     ];
 
     return AnimatedBuilder(
@@ -419,7 +419,8 @@ class _AccessibilityActionMenuState
             onPanStart: (details) {
               final pos = details.localPosition;
               final dx = pos.dx - (MediaQuery.of(context).size.width - centerX);
-              final dy = pos.dy - (MediaQuery.of(context).size.height - centerY);
+              final dy =
+                  pos.dy - (MediaQuery.of(context).size.height - centerY);
               _startRotationAngle = math.atan2(dy, dx) - _rotationOffset;
               _lastDragTime = DateTime.now();
               _lastDragAngle = _rotationOffset;
@@ -427,7 +428,8 @@ class _AccessibilityActionMenuState
             onPanUpdate: (details) {
               final pos = details.localPosition;
               final dx = pos.dx - (MediaQuery.of(context).size.width - centerX);
-              final dy = pos.dy - (MediaQuery.of(context).size.height - centerY);
+              final dy =
+                  pos.dy - (MediaQuery.of(context).size.height - centerY);
               final double currentAngle = math.atan2(dy, dx);
 
               final now = DateTime.now();

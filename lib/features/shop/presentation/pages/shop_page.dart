@@ -32,7 +32,8 @@ class ShopPage extends ConsumerStatefulWidget {
   ConsumerState<ShopPage> createState() => _ShopPageState();
 }
 
-class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMixin {
+class _ShopPageState extends ConsumerState<ShopPage>
+    with TickerProviderStateMixin {
   late TabController _tabController;
   final ScrollController _scrollController = ScrollController();
   bool _isNavigating = false;
@@ -40,13 +41,15 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this, initialIndex: widget.initialTab);
+    _tabController =
+        TabController(length: 4, vsync: this, initialIndex: widget.initialTab);
   }
 
   @override
   void didUpdateWidget(covariant ShopPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.initialTab != widget.initialTab && widget.initialTab < _tabController.length) {
+    if (oldWidget.initialTab != widget.initialTab &&
+        widget.initialTab < _tabController.length) {
       _tabController.animateTo(widget.initialTab);
     }
   }
@@ -68,7 +71,8 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
     }
   }
 
-  void _onDelete(String type, String id, [Map<String, dynamic>? item, String? shopId]) {
+  void _onDelete(String type, String id,
+      [Map<String, dynamic>? item, String? shopId]) {
     final l10n = AppLocalizations.of(context)!;
     final translatedType = ModelTypeTranslator.translate(context, type);
     showDialog(
@@ -77,12 +81,16 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
         title: Text(l10n.delete),
         content: Text(l10n.deleteConfirmation(translatedType)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.cancel)),
           TextButton(
             onPressed: () {
               // Delete item from backend database
-              ref.read(shopManagementControllerProvider.notifier).deleteItem(id, type, shopId: shopId);
-              
+              ref
+                  .read(shopManagementControllerProvider.notifier)
+                  .deleteItem(id, type, shopId: shopId);
+
               // Clean media from Cloudflare R2 immediately
               if (item != null) {
                 final mediaService = ref.read(mediaServiceProvider);
@@ -96,15 +104,18 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
                     mediaService.deleteMedia(item['imageUrl'].toString());
                   }
                 } else if (type == 'SERVICE') {
-                  if (item['thumbnailUrl'] != null || item['imageUrl'] != null) {
-                    mediaService.deleteMedia((item['thumbnailUrl'] ?? item['imageUrl']).toString());
+                  if (item['thumbnailUrl'] != null ||
+                      item['imageUrl'] != null) {
+                    mediaService.deleteMedia(
+                        (item['thumbnailUrl'] ?? item['imageUrl']).toString());
                   }
                   if (item['videoUrl'] != null) {
                     mediaService.deleteMedia(item['videoUrl'].toString());
                   }
                 } else if (type == 'REEL') {
                   if (item['videoUrl'] != null || item['reelVideo'] != null) {
-                    mediaService.deleteMedia((item['videoUrl'] ?? item['reelVideo']).toString());
+                    mediaService.deleteMedia(
+                        (item['videoUrl'] ?? item['reelVideo']).toString());
                   }
                   if (item['thumbnailUrl'] != null) {
                     mediaService.deleteMedia(item['thumbnailUrl'].toString());
@@ -121,14 +132,19 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
     );
   }
 
-  void _onToggleVisibility(String type, String id, String currentVisibility, {String? shopId}) {
+  void _onToggleVisibility(String type, String id, String currentVisibility,
+      {String? shopId}) {
     final newVisibility = currentVisibility == 'PRIVATE' ? 'PUBLIC' : 'PRIVATE';
-    ref.read(shopManagementControllerProvider.notifier).updateItemStatus(id, type, newVisibility, shopId: shopId);
+    ref
+        .read(shopManagementControllerProvider.notifier)
+        .updateItemStatus(id, type, newVisibility, shopId: shopId);
   }
 
   void _onUpdateStock(String id, Map<String, dynamic> item, {String? shopId}) {
     final l10n = AppLocalizations.of(context)!;
-    String selectedStock = (item['stockStatus'] ?? item['stock'] ?? 'AVAILABLE').toString().toUpperCase();
+    String selectedStock = (item['stockStatus'] ?? item['stock'] ?? 'AVAILABLE')
+        .toString()
+        .toUpperCase();
     if (!['AVAILABLE', 'LOW_STOCK', 'OUT_OF_STOCK'].contains(selectedStock)) {
       selectedStock = 'AVAILABLE';
     }
@@ -177,23 +193,27 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   labelText: l10n.quantity,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8)),
                   isDense: true,
                 ),
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
             ElevatedButton(
               onPressed: () {
                 final qty = int.tryParse(qtyController.text.trim());
-                ref.read(shopManagementControllerProvider.notifier).updateProductStock(
-                  id,
-                  selectedStock,
-                  quantity: qty,
-                  shopId: shopId,
-                );
+                ref
+                    .read(shopManagementControllerProvider.notifier)
+                    .updateProductStock(
+                      id,
+                      selectedStock,
+                      quantity: qty,
+                      shopId: shopId,
+                    );
                 Navigator.pop(ctx);
               },
               child: Text(l10n.update),
@@ -209,7 +229,11 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     final myDashboard = ref.watch(shopkeeperDashboardControllerProvider).value;
-    final myShopId = (myDashboard?['businessId'] ?? myDashboard?['shopId'] ?? myDashboard?['id'])?.toString().trim();
+    final myShopId = (myDashboard?['businessId'] ??
+            myDashboard?['shopId'] ??
+            myDashboard?['id'])
+        ?.toString()
+        .trim();
     final mySlug = myDashboard?['slug']?.toString().trim();
     final currentShopId = widget.shopId?.trim();
     final isOwner = widget.shopId == null ||
@@ -218,42 +242,71 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
         (myShopId != null &&
             myShopId.isNotEmpty &&
             (myShopId.toUpperCase() == currentShopId?.toUpperCase() ||
-                myShopId.replaceAll('BUSINESS_', '').toUpperCase() == currentShopId?.replaceAll('BUSINESS_', '').toUpperCase())) ||
-        (mySlug != null && mySlug.isNotEmpty && mySlug.toLowerCase() == currentShopId?.toLowerCase());
-    final shopAsync = isOwner ? ref.watch(shopkeeperDashboardControllerProvider) : ref.watch(shopDetailControllerProvider(widget.shopId!));
-    final userAsync = isOwner ? ref.watch(authControllerProvider) : const AsyncValue.data(null);
+                myShopId.replaceAll('BUSINESS_', '').toUpperCase() ==
+                    currentShopId
+                        ?.replaceAll('BUSINESS_', '')
+                        .toUpperCase())) ||
+        (mySlug != null &&
+            mySlug.isNotEmpty &&
+            mySlug.toLowerCase() == currentShopId?.toLowerCase());
+    final shopAsync = isOwner
+        ? ref.watch(shopkeeperDashboardControllerProvider)
+        : ref.watch(shopDetailControllerProvider(widget.shopId!));
+    final userAsync = isOwner
+        ? ref.watch(authControllerProvider)
+        : const AsyncValue.data(null);
 
     return shopAsync.when(
       data: (data) => userAsync.when(
         data: (user) {
           final l10n = AppLocalizations.of(context)!;
           final status = data['status']?.toString().toUpperCase() ?? 'OPEN';
-          final resolvedDataShopId = (data['businessId'] ?? data['shopId'] ?? data['id'])?.toString().trim();
-          final hasResolvedShop = resolvedDataShopId != null && resolvedDataShopId.isNotEmpty && resolvedDataShopId != 'null';
+          final resolvedDataShopId =
+              (data['businessId'] ?? data['shopId'] ?? data['id'])
+                  ?.toString()
+                  .trim();
+          final hasResolvedShop = resolvedDataShopId != null &&
+              resolvedDataShopId.isNotEmpty &&
+              resolvedDataShopId != 'null';
 
           if (isOwner && !hasResolvedShop) {
             return Scaffold(
               backgroundColor: theme.scaffoldBackgroundColor,
-              appBar: AppBar(backgroundColor: theme.scaffoldBackgroundColor, elevation: 0, leading: IconButton(icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface), onPressed: () => context.safePop(fallback: '/explore'))),
+              appBar: AppBar(
+                  backgroundColor: theme.scaffoldBackgroundColor,
+                  elevation: 0,
+                  leading: IconButton(
+                      icon: Icon(Icons.arrow_back,
+                          color: theme.colorScheme.onSurface),
+                      onPressed: () => context.safePop(fallback: '/explore'))),
               body: Center(
                 child: GrowthHookWidget(
                   text: l10n.beFirstInArea,
                   buttonLabel: l10n.createShop,
-                  youtubeUrl: 'https://youtube.com/@whoami-amarjeet?si=pPjKqsA_V9j0n2sD',
-                  onButtonPressed: () => context.push('${AppRoutes.account}/${AppRoutes.createShop}'),
+                  youtubeUrl:
+                      'https://youtube.com/@whoami-amarjeet?si=pPjKqsA_V9j0n2sD',
+                  onButtonPressed: () => context
+                      .push('${AppRoutes.account}/${AppRoutes.createShop}'),
                 ),
               ),
             );
           }
-          
-          final List<String> inactiveStatuses = ['CLOSED', 'TEMPORARILY_CLOSED', 'SUSPENDED', 'UNDER_REVIEW'];
+
+          final List<String> inactiveStatuses = [
+            'CLOSED',
+            'TEMPORARILY_CLOSED',
+            'SUSPENDED',
+            'UNDER_REVIEW'
+          ];
           final isInactive = inactiveStatuses.contains(status);
 
           if (!isOwner && isInactive) {
             return _buildClosedState(status);
           }
 
-          final currentShopId = (widget.shopId ?? data['shopId'] ?? data['businessId'] ?? '').toString();
+          final currentShopId =
+              (widget.shopId ?? data['shopId'] ?? data['businessId'] ?? '')
+                  .toString();
 
           List<Map<String, String>> parseSocials(dynamic raw) {
             if (raw is String && raw.trim().isNotEmpty) {
@@ -265,15 +318,20 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
               } catch (_) {}
             }
             if (raw is List) {
-              return raw.map((item) {
-                if (item is Map) {
-                  return {
-                    'platform': (item['platform'] ?? item['type'] ?? 'website').toString(),
-                    'url': (item['url'] ?? item['link'] ?? '').toString(),
-                  };
-                }
-                return <String, String>{};
-              }).where((map) => map['url'] != null && map['url']!.isNotEmpty).toList();
+              return raw
+                  .map((item) {
+                    if (item is Map) {
+                      return {
+                        'platform':
+                            (item['platform'] ?? item['type'] ?? 'website')
+                                .toString(),
+                        'url': (item['url'] ?? item['link'] ?? '').toString(),
+                      };
+                    }
+                    return <String, String>{};
+                  })
+                  .where((map) => map['url'] != null && map['url']!.isNotEmpty)
+                  .toList();
             }
             return const [];
           }
@@ -281,13 +339,19 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
           final rawSocials = data['socialLinks'] ?? data['social_links'];
           final parsedSocials = parseSocials(rawSocials);
 
-          final customerProfile = ref.watch(customerProfileControllerProvider).value;
-          final shopkeeperId = (data['userId'] ?? data['id'] ?? widget.shopId ?? '').toString();
-          final cachedShop = ref.watch(resolvedShopProfileProvider(shopkeeperId)).value;
+          final customerProfile =
+              ref.watch(customerProfileControllerProvider).value;
+          final shopkeeperId =
+              (data['userId'] ?? data['id'] ?? widget.shopId ?? '').toString();
+          final cachedShop =
+              ref.watch(resolvedShopProfileProvider(shopkeeperId)).value;
 
           String? firstNonEmpty(List<dynamic> candidates) {
             for (final c in candidates) {
-              if (c != null && c.toString().trim().isNotEmpty && c != 'null' && c != 'undefined') {
+              if (c != null &&
+                  c.toString().trim().isNotEmpty &&
+                  c != 'null' &&
+                  c != 'undefined') {
                 return c.toString().trim();
               }
             }
@@ -320,17 +384,20 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
             bottomNavigationBar: parsedSocials.isNotEmpty
                 ? StickyShopSocialBottomBar(
                     socialLinks: parsedSocials,
-                    shopName: (data['shopName'] ?? data['businessName'] ?? '').toString(),
+                    shopName: (data['shopName'] ?? data['businessName'] ?? '')
+                        .toString(),
                   )
                 : null,
-            floatingActionButton: isOwner ? FloatingActionButton(
-              onPressed: () => context.push(
-                '${AppRoutes.account}/${AppRoutes.createShop}',
-                extra: data,
-              ),
-              backgroundColor: theme.colorScheme.primary,
-              child: Icon(Icons.edit, color: theme.colorScheme.onPrimary),
-            ) : null,
+            floatingActionButton: isOwner
+                ? FloatingActionButton(
+                    onPressed: () => context.push(
+                      '${AppRoutes.account}/${AppRoutes.createShop}',
+                      extra: data,
+                    ),
+                    backgroundColor: theme.colorScheme.primary,
+                    child: Icon(Icons.edit, color: theme.colorScheme.onPrimary),
+                  )
+                : null,
             body: RefreshIndicator(
               onRefresh: () async {
                 if (currentShopId.isNotEmpty) {
@@ -340,15 +407,20 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
                   ref.invalidate(shopkeeperDashboardControllerProvider);
                 }
                 if (currentShopId.isNotEmpty) {
-                  await ref.read(shopDetailControllerProvider(currentShopId).future).catchError((_) => <String, dynamic>{});
+                  await ref
+                      .read(shopDetailControllerProvider(currentShopId).future)
+                      .catchError((_) => <String, dynamic>{});
                 }
               },
               child: NestedScrollView(
-                physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+                physics: const AlwaysScrollableScrollPhysics(
+                    parent: BouncingScrollPhysics()),
                 controller: _scrollController,
                 headerSliverBuilder: (context, _) => [
                   _buildSliverBanner(data, isOwner, resolvedBanner),
-                  SliverToBoxAdapter(child: _buildHeaderSection(data, isOwner, user?.email, theme, resolvedBanner, resolvedLogo)),
+                  SliverToBoxAdapter(
+                      child: _buildHeaderSection(data, isOwner, user?.email,
+                          theme, resolvedBanner, resolvedLogo)),
                   SliverToBoxAdapter(
                     child: Container(
                       color: theme.scaffoldBackgroundColor,
@@ -359,14 +431,31 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
                           isScrollable: true,
                           tabAlignment: TabAlignment.start,
                           labelColor: theme.colorScheme.onSurface,
-                          unselectedLabelColor: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                          unselectedLabelColor: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.5),
                           indicatorColor: theme.colorScheme.primary,
                           indicatorSize: TabBarIndicatorSize.label,
                           tabs: [
-                            Tab(icon: const Icon(Icons.play_circle_outline, size: 20), text: l10n.reels), 
-                            Tab(icon: const Icon(Icons.shopping_bag_outlined, size: 20), text: isOwner ? l10n.yourProducts : l10n.products), 
-                            Tab(icon: const Icon(Icons.miscellaneous_services_outlined, size: 20), text: isOwner ? l10n.yourServices : l10n.services), 
-                            Tab(icon: const Icon(Icons.star_outline, size: 20), text: l10n.reviews)
+                            Tab(
+                                icon: const Icon(Icons.play_circle_outline,
+                                    size: 20),
+                                text: l10n.reels),
+                            Tab(
+                                icon: const Icon(Icons.shopping_bag_outlined,
+                                    size: 20),
+                                text: isOwner
+                                    ? l10n.yourProducts
+                                    : l10n.products),
+                            Tab(
+                                icon: const Icon(
+                                    Icons.miscellaneous_services_outlined,
+                                    size: 20),
+                                text: isOwner
+                                    ? l10n.yourServices
+                                    : l10n.services),
+                            Tab(
+                                icon: const Icon(Icons.star_outline, size: 20),
+                                text: l10n.reviews)
                           ],
                         ),
                       ),
@@ -387,10 +476,16 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Center(child: Text(EnvironmentConfig.isProduction ? l10n.somethingWentWrong : '${l10n.somethingWentWrong}: $err')),
+        error: (err, _) => Center(
+            child: Text(EnvironmentConfig.isProduction
+                ? l10n.somethingWentWrong
+                : '${l10n.somethingWentWrong}: $err')),
       ),
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (err, _) => Center(child: Text(EnvironmentConfig.isProduction ? l10n.somethingWentWrong : '${l10n.somethingWentWrong}: $err')),
+      error: (err, _) => Center(
+          child: Text(EnvironmentConfig.isProduction
+              ? l10n.somethingWentWrong
+              : '${l10n.somethingWentWrong}: $err')),
     );
   }
 
@@ -430,23 +525,36 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: AppBar(backgroundColor: theme.scaffoldBackgroundColor, elevation: 0, leading: IconButton(icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface), onPressed: () => context.pop())),
+      appBar: AppBar(
+          backgroundColor: theme.scaffoldBackgroundColor,
+          elevation: 0,
+          leading: IconButton(
+              icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface),
+              onPressed: () => context.pop())),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(icon, size: 80, color: color.withValues(alpha: 0.3)),
             const SizedBox(height: 16),
-            Text(title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
+            Text(title,
+                style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: theme.colorScheme.onSurface)),
             const SizedBox(height: 8),
-            Text(subtitle, textAlign: TextAlign.center, style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.6))),
+            Text(subtitle,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6))),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildSliverBanner(Map<String, dynamic> data, bool isOwner, String? bannerUrl) {
+  Widget _buildSliverBanner(
+      Map<String, dynamic> data, bool isOwner, String? bannerUrl) {
     final theme = Theme.of(context);
     final screenWidth = MediaQuery.of(context).size.width;
     final bannerHeight = (screenWidth * (9 / 16)).clamp(180.0, 260.0);
@@ -457,58 +565,62 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
       backgroundColor: theme.scaffoldBackgroundColor,
       elevation: 0,
       leading: IconButton(
-        icon: const CircleAvatar(
-          backgroundColor: Colors.black45, 
-          child: Icon(Icons.arrow_back, color: Colors.white, size: 20)
-        ), 
-        onPressed: () {
-          if (Navigator.of(context).canPop()) {
-            context.pop();
-          } else if (context.canPop()) {
-            context.pop();
-          } else {
-            context.go('/explore');
-          }
-        }
-      ),
+          icon: const CircleAvatar(
+              backgroundColor: Colors.black45,
+              child: Icon(Icons.arrow_back, color: Colors.white, size: 20)),
+          onPressed: () {
+            if (Navigator.of(context).canPop()) {
+              context.pop();
+            } else if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/explore');
+            }
+          }),
       flexibleSpace: FlexibleSpaceBar(
         collapseMode: CollapseMode.parallax,
         background: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
           child: ProfileBanner(
-            bannerUrl: bannerUrl, 
-            isOwner: isOwner, 
-            height: bannerHeight - 16,
-            onEdit: () => context.push(
-              '${AppRoutes.account}/${AppRoutes.createShop}',
-              extra: data,
-            )
-          ),
+              bannerUrl: bannerUrl,
+              isOwner: isOwner,
+              height: bannerHeight - 16,
+              onEdit: () => context.push(
+                    '${AppRoutes.account}/${AppRoutes.createShop}',
+                    extra: data,
+                  )),
         ),
       ),
     );
   }
 
   Widget _buildHeaderSection(
-    Map<String, dynamic> data, 
-    bool isOwner, 
-    String? userEmail, 
+    Map<String, dynamic> data,
+    bool isOwner,
+    String? userEmail,
     ThemeData theme,
     String? bannerUrl,
     String? logoUrl,
   ) {
     final l10n = AppLocalizations.of(context)!;
-    final rawShopName = (data['businessName'] ?? data['shopName'] ?? data['fullName'])?.toString().trim();
+    final rawShopName =
+        (data['businessName'] ?? data['shopName'] ?? data['fullName'])
+            ?.toString()
+            .trim();
     final shopName = (rawShopName != null &&
             rawShopName.isNotEmpty &&
             !rawShopName.toUpperCase().startsWith('USER_') &&
-            !RegExp(r'^User\s+[A-Za-z0-9_-]{6,}$', caseSensitive: false).hasMatch(rawShopName))
+            !RegExp(r'^User\s+[A-Za-z0-9_-]{6,}$', caseSensitive: false)
+                .hasMatch(rawShopName))
         ? rawShopName
         : l10n.shop;
-    final shopkeeperId = data['userId']?.toString() ?? data['email']?.toString() ?? '';
-    final shopId = data['shopId']?.toString() ?? data['id']?.toString() ?? (isOwner ? '' : shopkeeperId);
+    final shopkeeperId =
+        data['userId']?.toString() ?? data['email']?.toString() ?? '';
+    final shopId = data['shopId']?.toString() ??
+        data['id']?.toString() ??
+        (isOwner ? '' : shopkeeperId);
     final status = data['status']?.toString().toUpperCase() ?? 'OPEN';
-    
+
     final currentUserId = ref.watch(authControllerProvider).value?.userId ?? '';
 
     String statusText;
@@ -517,7 +629,9 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
       case 'OPEN':
       case 'AUTO':
       case 'ACTIVE':
-        statusText = status == 'OPEN' ? l10n.open : (status == 'ACTIVE' ? l10n.active : l10n.autoMode);
+        statusText = status == 'OPEN'
+            ? l10n.open
+            : (status == 'ACTIVE' ? l10n.active : l10n.autoMode);
         break;
       case 'CLOSED':
       case 'TEMPORARILY_CLOSED':
@@ -536,7 +650,8 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
 
     final isVerified = data['isVerified'] == true ||
         data['verified'] == true ||
-        data['verificationStatus']?.toString().toUpperCase() == 'VERIFICATION_APPROVED' ||
+        data['verificationStatus']?.toString().toUpperCase() ==
+            'VERIFICATION_APPROVED' ||
         data['verificationStatus']?.toString().toUpperCase() == 'APPROVED';
     final verificationVideoUrl = data['verificationVideoUrl']?.toString();
     final slug = (data['slug'] ?? data['shopSlug'] ?? shopId).toString();
@@ -547,18 +662,27 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       child: BusinessHeader(
         name: shopName,
-        logoUrl: logoUrl ?? (data['businessLogoUrl'] ?? data['logoUrl'] ?? data['imageUrl']),
+        logoUrl: logoUrl ??
+            (data['businessLogoUrl'] ?? data['logoUrl'] ?? data['imageUrl']),
         bannerUrl: bannerUrl ?? data['bannerUrl'],
         slug: slug,
         phone: phone,
         address: address,
-        latitude: (data['latitude'] is num) ? (data['latitude'] as num).toDouble() : double.tryParse(data['latitude']?.toString() ?? ''),
-        longitude: (data['longitude'] is num) ? (data['longitude'] as num).toDouble() : double.tryParse(data['longitude']?.toString() ?? ''),
+        latitude: (data['latitude'] is num)
+            ? (data['latitude'] as num).toDouble()
+            : double.tryParse(data['latitude']?.toString() ?? ''),
+        longitude: (data['longitude'] is num)
+            ? (data['longitude'] as num).toDouble()
+            : double.tryParse(data['longitude']?.toString() ?? ''),
         isVerified: isVerified,
         showBanner: false,
         verificationVideoUrl: verificationVideoUrl,
         shopId: shopId,
-        dailyStatus: (data['dailyStatus'] ?? data['statusText'] ?? data['dailyStatusText'] ?? '').toString(),
+        dailyStatus: (data['dailyStatus'] ??
+                data['statusText'] ??
+                data['dailyStatusText'] ??
+                '')
+            .toString(),
         onBannerTap: isOwner
             ? () => context.push(
                   '${AppRoutes.account}/${AppRoutes.createShop}',
@@ -581,7 +705,10 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
                 name: shopName,
                 shopId: shopId.isNotEmpty ? shopId : 'shop',
                 slug: qrSlug,
-                logoUrl: logoUrl ?? (data['businessLogoUrl'] ?? data['logoUrl'] ?? data['imageUrl']),
+                logoUrl: logoUrl ??
+                    (data['businessLogoUrl'] ??
+                        data['logoUrl'] ??
+                        data['imageUrl']),
               ),
             ),
           );
@@ -593,9 +720,16 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
             ShopDetailsSummaryBar(
               shopId: shopId,
               rating: (data['rating'] as num?)?.toDouble() ?? 4.5,
-              followersCount: (data['followerCount'] ?? data['followersCount'] as num?)?.toInt() ?? 0,
-              latitude: (data['latitude'] is num) ? (data['latitude'] as num).toDouble() : double.tryParse(data['latitude']?.toString() ?? ''),
-              longitude: (data['longitude'] is num) ? (data['longitude'] as num).toDouble() : double.tryParse(data['longitude']?.toString() ?? ''),
+              followersCount:
+                  (data['followerCount'] ?? data['followersCount'] as num?)
+                          ?.toInt() ??
+                      0,
+              latitude: (data['latitude'] is num)
+                  ? (data['latitude'] as num).toDouble()
+                  : double.tryParse(data['latitude']?.toString() ?? ''),
+              longitude: (data['longitude'] is num)
+                  ? (data['longitude'] as num).toDouble()
+                  : double.tryParse(data['longitude']?.toString() ?? ''),
               address: address,
               isOpen: status == 'OPEN',
               statusText: statusText,
@@ -609,19 +743,23 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
                   Expanded(
                     child: ElevatedButton.icon(
                       onPressed: () async {
-                        if (!ModularLogic.checkAuthOrLogin(context, ref)) return;
+                        if (!ModularLogic.checkAuthOrLogin(context, ref))
+                          return;
                         if (_isNavigating) return;
                         if (shopId.isEmpty || shopId == 'null') return;
                         setState(() => _isNavigating = true);
                         try {
                           await ref.read(chatNavigationProvider).navigateToChat(
-                            context: context,
-                            shopId: shopId,
-                            sellerUserId: shopkeeperId,
-                            displayName: shopName,
-                            displayImage: logoUrl ?? (data['businessLogoUrl'] ?? data['logoUrl'] ?? data['imageUrl']),
-                            prefilledItem: data,
-                          );
+                                context: context,
+                                shopId: shopId,
+                                sellerUserId: shopkeeperId,
+                                displayName: shopName,
+                                displayImage: logoUrl ??
+                                    (data['businessLogoUrl'] ??
+                                        data['logoUrl'] ??
+                                        data['imageUrl']),
+                                prefilledItem: data,
+                              );
                         } finally {
                           if (mounted) setState(() => _isNavigating = false);
                         }
@@ -635,16 +773,20 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
                         backgroundColor: theme.colorScheme.primary,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
                       ),
                     ),
                   ),
                   if (shopId.isNotEmpty) ...[
                     const SizedBox(width: 8),
                     IconButton(
-                      icon: Icon(Icons.flag_outlined, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
+                      icon: Icon(Icons.flag_outlined,
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.6)),
                       tooltip: l10n.report,
-                      onPressed: () => ReportBottomSheet.show(context, ref, ReportTargetType.SHOP, shopId),
+                      onPressed: () => ReportBottomSheet.show(
+                          context, ref, ReportTargetType.SHOP, shopId),
                     ),
                   ],
                 ],
@@ -657,20 +799,25 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
 
     List<Map<String, String>> parseSocials(dynamic raw) {
       if (raw is List) {
-        return raw.map((item) {
-          if (item is Map) {
-            return {
-              'platform': (item['platform'] ?? item['type'] ?? 'website').toString(),
-              'url': (item['url'] ?? item['link'] ?? '').toString(),
-            };
-          }
-          return <String, String>{};
-        }).where((map) => map['url'] != null && map['url']!.isNotEmpty).toList();
+        return raw
+            .map((item) {
+              if (item is Map) {
+                return {
+                  'platform': (item['platform'] ?? item['type'] ?? 'website')
+                      .toString(),
+                  'url': (item['url'] ?? item['link'] ?? '').toString(),
+                };
+              }
+              return <String, String>{};
+            })
+            .where((map) => map['url'] != null && map['url']!.isNotEmpty)
+            .toList();
       }
       return const [];
     }
 
-    final socialLinks = parseSocials(data['socialLinks'] ?? data['social_links']);
+    final socialLinks =
+        parseSocials(data['socialLinks'] ?? data['social_links']);
 
     return Column(
       children: [
@@ -678,7 +825,8 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
         if (socialLinks.isNotEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            child: ShopSocialFooter(socialLinks: socialLinks, shopName: shopName),
+            child:
+                ShopSocialFooter(socialLinks: socialLinks, shopName: shopName),
           ),
         const AppFooter(),
       ],
@@ -688,7 +836,8 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
   Widget _buildShortsTab(Map<String, dynamic> data, bool isOwner) {
     final l10n = AppLocalizations.of(context)!;
     final shorts = data['shorts'] as List? ?? [];
-    final currentShopId = (widget.shopId ?? data['shopId'] ?? data['businessId'])?.toString();
+    final currentShopId =
+        (widget.shopId ?? data['shopId'] ?? data['businessId'])?.toString();
 
     if (shorts.isEmpty && !isOwner) {
       return Center(child: Text(l10n.noDataFound));
@@ -697,9 +846,9 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
     return GridView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: MediaQuery.of(context).size.width > 900 ? 5 : 2, 
-        childAspectRatio: 0.62, 
-        crossAxisSpacing: 12, 
+        crossAxisCount: MediaQuery.of(context).size.width > 900 ? 5 : 2,
+        childAspectRatio: 0.62,
+        crossAxisSpacing: 12,
         mainAxisSpacing: 16,
       ),
       itemCount: isOwner ? shorts.length + 1 : shorts.length,
@@ -707,10 +856,12 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
         if (isOwner && index == 0) {
           return DiscoveryAddCard(
             label: l10n.addReel,
-            onTap: () => context.push('${AppRoutes.account}/${AppRoutes.addReel}'),
+            onTap: () =>
+                context.push('${AppRoutes.account}/${AppRoutes.addReel}'),
           );
         }
-        final item = Map<String, dynamic>.from(shorts[isOwner ? index - 1 : index] as Map);
+        final item = Map<String, dynamic>.from(
+            shorts[isOwner ? index - 1 : index] as Map);
         final id = (item['id'] ?? item['reelId']).toString();
         return DiscoveryReelCard(
           reel: item,
@@ -725,7 +876,8 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
   Widget _buildProductsTab(Map<String, dynamic> data, bool isOwner) {
     final l10n = AppLocalizations.of(context)!;
     final products = data['products'] as List? ?? [];
-    final currentShopId = (widget.shopId ?? data['shopId'] ?? data['businessId'])?.toString();
+    final currentShopId =
+        (widget.shopId ?? data['shopId'] ?? data['businessId'])?.toString();
 
     if (products.isEmpty && !isOwner) {
       return Center(child: Text(l10n.noDataFound));
@@ -734,9 +886,9 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
     return GridView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: MediaQuery.of(context).size.width > 900 ? 5 : 2, 
-        childAspectRatio: 0.62, 
-        crossAxisSpacing: 12, 
+        crossAxisCount: MediaQuery.of(context).size.width > 900 ? 5 : 2,
+        childAspectRatio: 0.62,
+        crossAxisSpacing: 12,
         mainAxisSpacing: 16,
       ),
       itemCount: isOwner ? products.length + 1 : products.length,
@@ -744,10 +896,12 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
         if (isOwner && index == 0) {
           return DiscoveryAddCard(
             label: l10n.addProduct,
-            onTap: () => context.push('${AppRoutes.account}/${AppRoutes.addProduct}'),
+            onTap: () =>
+                context.push('${AppRoutes.account}/${AppRoutes.addProduct}'),
           );
         }
-        final item = Map<String, dynamic>.from(products[isOwner ? index - 1 : index] as Map);
+        final item = Map<String, dynamic>.from(
+            products[isOwner ? index - 1 : index] as Map);
         final id = (item['id'] ?? item['productId']).toString();
         return DiscoveryProductCard(
           product: item,
@@ -755,7 +909,9 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
           onEdit: () => _onEdit('PRODUCT', item),
           onUpdateStock: () => _onUpdateStock(id, item, shopId: currentShopId),
           onDelete: () => _onDelete('PRODUCT', id, item, currentShopId),
-          onToggleVisibility: () => _onToggleVisibility('PRODUCT', id, item['visibility']?.toString() ?? 'PUBLIC', shopId: currentShopId),
+          onToggleVisibility: () => _onToggleVisibility(
+              'PRODUCT', id, item['visibility']?.toString() ?? 'PUBLIC',
+              shopId: currentShopId),
         );
       },
     );
@@ -764,7 +920,8 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
   Widget _buildServicesTab(Map<String, dynamic> data, bool isOwner) {
     final l10n = AppLocalizations.of(context)!;
     final services = data['services'] as List? ?? [];
-    final currentShopId = (widget.shopId ?? data['shopId'] ?? data['businessId'])?.toString();
+    final currentShopId =
+        (widget.shopId ?? data['shopId'] ?? data['businessId'])?.toString();
 
     if (services.isEmpty && !isOwner) {
       return Center(child: Text(l10n.noDataFound));
@@ -773,9 +930,9 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
     return GridView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: MediaQuery.of(context).size.width > 900 ? 5 : 2, 
-        childAspectRatio: 0.62, 
-        crossAxisSpacing: 12, 
+        crossAxisCount: MediaQuery.of(context).size.width > 900 ? 5 : 2,
+        childAspectRatio: 0.62,
+        crossAxisSpacing: 12,
         mainAxisSpacing: 16,
       ),
       itemCount: isOwner ? services.length + 1 : services.length,
@@ -783,17 +940,21 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
         if (isOwner && index == 0) {
           return DiscoveryAddCard(
             label: l10n.addService,
-            onTap: () => context.push('${AppRoutes.account}/${AppRoutes.addService}'),
+            onTap: () =>
+                context.push('${AppRoutes.account}/${AppRoutes.addService}'),
           );
         }
-        final item = Map<String, dynamic>.from(services[isOwner ? index - 1 : index] as Map);
+        final item = Map<String, dynamic>.from(
+            services[isOwner ? index - 1 : index] as Map);
         final id = (item['id'] ?? item['serviceId']).toString();
         return DiscoveryServiceCard(
           service: item,
-           isOwner: isOwner,
+          isOwner: isOwner,
           onEdit: () => _onEdit('SERVICE', item),
           onDelete: () => _onDelete('SERVICE', id, item, currentShopId),
-          onToggleVisibility: () => _onToggleVisibility('SERVICE', id, item['visibility']?.toString() ?? 'PUBLIC', shopId: currentShopId),
+          onToggleVisibility: () => _onToggleVisibility(
+              'SERVICE', id, item['visibility']?.toString() ?? 'PUBLIC',
+              shopId: currentShopId),
         );
       },
     );
@@ -817,25 +978,32 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(5, (index) => IconButton(
-                  icon: Icon(
-                    index < rating ? Icons.star : Icons.star_border,
-                    color: Colors.amber,
-                  ),
-                  onPressed: isSubmitting ? null : () => setStateDialog(() => rating = index + 1.0),
-                )),
+                children: List.generate(
+                    5,
+                    (index) => IconButton(
+                          icon: Icon(
+                            index < rating ? Icons.star : Icons.star_border,
+                            color: Colors.amber,
+                          ),
+                          onPressed: isSubmitting
+                              ? null
+                              : () =>
+                                  setStateDialog(() => rating = index + 1.0),
+                        )),
               ),
               TextField(
                 controller: commentController,
                 enabled: !isSubmitting,
-                decoration: InputDecoration(hintText: l10n.additionalDetailsOptional),
+                decoration:
+                    InputDecoration(hintText: l10n.additionalDetailsOptional),
                 maxLines: 3,
               ),
             ],
           ),
           actions: [
             TextButton(
-              onPressed: isSubmitting ? null : () => Navigator.pop(dialogContext),
+              onPressed:
+                  isSubmitting ? null : () => Navigator.pop(dialogContext),
               child: Text(l10n.cancel),
             ),
             ElevatedButton(
@@ -846,11 +1014,11 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
                       try {
                         final user = ref.read(authControllerProvider).value;
                         await ref.read(socialControllerProvider).submitReview(
-                          targetType: ReviewTargetType.PRODUCT,
-                          targetId: shopId,
-                          rating: rating,
-                          text: commentController.text.trim(),
-                        );
+                              targetType: ReviewTargetType.PRODUCT,
+                              targetId: shopId,
+                              rating: rating,
+                              text: commentController.text.trim(),
+                            );
                         if (dialogContext.mounted) {
                           Navigator.pop(dialogContext);
                         }
@@ -866,7 +1034,9 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
                         }
                         if (mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('${l10n.somethingWentWrong}: $e')),
+                            SnackBar(
+                                content:
+                                    Text('${l10n.somethingWentWrong}: $e')),
                           );
                         }
                       }
@@ -887,9 +1057,10 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
 
   Widget _buildReviewsTab(Map<String, dynamic> data, bool isOwner) {
     final l10n = AppLocalizations.of(context)!;
-    final shopId = (data['businessId'] ?? data['shopId'] ?? data['id'] ?? '').toString();
+    final shopId =
+        (data['businessId'] ?? data['shopId'] ?? data['id'] ?? '').toString();
     if (shopId.isEmpty) return Center(child: Text(l10n.noDataFound));
-    
+
     final reviewsAsync = ref.watch(shopReviewsProvider(shopId));
 
     return Column(
@@ -909,9 +1080,11 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
         Expanded(
           child: reviewsAsync.when(
             data: (reviews) {
-              if (reviews.isEmpty) return Center(child: Text(l10n.noReviewsYet));
+              if (reviews.isEmpty)
+                return Center(child: Text(l10n.noReviewsYet));
               return ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 itemCount: reviews.length,
                 itemBuilder: (context, index) {
                   final review = reviews[index];
@@ -920,20 +1093,32 @@ class _ShopPageState extends ConsumerState<ShopPage> with TickerProviderStateMix
                     child: ListTile(
                       title: Row(
                         children: [
-                          ...List.generate(5, (i) => Icon(
-                            i < (review['rating'] ?? 0) ? Icons.star : Icons.star_border,
-                            size: 16,
-                            color: Colors.amber,
-                          )),
+                          ...List.generate(
+                              5,
+                              (i) => Icon(
+                                    i < (review['rating'] ?? 0)
+                                        ? Icons.star
+                                        : Icons.star_border,
+                                    size: 16,
+                                    color: Colors.amber,
+                                  )),
                         ],
                       ),
                       subtitle: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const SizedBox(height: 4),
-                          Text((review['reviewText'] ?? review['comment'] ?? '').toString()),
+                          Text((review['reviewText'] ?? review['comment'] ?? '')
+                              .toString()),
                           const SizedBox(height: 4),
-                          Text((review['userName'] ?? review['userEmail'] ?? review['userId'] ?? l10n.anonymous).toString(), style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                          Text(
+                              (review['userName'] ??
+                                      review['userEmail'] ??
+                                      review['userId'] ??
+                                      l10n.anonymous)
+                                  .toString(),
+                              style: const TextStyle(
+                                  fontSize: 12, color: Colors.grey)),
                         ],
                       ),
                     ),

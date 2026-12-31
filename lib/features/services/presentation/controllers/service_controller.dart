@@ -5,30 +5,39 @@ import 'package:locato/features/shop/presentation/controllers/shop_provider.dart
 
 // ================= READ (GET BY ID) =================
 // Matches Backend ServiceController GET /api/services/{serviceId}
-final serviceDetailProvider = FutureProvider.family<Map<String, dynamic>, String>((ref, id) async {
-  final service = await ref.watch(serviceRepositoryProvider).getServiceDetail(id);
+final serviceDetailProvider =
+    FutureProvider.family<Map<String, dynamic>, String>((ref, id) async {
+  final service =
+      await ref.watch(serviceRepositoryProvider).getServiceDetail(id);
   return service?.toJson() ?? {};
 });
 
-final serviceEntityProvider = FutureProvider.family<ServiceModel?, String>((ref, id) async {
+final serviceEntityProvider =
+    FutureProvider.family<ServiceModel?, String>((ref, id) async {
   return ref.watch(serviceRepositoryProvider).getServiceDetail(id);
 });
 
 // ================= READ (GET BY BUSINESS) =================
 // Matches Backend ServiceController GET /api/services/business/{businessId}
-final businessServicesProvider = FutureProvider.family<List<ServiceModel>, String>((ref, businessId) async {
-  return ref.watch(serviceRepositoryProvider).getServices(businessId: businessId);
+final businessServicesProvider =
+    FutureProvider.family<List<ServiceModel>, String>((ref, businessId) async {
+  return ref
+      .watch(serviceRepositoryProvider)
+      .getServices(businessId: businessId);
 });
 
 // ================= SEARCH =================
 // Matches Backend ServiceController GET /api/services/search/query?query={query}
-final searchServicesProvider = FutureProvider.family<List<ServiceModel>, String>((ref, query) async {
+final searchServicesProvider =
+    FutureProvider.family<List<ServiceModel>, String>((ref, query) async {
   return ref.watch(serviceRepositoryProvider).getServices(query: query);
 });
 
 // ================= CRUD CONTROLLER =================
 // Matches Backend ServiceController POST / PUT / DELETE /api/services
-final serviceControllerProvider = NotifierProvider<ServiceController, AsyncValue<void>>(ServiceController.new);
+final serviceControllerProvider =
+    NotifierProvider<ServiceController, AsyncValue<void>>(
+        ServiceController.new);
 
 class ServiceController extends Notifier<AsyncValue<void>> {
   @override
@@ -60,7 +69,9 @@ class ServiceController extends Notifier<AsyncValue<void>> {
         'thumbnailUrl': thumbnailUrl ?? '',
         'videoUrl': promoVideoUrl ?? '',
         'suggestion': suggestion ?? 'DEFAULT',
-        'badges': badges is List ? badges.join(',') : (badges?.toString() ?? 'REGULAR'),
+        'badges': badges is List
+            ? badges.join(',')
+            : (badges?.toString() ?? 'REGULAR'),
         'visibility': visibility ?? 'PUBLIC',
         'orderType': orderType ?? 'STANDARD',
         'category': category ?? 'General',
@@ -97,7 +108,9 @@ class ServiceController extends Notifier<AsyncValue<void>> {
         'thumbnailUrl': thumbnailUrl ?? '',
         'videoUrl': promoVideoUrl ?? '',
         'suggestion': suggestion ?? 'DEFAULT',
-        'badges': badges is List ? badges.join(',') : (badges?.toString() ?? 'REGULAR'),
+        'badges': badges is List
+            ? badges.join(',')
+            : (badges?.toString() ?? 'REGULAR'),
         'visibility': visibility ?? 'PUBLIC',
         'orderType': orderType ?? 'STANDARD',
         'category': category ?? 'General',

@@ -36,20 +36,26 @@ class ShopRepositoryImpl implements ShopRepository {
         _followRepo = ShopFollowRepository(followService);
 
   // ⚡ IN-MEMORY CACHES (5-minute TTL) TO DRASTICALLY REDUCE API HITS
-  static final Map<String, _CacheEntry<Map<String, dynamic>>> _shopDetailCache = {};
+  static final Map<String, _CacheEntry<Map<String, dynamic>>> _shopDetailCache =
+      {};
   static final Map<String, _CacheEntry<Shop>> _publicShopCache = {};
-  static final Map<String, _CacheEntry<Map<String, dynamic>>> _userShopCache = {};
-  static final Map<String, _CacheEntry<Map<String, dynamic>>> _accessStateCache = {};
+  static final Map<String, _CacheEntry<Map<String, dynamic>>> _userShopCache =
+      {};
+  static final Map<String, _CacheEntry<Map<String, dynamic>>>
+      _accessStateCache = {};
 
   static double? lastMatchedShopRadius;
 
   static void invalidateShopCache(String id) {
     _shopDetailCache.remove(id);
     _shopDetailCache.removeWhere((k, v) =>
-        k == id || v.data['shopId'] == id || v.data['businessId'] == id || v.data['id'] == id);
+        k == id ||
+        v.data['shopId'] == id ||
+        v.data['businessId'] == id ||
+        v.data['id'] == id);
     _publicShopCache.remove(id);
-    _publicShopCache.removeWhere((k, v) =>
-        k == id || v.data.id == id || v.data.userId == id);
+    _publicShopCache.removeWhere(
+        (k, v) => k == id || v.data.id == id || v.data.userId == id);
     _accessStateCache.remove(id);
     _userShopCache.clear();
   }
@@ -65,7 +71,10 @@ class ShopRepositoryImpl implements ShopRepository {
       return entry.data;
     }
     for (final e in _shopDetailCache.values) {
-      if (!e.isExpired && (e.data['businessId'] == id || e.data['shopId'] == id || e.data['id'] == id)) {
+      if (!e.isExpired &&
+          (e.data['businessId'] == id ||
+              e.data['shopId'] == id ||
+              e.data['id'] == id)) {
         return e.data;
       }
     }
@@ -94,12 +103,21 @@ class ShopRepositoryImpl implements ShopRepository {
     return null;
   }
 
-  Map<String, dynamic> _cast(Map m) => m.map((k, v) => MapEntry(k.toString(), v is Map ? _cast(v) : (v is List ? v.map((e) => e is Map ? _cast(e) : e).toList() : v)));
+  Map<String, dynamic> _cast(Map m) => m.map((k, v) => MapEntry(
+      k.toString(),
+      v is Map
+          ? _cast(v)
+          : (v is List ? v.map((e) => e is Map ? _cast(e) : e).toList() : v)));
 
   // ================= NEARBY GEO-SEARCH =================
 
   @override
-  Future<List<Shop>> getNearbyShops({double? lat, double? lon, double? radiusKm, String? query, String? userId}) async {
+  Future<List<Shop>> getNearbyShops(
+      {double? lat,
+      double? lon,
+      double? radiusKm,
+      String? query,
+      String? userId}) async {
     return _nearbyRepo.getNearbyShops(
       lat: lat,
       lon: lon,
@@ -124,16 +142,20 @@ class ShopRepositoryImpl implements ShopRepository {
     return shop;
   }
 
-  Future<PageResponse<Map<String, dynamic>>> getPublicProducts(String slug, {int page = 0, int size = 20}) =>
+  Future<PageResponse<Map<String, dynamic>>> getPublicProducts(String slug,
+          {int page = 0, int size = 20}) =>
       _publicRepo.getPublicProducts(slug, page: page, size: size);
 
-  Future<PageResponse<Map<String, dynamic>>> getPublicServices(String slug, {int page = 0, int size = 20}) =>
+  Future<PageResponse<Map<String, dynamic>>> getPublicServices(String slug,
+          {int page = 0, int size = 20}) =>
       _publicRepo.getPublicServices(slug, page: page, size: size);
 
-  Future<PageResponse<Map<String, dynamic>>> getPublicReels(String slug, {int page = 0, int size = 20}) =>
+  Future<PageResponse<Map<String, dynamic>>> getPublicReels(String slug,
+          {int page = 0, int size = 20}) =>
       _publicRepo.getPublicReels(slug, page: page, size: size);
 
-  Future<PageResponse<Map<String, dynamic>>> getPublicReviews(String slug, {int page = 0, int size = 20}) =>
+  Future<PageResponse<Map<String, dynamic>>> getPublicReviews(String slug,
+          {int page = 0, int size = 20}) =>
       _publicRepo.getPublicReviews(slug, page: page, size: size);
 
   // ================= MERCHANT MANAGEMENT & DASHBOARD =================
@@ -155,7 +177,8 @@ class ShopRepositoryImpl implements ShopRepository {
       _merchantRepo.updateShopDetails(shopData);
 
   @override
-  Future<void> submitBusinessChangeRequest(String businessId, Map<String, dynamic> changeDetails) =>
+  Future<void> submitBusinessChangeRequest(
+          String businessId, Map<String, dynamic> changeDetails) =>
       _merchantRepo.submitBusinessChangeRequest(businessId, changeDetails);
 
   @override
@@ -165,8 +188,12 @@ class ShopRepositoryImpl implements ShopRepository {
   }
 
   @override
-  Future<void> updateCustomerLocation({required double latitude, required double longitude, String? userId}) =>
-      _merchantRepo.updateCustomerLocation(latitude: latitude, longitude: longitude, userId: userId);
+  Future<void> updateCustomerLocation(
+          {required double latitude,
+          required double longitude,
+          String? userId}) =>
+      _merchantRepo.updateCustomerLocation(
+          latitude: latitude, longitude: longitude, userId: userId);
 
   @override
   Future<bool> checkShopExists(String shopId) async {
@@ -199,12 +226,19 @@ class ShopRepositoryImpl implements ShopRepository {
 
   // ================= SHOP & DASHBOARD DETAILS =================
 
-  Future<List<Map<String, dynamic>>> _fetchBusinessItems(String url, String type, {String? fallbackUrl}) async {
+  Future<List<Map<String, dynamic>>> _fetchBusinessItems(
+      String url, String type,
+      {String? fallbackUrl}) async {
     Future<List<Map<String, dynamic>>> load(String targetUrl) async {
       final res = await _dio.get(targetUrl);
       final raw = res.data;
-      final List list = raw is List ? raw : (raw is Map ? (raw['data'] ?? raw['content'] ?? []) : []);
-      return list.whereType<Map>().map((e) => _publicRepo.mapItem(e, type)).toList();
+      final List list = raw is List
+          ? raw
+          : (raw is Map ? (raw['data'] ?? raw['content'] ?? []) : []);
+      return list
+          .whereType<Map>()
+          .map((e) => _publicRepo.mapItem(e, type))
+          .toList();
     }
 
     try {
@@ -214,7 +248,8 @@ class ShopRepositoryImpl implements ShopRepository {
         try {
           return await load(fallbackUrl);
         } catch (fallbackErr) {
-          debugPrint('⚠️ [SHOP REPO] Failed to fetch $type ($url & $fallbackUrl): $fallbackErr');
+          debugPrint(
+              '⚠️ [SHOP REPO] Failed to fetch $type ($url & $fallbackUrl): $fallbackErr');
         }
       } else {
         debugPrint('⚠️ [SHOP REPO] Failed to fetch $type ($url): $e');
@@ -232,9 +267,14 @@ class ShopRepositoryImpl implements ShopRepository {
     List<Map<String, dynamic>>? shorts,
     List<Map<String, dynamic>>? services,
   }) {
-    final resolvedId = (raw['businessId'] ?? raw['shopId'] ?? raw['id'] ?? fallbackId).toString().trim();
+    final resolvedId =
+        (raw['businessId'] ?? raw['shopId'] ?? raw['id'] ?? fallbackId)
+            .toString()
+            .trim();
     final hasId = resolvedId.isNotEmpty && resolvedId != 'null';
-    final resolvedName = (raw['businessName'] ?? raw['shopName'] ?? raw['name'] ?? 'Business').toString();
+    final resolvedName =
+        (raw['businessName'] ?? raw['shopName'] ?? raw['name'] ?? 'Business')
+            .toString();
     final resolvedUserId = (raw['userId'] ?? userId)?.toString();
     return {
       ...raw,
@@ -242,20 +282,42 @@ class ShopRepositoryImpl implements ShopRepository {
         'shopId': resolvedId,
         'businessId': resolvedId,
       },
-      if (resolvedUserId != null && resolvedUserId.isNotEmpty) 'userId': resolvedUserId,
+      if (resolvedUserId != null && resolvedUserId.isNotEmpty)
+        'userId': resolvedUserId,
       'shopName': resolvedName,
       'businessName': resolvedName,
-      if ((raw['email'] == null || raw['email'].toString().isEmpty) && userEmail != null) 'email': userEmail,
-      'products': products ?? (raw['products'] is List ? raw['products'] : <Map<String, dynamic>>[]),
-      'shorts': shorts ?? (raw['shorts'] is List ? raw['shorts'] : (raw['reels'] is List ? raw['reels'] : <Map<String, dynamic>>[])),
-      'services': services ?? (raw['services'] is List ? raw['services'] : <Map<String, dynamic>>[]),
+      if ((raw['email'] == null || raw['email'].toString().isEmpty) &&
+          userEmail != null)
+        'email': userEmail,
+      'products': products ??
+          (raw['products'] is List
+              ? raw['products']
+              : <Map<String, dynamic>>[]),
+      'shorts': shorts ??
+          (raw['shorts'] is List
+              ? raw['shorts']
+              : (raw['reels'] is List
+                  ? raw['reels']
+                  : <Map<String, dynamic>>[])),
+      'services': services ??
+          (raw['services'] is List
+              ? raw['services']
+              : <Map<String, dynamic>>[]),
     };
   }
 
   @override
-  Future<Map<String, dynamic>> getShopDetail(String shopId, {String? userEmail}) async {
+  Future<Map<String, dynamic>> getShopDetail(String shopId,
+      {String? userEmail}) async {
     if (shopId.trim().isEmpty || shopId == 'null') {
-      return {'shopName': 'Business', 'businessName': 'Business', 'email': '', 'products': [], 'shorts': [], 'services': []};
+      return {
+        'shopName': 'Business',
+        'businessName': 'Business',
+        'email': '',
+        'products': [],
+        'shorts': [],
+        'services': []
+      };
     }
     final cached = _shopDetailCache[shopId];
     if (cached != null && !cached.isExpired) {
@@ -270,9 +332,14 @@ class ShopRepositoryImpl implements ShopRepository {
         if (shopId.startsWith('USER_') || shopId.startsWith('user_')) {
           try {
             res = await _dio.get('/api/businesses/user/$shopId');
-            final list = res.data is List ? res.data : (res.data is Map ? (res.data['data'] ?? []) : []);
+            final list = res.data is List
+                ? res.data
+                : (res.data is Map ? (res.data['data'] ?? []) : []);
             if (list is List && list.isNotEmpty) {
-              res = Response(requestOptions: res.requestOptions, data: list.first, statusCode: 200);
+              res = Response(
+                  requestOptions: res.requestOptions,
+                  data: list.first,
+                  statusCode: 200);
             } else {
               res = await _dio.get('/api/shops/$shopId');
             }
@@ -284,14 +351,21 @@ class ShopRepositoryImpl implements ShopRepository {
         }
       }
       final raw = _cast(res.data is Map ? res.data : {});
-      final sid = (raw['businessId'] ?? raw['shopId'] ?? raw['id'] ?? shopId).toString().trim();
+      final sid = (raw['businessId'] ?? raw['shopId'] ?? raw['id'] ?? shopId)
+          .toString()
+          .trim();
       final subResults = (sid.isNotEmpty && sid != 'null')
           ? await Future.wait([
               _fetchBusinessItems('/api/products/business/$sid', 'product'),
-              _fetchBusinessItems('/api/businesses/$sid/reels', 'reel', fallbackUrl: '/api/reels/business/$sid'),
+              _fetchBusinessItems('/api/businesses/$sid/reels', 'reel',
+                  fallbackUrl: '/api/reels/business/$sid'),
               _fetchBusinessItems('/api/services/business/$sid', 'service'),
             ])
-          : [<Map<String, dynamic>>[], <Map<String, dynamic>>[], <Map<String, dynamic>>[]];
+          : [
+              <Map<String, dynamic>>[],
+              <Map<String, dynamic>>[],
+              <Map<String, dynamic>>[]
+            ];
 
       final d = _normalizeShopPayload(
         raw,
@@ -307,12 +381,20 @@ class ShopRepositoryImpl implements ShopRepository {
       _shopDetailCache[shopId] = _CacheEntry(d);
       return d;
     } catch (_) {
-      return {'shopName': 'Business', 'businessName': 'Business', 'email': shopId, 'products': [], 'shorts': [], 'services': []};
+      return {
+        'shopName': 'Business',
+        'businessName': 'Business',
+        'email': shopId,
+        'products': [],
+        'shorts': [],
+        'services': []
+      };
     }
   }
 
   @override
-  Future<Map<String, dynamic>> getShopkeeperDashboard(String userId, {String? userEmail}) async {
+  Future<Map<String, dynamic>> getShopkeeperDashboard(String userId,
+      {String? userEmail}) async {
     if (userId.trim().isEmpty || userId == 'null') {
       return {};
     }
@@ -329,17 +411,28 @@ class ShopRepositoryImpl implements ShopRepository {
       } catch (_) {
         res = await _dio.get('/api/shops/user/$userId');
       }
-      final List list = res.data is List ? res.data : (res.data is Map && res.data['data'] is List ? res.data['data'] : []);
+      final List list = res.data is List
+          ? res.data
+          : (res.data is Map && res.data['data'] is List
+              ? res.data['data']
+              : []);
       if (list.isNotEmpty) {
         final raw = _cast(list[0] as Map);
-        final sid = (raw['businessId'] ?? raw['shopId'] ?? raw['id'] ?? '').toString().trim();
+        final sid = (raw['businessId'] ?? raw['shopId'] ?? raw['id'] ?? '')
+            .toString()
+            .trim();
         final subResults = (sid.isNotEmpty && sid != 'null')
             ? await Future.wait([
                 _fetchBusinessItems('/api/products/business/$sid', 'product'),
-                _fetchBusinessItems('/api/businesses/$sid/reels', 'reel', fallbackUrl: '/api/reels/business/$sid'),
+                _fetchBusinessItems('/api/businesses/$sid/reels', 'reel',
+                    fallbackUrl: '/api/reels/business/$sid'),
                 _fetchBusinessItems('/api/services/business/$sid', 'service'),
               ])
-            : [<Map<String, dynamic>>[], <Map<String, dynamic>>[], <Map<String, dynamic>>[]];
+            : [
+                <Map<String, dynamic>>[],
+                <Map<String, dynamic>>[],
+                <Map<String, dynamic>>[]
+              ];
 
         final d = _normalizeShopPayload(
           raw,
@@ -370,9 +463,15 @@ class ShopRepositoryImpl implements ShopRepository {
     _accessStateCache.clear();
   }
 
-  Future<Map<String, dynamic>> getBusinessAccessState(String businessId, {bool forceRefresh = false}) async {
+  Future<Map<String, dynamic>> getBusinessAccessState(String businessId,
+      {bool forceRefresh = false}) async {
     if (businessId.isEmpty || businessId == 'null') {
-      return {'verified': false, 'isVerified': false, 'subscriptionActive': false, 'paymentCompleted': false};
+      return {
+        'verified': false,
+        'isVerified': false,
+        'subscriptionActive': false,
+        'paymentCompleted': false
+      };
     }
     if (!forceRefresh) {
       final cached = getCachedAccessState(businessId);
@@ -382,11 +481,15 @@ class ShopRepositoryImpl implements ShopRepository {
     try {
       final res = await _dio.get(
         '/api/businesses/$businessId/access-state',
-        options: Options(validateStatus: (status) => status != null && status < 500),
+        options:
+            Options(validateStatus: (status) => status != null && status < 500),
       );
       if (res.statusCode != null && res.statusCode! < 400 && res.data != null) {
         final data = Map<String, dynamic>.from(res.data as Map);
-        final verifStatus = (data['verificationStatus'] ?? data['verification_status'] ?? '').toString().toUpperCase();
+        final verifStatus =
+            (data['verificationStatus'] ?? data['verification_status'] ?? '')
+                .toString()
+                .toUpperCase();
         final isVerified = data['verified'] == true ||
             data['isVerified'] == true ||
             verifStatus == 'VERIFICATION_APPROVED' ||
@@ -405,7 +508,9 @@ class ShopRepositoryImpl implements ShopRepository {
           'isVerified': isVerified,
           'subscriptionActive': isSubActive,
           'paymentCompleted': isPayCompleted,
-          'verificationStatus': verifStatus.isNotEmpty ? verifStatus : (isVerified ? 'VERIFICATION_APPROVED' : ''),
+          'verificationStatus': verifStatus.isNotEmpty
+              ? verifStatus
+              : (isVerified ? 'VERIFICATION_APPROVED' : ''),
         };
         cacheAccessState(businessId, state);
         return state;
@@ -414,15 +519,24 @@ class ShopRepositoryImpl implements ShopRepository {
       debugPrint('⚠️ [SHOP REPO] getBusinessAccessState Error: $e');
     }
 
-    return {'verified': false, 'isVerified': false, 'subscriptionActive': false, 'paymentCompleted': false};
+    return {
+      'verified': false,
+      'isVerified': false,
+      'subscriptionActive': false,
+      'paymentCompleted': false
+    };
   }
 
-  Future<CustomerProfile?> updateCustomerProfile(String customerId, CustomerProfile profile) async {
+  Future<CustomerProfile?> updateCustomerProfile(
+      String customerId, CustomerProfile profile) async {
     try {
-      final res = await _dio.put('/api/customer-profiles/$customerId', data: profile.toJson());
+      final res = await _dio.put('/api/customer-profiles/$customerId',
+          data: profile.toJson());
       final raw = res.data;
       if (raw is Map) {
-        final data = raw['data'] is Map ? Map<String, dynamic>.from(raw['data'] as Map) : Map<String, dynamic>.from(raw);
+        final data = raw['data'] is Map
+            ? Map<String, dynamic>.from(raw['data'] as Map)
+            : Map<String, dynamic>.from(raw);
         return CustomerProfile.fromJson(data);
       }
     } catch (e) {

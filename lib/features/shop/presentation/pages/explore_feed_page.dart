@@ -17,7 +17,8 @@ class _ExploreFeedPageState extends ConsumerState<ExploreFeedPage> {
   Widget build(BuildContext context) {
     SeoHelper.updateMetadata(
       title: 'Explore Nearby Local Shops & Services',
-      description: 'Discover nearby local businesses, products, bookable services, and promotional video reels on Dhondoo To.',
+      description:
+          'Discover nearby local businesses, products, bookable services, and promotional video reels on Dhondoo To.',
       canonicalPath: '/explore',
     );
 

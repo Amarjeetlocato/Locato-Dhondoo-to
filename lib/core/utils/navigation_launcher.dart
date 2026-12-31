@@ -32,21 +32,26 @@ class NavigationLauncher {
 
     // 1. If valid coordinates are available, launch native geo: intent with coordinates
     if (latitude != 0.0 && longitude != 0.0) {
-      final label = cleanName.isNotEmpty ? '(${Uri.encodeComponent(cleanName)})' : '';
-      final geoUri = Uri.parse('geo:$latitude,$longitude?q=$latitude,$longitude$label');
+      final label =
+          cleanName.isNotEmpty ? '(${Uri.encodeComponent(cleanName)})' : '';
+      final geoUri =
+          Uri.parse('geo:$latitude,$longitude?q=$latitude,$longitude$label');
       try {
         if (await canLaunchUrl(geoUri)) {
-          final launched = await launchUrl(geoUri, mode: LaunchMode.externalApplication);
+          final launched =
+              await launchUrl(geoUri, mode: LaunchMode.externalApplication);
           if (launched) return;
         }
       } catch (_) {}
     } else if (cleanAddress.isNotEmpty || cleanName.isNotEmpty) {
       // 2. If only address is available, launch geo:0,0?q=address
-      final query = Uri.encodeComponent(cleanAddress.isNotEmpty ? cleanAddress : cleanName);
+      final query = Uri.encodeComponent(
+          cleanAddress.isNotEmpty ? cleanAddress : cleanName);
       final geoUri = Uri.parse('geo:0,0?q=$query');
       try {
         if (await canLaunchUrl(geoUri)) {
-          final launched = await launchUrl(geoUri, mode: LaunchMode.externalApplication);
+          final launched =
+              await launchUrl(geoUri, mode: LaunchMode.externalApplication);
           if (launched) return;
         }
       } catch (_) {}
@@ -89,10 +94,13 @@ class NavigationLauncher {
         ? '$latitude,$longitude'
         : (address?.trim().isNotEmpty == true
             ? Uri.encodeComponent(address!.trim())
-            : (name?.trim().isNotEmpty == true ? Uri.encodeComponent(name!.trim()) : ''));
+            : (name?.trim().isNotEmpty == true
+                ? Uri.encodeComponent(name!.trim())
+                : ''));
 
     final Uri uri = destination.isNotEmpty
-        ? Uri.parse('https://www.google.com/maps/dir/?api=1&destination=$destination&travelmode=driving')
+        ? Uri.parse(
+            'https://www.google.com/maps/dir/?api=1&destination=$destination&travelmode=driving')
         : Uri.parse('https://www.google.com/maps');
 
     try {
@@ -142,16 +150,19 @@ class NavigationLauncher {
     String? name,
   }) async {
     final encodedName = Uri.encodeComponent(name ?? 'Destination');
-    final Uri geoUri = Uri.parse('geo:$latitude,$longitude?q=$latitude,$longitude($encodedName)');
+    final Uri geoUri = Uri.parse(
+        'geo:$latitude,$longitude?q=$latitude,$longitude($encodedName)');
 
     try {
       if (await canLaunchUrl(geoUri)) {
         await launchUrl(geoUri, mode: LaunchMode.externalApplication);
       } else {
-        await openGoogleMaps(latitude: latitude, longitude: longitude, name: name);
+        await openGoogleMaps(
+            latitude: latitude, longitude: longitude, name: name);
       }
     } catch (_) {
-      await openGoogleMaps(latitude: latitude, longitude: longitude, name: name);
+      await openGoogleMaps(
+          latitude: latitude, longitude: longitude, name: name);
     }
   }
 
@@ -232,15 +243,19 @@ class NavigationLauncher {
     if (cleanUpi.isEmpty) return false;
 
     final amountStr = amount.toStringAsFixed(2);
-    final cleanShopName = shopName.replaceAll(RegExp(r'[^a-zA-Z0-9 ]'), '').trim();
-    final shortOrderId = orderId.length > 6 ? orderId.substring(orderId.length - 6) : orderId;
+    final cleanShopName =
+        shopName.replaceAll(RegExp(r'[^a-zA-Z0-9 ]'), '').trim();
+    final shortOrderId =
+        orderId.length > 6 ? orderId.substring(orderId.length - 6) : orderId;
 
-    final upiUriString = 'upi://pay?pa=$cleanUpi&pn=${Uri.encodeComponent(cleanShopName)}&am=$amountStr&cu=INR&tn=${Uri.encodeComponent('Order_$shortOrderId')}';
+    final upiUriString =
+        'upi://pay?pa=$cleanUpi&pn=${Uri.encodeComponent(cleanShopName)}&am=$amountStr&cu=INR&tn=${Uri.encodeComponent('Order_$shortOrderId')}';
     final Uri upiUri = Uri.parse(upiUriString);
 
     try {
       if (await canLaunchUrl(upiUri)) {
-        final launched = await launchUrl(upiUri, mode: LaunchMode.externalApplication);
+        final launched =
+            await launchUrl(upiUri, mode: LaunchMode.externalApplication);
         if (launched) return true;
       }
       return await launchUrl(upiUri, mode: LaunchMode.externalApplication);

@@ -92,7 +92,8 @@ class _CartCheckoutBottomSheetState extends State<CartCheckoutBottomSheet> {
               children: [
                 Text(
                   l10n.checkoutOrder,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close),
@@ -125,8 +126,8 @@ class _CartCheckoutBottomSheetState extends State<CartCheckoutBottomSheet> {
               decoration: InputDecoration(
                 hintText: l10n.addNote,
                 prefixIcon: const Icon(Icons.note_alt_outlined),
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                border:
+                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 filled: true,
                 fillColor: Colors.grey[50],
               ),

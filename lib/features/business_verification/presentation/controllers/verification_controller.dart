@@ -106,9 +106,12 @@ class VerificationDashboardController
 
       // 1️⃣ Step 1: GET /api/business-operations/applications/{businessId}
       BusinessApplication? application = await repo.getApplication(businessId);
-      final resolvedAppId = (application?.applicationId != null && application!.applicationId.isNotEmpty)
+      final resolvedAppId = (application?.applicationId != null &&
+              application!.applicationId.isNotEmpty)
           ? application.applicationId
-          : (applicationId != null && applicationId.isNotEmpty ? applicationId : null);
+          : (applicationId != null && applicationId.isNotEmpty
+              ? applicationId
+              : null);
 
       if (resolvedAppId == null) {
         state = state.copyWith(
@@ -119,7 +122,8 @@ class VerificationDashboardController
       }
 
       // 2️⃣ Step 2: GET /api/business-operations/verifications/{businessId} (Check if verification exists)
-      BusinessVerification? verification = await repo.getVerification(businessId);
+      BusinessVerification? verification =
+          await repo.getVerification(businessId);
 
       // 3️⃣ Step 3: GET /api/business-operations/documents/business/{businessId} (Check documentStatus if verification or application exists)
       List<BusinessDocument> docs = [];
@@ -181,7 +185,8 @@ class VerificationDashboardController
       state = state.copyWith(uploadProgress: 0.7);
 
       final repo = ref.read(verificationRepositoryProvider);
-      final verificationId = state.verification?.verificationId ?? 'VERIFICATION_$businessId';
+      final verificationId =
+          state.verification?.verificationId ?? 'VERIFICATION_$businessId';
 
       await repo.uploadDocument(
         businessId: businessId,
@@ -203,7 +208,8 @@ class VerificationDashboardController
         uploadProgress: 1.0,
         documents: docs,
         verification: updatedVerif ?? state.verification,
-        successMessage: 'Document uploaded successfully! Waiting for admin document approval.',
+        successMessage:
+            'Document uploaded successfully! Waiting for admin document approval.',
         errorMessage: null,
       );
     } catch (e) {
@@ -220,7 +226,8 @@ class VerificationDashboardController
     required String documentId,
     required String businessId,
   }) async {
-    state = state.copyWith(isUploadingDocument: true, errorMessage: null, successMessage: null);
+    state = state.copyWith(
+        isUploadingDocument: true, errorMessage: null, successMessage: null);
 
     try {
       final repo = ref.read(verificationRepositoryProvider);
@@ -267,7 +274,8 @@ class VerificationDashboardController
         if (permission == LocationPermission.denied) {
           permission = await Geolocator.requestPermission();
         }
-        if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
+        if (permission == LocationPermission.whileInUse ||
+            permission == LocationPermission.always) {
           final position = await Geolocator.getCurrentPosition(
             locationSettings: const LocationSettings(
               accuracy: LocationAccuracy.high,
@@ -276,7 +284,8 @@ class VerificationDashboardController
           );
           liveLat = position.latitude;
           liveLng = position.longitude;
-          debugPrint('📍 [LIVE GPS] Verification Video recording coordinates: lat=$liveLat, lng=$liveLng');
+          debugPrint(
+              '📍 [LIVE GPS] Verification Video recording coordinates: lat=$liveLat, lng=$liveLng');
         }
       } catch (locErr) {
         debugPrint('⚠️ [LIVE GPS] Could not fetch GPS position: $locErr');
@@ -291,12 +300,16 @@ class VerificationDashboardController
           successMessage: null,
         );
 
-        final isDesktopOrWeb = kIsWeb || defaultTargetPlatform == TargetPlatform.windows || defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.linux;
+        final isDesktopOrWeb = kIsWeb ||
+            defaultTargetPlatform == TargetPlatform.windows ||
+            defaultTargetPlatform == TargetPlatform.macOS ||
+            defaultTargetPlatform == TargetPlatform.linux;
 
         CloudinaryResponse? uploadedVideo;
 
         if (context != null && context.mounted) {
-          final MediaFile? media = await MediaSourceBottomSheet.show(context, allowVideo: true);
+          final MediaFile? media =
+              await MediaSourceBottomSheet.show(context, allowVideo: true);
           if (media != null) {
             uploadedVideo = await mediaService.uploadXFile(
               XFile(media.path),
@@ -350,7 +363,8 @@ class VerificationDashboardController
         history: history,
         cachedVideoUrl: null,
         cachedVideoPublicId: null,
-        successMessage: 'Verification video uploaded successfully! Under admin review.',
+        successMessage:
+            'Verification video uploaded successfully! Under admin review.',
         errorMessage: null,
       );
     } catch (e) {

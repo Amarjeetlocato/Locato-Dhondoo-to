@@ -42,7 +42,12 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
   ];
 
   static const List<String> _createStatuses = ['OPEN', 'CLOSED', 'AUTO'];
-  static const List<String> _editStatuses = ['OPEN', 'CLOSED', 'AUTO', 'ACTIVE'];
+  static const List<String> _editStatuses = [
+    'OPEN',
+    'CLOSED',
+    'AUTO',
+    'ACTIVE'
+  ];
 
   String? _shopId;
   String? _logoUrl;
@@ -133,15 +138,22 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
     _pincodeController.text = (d['pincode'] ?? '').toString();
 
     final rawLogo = (d['businessLogoUrl'] ?? d['logoUrl'])?.toString();
-    _logoUrl = (rawLogo != null && rawLogo.isNotEmpty && rawLogo != 'null') ? rawLogo : null;
+    _logoUrl = (rawLogo != null && rawLogo.isNotEmpty && rawLogo != 'null')
+        ? rawLogo
+        : null;
     final rawBanner = d['bannerUrl']?.toString();
-    _bannerUrl = (rawBanner != null && rawBanner.isNotEmpty && rawBanner != 'null') ? rawBanner : null;
+    _bannerUrl =
+        (rawBanner != null && rawBanner.isNotEmpty && rawBanner != 'null')
+            ? rawBanner
+            : null;
 
-    final rawType = (d['businessType'] ?? d['type'] ?? 'RETAIL').toString().toUpperCase();
+    final rawType =
+        (d['businessType'] ?? d['type'] ?? 'RETAIL').toString().toUpperCase();
     final validTypes = _businessTypes.map((e) => e['value']!).toSet();
     _businessType = validTypes.contains(rawType) ? rawType : 'RETAIL';
 
-    final rawStatus = (d['businessStatus'] ?? d['status'] ?? 'OPEN').toString().toUpperCase();
+    final rawStatus =
+        (d['businessStatus'] ?? d['status'] ?? 'OPEN').toString().toUpperCase();
     _status = _editStatuses.contains(rawStatus) ? rawStatus : 'OPEN';
 
     _acceptingOrders = d['acceptingOrders'] != false;
@@ -150,8 +162,10 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
     _lat = _toDouble(d['latitude']);
     _lng = _toDouble(d['longitude']);
 
-    if (d['openingTime'] != null) _openingTime = _parseTime(d['openingTime'].toString());
-    if (d['closingTime'] != null) _closingTime = _parseTime(d['closingTime'].toString());
+    if (d['openingTime'] != null)
+      _openingTime = _parseTime(d['openingTime'].toString());
+    if (d['closingTime'] != null)
+      _closingTime = _parseTime(d['closingTime'].toString());
 
     // Capture baseline for detecting core field changes
     _origName = _nameController.text.trim();
@@ -199,7 +213,8 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
     final fileName = 'banner_${DateTime.now().millisecondsSinceEpoch}.png';
     XFile xfileToUpload;
     if (kIsWeb) {
-      xfileToUpload = XFile.fromData(croppedBytes, name: fileName, mimeType: 'image/png');
+      xfileToUpload =
+          XFile.fromData(croppedBytes, name: fileName, mimeType: 'image/png');
     } else {
       final tempDir = await getTemporaryDirectory();
       final file = File('${tempDir.path}/$fileName');
@@ -209,14 +224,17 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
 
     setState(() => _isUploadingBanner = true);
     try {
-      final res = await ref.read(mediaServiceProvider).uploadXFile(xfileToUpload, folder: 'banners');
+      final res = await ref
+          .read(mediaServiceProvider)
+          .uploadXFile(xfileToUpload, folder: 'banners');
       if (res != null && mounted) {
         setState(() => _bannerUrl = res.url);
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.failedToUploadBanner(e.toString()))),
+          SnackBar(
+              content: Text(context.l10n.failedToUploadBanner(e.toString()))),
         );
       }
     } finally {
@@ -243,7 +261,8 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
     final fileName = 'shop_logo_${DateTime.now().millisecondsSinceEpoch}.png';
     XFile xfileToUpload;
     if (kIsWeb) {
-      xfileToUpload = XFile.fromData(croppedBytes, name: fileName, mimeType: 'image/png');
+      xfileToUpload =
+          XFile.fromData(croppedBytes, name: fileName, mimeType: 'image/png');
     } else {
       final tempDir = await getTemporaryDirectory();
       final file = File('${tempDir.path}/$fileName');
@@ -253,14 +272,17 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
 
     setState(() => _isUploadingLogo = true);
     try {
-      final res = await ref.read(mediaServiceProvider).uploadXFile(xfileToUpload, folder: 'logos');
+      final res = await ref
+          .read(mediaServiceProvider)
+          .uploadXFile(xfileToUpload, folder: 'logos');
       if (res != null && mounted) {
         setState(() => _logoUrl = res.url);
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.failedToUpdateLogo(e.toString()))),
+          SnackBar(
+              content: Text(context.l10n.failedToUpdateLogo(e.toString()))),
         );
       }
     } finally {
@@ -271,7 +293,8 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
   Future<void> _fetchCurrentLocation({bool autoFill = true}) async {
     if (mounted) setState(() => _isLoadingLocation = true);
     try {
-      final pos = await ref.read(locationServiceProvider.notifier).switchToLiveGps();
+      final pos =
+          await ref.read(locationServiceProvider.notifier).switchToLiveGps();
       if (!mounted) return;
       if (pos != null &&
           LocationService.isValidCoordinate(pos.latitude, pos.longitude) &&
@@ -327,10 +350,12 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
       }
     });
 
-    await _reverseGeocodeAndAutoFill(picked.latitude, picked.longitude, forceOverwrite: !_userEditedAddressFields);
+    await _reverseGeocodeAndAutoFill(picked.latitude, picked.longitude,
+        forceOverwrite: !_userEditedAddressFields);
   }
 
-  void _applyGeocodedAddress(GeocodedAddress geocoded, {bool forceOverwrite = false}) {
+  void _applyGeocodedAddress(GeocodedAddress geocoded,
+      {bool forceOverwrite = false}) {
     void setField(TextEditingController ctrl, String? val) {
       if (val == null || val.trim().isEmpty) return;
       if (forceOverwrite || ctrl.text.trim().isEmpty) {
@@ -355,7 +380,8 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
     _userEditedAddressFields = true;
     final clean = value.trim();
     if (!RegExp(r'^\d{6}$').hasMatch(clean)) return;
-    final info = await ref.read(geocodingServiceProvider).lookupIndianPincode(clean);
+    final info =
+        await ref.read(geocodingServiceProvider).lookupIndianPincode(clean);
     if (info == null || !mounted) return;
     setState(() {
       if (_blockController.text.trim().isEmpty && info.block != null) {
@@ -370,10 +396,12 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
     });
   }
 
-  Future<void> _reverseGeocodeAndAutoFill(double lat, double lng, {bool forceOverwrite = true}) async {
+  Future<void> _reverseGeocodeAndAutoFill(double lat, double lng,
+      {bool forceOverwrite = true}) async {
     setState(() => _isLoadingAddress = true);
     try {
-      final geocoded = await ref.read(geocodingServiceProvider).reverseGeocode(lat, lng);
+      final geocoded =
+          await ref.read(geocodingServiceProvider).reverseGeocode(lat, lng);
       if (geocoded != null && mounted) {
         _applyGeocodedAddress(geocoded, forceOverwrite: forceOverwrite);
 
@@ -381,7 +409,8 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
           SnackBar(
             content: Row(
               children: [
-                const Icon(Icons.check_circle, color: Colors.greenAccent, size: 20),
+                const Icon(Icons.check_circle,
+                    color: Colors.greenAccent, size: 20),
                 const SizedBox(width: 8),
                 Expanded(child: Text(context.l10n.addressAutoDetectedGps)),
               ],
@@ -417,7 +446,10 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
           children: [
             Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 28),
             SizedBox(width: 8),
-            Expanded(child: Text('Location & Address Mismatch', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold))),
+            Expanded(
+                child: Text('Location & Address Mismatch',
+                    style:
+                        TextStyle(fontSize: 17, fontWeight: FontWeight.bold))),
           ],
         ),
         content: Column(
@@ -425,8 +457,10 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              validation.message ?? 'The entered address does not match your physical GPS coordinates.',
-              style: TextStyle(color: theme.colorScheme.onSurface, fontSize: 14),
+              validation.message ??
+                  'The entered address does not match your physical GPS coordinates.',
+              style:
+                  TextStyle(color: theme.colorScheme.onSurface, fontSize: 14),
             ),
             const SizedBox(height: 12),
             Container(
@@ -466,7 +500,8 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
     );
   }
 
-  Future<bool?> _showWarningConfirmationDialog(LocationValidationResult validation) {
+  Future<bool?> _showWarningConfirmationDialog(
+      LocationValidationResult validation) {
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -475,11 +510,13 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
           children: [
             Icon(Icons.info_outline, color: Colors.blue, size: 26),
             SizedBox(width: 8),
-            Text('Notice', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text('Notice',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           ],
         ),
         content: Text(
-          validation.message ?? 'Please ensure your address and coordinates are accurate.',
+          validation.message ??
+              'Please ensure your address and coordinates are accurate.',
           style: const TextStyle(fontSize: 14),
         ),
         actions: [
@@ -499,8 +536,10 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
   bool _hasCoreDetailsChanged() {
     if (!_isEditMode) return false;
     final currPhone = _normalizePhone(_phoneController.text);
-    final latChanged = (_origLat != null && _lat != null) && ((_origLat! - _lat!).abs() > 0.00001);
-    final lngChanged = (_origLng != null && _lng != null) && ((_origLng! - _lng!).abs() > 0.00001);
+    final latChanged = (_origLat != null && _lat != null) &&
+        ((_origLat! - _lat!).abs() > 0.00001);
+    final lngChanged = (_origLng != null && _lng != null) &&
+        ((_origLng! - _lng!).abs() > 0.00001);
     return _nameController.text.trim() != _origName ||
         currPhone != _origPhone ||
         _villageController.text.trim() != _origVillage ||
@@ -546,24 +585,27 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
       setState(() => _isCheckingMismatch = true);
       LocationValidationResult validation;
       try {
-        validation = await ref.read(geocodingServiceProvider).validateAddressCoordinatesMatch(
-          l10n: context.l10n,
-          gpsLat: _lat!,
-          gpsLng: _lng!,
-          enteredVillage: _villageController.text,
-          enteredBlock: _blockController.text,
-          enteredDistrict: _districtController.text,
-          enteredState: _stateController.text,
-          enteredPincode: _pincodeController.text,
-          cachedDetectedAddress: _detectedAddress,
-          isManualPin: _isManualPin,
-          gpsLatForDriftCheck: _liveGpsLat,
-          gpsLngForDriftCheck: _liveGpsLng,
-          gpsAccuracyMeters: _liveGpsAccuracy,
-        );
+        validation = await ref
+            .read(geocodingServiceProvider)
+            .validateAddressCoordinatesMatch(
+              l10n: context.l10n,
+              gpsLat: _lat!,
+              gpsLng: _lng!,
+              enteredVillage: _villageController.text,
+              enteredBlock: _blockController.text,
+              enteredDistrict: _districtController.text,
+              enteredState: _stateController.text,
+              enteredPincode: _pincodeController.text,
+              cachedDetectedAddress: _detectedAddress,
+              isManualPin: _isManualPin,
+              gpsLatForDriftCheck: _liveGpsLat,
+              gpsLngForDriftCheck: _liveGpsLng,
+              gpsAccuracyMeters: _liveGpsAccuracy,
+            );
       } catch (e) {
         debugPrint('Validation check error: $e');
-        validation = const LocationValidationResult(isValid: true, severity: LocationMismatchSeverity.none);
+        validation = const LocationValidationResult(
+            isValid: true, severity: LocationMismatchSeverity.none);
       } finally {
         if (mounted) setState(() => _isCheckingMismatch = false);
       }
@@ -575,7 +617,8 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
         if (choice == 'USE_GPS_ADDRESS') {
           await _reverseGeocodeAndAutoFill(_lat!, _lng!);
           return;
-        } else if (choice == 'UPDATE_GPS_TO_ADDRESS' && validation.enteredAddressGeocoded?.latitude != null) {
+        } else if (choice == 'UPDATE_GPS_TO_ADDRESS' &&
+            validation.enteredAddressGeocoded?.latitude != null) {
           setState(() {
             _lat = validation.enteredAddressGeocoded!.latitude;
             _lng = validation.enteredAddressGeocoded!.longitude;
@@ -603,42 +646,46 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
     final address = addressParts.join(', ');
 
     await ref.read(shopManagementControllerProvider.notifier).updateShopDetails(
-      shopId: _shopId,
-      email: user.email,
-      fullName: _nameController.text.trim(),
-      phone: _normalizePhone(_phoneController.text),
-      address: address,
-      village: _villageController.text.trim(),
-      block: _blockController.text.trim(),
-      district: _districtController.text.trim(),
-      regionState: _stateController.text.trim(),
-      country: _countryController.text.trim(),
-      pincode: _pincodeController.text.trim(),
-      latitude: _lat!,
-      longitude: _lng!,
-      logoUrl: _logoUrl,
-      bannerUrl: _bannerUrl,
-      status: _status,
-      businessType: _businessType,
-      acceptingOrders: _acceptingOrders,
-      hideProductsWhenClosed: _hideProductsWhenClosed,
-      autoMode: _autoMode,
-      openingTime: _formatTime(_openingTime),
-      closingTime: _formatTime(_closingTime),
-      existingBusinessName: _isEditMode ? _origName : null,
-      existingMobileNumber: _isEditMode ? _origPhone : null,
-      submitChangeRequestForCoreDetails: coreChanged,
-    );
+          shopId: _shopId,
+          email: user.email,
+          fullName: _nameController.text.trim(),
+          phone: _normalizePhone(_phoneController.text),
+          address: address,
+          village: _villageController.text.trim(),
+          block: _blockController.text.trim(),
+          district: _districtController.text.trim(),
+          regionState: _stateController.text.trim(),
+          country: _countryController.text.trim(),
+          pincode: _pincodeController.text.trim(),
+          latitude: _lat!,
+          longitude: _lng!,
+          logoUrl: _logoUrl,
+          bannerUrl: _bannerUrl,
+          status: _status,
+          businessType: _businessType,
+          acceptingOrders: _acceptingOrders,
+          hideProductsWhenClosed: _hideProductsWhenClosed,
+          autoMode: _autoMode,
+          openingTime: _formatTime(_openingTime),
+          closingTime: _formatTime(_closingTime),
+          existingBusinessName: _isEditMode ? _origName : null,
+          existingMobileNumber: _isEditMode ? _origPhone : null,
+          submitChangeRequestForCoreDetails: coreChanged,
+        );
 
     final state = ref.read(shopManagementControllerProvider);
     if (!state.hasError) {
       if (mounted) {
         if (widget.initialData != null) {
           final oldBanner = widget.initialData!['bannerUrl']?.toString();
-          if (oldBanner != null && oldBanner.isNotEmpty && oldBanner != _bannerUrl) {
+          if (oldBanner != null &&
+              oldBanner.isNotEmpty &&
+              oldBanner != _bannerUrl) {
             ref.read(mediaServiceProvider).deleteMedia(oldBanner);
           }
-          final oldLogo = (widget.initialData!['businessLogoUrl'] ?? widget.initialData!['logoUrl'])?.toString();
+          final oldLogo = (widget.initialData!['businessLogoUrl'] ??
+                  widget.initialData!['logoUrl'])
+              ?.toString();
           if (oldLogo != null && oldLogo.isNotEmpty && oldLogo != _logoUrl) {
             ref.read(mediaServiceProvider).deleteMedia(oldLogo);
           }
@@ -648,7 +695,8 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                 ? 'Operational settings saved & details change request submitted for approval'
                 : l10n.shopUpdated)
             : l10n.shopCreated;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(msg)));
         Navigator.pop(context);
       }
     } else {
@@ -663,7 +711,10 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                 Expanded(
                   child: Text(
                     errorText,
-                    style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 13),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        fontSize: 13),
                   ),
                 ),
               ],
@@ -686,7 +737,8 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Shop', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+        title: const Text('Delete Shop',
+            style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
         content: Text(
           'Are you sure you want to permanently delete "$shopName"? '
           'All products, services, and reels linked to this shop will also be removed.',
@@ -698,7 +750,8 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red, foregroundColor: Colors.white),
             child: Text(context.l10n.delete),
           ),
         ],
@@ -709,7 +762,9 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
 
     setState(() => _isDeletingShop = true);
     try {
-      await ref.read(shopManagementControllerProvider.notifier).deleteShop(_shopId!);
+      await ref
+          .read(shopManagementControllerProvider.notifier)
+          .deleteShop(_shopId!);
       final state = ref.read(shopManagementControllerProvider);
       if (state.hasError) {
         throw state.error!;
@@ -732,7 +787,10 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                 Expanded(
                   child: Text(
                     errorText,
-                    style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 13),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        fontSize: 13),
                   ),
                 ),
               ],
@@ -765,8 +823,12 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
   }
 
   Widget _buildDesktopLocationNotice(BuildContext context) {
-    final isDesktopOrWeb = kIsWeb || defaultTargetPlatform == TargetPlatform.windows || defaultTargetPlatform == TargetPlatform.macOS || defaultTargetPlatform == TargetPlatform.linux;
-    final isCoarseOrNoGps = !_isManualPin && (_locationAccuracyMeters == null || _locationAccuracyMeters! > 35);
+    final isDesktopOrWeb = kIsWeb ||
+        defaultTargetPlatform == TargetPlatform.windows ||
+        defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.linux;
+    final isCoarseOrNoGps = !_isManualPin &&
+        (_locationAccuracyMeters == null || _locationAccuracyMeters! > 35);
 
     if (!isDesktopOrWeb && !isCoarseOrNoGps) return const SizedBox.shrink();
 
@@ -781,7 +843,8 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.warning_amber_rounded, color: Colors.amber.shade900, size: 22),
+          Icon(Icons.warning_amber_rounded,
+              color: Colors.amber.shade900, size: 22),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -789,13 +852,17 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
               children: [
                 Text(
                   'Location Accuracy Notice / स्थान सटीकता सूचना',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.amber.shade900),
+                  style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.amber.shade900),
                 ),
                 const SizedBox(height: 4),
                 const Text(
                   'For the most accurate shop location, create your shop on a mobile phone with GPS enabled, or manually adjust your pin on the map / enter exact coordinates below.\n'
                   'सबसे सटीक दुकान स्थान के लिए, GPS सक्षम मोबाइल फोन पर दुकान बनाएं, या नीचे नक्शे पर अपनी पिन को मैन्युअल रूप से समायोजित करें।',
-                  style: TextStyle(fontSize: 11, height: 1.4, color: Colors.black87),
+                  style: TextStyle(
+                      fontSize: 11, height: 1.4, color: Colors.black87),
                 ),
               ],
             ),
@@ -815,17 +882,21 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
     InputDecoration inputDecoration(String label, IconData icon) {
       return InputDecoration(
         labelText: label,
-        labelStyle: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[700]),
-        prefixIcon: Icon(icon, color: isDark ? Colors.grey[400] : Colors.black54),
+        labelStyle:
+            TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[700]),
+        prefixIcon:
+            Icon(icon, color: isDark ? Colors.grey[400] : Colors.black54),
         filled: true,
         fillColor: isDark ? Colors.grey[900] : Colors.grey[50],
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: isDark ? BorderSide(color: Colors.grey[800]!) : BorderSide.none,
+          borderSide:
+              isDark ? BorderSide(color: Colors.grey[800]!) : BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: isDark ? Colors.grey[800]! : Colors.grey[200]!),
+          borderSide:
+              BorderSide(color: isDark ? Colors.grey[800]! : Colors.grey[200]!),
         ),
       );
     }
@@ -858,12 +929,15 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                   decoration: BoxDecoration(
                     color: theme.colorScheme.primary.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.25)),
+                    border: Border.all(
+                        color:
+                            theme.colorScheme.primary.withValues(alpha: 0.25)),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.info_outline, size: 18, color: theme.colorScheme.primary),
+                      Icon(Icons.info_outline,
+                          size: 18, color: theme.colorScheme.primary),
                       const SizedBox(width: 8),
                       const Expanded(
                         child: Text(
@@ -890,7 +964,9 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                     decoration: BoxDecoration(
                       color: isDark ? Colors.grey[900] : Colors.grey[100],
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: isDark ? Colors.grey[800]! : Colors.grey[300]!),
+                      border: Border.all(
+                          color:
+                              isDark ? Colors.grey[800]! : Colors.grey[300]!),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: _isUploadingBanner
@@ -899,7 +975,8 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                             ? Stack(
                                 fit: StackFit.expand,
                                 children: [
-                                  CommonNetworkImage(imageUrl: _bannerUrl, fit: BoxFit.cover),
+                                  CommonNetworkImage(
+                                      imageUrl: _bannerUrl, fit: BoxFit.cover),
                                   Positioned(
                                     top: 8,
                                     right: 8,
@@ -910,16 +987,19 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                                           child: const CircleAvatar(
                                             radius: 14,
                                             backgroundColor: Colors.black54,
-                                            child: Icon(Icons.edit, size: 15, color: Colors.white),
+                                            child: Icon(Icons.edit,
+                                                size: 15, color: Colors.white),
                                           ),
                                         ),
                                         const SizedBox(width: 6),
                                         InkWell(
-                                          onTap: () => setState(() => _bannerUrl = null),
+                                          onTap: () =>
+                                              setState(() => _bannerUrl = null),
                                           child: const CircleAvatar(
                                             radius: 14,
                                             backgroundColor: Colors.black54,
-                                            child: Icon(Icons.close, size: 15, color: Colors.white),
+                                            child: Icon(Icons.close,
+                                                size: 15, color: Colors.white),
                                           ),
                                         ),
                                       ],
@@ -930,14 +1010,20 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                             : Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.add_photo_alternate_outlined, size: 38, color: theme.colorScheme.primary),
+                                  Icon(Icons.add_photo_alternate_outlined,
+                                      size: 38,
+                                      color: theme.colorScheme.primary),
                                   const SizedBox(height: 8),
                                   Text(
                                     'Upload Storefront Banner *',
-                                    style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.bold),
+                                    style: TextStyle(
+                                        color: theme.colorScheme.primary,
+                                        fontWeight: FontWeight.bold),
                                   ),
                                   const SizedBox(height: 2),
-                                  const Text('Required (16:9 landscape)', style: TextStyle(fontSize: 11, color: Colors.grey)),
+                                  const Text('Required (16:9 landscape)',
+                                      style: TextStyle(
+                                          fontSize: 11, color: Colors.grey)),
                                 ],
                               ),
                   ),
@@ -969,10 +1055,13 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: _isUploadingLogo
-                          ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
+                          ? const Center(
+                              child: CircularProgressIndicator(strokeWidth: 2))
                           : (_logoUrl != null && _logoUrl!.isNotEmpty)
-                              ? CommonNetworkImage(imageUrl: _logoUrl, fit: BoxFit.cover)
-                              : Icon(Icons.add_a_photo_outlined, size: 28, color: theme.colorScheme.primary),
+                              ? CommonNetworkImage(
+                                  imageUrl: _logoUrl, fit: BoxFit.cover)
+                              : Icon(Icons.add_a_photo_outlined,
+                                  size: 28, color: theme.colorScheme.primary),
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -983,13 +1072,20 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                         OutlinedButton.icon(
                           onPressed: _isUploadingLogo ? null : _pickLogo,
                           icon: const Icon(Icons.upload_outlined, size: 18),
-                          label: Text(_logoUrl != null && _logoUrl!.isNotEmpty ? 'Change Logo' : 'Upload Logo'),
+                          label: Text(_logoUrl != null && _logoUrl!.isNotEmpty
+                              ? 'Change Logo'
+                              : 'Upload Logo'),
                         ),
                         if (_logoUrl != null && _logoUrl!.isNotEmpty)
                           TextButton.icon(
-                            onPressed: _isUploadingLogo ? null : () => setState(() => _logoUrl = null),
-                            icon: const Icon(Icons.delete_outline, size: 16, color: Colors.red),
-                            label: const Text('Remove Logo', style: TextStyle(color: Colors.red, fontSize: 12)),
+                            onPressed: _isUploadingLogo
+                                ? null
+                                : () => setState(() => _logoUrl = null),
+                            icon: const Icon(Icons.delete_outline,
+                                size: 16, color: Colors.red),
+                            label: const Text('Remove Logo',
+                                style:
+                                    TextStyle(color: Colors.red, fontSize: 12)),
                           ),
                       ],
                     ),
@@ -998,7 +1094,11 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
               ),
 
               const SizedBox(height: 28),
-              Text(l10n.shopDetails, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
+              Text(l10n.shopDetails,
+                  style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: theme.colorScheme.onSurface)),
               const SizedBox(height: 16),
               AutoSemantics(
                 label: 'shop_name_input',
@@ -1010,7 +1110,8 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                   maxLength: 150,
                   validator: (v) {
                     if (v == null || v.trim().isEmpty) return l10n.required;
-                    if (v.trim().length < 3) return 'Shop name must be at least 3 characters';
+                    if (v.trim().length < 3)
+                      return 'Shop name must be at least 3 characters';
                     return null;
                   },
                 ),
@@ -1022,12 +1123,14 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                 child: TextFormField(
                   controller: _phoneController,
                   style: TextStyle(color: theme.colorScheme.onSurface),
-                  decoration: inputDecoration('${l10n.mobileNumber} *', Icons.phone),
+                  decoration:
+                      inputDecoration('${l10n.mobileNumber} *', Icons.phone),
                   keyboardType: TextInputType.phone,
                   validator: (v) {
                     if (v == null || v.trim().isEmpty) return l10n.required;
                     final phone = _normalizePhone(v);
-                    if (phone.length != 10) return 'Enter a valid 10-digit mobile number';
+                    if (phone.length != 10)
+                      return 'Enter a valid 10-digit mobile number';
                     return null;
                   },
                 ),
@@ -1038,12 +1141,14 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                 isExpanded: true,
                 style: TextStyle(color: theme.colorScheme.onSurface),
                 dropdownColor: isDark ? Colors.grey[900] : Colors.white,
-                decoration: inputDecoration('Business Type *', Icons.category_outlined),
+                decoration:
+                    inputDecoration('Business Type *', Icons.category_outlined),
                 items: _businessTypes
                     .map(
                       (t) => DropdownMenuItem(
                         value: t['value'],
-                        child: Text(t['label']!, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        child: Text(t['label']!,
+                            maxLines: 1, overflow: TextOverflow.ellipsis),
                       ),
                     )
                     .toList(),
@@ -1053,7 +1158,11 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
               ),
 
               const SizedBox(height: 32),
-              Text(l10n.addressInformation, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
+              Text(l10n.addressInformation,
+                  style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: theme.colorScheme.onSurface)),
               const SizedBox(height: 8),
               AppLocationSelectorHeader(
                 onTap: _openMapPinPicker,
@@ -1069,27 +1178,37 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                         color: theme.colorScheme.primary,
                       ),
                       const SizedBox(height: 4),
-                      Text('Auto-detecting address from GPS coordinates...', style: TextStyle(fontSize: 11, color: theme.colorScheme.primary)),
+                      Text('Auto-detecting address from GPS coordinates...',
+                          style: TextStyle(
+                              fontSize: 11, color: theme.colorScheme.primary)),
                     ],
                   ),
                 ),
-              if (_isAddressAutoFilled && _detectedAddress != null && !_isLoadingAddress)
+              if (_isAddressAutoFilled &&
+                  _detectedAddress != null &&
+                  !_isLoadingAddress)
                 Container(
                   margin: const EdgeInsets.only(top: 6, bottom: 12),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
                     color: Colors.green.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.green.withValues(alpha: 0.3)),
+                    border:
+                        Border.all(color: Colors.green.withValues(alpha: 0.3)),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.check_circle_outline, color: Colors.green, size: 18),
+                      const Icon(Icons.check_circle_outline,
+                          color: Colors.green, size: 18),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'Address auto-detected from physical GPS (${_detectedAddress!.district ?? _detectedAddress!.state ?? 'Detected'})',
-                          style: const TextStyle(fontSize: 12, color: Colors.green, fontWeight: FontWeight.w500),
+                          style: const TextStyle(
+                              fontSize: 12,
+                              color: Colors.green,
+                              fontWeight: FontWeight.w500),
                         ),
                       ),
                     ],
@@ -1103,8 +1222,11 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                       controller: _villageController,
                       onChanged: (_) => _userEditedAddressFields = true,
                       style: TextStyle(color: theme.colorScheme.onSurface),
-                      decoration: inputDecoration('${l10n.village} *', Icons.home_work),
-                      validator: (v) => (v == null || v.trim().isEmpty) ? l10n.required : null,
+                      decoration:
+                          inputDecoration('${l10n.village} *', Icons.home_work),
+                      validator: (v) => (v == null || v.trim().isEmpty)
+                          ? l10n.required
+                          : null,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -1113,8 +1235,11 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                       controller: _blockController,
                       onChanged: (_) => _userEditedAddressFields = true,
                       style: TextStyle(color: theme.colorScheme.onSurface),
-                      decoration: inputDecoration('${l10n.block} *', Icons.business),
-                      validator: (v) => (v == null || v.trim().isEmpty) ? l10n.required : null,
+                      decoration:
+                          inputDecoration('${l10n.block} *', Icons.business),
+                      validator: (v) => (v == null || v.trim().isEmpty)
+                          ? l10n.required
+                          : null,
                     ),
                   ),
                 ],
@@ -1127,8 +1252,11 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                       controller: _districtController,
                       onChanged: (_) => _userEditedAddressFields = true,
                       style: TextStyle(color: theme.colorScheme.onSurface),
-                      decoration: inputDecoration('${l10n.district} *', Icons.location_city),
-                      validator: (v) => (v == null || v.trim().isEmpty) ? l10n.required : null,
+                      decoration: inputDecoration(
+                          '${l10n.district} *', Icons.location_city),
+                      validator: (v) => (v == null || v.trim().isEmpty)
+                          ? l10n.required
+                          : null,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -1138,7 +1266,9 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                       onChanged: (_) => _userEditedAddressFields = true,
                       style: TextStyle(color: theme.colorScheme.onSurface),
                       decoration: inputDecoration('${l10n.state} *', Icons.map),
-                      validator: (v) => (v == null || v.trim().isEmpty) ? l10n.required : null,
+                      validator: (v) => (v == null || v.trim().isEmpty)
+                          ? l10n.required
+                          : null,
                     ),
                   ),
                 ],
@@ -1151,8 +1281,11 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                       controller: _countryController,
                       onChanged: (_) => _userEditedAddressFields = true,
                       style: TextStyle(color: theme.colorScheme.onSurface),
-                      decoration: inputDecoration('${l10n.country} *', Icons.public),
-                      validator: (v) => (v == null || v.trim().isEmpty) ? l10n.required : null,
+                      decoration:
+                          inputDecoration('${l10n.country} *', Icons.public),
+                      validator: (v) => (v == null || v.trim().isEmpty)
+                          ? l10n.required
+                          : null,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -1161,12 +1294,14 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                       controller: _pincodeController,
                       onChanged: _onPincodeChanged,
                       style: TextStyle(color: theme.colorScheme.onSurface),
-                      decoration: inputDecoration('${l10n.pincode} *', Icons.pin_drop),
+                      decoration:
+                          inputDecoration('${l10n.pincode} *', Icons.pin_drop),
                       keyboardType: TextInputType.number,
                       maxLength: 6,
                       validator: (v) {
                         if (v == null || v.trim().isEmpty) return l10n.required;
-                        if (!RegExp(r'^\d{6}$').hasMatch(v.trim())) return '6-digit pincode required';
+                        if (!RegExp(r'^\d{6}$').hasMatch(v.trim()))
+                          return '6-digit pincode required';
                         return null;
                       },
                     ),
@@ -1175,14 +1310,20 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
               ),
 
               const SizedBox(height: 24),
-              Text(l10n.operationalSettings, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
+              Text(l10n.operationalSettings,
+                  style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: theme.colorScheme.onSurface)),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
-                initialValue: statusItems.contains(_status) ? _status : statusItems.first,
+                initialValue:
+                    statusItems.contains(_status) ? _status : statusItems.first,
                 isExpanded: true,
                 style: TextStyle(color: theme.colorScheme.onSurface),
                 dropdownColor: isDark ? Colors.grey[900] : Colors.white,
-                decoration: inputDecoration(l10n.manualOverrideStatus, Icons.settings_remote),
+                decoration: inputDecoration(
+                    l10n.manualOverrideStatus, Icons.settings_remote),
                 items: statusItems.map((s) {
                   String label;
                   switch (s) {
@@ -1203,7 +1344,8 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                   }
                   return DropdownMenuItem(
                     value: s,
-                    child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    child: Text(label,
+                        maxLines: 1, overflow: TextOverflow.ellipsis),
                   );
                 }).toList(),
                 onChanged: (v) {
@@ -1212,52 +1354,84 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
               ),
               const SizedBox(height: 16),
               SwitchListTile(
-                title: Text(l10n.acceptingOrders, style: TextStyle(color: theme.colorScheme.onSurface, fontWeight: FontWeight.bold)),
-                subtitle: Text(l10n.allowPlaceOrders, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                title: Text(l10n.acceptingOrders,
+                    style: TextStyle(
+                        color: theme.colorScheme.onSurface,
+                        fontWeight: FontWeight.bold)),
+                subtitle: Text(l10n.allowPlaceOrders,
+                    style: const TextStyle(color: Colors.grey, fontSize: 12)),
                 value: _acceptingOrders,
                 activeThumbColor: theme.colorScheme.primary,
                 onChanged: (v) => setState(() => _acceptingOrders = v),
               ),
               if (_isEditMode)
                 SwitchListTile(
-                  title: Text('Hide Products When Closed', style: TextStyle(color: theme.colorScheme.onSurface, fontWeight: FontWeight.bold)),
-                  subtitle: const Text('Hide catalog from public discovery when store status is CLOSED', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                  title: Text('Hide Products When Closed',
+                      style: TextStyle(
+                          color: theme.colorScheme.onSurface,
+                          fontWeight: FontWeight.bold)),
+                  subtitle: const Text(
+                      'Hide catalog from public discovery when store status is CLOSED',
+                      style: TextStyle(color: Colors.grey, fontSize: 12)),
                   value: _hideProductsWhenClosed,
                   activeThumbColor: theme.colorScheme.primary,
                   onChanged: (v) => setState(() => _hideProductsWhenClosed = v),
                 ),
               SwitchListTile(
-                title: Text(l10n.autoMode, style: TextStyle(color: theme.colorScheme.onSurface, fontWeight: FontWeight.bold)),
-                subtitle: Text(l10n.autoModeDescription, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                title: Text(l10n.autoMode,
+                    style: TextStyle(
+                        color: theme.colorScheme.onSurface,
+                        fontWeight: FontWeight.bold)),
+                subtitle: Text(l10n.autoModeDescription,
+                    style: const TextStyle(color: Colors.grey, fontSize: 12)),
                 value: _autoMode,
                 activeThumbColor: theme.colorScheme.primary,
                 onChanged: (v) => setState(() => _autoMode = v),
               ),
 
               const SizedBox(height: 16),
-              Text(l10n.shopTimings, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface.withValues(alpha: 0.6))),
+              Text(l10n.shopTimings,
+                  style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color:
+                          theme.colorScheme.onSurface.withValues(alpha: 0.6))),
               const SizedBox(height: 8),
               Material(
                 color: isDark ? Colors.grey[900] : Colors.grey[50],
                 clipBehavior: Clip.antiAlias,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
-                  side: BorderSide(color: isDark ? Colors.grey[800]! : Colors.grey[200]!),
+                  side: BorderSide(
+                      color: isDark ? Colors.grey[800]! : Colors.grey[200]!),
                 ),
                 child: Row(
                   children: [
                     Expanded(
                       child: ListTile(
-                        title: Text(l10n.opening, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-                        subtitle: Text(_openingTime.format(context), style: TextStyle(color: theme.colorScheme.onSurface, fontWeight: FontWeight.bold)),
+                        title: Text(l10n.opening,
+                            style: const TextStyle(
+                                fontSize: 12, color: Colors.grey)),
+                        subtitle: Text(_openingTime.format(context),
+                            style: TextStyle(
+                                color: theme.colorScheme.onSurface,
+                                fontWeight: FontWeight.bold)),
                         onTap: () => _selectTime(context, true),
                       ),
                     ),
-                    Container(width: 1, height: 40, color: isDark ? Colors.grey[800] : Colors.grey[200]),
+                    Container(
+                        width: 1,
+                        height: 40,
+                        color: isDark ? Colors.grey[800] : Colors.grey[200]),
                     Expanded(
                       child: ListTile(
-                        title: Text(l10n.closing, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-                        subtitle: Text(_closingTime.format(context), style: TextStyle(color: theme.colorScheme.onSurface, fontWeight: FontWeight.bold)),
+                        title: Text(l10n.closing,
+                            style: const TextStyle(
+                                fontSize: 12, color: Colors.grey)),
+                        subtitle: Text(_closingTime.format(context),
+                            style: TextStyle(
+                                color: theme.colorScheme.onSurface,
+                                fontWeight: FontWeight.bold)),
                         onTap: () => _selectTime(context, false),
                       ),
                     ),
@@ -1269,12 +1443,18 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(l10n.location, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
+                  Text(l10n.location,
+                      style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: theme.colorScheme.onSurface)),
                   if (_lat != null && _lng != null)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: (_isManualPin || (_locationAccuracyMeters ?? 999) <= 25)
+                        color: (_isManualPin ||
+                                (_locationAccuracyMeters ?? 999) <= 25)
                             ? Colors.green.withValues(alpha: 0.14)
                             : Colors.orange.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(10),
@@ -1288,7 +1468,8 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: (_isManualPin || (_locationAccuracyMeters ?? 999) <= 25)
+                          color: (_isManualPin ||
+                                  (_locationAccuracyMeters ?? 999) <= 25)
                               ? Colors.green[700]
                               : Colors.orange[800],
                         ),
@@ -1302,7 +1483,8 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                 decoration: BoxDecoration(
                   color: isDark ? Colors.grey[900] : Colors.grey[50],
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: isDark ? Colors.grey[800]! : Colors.grey[200]!),
+                  border: Border.all(
+                      color: isDark ? Colors.grey[800]! : Colors.grey[200]!),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1310,38 +1492,60 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                     Row(
                       children: [
                         Icon(
-                          _isManualPin ? Icons.push_pin_rounded : Icons.location_on,
+                          _isManualPin
+                              ? Icons.push_pin_rounded
+                              : Icons.location_on,
                           color: _isManualPin ? Colors.green : Colors.red,
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: _isLoadingLocation
-                              ? Text(l10n.fetchingLocation, style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.5)))
+                              ? Text(l10n.fetchingLocation,
+                                  style: TextStyle(
+                                      color: theme.colorScheme.onSurface
+                                          .withValues(alpha: 0.5)))
                               : Text(
-                                  _lat != null ? l10n.coordinates(_lat!.toStringAsFixed(6), _lng!.toStringAsFixed(6)) : l10n.locationNotDetected,
-                                  style: TextStyle(color: theme.colorScheme.onSurface, fontWeight: FontWeight.w500),
+                                  _lat != null
+                                      ? l10n.coordinates(
+                                          _lat!.toStringAsFixed(6),
+                                          _lng!.toStringAsFixed(6))
+                                      : l10n.locationNotDetected,
+                                  style: TextStyle(
+                                      color: theme.colorScheme.onSurface,
+                                      fontWeight: FontWeight.w500),
                                 ),
                         ),
                         IconButton(
                           tooltip: 'Refresh Live GPS',
                           icon: _isLoadingLocation
-                              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                              : Icon(Icons.my_location, color: theme.colorScheme.primary),
-                          onPressed: _isLoadingLocation ? null : () => _fetchCurrentLocation(autoFill: true),
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child:
+                                      CircularProgressIndicator(strokeWidth: 2))
+                              : Icon(Icons.my_location,
+                                  color: theme.colorScheme.primary),
+                          onPressed: _isLoadingLocation
+                              ? null
+                              : () => _fetchCurrentLocation(autoFill: true),
                         ),
                       ],
                     ),
-                    if (!_isManualPin && _locationAccuracyMeters != null && _locationAccuracyMeters! > 40) ...[
+                    if (!_isManualPin &&
+                        _locationAccuracyMeters != null &&
+                        _locationAccuracyMeters! > 40) ...[
                       const SizedBox(height: 8),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(
                           color: Colors.orange.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           'Indoor GPS accuracy is ±${_locationAccuracyMeters!.round()}m. Use Satellite Map Pin below to mark your exact shop door.',
-                          style: TextStyle(fontSize: 11, color: Colors.orange[900]),
+                          style: TextStyle(
+                              fontSize: 11, color: Colors.orange[900]),
                         ),
                       ),
                     ],
@@ -1352,26 +1556,35 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                         onPressed: _openMapPinPicker,
                         icon: const Icon(Icons.satellite_alt_rounded, size: 18),
                         label: Text(
-                          _lat == null ? 'Pinpoint Shop on Map (Satellite)' : 'Adjust Exact Pin on Map (Satellite)',
+                          _lat == null
+                              ? 'Pinpoint Shop on Map (Satellite)'
+                              : 'Adjust Exact Pin on Map (Satellite)',
                           style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10)),
                         ),
                       ),
                     ),
-                    if (_detectedAddress?.displayName != null && !_isLoadingLocation) ...[
+                    if (_detectedAddress?.displayName != null &&
+                        !_isLoadingLocation) ...[
                       const Divider(height: 16),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.place_outlined, size: 16, color: Colors.grey),
+                          const Icon(Icons.place_outlined,
+                              size: 16, color: Colors.grey),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               _detectedAddress!.displayName!,
-                              style: TextStyle(fontSize: 12, color: isDark ? Colors.grey[400] : Colors.grey[600]),
+                              style: TextStyle(
+                                  fontSize: 12,
+                                  color: isDark
+                                      ? Colors.grey[400]
+                                      : Colors.grey[600]),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -1387,27 +1600,45 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                 label: 'create_shop_submit_button',
                 isButton: true,
                 child: ElevatedButton(
-                  onPressed: (authState.isLoading || _isCheckingMismatch || _isUploadingBanner || _isUploadingLogo || _isDeletingShop) ? null : _submit,
+                  onPressed: (authState.isLoading ||
+                          _isCheckingMismatch ||
+                          _isUploadingBanner ||
+                          _isUploadingLogo ||
+                          _isDeletingShop)
+                      ? null
+                      : _submit,
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 18),
                     backgroundColor: theme.colorScheme.onSurface,
                     foregroundColor: theme.colorScheme.surface,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
                     elevation: 0,
                   ),
                   child: (authState.isLoading || _isCheckingMismatch)
                       ? Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
+                            const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                    strokeWidth: 2, color: Colors.white)),
                             const SizedBox(width: 12),
                             Text(
-                              _isCheckingMismatch ? 'Verifying location...' : 'Saving shop...',
-                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
+                              _isCheckingMismatch
+                                  ? 'Verifying location...'
+                                  : 'Saving shop...',
+                              style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white),
                             ),
                           ],
                         )
-                      : Text(_isEditMode ? l10n.updateShop : l10n.createShop, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                      : Text(_isEditMode ? l10n.updateShop : l10n.createShop,
+                          style: const TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
               ),
               if (_isEditMode) ...[
@@ -1416,18 +1647,29 @@ class _CreateShopPageState extends ConsumerState<CreateShopPage> {
                   label: 'delete_shop_button',
                   isButton: true,
                   child: OutlinedButton.icon(
-                    onPressed: (_isDeletingShop || authState.isLoading) ? null : _confirmAndDeleteShop,
+                    onPressed: (_isDeletingShop || authState.isLoading)
+                        ? null
+                        : _confirmAndDeleteShop,
                     icon: _isDeletingShop
-                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.red))
-                        : const Icon(Icons.delete_forever_outlined, color: Colors.red),
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: Colors.red))
+                        : const Icon(Icons.delete_forever_outlined,
+                            color: Colors.red),
                     label: Text(
                       _isDeletingShop ? 'Deleting Shop...' : 'Delete Shop',
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.red),
+                      style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.red),
                     ),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       side: const BorderSide(color: Colors.red, width: 1.5),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
                     ),
                   ),
                 ),

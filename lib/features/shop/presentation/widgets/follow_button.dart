@@ -31,16 +31,20 @@ class FollowButton extends ConsumerWidget {
     final isLoading = followState.isLoading;
 
     return ElevatedButton(
-      onPressed: isLoading ? null : () {
-        if (!ModularLogic.checkAuthOrLogin(context, ref)) return;
-        ref.read(shopFollowControllerProvider(shopId).notifier).toggleFollow(userId);
-      },
+      onPressed: isLoading
+          ? null
+          : () {
+              if (!ModularLogic.checkAuthOrLogin(context, ref)) return;
+              ref
+                  .read(shopFollowControllerProvider(shopId).notifier)
+                  .toggleFollow(userId);
+            },
       style: ElevatedButton.styleFrom(
-        backgroundColor: isFollowing 
-            ? (isDark ? Colors.grey[800] : Colors.grey[100]) 
+        backgroundColor: isFollowing
+            ? (isDark ? Colors.grey[800] : Colors.grey[100])
             : theme.colorScheme.onSurface,
-        foregroundColor: isFollowing 
-            ? theme.colorScheme.onSurface 
+        foregroundColor: isFollowing
+            ? theme.colorScheme.onSurface
             : theme.colorScheme.surface,
         elevation: 0,
         minimumSize: Size(compact ? 70 : 100, compact ? 28 : 36),
@@ -51,10 +55,13 @@ class FollowButton extends ConsumerWidget {
           ? const SizedBox(
               width: 12,
               height: 12,
-              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.grey),
+              child:
+                  CircularProgressIndicator(strokeWidth: 2, color: Colors.grey),
             )
           : Text(
-              isFollowing ? context.l10n.following.toUpperCase() : context.l10n.follow.toUpperCase(),
+              isFollowing
+                  ? context.l10n.following.toUpperCase()
+                  : context.l10n.follow.toUpperCase(),
               style: TextStyle(
                 fontSize: compact ? 9 : 12,
                 fontWeight: FontWeight.bold,
@@ -68,7 +75,8 @@ class FollowersCounter extends ConsumerWidget {
   final String shopId;
   final double? fontSize;
   final bool showLabel;
-  const FollowersCounter({super.key, required this.shopId, this.fontSize, this.showLabel = true});
+  const FollowersCounter(
+      {super.key, required this.shopId, this.fontSize, this.showLabel = true});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -81,10 +89,10 @@ class FollowersCounter extends ConsumerWidget {
     final l10n = context.l10n;
 
     return Text(
-      showLabel 
+      showLabel
           ? l10n.followersCount(followState.followersCount)
-          : (followState.followersCount >= 1000 
-              ? '${(followState.followersCount / 1000).toStringAsFixed(1)}K' 
+          : (followState.followersCount >= 1000
+              ? '${(followState.followersCount / 1000).toStringAsFixed(1)}K'
               : followState.followersCount.toString()),
       style: TextStyle(
         fontSize: fontSize ?? 13,

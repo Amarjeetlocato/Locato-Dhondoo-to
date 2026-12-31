@@ -44,7 +44,9 @@ class _PlatformBannerState extends State<PlatformBanner> {
     // Attach listeners in case event fires shortly after initialization
     PwaInstallPlatformHelper.setupListeners(
       onInstallAvailable: () {
-        if (mounted && !isDismissed && !PwaInstallPlatformHelper.isPwaStandalone()) {
+        if (mounted &&
+            !isDismissed &&
+            !PwaInstallPlatformHelper.isPwaStandalone()) {
           setState(() => _showPwaPrompt = true);
         }
       },
@@ -67,7 +69,8 @@ class _PlatformBannerState extends State<PlatformBanner> {
 
     if (platform == 'android') {
       // Android: Directly download & install the Android APK from Cloudflare R2 CDN without opening new tab
-      const String apkString = 'https://media.dhondooto.com/apk/app-release.apk';
+      const String apkString =
+          'https://media.dhondooto.com/apk/app-release.apk';
       try {
         if (kIsWeb) {
           downloadFileDirectly(apkString, fileName: 'app-release.apk');
@@ -122,7 +125,8 @@ class _PlatformBannerState extends State<PlatformBanner> {
                     width: 32,
                     height: 32,
                     color: Colors.white24,
-                    child: const Icon(Icons.install_mobile_rounded, color: Colors.white, size: 20),
+                    child: const Icon(Icons.install_mobile_rounded,
+                        color: Colors.white, size: 20),
                   ),
                 ),
               ),
@@ -158,9 +162,11 @@ class _PlatformBannerState extends State<PlatformBanner> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.white,
                   foregroundColor: const Color(0xFF311B92),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   elevation: 0,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20)),
                 ),
                 child: Text(
                   context.l10n.installBtn,
@@ -173,7 +179,8 @@ class _PlatformBannerState extends State<PlatformBanner> {
               ),
               const SizedBox(width: 6),
               IconButton(
-                icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 20),
+                icon: const Icon(Icons.close_rounded,
+                    color: Colors.white70, size: 20),
                 onPressed: _dismissBanner,
                 tooltip: context.l10n.dismiss,
                 padding: EdgeInsets.zero,

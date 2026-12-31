@@ -26,7 +26,8 @@ class CartUpdatingNotifier extends Notifier<Set<String>> {
 }
 
 final cartUpdatingItemsProvider =
-    NotifierProvider<CartUpdatingNotifier, Set<String>>(CartUpdatingNotifier.new);
+    NotifierProvider<CartUpdatingNotifier, Set<String>>(
+        CartUpdatingNotifier.new);
 
 class CartController extends AsyncNotifier<List<CartItem>> {
   String _resolveCustomerId() {
@@ -87,7 +88,8 @@ class CartController extends AsyncNotifier<List<CartItem>> {
       final customerId = _resolveCustomerId();
       if (customerId.isEmpty) throw Exception('User not authenticated');
 
-      final existingIndex = currentList.indexWhere((i) => i.productId == productId);
+      final existingIndex =
+          currentList.indexWhere((i) => i.productId == productId);
 
       // Optimistic UI update
       if (existingIndex != -1) {
@@ -168,12 +170,14 @@ class CartController extends AsyncNotifier<List<CartItem>> {
       final currentQty = cartItem?.quantity ?? 1;
       final delta = newQuantity - currentQty;
 
-      var realCartId = (cartItem != null && cartItem.id.isNotEmpty) ? cartItem.id : itemId;
+      var realCartId =
+          (cartItem != null && cartItem.id.isNotEmpty) ? cartItem.id : itemId;
 
       // Optimistic UI update
       if (newQuantity <= 0) {
-        state = AsyncValue.data(
-            currentList.where((i) => i.id != itemId && i.productId != pId).toList());
+        state = AsyncValue.data(currentList
+            .where((i) => i.id != itemId && i.productId != pId)
+            .toList());
         await removeItem(realCartId, productId: pId);
         return;
       } else {
@@ -190,8 +194,9 @@ class CartController extends AsyncNotifier<List<CartItem>> {
 
       if (!realCartId.startsWith('CART_')) {
         final serverList = await repo.getCart(customerId);
-        final serverItem =
-            serverList.where((i) => i.productId == pId || i.id == itemId).firstOrNull;
+        final serverItem = serverList
+            .where((i) => i.productId == pId || i.id == itemId)
+            .firstOrNull;
         if (serverItem != null && serverItem.id.isNotEmpty) {
           realCartId = serverItem.id;
         }
@@ -244,11 +249,13 @@ class CartController extends AsyncNotifier<List<CartItem>> {
               i.productId == itemId ||
               i.productId == targetProductId)
           .firstOrNull;
-      var realCartId = (cartItem != null && cartItem.id.isNotEmpty) ? cartItem.id : itemId;
+      var realCartId =
+          (cartItem != null && cartItem.id.isNotEmpty) ? cartItem.id : itemId;
 
       // Optimistic UI update
-      state = AsyncValue.data(
-          currentList.where((i) => i.id != itemId && i.productId != targetProductId).toList());
+      state = AsyncValue.data(currentList
+          .where((i) => i.id != itemId && i.productId != targetProductId)
+          .toList());
 
       final repo = ref.read(cartRepositoryProvider);
 

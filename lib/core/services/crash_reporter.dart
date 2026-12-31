@@ -6,7 +6,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../api/api_config.dart';
 
 class CrashReporter {
-  static String get _crashReportUrl => "$activeGatewayUrl/api/mobile/crash-report";
+  static String get _crashReportUrl =>
+      "$activeGatewayUrl/api/mobile/crash-report";
   static final Dio _dio = Dio();
   static const String _previousCrashKey = 'previous_crash';
   static const FlutterSecureStorage _storage = FlutterSecureStorage();
@@ -26,8 +27,9 @@ class CrashReporter {
     try {
       if (kDebugMode) print('🔍 [CRASH REPORTER] Fetching device info...');
       final deviceInfo = await DeviceInfoService.getInfo();
-      
-      if (kDebugMode) print('🔍 [CRASH REPORTER] Checking for stored user ID and token...');
+
+      if (kDebugMode)
+        print('🔍 [CRASH REPORTER] Checking for stored user ID and token...');
       final userId = await _storage.read(key: 'user_id');
       final token = await _storage.read(key: 'jwt_token');
 
@@ -54,7 +56,8 @@ class CrashReporter {
 
       if (kDebugMode) {
         print('🌐 [CRASH REPORTER] POSTing to: $_crashReportUrl');
-        if (token == null) print('⚠️ [CRASH REPORTER] No token found in storage!');
+        if (token == null)
+          print('⚠️ [CRASH REPORTER] No token found in storage!');
       }
 
       try {
@@ -67,10 +70,14 @@ class CrashReporter {
             receiveTimeout: const Duration(seconds: 10),
           ),
         );
-        if (kDebugMode) print('✅ [CRASH REPORTER] Server responded with: ${response.statusCode}');
+        if (kDebugMode)
+          print(
+              '✅ [CRASH REPORTER] Server responded with: ${response.statusCode}');
       } on DioException catch (dioErr) {
         if (dioErr.response?.statusCode == 401 && token != null) {
-          if (kDebugMode) print('⚠️ [CRASH REPORTER] 401 Unauthorized with token. Retrying unauthenticated...');
+          if (kDebugMode)
+            print(
+                '⚠️ [CRASH REPORTER] 401 Unauthorized with token. Retrying unauthenticated...');
           final retryResponse = await _dio.post(
             _crashReportUrl,
             data: payload,
@@ -80,7 +87,9 @@ class CrashReporter {
               receiveTimeout: const Duration(seconds: 10),
             ),
           );
-          if (kDebugMode) print('✅ [CRASH REPORTER] Retry responded with: ${retryResponse.statusCode}');
+          if (kDebugMode)
+            print(
+                '✅ [CRASH REPORTER] Retry responded with: ${retryResponse.statusCode}');
         } else {
           rethrow;
         }
@@ -90,7 +99,6 @@ class CrashReporter {
       if (errorType == "APP_CRASH" || errorType == "WIDGET_CRASH") {
         await _storage.write(key: _previousCrashKey, value: 'true');
       }
-
     } catch (e) {
       if (kDebugMode) {
         print('❌ [CRASH REPORTER] Failed to report crash: $e');
@@ -114,9 +122,10 @@ class CrashReporter {
 
 class BrowserFallback {
   static Future<void> openWebVersion() async {
-    final String origin = Uri.base.origin.isNotEmpty && !Uri.base.origin.startsWith('file://')
-        ? Uri.base.origin
-        : 'https://dhondoo.to';
+    final String origin =
+        Uri.base.origin.isNotEmpty && !Uri.base.origin.startsWith('file://')
+            ? Uri.base.origin
+            : 'https://dhondoo.to';
     final uri = Uri.parse(origin);
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);

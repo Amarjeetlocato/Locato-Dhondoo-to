@@ -59,21 +59,24 @@ class ReportBottomSheet extends ConsumerStatefulWidget {
               });
               return const SizedBox.shrink();
             }
-            return ReportBottomSheet(targetType: targetType!, targetId: targetId!);
+            return ReportBottomSheet(
+                targetType: targetType!, targetId: targetId!);
           },
         ),
       );
     }
   }
 
-  static void _openModal(BuildContext context, ReportTargetType targetType, String targetId) {
+  static void _openModal(
+      BuildContext context, ReportTargetType targetType, String targetId) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) => ReportBottomSheet(targetType: targetType, targetId: targetId),
+      builder: (context) =>
+          ReportBottomSheet(targetType: targetType, targetId: targetId),
     );
   }
 
@@ -94,16 +97,16 @@ class _ReportBottomSheetState extends ConsumerState<ReportBottomSheet> {
 
   void _submit() async {
     if (_selectedReason == null) return;
-    
+
     setState(() => _isSubmitting = true);
-    
+
     final error = await ref.read(socialControllerProvider).submitReport(
-      targetType: widget.targetType,
-      targetId: widget.targetId,
-      reason: _selectedReason!,
-      description: _descriptionController.text.trim(),
-    );
-    
+          targetType: widget.targetType,
+          targetId: widget.targetId,
+          reason: _selectedReason!,
+          description: _descriptionController.text.trim(),
+        );
+
     if (mounted) {
       setState(() => _isSubmitting = false);
       if (error == null) {
@@ -165,7 +168,8 @@ class _ReportBottomSheetState extends ConsumerState<ReportBottomSheet> {
             controller: _descriptionController,
             decoration: InputDecoration(
               hintText: l10n.additionalDetailsOptional,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: const BorderSide(color: Colors.black),
@@ -178,19 +182,23 @@ class _ReportBottomSheetState extends ConsumerState<ReportBottomSheet> {
             width: double.infinity,
             height: 50,
             child: ElevatedButton(
-              onPressed: _selectedReason == null || _isSubmitting ? null : _submit,
+              onPressed:
+                  _selectedReason == null || _isSubmitting ? null : _submit,
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.black,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(25)),
               ),
               child: _isSubmitting
                   ? const SizedBox(
                       height: 20,
                       width: 20,
-                      child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                      child: CircularProgressIndicator(
+                          color: Colors.white, strokeWidth: 2),
                     )
-                  : Text(l10n.submitReport, style: const TextStyle(fontWeight: FontWeight.bold)),
+                  : Text(l10n.submitReport,
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
             ),
           ),
           const SizedBox(height: 20),
@@ -202,14 +210,22 @@ class _ReportBottomSheetState extends ConsumerState<ReportBottomSheet> {
   String _getLocalizedReason(BuildContext context, ReportReason reason) {
     final l10n = context.l10n;
     switch (reason) {
-      case ReportReason.SPAM: return l10n.reasonSpam;
-      case ReportReason.FAKE_INFORMATION: return l10n.reasonFakeInfo;
-      case ReportReason.HARASSMENT: return l10n.reasonHarassment;
-      case ReportReason.ABUSE: return l10n.reasonAbuse;
-      case ReportReason.COPYRIGHT: return l10n.reasonCopyright;
-      case ReportReason.ADULT_CONTENT: return l10n.reasonAdultContent;
-      case ReportReason.VIOLENCE: return l10n.reasonViolence;
-      case ReportReason.OTHER: return l10n.reasonOther;
+      case ReportReason.SPAM:
+        return l10n.reasonSpam;
+      case ReportReason.FAKE_INFORMATION:
+        return l10n.reasonFakeInfo;
+      case ReportReason.HARASSMENT:
+        return l10n.reasonHarassment;
+      case ReportReason.ABUSE:
+        return l10n.reasonAbuse;
+      case ReportReason.COPYRIGHT:
+        return l10n.reasonCopyright;
+      case ReportReason.ADULT_CONTENT:
+        return l10n.reasonAdultContent;
+      case ReportReason.VIOLENCE:
+        return l10n.reasonViolence;
+      case ReportReason.OTHER:
+        return l10n.reasonOther;
     }
   }
 }

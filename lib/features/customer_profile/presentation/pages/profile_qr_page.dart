@@ -8,8 +8,8 @@ import 'package:share_plus/share_plus.dart';
 import 'package:locato/core/api/api_config.dart';
 import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/theme/app_theme.dart';
+import 'package:locato/features/shell/presentation/special/avatar/business_avatar_widget.dart';
 import 'package:locato/features/shop/presentation/widgets/animated_qr_scanner_box.dart';
-import 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 
 class ProfileQrPage extends StatefulWidget {
   final String name;
@@ -98,7 +98,9 @@ class _ProfileQrPageState extends State<ProfileQrPage> {
                     borderRadius: BorderRadius.circular(24),
                     boxShadow: [
                       BoxShadow(
-                        color: isDark ? Colors.black45 : Colors.black.withValues(alpha: 0.08),
+                        color: isDark
+                            ? Colors.black45
+                            : Colors.black.withValues(alpha: 0.08),
                         blurRadius: 16,
                         offset: const Offset(0, 4),
                       ),
@@ -111,12 +113,13 @@ class _ProfileQrPageState extends State<ProfileQrPage> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      VerifiedBadgeAvatar(
+                      BusinessAvatarWidget(
+                        shopId: widget.shopId,
+                        shopName: widget.name,
                         logoUrl: widget.logoUrl,
                         radius: 36,
-                        shopName: widget.name,
-                        shopId: widget.shopId,
-                        showBadge: false,
+                        showName: false,
+                        showStatusRing: true,
                       ),
                       const SizedBox(height: 12),
                       Text(
@@ -133,7 +136,8 @@ class _ProfileQrPageState extends State<ProfileQrPage> {
                         l10n.scanToViewBusinessProfile,
                         style: TextStyle(
                           fontSize: 12,
-                          color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.6),
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -143,7 +147,8 @@ class _ProfileQrPageState extends State<ProfileQrPage> {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: Colors.grey[300]!, width: 1),
+                          border:
+                              Border.all(color: Colors.grey[300]!, width: 1),
                         ),
                         child: AnimatedQrScannerBox(
                           data: _shopUrl,
@@ -156,7 +161,8 @@ class _ProfileQrPageState extends State<ProfileQrPage> {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.storefront, size: 16, color: AppTheme.primaryColor),
+                          Icon(Icons.storefront,
+                              size: 16, color: AppTheme.primaryColor),
                           const SizedBox(width: 6),
                           Text(
                             l10n.poweredByDhondooTo,
@@ -181,7 +187,10 @@ class _ProfileQrPageState extends State<ProfileQrPage> {
                   icon: const Icon(Icons.share, color: Colors.white),
                   label: Text(
                     l10n.shareQrCode,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                    style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryColor,

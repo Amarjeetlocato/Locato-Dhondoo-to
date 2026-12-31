@@ -2734,7 +2734,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get slugLabel => 'স্লাগ';
 
   @override
-  String get statusLabel => 'স্থিতি';
+  String get statusLabel => 'স্ট্যাটাস:';
 
   @override
   String get changeProfileLogo => 'প্রোফাইল লোগো পরিবর্তন করুন';
@@ -3084,7 +3084,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get hideProductsWhenClosedSub =>
-      'দোকান বন্ধ থাকলে অনুসন্ধানে পণ্য দেখাবে না';
+      'স্টোর CLOSED থাকলে ক্যাটালগ প্রকাশ্য আবিষ্কার থেকে লুকান।';
 
   @override
   String get exactMapPin => 'সঠিক মানচিত্র পিন';
@@ -4051,10 +4051,10 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get storePickupLocation => 'দোকান পিকআপ অবস্থান';
+  String get storePickupLocation => 'স্টোর পিকআপ অবস্থান';
 
   @override
-  String get customerDropoffDestination => 'গ্রাহকের ডেলিভারি গন্তব্য';
+  String get customerDropoffDestination => 'গ্রাহকের ড্রপ-অফ গন্তব্য';
 
   @override
   String get callAgent => 'এজেন্টকে কল করুন';
@@ -4617,7 +4617,7 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String districtMismatchNotice(
       String detectedDistrict, String enteredDistrict) {
-    return 'Notice: Detected district is \"$detectedDistrict\", but you entered \"$enteredDistrict\". Please verify on map.';
+    return 'বিজ্ঞপ্তি: সনাক্ত করা জেলা হলো \"$detectedDistrict\", কিন্তু আপনি \"$enteredDistrict\" দিয়েছেন। অনুগ্রহ করে মানচিত্রে যাচাই করুন।';
   }
 
   @override
@@ -5093,4 +5093,132 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get selectMessages => 'বার্তা নির্বাচন করুন';
+
+  @override
+  String get statusUpdate => 'স্ট্যাটাস আপডেট';
+
+  @override
+  String customPaymentAmount(String amount) {
+    return 'কাস্টম পেমেন্ট • ₹$amount';
+  }
+
+  @override
+  String get deleteShop => 'দোকান মুছে ফেলুন';
+
+  @override
+  String get subtotal => 'সাবটোটাল';
+
+  @override
+  String get deliveryFee => 'ডেলিভারি ফি';
+
+  @override
+  String get billedTo => 'যার নামে বিল';
+
+  @override
+  String get priceHeader => 'মূল্য';
+
+  @override
+  String get totalHeader => 'মোট';
+
+  @override
+  String get qtyHeader => 'পরিমাণ';
+
+  @override
+  String get receiptNo => 'রসিদ নং:';
+
+  @override
+  String get fulfillmentLabel => 'ফুলফিলমেন্ট:';
+
+  @override
+  String get notesLabel => 'নোট:';
+
+  @override
+  String get dynamicGeneratedQrPreview => 'ডাইনামিকভাবে তৈরি কিউআর পূর্বরূপ';
+
+  @override
+  String get pleaseEnterValidUpiFirst =>
+      'অনুগ্রহ করে প্রথমে একটি বৈধ UPI ID দিন।';
+
+  @override
+  String get refreshQrCode => 'QR কোড রিফ্রেশ করুন';
+
+  @override
+  String get gotIt => 'বুঝেছি';
+
+  @override
+  String get openingTime => 'খোলার সময়';
+
+  @override
+  String get closingTime => 'বন্ধের সময়';
+
+  @override
+  String get acceptingCustomerOrders => 'গ্রাহকের অর্ডার গ্রহণ করা হচ্ছে';
+
+  @override
+  String get turnOnAcceptOrdersSub =>
+      'অ্যাপের মাধ্যমে গ্রাহকের অর্ডার নিতে অন করুন।';
+
+  @override
+  String get autoOperationalStatus => 'স্বয়ংক্রিয় অপারেশনাল স্ট্যাটাস';
+
+  @override
+  String get openNow => 'এখন খোলা';
+
+  @override
+  String get visitStorefront => 'স্টোরফ্রন্ট ভিজিট করুন';
+
+  @override
+  String get removeLogo => 'লোগো সরান';
+
+  @override
+  String get stockAvailabilityStatus => 'স্টক প্রাপ্যতা স্থিতি';
+
+  @override
+  String get qualityTier => 'গুণমান স্তর';
+
+  @override
+  String get displayBadge => 'ডিসপ্লে ব্যাজ';
+
+  @override
+  String get suggestionTag => 'পরামর্শ ট্যাগ';
+
+  @override
+  String get customDurationClock => 'কাস্টম সময়কাল ঘড়ি';
+
+  @override
+  String get setDuration => 'সময়কাল নির্ধারণ করুন';
+
+  @override
+  String get setCustomTimeRequired =>
+      'এই পরিষেবার জন্য প্রয়োজনীয় কাস্টম সময় সেট করুন:';
+
+  @override
+  String get deleteStatusTitle => 'স্ট্যাটাস মুছে ফেলবেন?';
+
+  @override
+  String get deleteStatusConfirm =>
+      'আপনি কি নিশ্চিত যে আপনার লাইভ স্ট্যাটাস সরাতে চান?';
+
+  @override
+  String get dailyStatusRemoved => 'দৈনিক স্ট্যাটাস সরানো হয়েছে';
+
+  @override
+  String get applyTextToCanvas => 'ক্যানভাসে টেক্সট প্রয়োগ করুন';
+
+  @override
+  String get fontStyle => 'ফন্ট স্টাইল:';
+
+  @override
+  String get textColor => 'টেক্সটের রঙ:';
+
+  @override
+  String get textBackgroundTag => 'টেক্সট ব্যাকগ্রাউন্ড ট্যাগ:';
+
+  @override
+  String get pleaseEnterStatusOrPhoto =>
+      'অনুগ্রহ করে স্ট্যাটাস লিখুন বা ফটো সংযুক্ত করুন';
+
+  @override
+  String get dailyStatusPublished =>
+      'দৈনিক স্ট্যাটাস প্রকাশিত হয়েছে! অ্যানিমেটেড রিং সক্রিয় হয়েছে।';
 }

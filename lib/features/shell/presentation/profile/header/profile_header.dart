@@ -23,7 +23,8 @@ class ProfileHeader extends StatelessWidget implements PreferredSizeWidget {
       backgroundColor: theme.scaffoldBackgroundColor,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      title: Text(l10n.profile, style: const TextStyle(fontWeight: FontWeight.bold)),
+      title: Text(l10n.profile,
+          style: const TextStyle(fontWeight: FontWeight.bold)),
       actions: [
         if (onEditProfile != null)
           IconButton(

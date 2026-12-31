@@ -39,7 +39,8 @@ class LanguageSelectionScreen extends ConsumerWidget {
         children: [
           // Auto-detect Language Action Tile
           ListTile(
-            tileColor: theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
+            tileColor:
+                theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
             leading: const Icon(Icons.my_location_rounded, color: Colors.blue),
             title: Text(
               l10n.autoDetectLanguage,
@@ -58,9 +59,13 @@ class LanguageSelectionScreen extends ConsumerWidget {
                 ),
               );
               await ref.read(localeProvider.notifier).resetManualOverride();
-              final pos = await ref.read(locationServiceProvider.notifier).getCurrentLocation();
+              final pos = await ref
+                  .read(locationServiceProvider.notifier)
+                  .getCurrentLocation();
               if (pos != null) {
-                await ref.read(localeProvider.notifier).autoDetectFromPosition(pos);
+                await ref
+                    .read(localeProvider.notifier)
+                    .autoDetectFromPosition(pos);
               }
               if (context.mounted) {
                 context.pop();
@@ -78,13 +83,17 @@ class LanguageSelectionScreen extends ConsumerWidget {
                 final isSelected = currentLocale.languageCode == lang['code'];
 
                 return ListTile(
-                  title: Text(lang['native']!, style: const TextStyle(fontWeight: FontWeight.bold)),
+                  title: Text(lang['native']!,
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
                   subtitle: Text(lang['name']!),
                   trailing: isSelected
-                      ? Icon(Icons.check_circle, color: theme.colorScheme.primary)
+                      ? Icon(Icons.check_circle,
+                          color: theme.colorScheme.primary)
                       : null,
                   onTap: () {
-                    ref.read(localeProvider.notifier).setLocale(Locale(lang['code']!));
+                    ref
+                        .read(localeProvider.notifier)
+                        .setLocale(Locale(lang['code']!));
                     context.pop();
                   },
                 );

@@ -43,7 +43,8 @@ class ChatStatusIndicator extends StatelessWidget {
       case MessageStatus.READ:
         return Icon(Icons.done_all, size: size, color: Colors.blue);
       case MessageStatus.FAILED:
-        return Icon(Icons.error_outline, size: size, color: Theme.of(context).colorScheme.error);
+        return Icon(Icons.error_outline,
+            size: size, color: Theme.of(context).colorScheme.error);
     }
   }
 }
@@ -61,8 +62,12 @@ class ChatDateSeparator extends StatelessWidget {
 
     if (dateToCheck == today) return context.l10n.today;
     if (dateToCheck == yesterday) return context.l10n.yesterday;
-    if (now.difference(dateToCheck).inDays < 7) return DateFormat('EEEE', Localizations.localeOf(context).toString()).format(date);
-    return DateFormat('MMMM d, yyyy', Localizations.localeOf(context).toString()).format(date);
+    if (now.difference(dateToCheck).inDays < 7)
+      return DateFormat('EEEE', Localizations.localeOf(context).toString())
+          .format(date);
+    return DateFormat(
+            'MMMM d, yyyy', Localizations.localeOf(context).toString())
+        .format(date);
   }
 
   @override
@@ -73,7 +78,10 @@ class ChatDateSeparator extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+          color: Theme.of(context)
+              .colorScheme
+              .surfaceContainerHighest
+              .withValues(alpha: 0.5),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Text(
@@ -105,14 +113,16 @@ class ChatEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final displayTitle = title.isEmpty ? l10n.noMessagesYet : title;
-    final displaySubtitle = subtitle.isEmpty ? l10n.startConversation : subtitle;
+    final displaySubtitle =
+        subtitle.isEmpty ? l10n.startConversation : subtitle;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32.0),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 80, color: Theme.of(context).colorScheme.outlineVariant),
+            Icon(icon,
+                size: 80, color: Theme.of(context).colorScheme.outlineVariant),
             const SizedBox(height: 24),
             Text(
               displayTitle,
@@ -122,7 +132,8 @@ class ChatEmptyState extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               displaySubtitle,
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant),
               textAlign: TextAlign.center,
             ),
           ],
@@ -146,7 +157,8 @@ class ChatLoadingSkeleton extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             CircleAvatar(
-              backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+              backgroundColor:
+                  Theme.of(context).colorScheme.surfaceContainerHighest,
               radius: 28,
             ),
             const SizedBox(width: 16),
@@ -158,7 +170,8 @@ class ChatLoadingSkeleton extends StatelessWidget {
                     height: 16,
                     width: 120,
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                      color:
+                          Theme.of(context).colorScheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -166,7 +179,8 @@ class ChatLoadingSkeleton extends StatelessWidget {
                   Container(
                     height: 12,
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                      color:
+                          Theme.of(context).colorScheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -203,12 +217,14 @@ class ShareCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final asyncData = ref.watch(shareCardDataProvider((id: referenceId, type: referenceType)));
+    final asyncData = ref
+        .watch(shareCardDataProvider((id: referenceId, type: referenceType)));
 
     return asyncData.when(
       data: (data) => _buildCard(context, theme, data),
       loading: () => _buildSkeleton(theme),
-      error: (_, __) => _buildCard(context, theme, {}), // Fallback to basic info
+      error: (_, __) =>
+          _buildCard(context, theme, {}), // Fallback to basic info
     );
   }
 
@@ -217,7 +233,9 @@ class ShareCard extends ConsumerWidget {
       width: 240,
       height: 180,
       decoration: BoxDecoration(
-        color: isMe ? Colors.black.withValues(alpha: 0.1) : theme.colorScheme.surface,
+        color: isMe
+            ? Colors.black.withValues(alpha: 0.1)
+            : theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: theme.colorScheme.outlineVariant, width: 0.5),
       ),
@@ -225,43 +243,57 @@ class ShareCard extends ConsumerWidget {
     );
   }
 
-  String _getLocalizedSubtitle(BuildContext context, String type, dynamic value) {
+  String _getLocalizedSubtitle(
+      BuildContext context, String type, dynamic value) {
     final l10n = context.l10n;
     final valStr = value.toString();
     if (type.toUpperCase() == 'ORDER') {
       switch (valStr.toUpperCase()) {
-        case 'REQUESTED': return l10n.orderRequested;
-        case 'ACCEPTED': return l10n.orderAccepted;
-        case 'PREPARING': return l10n.orderPreparing;
-        case 'READY': return l10n.orderReady;
-        case 'DELIVERED': return l10n.orderDelivered;
-        case 'CANCELLED': return l10n.orderCancelled;
-        case 'REJECTED': return l10n.orderRejected;
-        default: return valStr;
+        case 'REQUESTED':
+          return l10n.orderRequested;
+        case 'ACCEPTED':
+          return l10n.orderAccepted;
+        case 'PREPARING':
+          return l10n.orderPreparing;
+        case 'READY':
+          return l10n.orderReady;
+        case 'DELIVERED':
+          return l10n.orderDelivered;
+        case 'CANCELLED':
+          return l10n.orderCancelled;
+        case 'REJECTED':
+          return l10n.orderRejected;
+        default:
+          return valStr;
       }
     }
     // Handle currency/price
     if (valStr.contains('₹')) {
-       return valStr; // Already has symbol, but we could localize symbol too
+      return valStr; // Already has symbol, but we could localize symbol too
     }
     return valStr;
   }
 
-  Widget _buildCard(BuildContext context, ThemeData theme, Map<String, dynamic> data) {
+  Widget _buildCard(
+      BuildContext context, ThemeData theme, Map<String, dynamic> data) {
     final l10n = context.l10n;
-    final displayTitle = data['name'] ?? data['title'] ?? title ?? '${l10n.viewShop} $referenceType';
+    final displayTitle = data['name'] ??
+        data['title'] ??
+        title ??
+        '${l10n.viewShop} $referenceType';
     final displayImage = data['imageUrl'] ?? data['image'] ?? imageUrl;
-    
+
     String? displaySubtitle;
     if (referenceType.toUpperCase() == 'ORDER') {
       displaySubtitle = data['status']?.toString().toUpperCase() ?? 'PENDING';
     } else {
-      displaySubtitle = data['price'] != null ? '₹${data['price']}' : (data['description'] ?? subtitle);
+      displaySubtitle = data['price'] != null
+          ? '₹${data['price']}'
+          : (data['description'] ?? subtitle);
     }
 
-    final cardColor = isMe 
-        ? Colors.black.withValues(alpha: 0.1) 
-        : theme.colorScheme.surface;
+    final cardColor =
+        isMe ? Colors.black.withValues(alpha: 0.1) : theme.colorScheme.surface;
 
     return GestureDetector(
       onTap: onTap,
@@ -271,7 +303,7 @@ class ShareCard extends ConsumerWidget {
           color: cardColor,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isMe 
+            color: isMe
                 ? theme.colorScheme.onPrimary.withValues(alpha: 0.2)
                 : theme.colorScheme.outlineVariant,
             width: 0.5,
@@ -307,16 +339,22 @@ class ShareCard extends ConsumerWidget {
                       Icon(
                         _getIconForType(referenceType),
                         size: 14,
-                        color: isMe ? theme.colorScheme.onPrimary : theme.colorScheme.primary,
+                        color: isMe
+                            ? theme.colorScheme.onPrimary
+                            : theme.colorScheme.primary,
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        ModelTypeTranslator.translate(context, referenceType).toUpperCase(),
+                        ModelTypeTranslator.translate(context, referenceType)
+                            .toUpperCase(),
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 0.5,
-                          color: isMe ? theme.colorScheme.onPrimary.withValues(alpha: 0.7) : theme.colorScheme.primary,
+                          color: isMe
+                              ? theme.colorScheme.onPrimary
+                                  .withValues(alpha: 0.7)
+                              : theme.colorScheme.primary,
                         ),
                       ),
                     ],
@@ -329,18 +367,23 @@ class ShareCard extends ConsumerWidget {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: isMe ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
+                      color: isMe
+                          ? theme.colorScheme.onPrimary
+                          : theme.colorScheme.onSurface,
                     ),
                   ),
                   if (displaySubtitle != null) ...[
                     const SizedBox(height: 2),
                     Text(
-                      _getLocalizedSubtitle(context, referenceType, displaySubtitle),
+                      _getLocalizedSubtitle(
+                          context, referenceType, displaySubtitle),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 12,
-                        color: isMe ? theme.colorScheme.onPrimary.withValues(alpha: 0.7) : theme.colorScheme.onSurfaceVariant,
+                        color: isMe
+                            ? theme.colorScheme.onPrimary.withValues(alpha: 0.7)
+                            : theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -352,9 +395,13 @@ class ShareCard extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: UniversalShopPreviewCard(
-                  shopId: (referenceType.toUpperCase() == 'SHOP' 
-                      ? referenceId 
-                      : (data['shopId'] ?? data['shop']?['shopId'] ?? data['channel']?['email'] ?? '')).toString(),
+                  shopId: (referenceType.toUpperCase() == 'SHOP'
+                          ? referenceId
+                          : (data['shopId'] ??
+                              data['shop']?['shopId'] ??
+                              data['channel']?['email'] ??
+                              ''))
+                      .toString(),
                   compact: true,
                 ),
               ),
@@ -366,11 +413,15 @@ class ShareCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildActions(BuildContext context, ThemeData theme, Map<String, dynamic> data) {
+  Widget _buildActions(
+      BuildContext context, ThemeData theme, Map<String, dynamic> data) {
     final type = referenceType.toUpperCase();
-    final shopId = (type == 'SHOP' ? referenceId : (data['shopId'] ?? data['shop']?['shopId'] ?? '')).toString();
+    final shopId = (type == 'SHOP'
+            ? referenceId
+            : (data['shopId'] ?? data['shop']?['shopId'] ?? ''))
+        .toString();
     final l10n = context.l10n;
-    
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
       child: Row(
@@ -381,7 +432,8 @@ class ShareCard extends ConsumerWidget {
               style: OutlinedButton.styleFrom(
                 visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
-                textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                textStyle:
+                    const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
               ),
               child: Text(l10n.viewShop),
             ),
@@ -396,9 +448,11 @@ class ShareCard extends ConsumerWidget {
                   padding: EdgeInsets.zero,
                   backgroundColor: theme.colorScheme.primary,
                   foregroundColor: theme.colorScheme.onPrimary,
-                  textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                  textStyle: const TextStyle(
+                      fontSize: 11, fontWeight: FontWeight.bold),
                 ),
-                child: Text(type == 'PRODUCT' ? l10n.buyProduct : l10n.bookService),
+                child: Text(
+                    type == 'PRODUCT' ? l10n.buyProduct : l10n.bookService),
               ),
             ),
           if (type == 'REEL')
@@ -410,7 +464,8 @@ class ShareCard extends ConsumerWidget {
                   padding: EdgeInsets.zero,
                   backgroundColor: theme.colorScheme.primary,
                   foregroundColor: theme.colorScheme.onPrimary,
-                  textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                  textStyle: const TextStyle(
+                      fontSize: 11, fontWeight: FontWeight.bold),
                 ),
                 child: Text(l10n.viewReel),
               ),

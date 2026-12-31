@@ -29,20 +29,27 @@ class BusinessDocument {
 
   bool get isApproved => documentStatus.toUpperCase() == 'APPROVED';
   bool get isRejected => documentStatus.toUpperCase() == 'REJECTED';
-  bool get isReuploadRequired => documentStatus.toUpperCase() == 'REUPLOAD_REQUIRED';
+  bool get isReuploadRequired =>
+      documentStatus.toUpperCase() == 'REUPLOAD_REQUIRED';
 
   factory BusinessDocument.fromJson(Map<String, dynamic> json) {
     return BusinessDocument(
       documentId: (json['documentId'] ?? json['id'] ?? '').toString(),
       businessId: json['businessId']?.toString(),
       applicationId: json['applicationId']?.toString(),
-      documentType: (json['documentType'] ?? json['type'] ?? 'BUSINESS_REGISTRATION').toString(),
+      documentType:
+          (json['documentType'] ?? json['type'] ?? 'BUSINESS_REGISTRATION')
+              .toString(),
       documentUrl: (json['documentUrl'] ?? json['url'] ?? '').toString(),
-      documentName: json['documentName']?.toString() ?? json['name']?.toString(),
+      documentName:
+          json['documentName']?.toString() ?? json['name']?.toString(),
       documentNumber: json['documentNumber']?.toString(),
-      documentStatus: (json['documentStatus'] ?? json['status'] ?? 'PENDING').toString(),
-      rejectionReason: json['rejectionReason']?.toString() ?? json['reviewerComment']?.toString(),
-      submittedAt: json['submittedAt']?.toString() ?? json['createdAt']?.toString(),
+      documentStatus:
+          (json['documentStatus'] ?? json['status'] ?? 'PENDING').toString(),
+      rejectionReason: json['rejectionReason']?.toString() ??
+          json['reviewerComment']?.toString(),
+      submittedAt:
+          json['submittedAt']?.toString() ?? json['createdAt']?.toString(),
       reviewedAt: json['reviewedAt']?.toString(),
       expiryDate: json['expiryDate']?.toString(),
     );

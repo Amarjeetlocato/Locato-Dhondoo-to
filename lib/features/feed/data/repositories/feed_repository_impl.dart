@@ -18,7 +18,9 @@ class FeedRepositoryImpl implements FeedRepository {
           k.toString(),
           v is Map
               ? _castMap(v)
-              : (v is List ? v.map((e) => e is Map ? _castMap(e) : e).toList() : v),
+              : (v is List
+                  ? v.map((e) => e is Map ? _castMap(e) : e).toList()
+                  : v),
         ),
       );
 
@@ -56,7 +58,8 @@ class FeedRepositoryImpl implements FeedRepository {
           .where((item) => item.itemType != FeedItemType.unknown)
           .toList();
     } catch (e) {
-      debugPrint('❌ [FEED REPO] GET /api/nearby/feed failed: ${getDioError(e)}');
+      debugPrint(
+          '❌ [FEED REPO] GET /api/nearby/feed failed: ${getDioError(e)}');
       return const [];
     }
   }

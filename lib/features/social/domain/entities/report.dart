@@ -1,14 +1,14 @@
 enum ReportTargetType { PRODUCT, SERVICE, SHOP, REEL, COMMENT, USER }
 
-enum ReportReason { 
-  SPAM, 
-  FAKE_INFORMATION, 
-  HARASSMENT, 
-  ABUSE, 
-  COPYRIGHT, 
-  ADULT_CONTENT, 
-  VIOLENCE, 
-  OTHER 
+enum ReportReason {
+  SPAM,
+  FAKE_INFORMATION,
+  HARASSMENT,
+  ABUSE,
+  COPYRIGHT,
+  ADULT_CONTENT,
+  VIOLENCE,
+  OTHER
 }
 
 class Report {

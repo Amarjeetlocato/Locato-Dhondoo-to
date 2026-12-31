@@ -67,7 +67,9 @@ class FeedItem {
           k.toString(),
           v is Map
               ? _castMap(v)
-              : (v is List ? v.map((e) => e is Map ? _castMap(e) : e).toList() : v),
+              : (v is List
+                  ? v.map((e) => e is Map ? _castMap(e) : e).toList()
+                  : v),
         ),
       );
 
@@ -90,10 +92,17 @@ class FeedItem {
     final rawPayload = json['payload'];
     final Map<String, dynamic> parsedPayload = rawPayload is Map
         ? _castMap(rawPayload)
-        : (rawPayload != null ? {'text': rawPayload.toString()} : <String, dynamic>{});
+        : (rawPayload != null
+            ? {'text': rawPayload.toString()}
+            : <String, dynamic>{});
 
-    final distRaw = json['distanceKm'] ?? json['distance'] ?? parsedPayload['distanceKm'] ?? parsedPayload['distance'];
-    final double? dist = distRaw is num ? distRaw.toDouble() : double.tryParse(distRaw?.toString() ?? '');
+    final distRaw = json['distanceKm'] ??
+        json['distance'] ??
+        parsedPayload['distanceKm'] ??
+        parsedPayload['distance'];
+    final double? dist = distRaw is num
+        ? distRaw.toDouble()
+        : double.tryParse(distRaw?.toString() ?? '');
 
     final createdAtRaw = json['createdAt'] ?? parsedPayload['createdAt'];
     DateTime? parsedCreatedAt;
@@ -105,9 +114,17 @@ class FeedItem {
       feedItemId: (json['feedItemId'] ?? json['id'] ?? '').toString(),
       itemType: FeedItemType.fromString(rawType),
       rawItemType: rawType,
-      businessId: _cleanStr(json['businessId'] ?? parsedPayload['businessId'] ?? parsedPayload['shopId']) ?? '',
-      businessName: _cleanStr(json['businessName'] ?? parsedPayload['businessName'] ?? parsedPayload['shopName']),
-      businessLogoUrl: _cleanUrl(json['businessLogoUrl'] ?? json['logoUrl'] ?? parsedPayload['businessLogoUrl'] ?? parsedPayload['logoUrl']),
+      businessId: _cleanStr(json['businessId'] ??
+              parsedPayload['businessId'] ??
+              parsedPayload['shopId']) ??
+          '',
+      businessName: _cleanStr(json['businessName'] ??
+          parsedPayload['businessName'] ??
+          parsedPayload['shopName']),
+      businessLogoUrl: _cleanUrl(json['businessLogoUrl'] ??
+          json['logoUrl'] ??
+          parsedPayload['businessLogoUrl'] ??
+          parsedPayload['logoUrl']),
       distanceKm: dist,
       createdAt: parsedCreatedAt,
       payload: parsedPayload,
@@ -135,27 +152,44 @@ class FeedItem {
       }
     }
 
-    final resolvedId = _cleanStr(d['${typeKey}Id'] ?? d['id'] ?? fallbackId) ?? feedItemId;
-    final resolvedBusinessId = _cleanStr(d['businessId'] ?? d['shopId']) ?? businessId;
-    final resolvedBusinessName = _cleanStr(d['businessName'] ?? d['shopName']) ?? businessName;
-    final resolvedLogo = _cleanUrl(d['businessLogoUrl'] ?? d['logoUrl']) ?? businessLogoUrl;
+    final resolvedId =
+        _cleanStr(d['${typeKey}Id'] ?? d['id'] ?? fallbackId) ?? feedItemId;
+    final resolvedBusinessId =
+        _cleanStr(d['businessId'] ?? d['shopId']) ?? businessId;
+    final resolvedBusinessName =
+        _cleanStr(d['businessName'] ?? d['shopName']) ?? businessName;
+    final resolvedLogo =
+        _cleanUrl(d['businessLogoUrl'] ?? d['logoUrl']) ?? businessLogoUrl;
 
     final resolvedTitle = _cleanStr(
-      d['${typeKey}Name'] ?? d['name'] ?? d['title'] ?? d['reelTitle'] ?? d['productName'] ?? d['serviceName'],
+      d['${typeKey}Name'] ??
+          d['name'] ??
+          d['title'] ??
+          d['reelTitle'] ??
+          d['productName'] ??
+          d['serviceName'],
     );
-    final resolvedPrice = d['price'] ?? d['productPrice'] ?? d['servicePrice'] ?? 0;
+    final resolvedPrice =
+        d['price'] ?? d['productPrice'] ?? d['servicePrice'] ?? 0;
 
     final rawImgs = (d['productImages'] is List)
         ? (d['productImages'] as List)
         : (d['images'] is List ? (d['images'] as List) : const []);
-    final cleanImgs = rawImgs.map((e) => _cleanUrl(e)).whereType<String>().toList();
+    final cleanImgs =
+        rawImgs.map((e) => _cleanUrl(e)).whereType<String>().toList();
 
     final resolvedThumb = _cleanUrl(
-          d['reelThumbnail'] ?? d['thumbnailUrl'] ?? d['thumbnail'] ?? d['imageUrl'] ?? d['firstImage'],
+          d['reelThumbnail'] ??
+              d['thumbnailUrl'] ??
+              d['thumbnail'] ??
+              d['imageUrl'] ??
+              d['firstImage'],
         ) ??
         (cleanImgs.isNotEmpty ? cleanImgs.first : null);
-    final resolvedVideo = _cleanUrl(d['reelVideo'] ?? d['videoUrl'] ?? d['promoVideoUrl']);
-    final resolvedImage = cleanImgs.isNotEmpty ? cleanImgs.first : resolvedThumb;
+    final resolvedVideo =
+        _cleanUrl(d['reelVideo'] ?? d['videoUrl'] ?? d['promoVideoUrl']);
+    final resolvedImage =
+        cleanImgs.isNotEmpty ? cleanImgs.first : resolvedThumb;
 
     return {
       ...d,

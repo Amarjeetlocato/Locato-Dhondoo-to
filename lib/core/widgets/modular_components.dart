@@ -21,7 +21,8 @@ import 'package:locato/core/services/location_service.dart';
 import 'package:locato/features/shell/presentation/special/validation/create_shop_platform_validator.dart';
 export 'package:locato/features/shop/presentation/widgets/verified_badge_avatar.dart';
 export 'package:locato/features/shop/presentation/widgets/shop_details_summary_bar.dart';
-export 'package:locato/features/shop/presentation/widgets/discovery_components.dart' show ProductStockRibbon;
+export 'package:locato/features/shop/presentation/widgets/discovery_components.dart'
+    show ProductStockRibbon;
 
 class ModularActionButton extends StatelessWidget {
   final IconData icon;
@@ -55,7 +56,8 @@ class ModularActionButton extends StatelessWidget {
       isButton: true,
       child: Container(
         decoration: BoxDecoration(
-          color: backgroundColor ?? (isDark ? Colors.grey[900] : Colors.grey[100]),
+          color:
+              backgroundColor ?? (isDark ? Colors.grey[900] : Colors.grey[100]),
           borderRadius: BorderRadius.circular(isStadium ? 20 : 8),
         ),
         child: InkWell(
@@ -63,23 +65,21 @@ class ModularActionButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(isStadium ? 20 : 8),
           child: Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: showLabel ? 16 : 10, 
-              vertical: 10
-            ),
+                horizontal: showLabel ? 16 : 10, vertical: 10),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: iconSize, color: foregroundColor ?? theme.colorScheme.onSurface),
+                Icon(icon,
+                    size: iconSize,
+                    color: foregroundColor ?? theme.colorScheme.onSurface),
                 if (showLabel) ...[
                   const SizedBox(width: 8),
-                  Text(
-                    label, 
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold, 
-                      fontSize: 13, 
-                      color: foregroundColor ?? theme.colorScheme.onSurface
-                    )
-                  ),
+                  Text(label,
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                          color:
+                              foregroundColor ?? theme.colorScheme.onSurface)),
                 ],
               ],
             ),
@@ -120,17 +120,27 @@ class ModularTextField extends StatelessWidget {
         decoration: InputDecoration(
           hintText: hintText,
           hintStyle: const TextStyle(color: Colors.grey),
-          prefixIcon: prefixIcon != null ? Icon(prefixIcon, size: 20, color: Colors.grey) : null,
-          border: isUnderline 
-              ? const UnderlineInputBorder(borderSide: BorderSide(color: Colors.grey))
-              : OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: Colors.grey[300]!)),
+          prefixIcon: prefixIcon != null
+              ? Icon(prefixIcon, size: 20, color: Colors.grey)
+              : null,
+          border: isUnderline
+              ? const UnderlineInputBorder(
+                  borderSide: BorderSide(color: Colors.grey))
+              : OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: Colors.grey[300]!)),
           focusedBorder: isUnderline
-              ? const UnderlineInputBorder(borderSide: BorderSide(color: Colors.black, width: 2))
-              : OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: Colors.black, width: 1.5)),
+              ? const UnderlineInputBorder(
+                  borderSide: BorderSide(color: Colors.black, width: 2))
+              : OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide:
+                      const BorderSide(color: Colors.black, width: 1.5)),
           isDense: isDense,
           filled: !isUnderline,
           fillColor: !isUnderline ? Colors.grey[100] : null,
-          contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+          contentPadding:
+              const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
         ),
       ),
     );
@@ -144,11 +154,11 @@ class ModularSearchBar extends StatelessWidget {
   final Color? backgroundColor;
   final Color? textColor;
   final ValueChanged<String>? onSubmitted;
-  
+
   const ModularSearchBar({
-    super.key, 
-    this.onChanged, 
-    this.hintText = '', 
+    super.key,
+    this.onChanged,
+    this.hintText = '',
     this.controller,
     this.backgroundColor,
     this.textColor,
@@ -161,30 +171,35 @@ class ModularSearchBar extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     return AutoSemantics(
-      hint: hintText.isNotEmpty ? hintText : 'search_bar',
-      isTextField: true,
-      child: Container(
-        height: 40,
-        decoration: BoxDecoration(
-          color: backgroundColor ?? (isDark ? Colors.grey[900] : Colors.grey[100]), 
-          borderRadius: BorderRadius.circular(20), 
-          border: backgroundColor == null ? Border.all(color: isDark ? Colors.grey[800]! : Colors.grey[300]!) : null
-        ),
-        child: TextField(
-          controller: controller,
-          onChanged: onChanged,
-          onSubmitted: onSubmitted,
-          style: TextStyle(color: textColor ?? theme.colorScheme.onSurface, fontSize: 14),
-          decoration: InputDecoration(
-            hintText: hintText, 
-            hintStyle: TextStyle(color: (textColor ?? Colors.grey).withOpacity(0.7), fontSize: 14),
-            prefixIcon: Icon(Icons.search, color: textColor ?? Colors.grey, size: 20), 
-            border: InputBorder.none, 
-          contentPadding: const EdgeInsets.symmetric(vertical: 10)
-        ),
-      ),
-    )
-    );
+        hint: hintText.isNotEmpty ? hintText : 'search_bar',
+        isTextField: true,
+        child: Container(
+          height: 40,
+          decoration: BoxDecoration(
+              color: backgroundColor ??
+                  (isDark ? Colors.grey[900] : Colors.grey[100]),
+              borderRadius: BorderRadius.circular(20),
+              border: backgroundColor == null
+                  ? Border.all(
+                      color: isDark ? Colors.grey[800]! : Colors.grey[300]!)
+                  : null),
+          child: TextField(
+            controller: controller,
+            onChanged: onChanged,
+            onSubmitted: onSubmitted,
+            style: TextStyle(
+                color: textColor ?? theme.colorScheme.onSurface, fontSize: 14),
+            decoration: InputDecoration(
+                hintText: hintText,
+                hintStyle: TextStyle(
+                    color: (textColor ?? Colors.grey).withOpacity(0.7),
+                    fontSize: 14),
+                prefixIcon: Icon(Icons.search,
+                    color: textColor ?? Colors.grey, size: 20),
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(vertical: 10)),
+          ),
+        ));
   }
 }
 
@@ -198,9 +213,9 @@ class ModularCategoryBar extends StatelessWidget {
   final EdgeInsets padding;
 
   const ModularCategoryBar({
-    super.key, 
+    super.key,
     this.categories = const ['all', 'shops', 'products', 'reels', 'services'],
-    required this.selectedCategory, 
+    required this.selectedCategory,
     required this.onCategorySelected,
     this.height = 50,
     this.borderRadius = 4,
@@ -222,7 +237,8 @@ class ModularCategoryBar extends StatelessWidget {
         itemCount: categories.length,
         itemBuilder: (context, index) {
           final cat = categories[index];
-          final isSelected = selectedCategory.toLowerCase() == cat.toLowerCase();
+          final isSelected =
+              selectedCategory.toLowerCase() == cat.toLowerCase();
           return Padding(
             padding: const EdgeInsets.only(right: 8, top: 10, bottom: 10),
             child: InkWell(
@@ -230,19 +246,24 @@ class ModularCategoryBar extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
-                  color: isSelected ? theme.colorScheme.onSurface : Colors.transparent, 
-                  borderRadius: BorderRadius.circular(borderRadius), 
-                  border: Border.all(color: isSelected ? theme.colorScheme.onSurface : (isDark ? Colors.grey[800]! : Colors.grey[300]!))
-                ),
+                    color: isSelected
+                        ? theme.colorScheme.onSurface
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(borderRadius),
+                    border: Border.all(
+                        color: isSelected
+                            ? theme.colorScheme.onSurface
+                            : (isDark
+                                ? Colors.grey[800]!
+                                : Colors.grey[300]!))),
                 alignment: Alignment.center,
-                child: Text(
-                  _getCategoryLabel(context, cat).toUpperCase(), 
-                  style: TextStyle(
-                    color: isSelected ? theme.colorScheme.surface : theme.colorScheme.onSurface,
-                    fontWeight: FontWeight.bold, 
-                    fontSize: fontSize
-                  )
-                ),
+                child: Text(_getCategoryLabel(context, cat).toUpperCase(),
+                    style: TextStyle(
+                        color: isSelected
+                            ? theme.colorScheme.surface
+                            : theme.colorScheme.onSurface,
+                        fontWeight: FontWeight.bold,
+                        fontSize: fontSize)),
               ),
             ),
           );
@@ -255,36 +276,72 @@ class ModularCategoryBar extends StatelessWidget {
     final l10n = context.l10n;
     final normalized = category.toLowerCase().trim().replaceAll(' ', '_');
     switch (normalized) {
-      case 'all': return l10n.all;
-      case 'shops': case 'shop': return l10n.shops;
-      case 'products': case 'product': return l10n.products;
-      case 'reels': case 'reel': return l10n.reels;
-      case 'services': case 'service': return l10n.services;
-      case 'business': return l10n.business;
-      case 'electronics': return l10n.electronics;
-      case 'groceries': return l10n.groceries;
-      case 'vegetables': return l10n.vegetables;
-      case 'fruits': return l10n.fruits;
-      case 'dairy': return l10n.dairy;
-      case 'bakery': return l10n.bakery;
-      case 'medicines': return l10n.medicines;
-      case 'fashion': return l10n.fashion;
-      case 'home_appliances': case 'homeappliances': return l10n.homeAppliances;
-      case 'repairs': return l10n.repairs;
-      case 'books': return l10n.books;
-      case 'toys': return l10n.toys;
-      case 'stationery': return l10n.stationery;
-      case 'hardware': return l10n.hardware;
-      case 'electricals': return l10n.electricals;
-      case 'pet_supplies': return l10n.petSupplies;
-      case 'sports': return l10n.sports;
-      case 'beauty': return l10n.beauty;
-      case 'health': return l10n.health;
-      case 'jewelry': return l10n.jewelry;
-      case 'automotive': return l10n.automotive;
-      case 'furniture': return l10n.furniture;
-      case 'mobile_phones': case 'mobilephones': return l10n.mobilePhones;
-      case 'laptops': return l10n.laptops;
+      case 'all':
+        return l10n.all;
+      case 'shops':
+      case 'shop':
+        return l10n.shops;
+      case 'products':
+      case 'product':
+        return l10n.products;
+      case 'reels':
+      case 'reel':
+        return l10n.reels;
+      case 'services':
+      case 'service':
+        return l10n.services;
+      case 'business':
+        return l10n.business;
+      case 'electronics':
+        return l10n.electronics;
+      case 'groceries':
+        return l10n.groceries;
+      case 'vegetables':
+        return l10n.vegetables;
+      case 'fruits':
+        return l10n.fruits;
+      case 'dairy':
+        return l10n.dairy;
+      case 'bakery':
+        return l10n.bakery;
+      case 'medicines':
+        return l10n.medicines;
+      case 'fashion':
+        return l10n.fashion;
+      case 'home_appliances':
+      case 'homeappliances':
+        return l10n.homeAppliances;
+      case 'repairs':
+        return l10n.repairs;
+      case 'books':
+        return l10n.books;
+      case 'toys':
+        return l10n.toys;
+      case 'stationery':
+        return l10n.stationery;
+      case 'hardware':
+        return l10n.hardware;
+      case 'electricals':
+        return l10n.electricals;
+      case 'pet_supplies':
+        return l10n.petSupplies;
+      case 'sports':
+        return l10n.sports;
+      case 'beauty':
+        return l10n.beauty;
+      case 'health':
+        return l10n.health;
+      case 'jewelry':
+        return l10n.jewelry;
+      case 'automotive':
+        return l10n.automotive;
+      case 'furniture':
+        return l10n.furniture;
+      case 'mobile_phones':
+      case 'mobilephones':
+        return l10n.mobilePhones;
+      case 'laptops':
+        return l10n.laptops;
       default:
         return category[0].toUpperCase() + category.substring(1).toLowerCase();
     }
@@ -295,11 +352,15 @@ class ModelTypeTranslator {
   static String translate(BuildContext context, String type) {
     final l10n = context.l10n;
     switch (type.toUpperCase()) {
-      case 'PRODUCT': return l10n.product;
-      case 'SERVICE': return l10n.service;
-      case 'REEL': return l10n.notificationReel;
-      case 'SHOP': return l10n.shop;
-      default: 
+      case 'PRODUCT':
+        return l10n.product;
+      case 'SERVICE':
+        return l10n.service;
+      case 'REEL':
+        return l10n.notificationReel;
+      case 'SHOP':
+        return l10n.shop;
+      default:
         if (type.isEmpty) return l10n.unknown;
         return type[0].toUpperCase() + type.substring(1).toLowerCase();
     }
@@ -310,18 +371,29 @@ class StatusTranslator {
   static String translate(BuildContext context, String status) {
     final l10n = context.l10n;
     switch (status.toUpperCase()) {
-      case 'OPEN': return l10n.open;
-      case 'CLOSED': return l10n.closed;
-      case 'AUTO': return l10n.autoMode;
-      case 'SUSPENDED': return l10n.suspended;
-      case 'UNDER_REVIEW': return l10n.underReview;
-      case 'TEMPORARILY_CLOSED': return l10n.offline;
-      case 'ACTIVE': return l10n.active;
-      case 'INACTIVE': return l10n.inactive;
-      case 'PENDING': return l10n.pending;
-      case 'APPROVED': return l10n.approved;
-      case 'REJECTED': return l10n.rejected;
-      default: 
+      case 'OPEN':
+        return l10n.open;
+      case 'CLOSED':
+        return l10n.closed;
+      case 'AUTO':
+        return l10n.autoMode;
+      case 'SUSPENDED':
+        return l10n.suspended;
+      case 'UNDER_REVIEW':
+        return l10n.underReview;
+      case 'TEMPORARILY_CLOSED':
+        return l10n.offline;
+      case 'ACTIVE':
+        return l10n.active;
+      case 'INACTIVE':
+        return l10n.inactive;
+      case 'PENDING':
+        return l10n.pending;
+      case 'APPROVED':
+        return l10n.approved;
+      case 'REJECTED':
+        return l10n.rejected;
+      default:
         if (status.isEmpty) return l10n.unknown;
         return status[0].toUpperCase() + status.substring(1).toLowerCase();
     }
@@ -332,13 +404,23 @@ class UnitTranslator {
   static String translate(BuildContext context, String unit) {
     final l10n = context.l10n;
     switch (unit.toLowerCase().trim()) {
-      case 'kg': return l10n.unitKg;
-      case 'gm': case 'g': return l10n.unitGm;
-      case 'ml': return l10n.unitMl;
-      case 'ltr': case 'l': return l10n.unitLtr;
-      case 'pcs': return l10n.unitPcs;
-      case 'pkt': case 'packet': return l10n.unitPkt;
-      default: return unit;
+      case 'kg':
+        return l10n.unitKg;
+      case 'gm':
+      case 'g':
+        return l10n.unitGm;
+      case 'ml':
+        return l10n.unitMl;
+      case 'ltr':
+      case 'l':
+        return l10n.unitLtr;
+      case 'pcs':
+        return l10n.unitPcs;
+      case 'pkt':
+      case 'packet':
+        return l10n.unitPkt;
+      default:
+        return unit;
     }
   }
 }
@@ -402,10 +484,13 @@ class GrowthHookWidget extends StatelessWidget {
                           await launchUrl(url);
                         }
                       },
-                      icon: const Icon(Icons.play_circle_fill, color: Colors.red, size: 36),
+                      icon: const Icon(Icons.play_circle_fill,
+                          color: Colors.red, size: 36),
                       tooltip: l10n.watchGuide,
                     ),
-                    Text(l10n.watchGuide, style: const TextStyle(fontSize: 10, color: Colors.grey)),
+                    Text(l10n.watchGuide,
+                        style:
+                            const TextStyle(fontSize: 10, color: Colors.grey)),
                   ],
                 ),
                 const SizedBox(width: 24),
@@ -415,10 +500,13 @@ class GrowthHookWidget extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: theme.colorScheme.primary,
                   foregroundColor: theme.colorScheme.onPrimary,
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20)),
                 ),
-                child: Text(buttonLabel, style: const TextStyle(fontWeight: FontWeight.bold)),
+                child: Text(buttonLabel,
+                    style: const TextStyle(fontWeight: FontWeight.bold)),
               ),
             ],
           ),
@@ -518,9 +606,11 @@ class ModularSearchHeader extends ConsumerWidget {
     );
   }
 
-  Widget _cartIconWithBadge(BuildContext context, ThemeData theme, WidgetRef ref) {
+  Widget _cartIconWithBadge(
+      BuildContext context, ThemeData theme, WidgetRef ref) {
     final cartItems = ref.watch(cartControllerProvider).value ?? [];
-    final cartCount = cartItems.fold<int>(0, (sum, item) => sum + item.quantity);
+    final cartCount =
+        cartItems.fold<int>(0, (sum, item) => sum + item.quantity);
 
     return InkWell(
       onTap: () => context.push(AppRoutes.cart),
@@ -531,7 +621,8 @@ class ModularSearchHeader extends ConsumerWidget {
             Stack(
               clipBehavior: Clip.none,
               children: [
-                Icon(Icons.shopping_bag_outlined, size: 22, color: theme.colorScheme.onSurface),
+                Icon(Icons.shopping_bag_outlined,
+                    size: 22, color: theme.colorScheme.onSurface),
                 if (cartCount > 0)
                   Positioned(
                     right: -5,
@@ -542,7 +633,8 @@ class ModularSearchHeader extends ConsumerWidget {
                         color: Colors.red,
                         shape: BoxShape.circle,
                       ),
-                      constraints: const BoxConstraints(minWidth: 14, minHeight: 14),
+                      constraints:
+                          const BoxConstraints(minWidth: 14, minHeight: 14),
                       child: Text(
                         cartCount > 99 ? '99+' : '$cartCount',
                         style: const TextStyle(
@@ -569,7 +661,8 @@ class ModularSearchHeader extends ConsumerWidget {
     );
   }
 
-  Widget _notificationIconWithBadge(BuildContext context, ThemeData theme, WidgetRef ref) {
+  Widget _notificationIconWithBadge(
+      BuildContext context, ThemeData theme, WidgetRef ref) {
     final unreadCountAsync = ref.watch(unreadCountProvider);
     final count = unreadCountAsync.value ?? 0;
 
@@ -582,7 +675,8 @@ class ModularSearchHeader extends ConsumerWidget {
             Stack(
               clipBehavior: Clip.none,
               children: [
-                Icon(Icons.notifications_none, size: 22, color: theme.colorScheme.onSurface),
+                Icon(Icons.notifications_none,
+                    size: 22, color: theme.colorScheme.onSurface),
                 if (count > 0)
                   Positioned(
                     right: -5,
@@ -593,7 +687,8 @@ class ModularSearchHeader extends ConsumerWidget {
                         color: Colors.red,
                         shape: BoxShape.circle,
                       ),
-                      constraints: const BoxConstraints(minWidth: 14, minHeight: 14),
+                      constraints:
+                          const BoxConstraints(minWidth: 14, minHeight: 14),
                       child: Text(
                         count > 99 ? '99+' : '$count',
                         style: const TextStyle(
@@ -619,8 +714,6 @@ class ModularSearchHeader extends ConsumerWidget {
       ),
     );
   }
-
-
 }
 
 class _ListScannerIconButton extends StatelessWidget {
@@ -633,8 +726,10 @@ class _ListScannerIconButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Column(
           children: [
-            Icon(Icons.qr_code_scanner, size: 22, color: theme.colorScheme.onSurface),
-            Text(context.l10n.scanner, style: const TextStyle(fontSize: 8, color: Colors.grey)),
+            Icon(Icons.qr_code_scanner,
+                size: 22, color: theme.colorScheme.onSurface),
+            Text(context.l10n.scanner,
+                style: const TextStyle(fontSize: 8, color: Colors.grey)),
           ],
         ),
       ),
@@ -655,7 +750,11 @@ class _NearbyIconWithLocationMenu extends ConsumerWidget {
             const SnackBar(
               content: Row(
                 children: [
-                  SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
+                  SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2, color: Colors.white)),
                   SizedBox(width: 12),
                   Text('Fetching precision location & updating feed...'),
                 ],
@@ -664,12 +763,15 @@ class _NearbyIconWithLocationMenu extends ConsumerWidget {
             ),
           );
 
-          final pos = await ref.read(locationServiceProvider.notifier).switchToLiveGps();
+          final pos = await ref
+              .read(locationServiceProvider.notifier)
+              .switchToLiveGps();
           if (!context.mounted) return;
 
           if (pos != null) {
             final meta = ref.read(activeLocationMetaProvider);
-            final label = meta?.areaLabel ?? '${pos.latitude.toStringAsFixed(4)}, ${pos.longitude.toStringAsFixed(4)}';
+            final label = meta?.areaLabel ??
+                '${pos.latitude.toStringAsFixed(4)}, ${pos.longitude.toStringAsFixed(4)}';
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text('Location updated ($label) & feed refreshed! 🎯'),
@@ -686,8 +788,10 @@ class _NearbyIconWithLocationMenu extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Column(
             children: [
-              Icon(Icons.my_location, size: 22, color: theme.colorScheme.onSurface),
-              Text(context.l10n.nearby, style: const TextStyle(fontSize: 8, color: Colors.grey)),
+              Icon(Icons.my_location,
+                  size: 22, color: theme.colorScheme.onSurface),
+              Text(context.l10n.nearby,
+                  style: const TextStyle(fontSize: 8, color: Colors.grey)),
             ],
           ),
         ),
@@ -700,7 +804,11 @@ class _NearbyIconWithLocationMenu extends ConsumerWidget {
       SnackBar(
         content: Row(
           children: [
-            const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
+            const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                    strokeWidth: 2, color: Colors.white)),
             const SizedBox(width: 15),
             Text(context.l10n.refreshingFeed),
           ],
@@ -708,7 +816,7 @@ class _NearbyIconWithLocationMenu extends ConsumerWidget {
         duration: const Duration(seconds: 1),
       ),
     );
-    
+
     try {
       // Use explicit refresh methods to ensure network calls are made
       final isSearching = ref.read(shopSearchQueryProvider).isNotEmpty;
@@ -722,16 +830,20 @@ class _NearbyIconWithLocationMenu extends ConsumerWidget {
           ref.read(nearbyReelsControllerProvider.notifier).refresh(),
         ],
       ]);
-      
+
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.feedUpdated), duration: const Duration(seconds: 1)),
+          SnackBar(
+              content: Text(context.l10n.feedUpdated),
+              duration: const Duration(seconds: 1)),
         );
       }
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.updateFailed(e.toString())), backgroundColor: Colors.red),
+          SnackBar(
+              content: Text(context.l10n.updateFailed(e.toString())),
+              backgroundColor: Colors.red),
         );
       }
     }
@@ -744,8 +856,8 @@ class ModularImageSlider extends StatefulWidget {
   final String placeholderAsset;
 
   const ModularImageSlider({
-    super.key, 
-    required this.images, 
+    super.key,
+    required this.images,
     this.aspectRatio = 1,
     this.placeholderAsset = 'assets/images/product.png',
   });
@@ -760,7 +872,8 @@ class _ModularImageSliderState extends State<ModularImageSlider> {
 
   @override
   Widget build(BuildContext context) {
-    final validImages = widget.images.where((img) => img.trim().isNotEmpty).toList();
+    final validImages =
+        widget.images.where((img) => img.trim().isNotEmpty).toList();
 
     if (validImages.isEmpty) {
       return AspectRatio(
@@ -783,7 +896,7 @@ class _ModularImageSliderState extends State<ModularImageSlider> {
         ),
       );
     }
-    
+
     return AspectRatio(
       aspectRatio: widget.aspectRatio,
       child: Stack(
@@ -793,7 +906,7 @@ class _ModularImageSliderState extends State<ModularImageSlider> {
             itemCount: validImages.length,
             onPageChanged: (i) => setState(() => _currentIndex = i),
             itemBuilder: (context, index) => CommonNetworkImage(
-              imageUrl: validImages[index], 
+              imageUrl: validImages[index],
               fit: BoxFit.cover,
               placeholderAsset: widget.placeholderAsset,
             ),
@@ -812,7 +925,9 @@ class _ModularImageSliderState extends State<ModularImageSlider> {
                   margin: const EdgeInsets.symmetric(horizontal: 2),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: _currentIndex == index ? Colors.white : Colors.white.withOpacity(0.5),
+                    color: _currentIndex == index
+                        ? Colors.white
+                        : Colors.white.withOpacity(0.5),
                   ),
                 ),
               ),
@@ -830,8 +945,8 @@ class ModularVideoPreview extends StatefulWidget {
   final String placeholderAsset;
 
   const ModularVideoPreview({
-    super.key, 
-    required this.videoUrl, 
+    super.key,
+    required this.videoUrl,
     this.thumbnailUrl,
     this.placeholderAsset = 'assets/images/default_banner.png',
   });
@@ -885,9 +1000,9 @@ class _ModularVideoPreviewState extends State<ModularVideoPreview> {
           children: [
             if (!_isInitialized)
               CommonNetworkImage(
-                imageUrl: widget.thumbnailUrl, 
-                fit: BoxFit.cover, 
-                width: double.infinity, 
+                imageUrl: widget.thumbnailUrl,
+                fit: BoxFit.cover,
+                width: double.infinity,
                 height: double.infinity,
                 placeholderAsset: widget.placeholderAsset,
               ),
@@ -970,7 +1085,8 @@ class ModularLogic {
   }
 
   /// Checks authentication state and prompts login if unauthenticated.
-  static bool checkAuthOrLogin(BuildContext context, WidgetRef ref, {String? message}) {
+  static bool checkAuthOrLogin(BuildContext context, WidgetRef ref,
+      {String? message}) {
     final isLoggedIn = ref.read(isLoggedInProvider);
     if (!isLoggedIn) {
       final l10n = context.l10n;
@@ -988,15 +1104,18 @@ class ModularLogic {
   }
 
   /// Validates shop ownership and displays a modular SnackBar if shop is missing.
-  static bool validateShopOwnership(BuildContext context, WidgetRef ref, {String? guideUrl}) {
+  static bool validateShopOwnership(BuildContext context, WidgetRef ref,
+      {String? guideUrl}) {
     final dashboard = ref.read(shopkeeperDashboardControllerProvider).value;
-    final bId = (dashboard?['businessId'] ?? dashboard?['shopId'] ?? dashboard?['id'])?.toString();
+    final bId =
+        (dashboard?['businessId'] ?? dashboard?['shopId'] ?? dashboard?['id'])
+            ?.toString();
     final hasShop = bId != null && bId.isNotEmpty && bId != 'null';
 
     if (!hasShop) {
       final l10n = context.l10n;
       final url = guideUrl ?? EnvironmentConfig.youtubeCreateShopGuide;
-      
+
       showCustomSnackBar(
         context: context,
         message: l10n.createShopFirst,
@@ -1005,7 +1124,8 @@ class ModularLogic {
         youtubeUrl: url,
         actionLabel: l10n.createShop,
         onActionPressed: () {
-          if (!CreateShopPlatformValidator.validateMobileForShopCreation(context)) {
+          if (!CreateShopPlatformValidator.validateMobileForShopCreation(
+              context)) {
             return;
           }
           GoRouter.of(context).push('/account/create-shop');
@@ -1027,12 +1147,12 @@ class ModularLogic {
   }) {
     if (!checkAuthOrLogin(context, ref)) return;
     ref.read(cartControllerProvider.notifier).addItem(
-      productId: productId,
-      shopId: shopId,
-      productName: name,
-      imageUrl: imageUrl,
-      price: price,
-    );
+          productId: productId,
+          shopId: shopId,
+          productName: name,
+          imageUrl: imageUrl,
+          price: price,
+        );
     showCustomSnackBar(
       context: context,
       message: context.l10n.addedToCart(name),
@@ -1042,7 +1162,10 @@ class ModularLogic {
     );
   }
 
-  static void share({required BuildContext context, required String title, required String price}) {
+  static void share(
+      {required BuildContext context,
+      required String title,
+      required String price}) {
     final l10n = AppLocalizations.of(context)!;
     Share.share(l10n.shareProductText(title, price));
   }

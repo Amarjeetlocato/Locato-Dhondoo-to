@@ -38,14 +38,19 @@ class ProductRepositoryImpl implements ProductRepository {
       params['limit'] = 50;
     } else {
       // Hyperlocal integrity: Do not fetch global catalog fallback when location is missing
-      debugPrint('📍 [PRODUCT REPO] Coordinates null & no search query; returning [] to preserve local integrity');
+      debugPrint(
+          '📍 [PRODUCT REPO] Coordinates null & no search query; returning [] to preserve local integrity');
       return [];
     }
 
-    final res = await _dio.get(url, queryParameters: params.isNotEmpty ? params : null);
+    final res =
+        await _dio.get(url, queryParameters: params.isNotEmpty ? params : null);
     final list = res.data is List ? res.data : (res.data['data'] ?? []);
     if (list is List) {
-      return list.map((item) => Product.fromJson(Map<String, dynamic>.from(item as Map))).toList();
+      return list
+          .map((item) =>
+              Product.fromJson(Map<String, dynamic>.from(item as Map)))
+          .toList();
     }
     return [];
   }
@@ -63,7 +68,8 @@ class ProductRepositoryImpl implements ProductRepository {
   }
 
   @override
-  Future<void> updateProduct(String productId, Map<String, dynamic> productData) async {
+  Future<void> updateProduct(
+      String productId, Map<String, dynamic> productData) async {
     await _dio.put('/api/products/$productId', data: productData);
   }
 

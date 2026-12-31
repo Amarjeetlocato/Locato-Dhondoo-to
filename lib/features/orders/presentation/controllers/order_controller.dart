@@ -28,16 +28,24 @@ class OrderController extends AsyncNotifier<List<Order>> {
       final userChannel = ref.watch(userChannelControllerProvider).value;
       final dashboard = ref.watch(shopkeeperDashboardControllerProvider).value;
 
-      final bId1 = (userChannel?['businessId'] ?? userChannel?['shopId'] ?? userChannel?['id'])?.toString();
-      final bId2 = (dashboard?['businessId'] ?? dashboard?['shopId'] ?? dashboard?['id'])?.toString();
+      final bId1 = (userChannel?['businessId'] ??
+              userChannel?['shopId'] ??
+              userChannel?['id'])
+          ?.toString();
+      final bId2 =
+          (dashboard?['businessId'] ?? dashboard?['shopId'] ?? dashboard?['id'])
+              ?.toString();
 
-      if (bId1 != null && bId1.isNotEmpty && bId1 != 'null') targetIds.add(bId1);
-      if (bId2 != null && bId2.isNotEmpty && bId2 != 'null') targetIds.add(bId2);
+      if (bId1 != null && bId1.isNotEmpty && bId1 != 'null')
+        targetIds.add(bId1);
+      if (bId2 != null && bId2.isNotEmpty && bId2 != 'null')
+        targetIds.add(bId2);
 
       targetIds = targetIds.toSet().toList();
     }
 
-    final timer = Timer.periodic(const Duration(seconds: 15), (_) => fetchOrders(isBackground: true));
+    final timer = Timer.periodic(
+        const Duration(seconds: 15), (_) => fetchOrders(isBackground: true));
     ref.onDispose(() => timer.cancel());
 
     return _fetchAll(targetIds);
@@ -70,12 +78,14 @@ class OrderController extends AsyncNotifier<List<Order>> {
       }
 
       final enriched = orders.map((order) {
-        final sId = order.businessId.isNotEmpty ? order.businessId : order.shopId;
+        final sId =
+            order.businessId.isNotEmpty ? order.businessId : order.shopId;
         if (sId.isNotEmpty) {
           final cached = ShopRepositoryImpl.getCachedShop(sId);
           if (cached != null) {
             final json = order.toJson();
-            json['businessName'] ??= cached['shopName'] ?? cached['businessName'];
+            json['businessName'] ??=
+                cached['shopName'] ?? cached['businessName'];
             json['businessLogo'] ??= cached['logoUrl'];
             json['businessBanner'] ??= cached['bannerUrl'];
             json['businessAddress'] ??= cached['address'];
@@ -111,11 +121,19 @@ class OrderController extends AsyncNotifier<List<Order>> {
         final userChannel = ref.read(userChannelControllerProvider).value;
         final dashboard = ref.read(shopkeeperDashboardControllerProvider).value;
 
-        final bId1 = (userChannel?['businessId'] ?? userChannel?['shopId'] ?? userChannel?['id'])?.toString();
-        final bId2 = (dashboard?['businessId'] ?? dashboard?['shopId'] ?? dashboard?['id'])?.toString();
+        final bId1 = (userChannel?['businessId'] ??
+                userChannel?['shopId'] ??
+                userChannel?['id'])
+            ?.toString();
+        final bId2 = (dashboard?['businessId'] ??
+                dashboard?['shopId'] ??
+                dashboard?['id'])
+            ?.toString();
 
-        if (bId1 != null && bId1.isNotEmpty && bId1 != 'null') targetIds.add(bId1);
-        if (bId2 != null && bId2.isNotEmpty && bId2 != 'null') targetIds.add(bId2);
+        if (bId1 != null && bId1.isNotEmpty && bId1 != 'null')
+          targetIds.add(bId1);
+        if (bId2 != null && bId2.isNotEmpty && bId2 != 'null')
+          targetIds.add(bId2);
 
         targetIds = targetIds.toSet().toList();
       }
@@ -135,13 +153,20 @@ class OrderController extends AsyncNotifier<List<Order>> {
     try {
       String? targetShopId = shopId;
 
-      if (targetShopId == null && (idParamName == 'shopId' || idParamName == 'businessId')) {
+      if (targetShopId == null &&
+          (idParamName == 'shopId' || idParamName == 'businessId')) {
         final userChannel = ref.read(userChannelControllerProvider).value;
         final dashboard = ref.read(shopkeeperDashboardControllerProvider).value;
-        targetShopId = (userChannel?['shopId'] ?? userChannel?['id'] ?? dashboard?['shopId'] ?? dashboard?['businessId']).toString();
+        targetShopId = (userChannel?['shopId'] ??
+                userChannel?['id'] ??
+                dashboard?['shopId'] ??
+                dashboard?['businessId'])
+            .toString();
       }
 
-      if (targetShopId == null || targetShopId == 'null' || targetShopId.isEmpty) {
+      if (targetShopId == null ||
+          targetShopId == 'null' ||
+          targetShopId.isEmpty) {
         throw Exception('shopId is required to update order status');
       }
 
@@ -204,11 +229,13 @@ class OrderController extends AsyncNotifier<List<Order>> {
   }
 }
 
-final customerOrdersProvider = AsyncNotifierProvider<OrderController, List<Order>>(() {
+final customerOrdersProvider =
+    AsyncNotifierProvider<OrderController, List<Order>>(() {
   return OrderController('/api/orders/customer', 'customerId');
 });
 
-final shopOrdersProvider = AsyncNotifierProvider<OrderController, List<Order>>(() {
+final shopOrdersProvider =
+    AsyncNotifierProvider<OrderController, List<Order>>(() {
   return OrderController('/api/orders/business/orders', 'businessId');
 });
 
@@ -287,7 +314,8 @@ class OrderActions {
     );
   }
 
-  Future<void> updateOrderStatus(String orderId, String status, String shopId) async {
+  Future<void> updateOrderStatus(
+      String orderId, String status, String shopId) async {
     final repo = _ref.read(orderRepositoryProvider);
     await repo.updateOrderStatus(
       orderId: orderId,

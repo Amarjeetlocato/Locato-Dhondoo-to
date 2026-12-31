@@ -12,7 +12,8 @@ class FollowShopResponse {
   factory FollowShopResponse.fromJson(Map<String, dynamic> json) {
     return FollowShopResponse(
       shopId: (json['shopId'] ?? json['businessId'] ?? '').toString(),
-      followersCount: (json['followersCount'] ?? json['followerCount'] ?? 0).toInt(),
+      followersCount:
+          (json['followersCount'] ?? json['followerCount'] ?? 0).toInt(),
       following: json['following'] == true,
     );
   }

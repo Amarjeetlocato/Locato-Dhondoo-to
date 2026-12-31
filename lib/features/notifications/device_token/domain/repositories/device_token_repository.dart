@@ -15,7 +15,8 @@ abstract class DeviceTokenRepository {
 
   Future<List<DeviceTokenEntity>> getActiveDeviceTokens(String userId);
   Future<void> deactivateDeviceToken(String deviceTokenId);
-  Future<void> removeDeviceToken({required String userId, required String deviceToken});
+  Future<void> removeDeviceToken(
+      {required String userId, required String deviceToken});
   Future<bool> hasActiveTokens(String userId);
   Future<void> deleteAllTokensForUser(String userId);
 }

@@ -34,7 +34,9 @@ class BillingRepositoryImpl implements BillingRepository {
     String? referenceType,
   }) async {
     final refType = referenceType ??
-        (purpose.contains('DAILY') || purpose.contains('SUBSCRIPTION') || purpose.contains('PASS')
+        (purpose.contains('DAILY') ||
+                purpose.contains('SUBSCRIPTION') ||
+                purpose.contains('PASS')
             ? 'SUBSCRIPTION'
             : 'BUSINESS_VERIFICATION');
 
@@ -120,7 +122,7 @@ class BillingRepositoryImpl implements BillingRepository {
     } on DioException catch (e) {
       debugPrint(
         '❌ [BILLING REPO] Razorpay verification failed: '
-            '${e.response?.statusCode} ${e.message}',
+        '${e.response?.statusCode} ${e.message}',
       );
       rethrow;
     }
@@ -139,9 +141,11 @@ class BillingRepositoryImpl implements BillingRepository {
   }
 
   @override
-  Future<BillingTransaction> checkTransactionStatus(String transactionId) async {
+  Future<BillingTransaction> checkTransactionStatus(
+      String transactionId) async {
     try {
-      final response = await _dio.get('/api/billing/transactions/$transactionId');
+      final response =
+          await _dio.get('/api/billing/transactions/$transactionId');
       final data = _cast(response.data);
       return BillingTransaction.fromJson(data);
     } on DioException catch (e) {
@@ -153,10 +157,16 @@ class BillingRepositoryImpl implements BillingRepository {
   @override
   Future<List<SubscriptionModel>> getSubscriptions(String customerId) async {
     try {
-      final response = await _dio.get('/api/billing/subscriptions/customer/$customerId');
+      final response =
+          await _dio.get('/api/billing/subscriptions/customer/$customerId');
       final raw = response.data;
-      final List list = raw is List ? raw : (raw is Map && raw['data'] is List ? raw['data'] : []);
-      return list.map((e) => SubscriptionModel.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+      final List list = raw is List
+          ? raw
+          : (raw is Map && raw['data'] is List ? raw['data'] : []);
+      return list
+          .map((e) =>
+              SubscriptionModel.fromJson(Map<String, dynamic>.from(e as Map)))
+          .toList();
     } on DioException catch (e) {
       debugPrint('❌ [BILLING REPO] getSubscriptions Error: ${e.message}');
       return [];
@@ -168,8 +178,13 @@ class BillingRepositoryImpl implements BillingRepository {
     try {
       final response = await _dio.get('/api/billing/plans');
       final raw = response.data;
-      final List list = raw is List ? raw : (raw is Map && raw['data'] is List ? raw['data'] : []);
-      return list.map((e) => BillingPlanModel.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+      final List list = raw is List
+          ? raw
+          : (raw is Map && raw['data'] is List ? raw['data'] : []);
+      return list
+          .map((e) =>
+              BillingPlanModel.fromJson(Map<String, dynamic>.from(e as Map)))
+          .toList();
     } on DioException catch (e) {
       debugPrint('❌ [BILLING REPO] getBillingPlans Error: ${e.message}');
       return [];

@@ -9,4 +9,5 @@ class ActiveTabNotifier extends Notifier<int> {
   }
 }
 
-final activeTabProvider = NotifierProvider<ActiveTabNotifier, int>(ActiveTabNotifier.new);
+final activeTabProvider =
+    NotifierProvider<ActiveTabNotifier, int>(ActiveTabNotifier.new);

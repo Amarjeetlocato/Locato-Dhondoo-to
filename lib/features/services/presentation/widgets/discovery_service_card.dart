@@ -46,9 +46,13 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
         item['coverUrl'],
         item['posterUrl'],
         item['firstImage'],
-        if (item['images'] is List && (item['images'] as List).isNotEmpty) (item['images'] as List).first,
-        if (item['productImages'] is List && (item['productImages'] as List).isNotEmpty) (item['productImages'] as List).first,
-        if (item['media'] is List && (item['media'] as List).isNotEmpty) (item['media'] as List).first,
+        if (item['images'] is List && (item['images'] as List).isNotEmpty)
+          (item['images'] as List).first,
+        if (item['productImages'] is List &&
+            (item['productImages'] as List).isNotEmpty)
+          (item['productImages'] as List).first,
+        if (item['media'] is List && (item['media'] as List).isNotEmpty)
+          (item['media'] as List).first,
       ]
     ];
     for (final c in candidates) {
@@ -68,8 +72,11 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
         item['promoVideoUrl'],
         item['videoUrl'],
         item['video'],
-        if (item['serviceVideos'] is List && (item['serviceVideos'] as List).isNotEmpty) (item['serviceVideos'] as List).first,
-        if (item['videos'] is List && (item['videos'] as List).isNotEmpty) (item['videos'] as List).first,
+        if (item['serviceVideos'] is List &&
+            (item['serviceVideos'] as List).isNotEmpty)
+          (item['serviceVideos'] as List).first,
+        if (item['videos'] is List && (item['videos'] as List).isNotEmpty)
+          (item['videos'] as List).first,
       ]
     ];
     for (final c in candidates) {
@@ -90,19 +97,26 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
             service['channel']?['email'] ??
             '')
         .toString();
-    final distance = service['distance']?.toString() ?? service['distanceKm']?.toString();
-    final lat = service['latitude'] ?? service['lat'] ?? service['shop']?['latitude'];
-    final lon = service['longitude'] ?? service['lng'] ?? service['shop']?['longitude'];
+    final distance =
+        service['distance']?.toString() ?? service['distanceKm']?.toString();
+    final lat =
+        service['latitude'] ?? service['lat'] ?? service['shop']?['latitude'];
+    final lon =
+        service['longitude'] ?? service['lng'] ?? service['shop']?['longitude'];
     final addr = service['address'] ?? service['shop']?['address'];
-    final sName = service['shopName'] ?? service['shop']?['businessName'] ?? service['shop']?['name'];
+    final sName = service['shopName'] ??
+        service['shop']?['businessName'] ??
+        service['shop']?['name'];
 
     final serviceId = (service['id'] ?? service['serviceId'] ?? '').toString();
     final cartItems = ref.watch(cartControllerProvider).value ?? [];
-    final cartItem = cartItems.where((i) => i.productId == serviceId).firstOrNull;
+    final cartItem =
+        cartItems.where((i) => i.productId == serviceId).firstOrNull;
     final quantity = cartItem?.quantity ?? 0;
 
     final updatingSet = ref.watch(cartUpdatingItemsProvider);
-    final isUpdating = updatingSet.contains(serviceId) || (cartItem != null && updatingSet.contains(cartItem.id));
+    final isUpdating = updatingSet.contains(serviceId) ||
+        (cartItem != null && updatingSet.contains(cartItem.id));
 
     Widget? cartPill;
     if (quantity > 0 && cartItem != null) {
@@ -113,26 +127,36 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
           decoration: BoxDecoration(
             color: Colors.black.withValues(alpha: 0.85),
             borderRadius: BorderRadius.circular(11),
-            border: Border.all(color: isUpdating ? Colors.grey : Colors.blueAccent, width: 1),
+            border: Border.all(
+                color: isUpdating ? Colors.grey : Colors.blueAccent, width: 1),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               InkWell(
-                onTap: isUpdating ? null : () {
-                  ref.read(cartControllerProvider.notifier).updateQuantity(
-                    cartItem.id,
-                    quantity - 1,
-                    productId: serviceId,
-                    shopId: shopId,
-                    productName: service['name'] ?? service['serviceName'] ?? context.l10n.service,
-                    imageUrl: imageUrl ?? '',
-                    price: double.tryParse(service['price']?.toString() ?? '0') ?? 0.0,
-                  );
-                },
+                onTap: isUpdating
+                    ? null
+                    : () {
+                        ref
+                            .read(cartControllerProvider.notifier)
+                            .updateQuantity(
+                              cartItem.id,
+                              quantity - 1,
+                              productId: serviceId,
+                              shopId: shopId,
+                              productName: service['name'] ??
+                                  service['serviceName'] ??
+                                  context.l10n.service,
+                              imageUrl: imageUrl ?? '',
+                              price: double.tryParse(
+                                      service['price']?.toString() ?? '0') ??
+                                  0.0,
+                            );
+                      },
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: Icon(Icons.remove, color: isUpdating ? Colors.grey : Colors.white, size: 12),
+                  child: Icon(Icons.remove,
+                      color: isUpdating ? Colors.grey : Colors.white, size: 12),
                 ),
               ),
               if (isUpdating)
@@ -141,29 +165,42 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
                   child: SizedBox(
                     width: 8,
                     height: 8,
-                    child: CircularProgressIndicator(strokeWidth: 1.5, color: Colors.white),
+                    child: CircularProgressIndicator(
+                        strokeWidth: 1.5, color: Colors.white),
                   ),
                 )
               else
                 Text(
                   '$quantity',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 10),
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 10),
                 ),
               InkWell(
-                onTap: isUpdating ? null : () {
-                  ref.read(cartControllerProvider.notifier).updateQuantity(
-                    cartItem.id,
-                    quantity + 1,
-                    productId: serviceId,
-                    shopId: shopId,
-                    productName: service['name'] ?? service['serviceName'] ?? context.l10n.service,
-                    imageUrl: imageUrl ?? '',
-                    price: double.tryParse(service['price']?.toString() ?? '0') ?? 0.0,
-                  );
-                },
+                onTap: isUpdating
+                    ? null
+                    : () {
+                        ref
+                            .read(cartControllerProvider.notifier)
+                            .updateQuantity(
+                              cartItem.id,
+                              quantity + 1,
+                              productId: serviceId,
+                              shopId: shopId,
+                              productName: service['name'] ??
+                                  service['serviceName'] ??
+                                  context.l10n.service,
+                              imageUrl: imageUrl ?? '',
+                              price: double.tryParse(
+                                      service['price']?.toString() ?? '0') ??
+                                  0.0,
+                            );
+                      },
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: Icon(Icons.add, color: isUpdating ? Colors.grey : Colors.white, size: 12),
+                  child: Icon(Icons.add,
+                      color: isUpdating ? Colors.grey : Colors.white, size: 12),
                 ),
               ),
             ],
@@ -172,7 +209,8 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
       );
     }
 
-    final serviceTitle = service['name'] ?? service['serviceName'] ?? context.l10n.service;
+    final serviceTitle =
+        service['name'] ?? service['serviceName'] ?? context.l10n.service;
 
     return buildCardFrame(
       context: context,
@@ -188,8 +226,12 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
       title: serviceTitle,
       shopId: shopId,
       distance: distance,
-      latitude: (lat is num) ? lat.toDouble() : double.tryParse(lat?.toString() ?? ''),
-      longitude: (lon is num) ? lon.toDouble() : double.tryParse(lon?.toString() ?? ''),
+      latitude: (lat is num)
+          ? lat.toDouble()
+          : double.tryParse(lat?.toString() ?? ''),
+      longitude: (lon is num)
+          ? lon.toDouble()
+          : double.tryParse(lon?.toString() ?? ''),
       shopAddress: addr?.toString(),
       shopName: sName?.toString(),
       isOwner: isOwner,
@@ -209,13 +251,13 @@ class DiscoveryServiceCard extends BaseDiscoveryCard {
       ),
       onChat: () {
         ref.read(chatNavigationProvider).navigateToChat(
-          context: context,
-          shopId: shopId,
-          sellerUserId: service['userId'] ?? service['sellerId'],
-          displayName: serviceTitle,
-          displayImage: imageUrl ?? '',
-          prefilledItem: service,
-        );
+              context: context,
+              shopId: shopId,
+              sellerUserId: service['userId'] ?? service['sellerId'],
+              displayName: serviceTitle,
+              displayImage: imageUrl ?? '',
+              prefilledItem: service,
+            );
       },
       onTap: () {
         final Map<String, dynamic> serviceData = service is Map<String, dynamic>

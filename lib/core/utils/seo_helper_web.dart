@@ -58,7 +58,8 @@ void updateWebSeo({
 
 void _setMetaTag(String attrName, String attrValue, String content) {
   try {
-    html.Element? element = html.document.querySelector('meta[$attrName="$attrValue"]');
+    html.Element? element =
+        html.document.querySelector('meta[$attrName="$attrValue"]');
     if (element != null) {
       element.setAttribute('content', content);
     } else {

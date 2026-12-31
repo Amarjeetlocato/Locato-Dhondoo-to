@@ -13,7 +13,8 @@ class ShopFollowRepository {
     return await _followService.unfollowShop(shopId, userId);
   }
 
-  Future<FollowShopResponse> getFollowStatus(String shopId, String userId) async {
+  Future<FollowShopResponse> getFollowStatus(
+      String shopId, String userId) async {
     return await _followService.getFollowStatus(shopId, userId);
   }
 }

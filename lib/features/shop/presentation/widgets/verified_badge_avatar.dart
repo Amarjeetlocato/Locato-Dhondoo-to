@@ -42,10 +42,16 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
   ) async {
     String? resolvedVideoUrl = videoUrl;
 
-    if ((resolvedVideoUrl == null || resolvedVideoUrl.trim().isEmpty) && shopId != null && shopId!.isNotEmpty) {
+    if ((resolvedVideoUrl == null || resolvedVideoUrl.trim().isEmpty) &&
+        shopId != null &&
+        shopId!.isNotEmpty) {
       try {
-        final verif = await ref.read(verificationRepositoryProvider).getVerification(shopId!);
-        if (verif != null && verif.verificationVideoUrl != null && verif.verificationVideoUrl!.isNotEmpty) {
+        final verif = await ref
+            .read(verificationRepositoryProvider)
+            .getVerification(shopId!);
+        if (verif != null &&
+            verif.verificationVideoUrl != null &&
+            verif.verificationVideoUrl!.isNotEmpty) {
           resolvedVideoUrl = verif.verificationVideoUrl;
         }
       } catch (_) {}
@@ -78,7 +84,8 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
   }
 
   // ignore: unused_element
-  void _showDailyStatusBottomSheet(BuildContext context, String name, String statusText, String? logo) {
+  void _showDailyStatusBottomSheet(
+      BuildContext context, String name, String statusText, String? logo) {
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -107,12 +114,16 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                        Text(name,
+                            style: const TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 16)),
                         const Row(
                           children: [
                             Icon(Icons.bolt, color: Colors.orange, size: 14),
                             SizedBox(width: 4),
-                            Text('Active Daily Status / Location Update', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                            Text('Active Daily Status / Location Update',
+                                style: TextStyle(
+                                    fontSize: 12, color: Colors.grey)),
                           ],
                         ),
                       ],
@@ -125,13 +136,21 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+                  color: Theme.of(context)
+                      .colorScheme
+                      .primary
+                      .withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)),
+                  border: Border.all(
+                      color: Theme.of(context)
+                          .colorScheme
+                          .primary
+                          .withValues(alpha: 0.2)),
                 ),
                 child: Text(
                   statusText,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                      fontSize: 14, fontWeight: FontWeight.w600),
                 ),
               ),
               const SizedBox(height: 16),
@@ -158,14 +177,19 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
       final shopAsync = ref.watch(shopDetailControllerProvider(shopId!));
       if (shopAsync.hasValue && shopAsync.value != null) {
         final data = shopAsync.value!;
-        if (!verified && (data['isVerified'] == true ||
-            data['verified'] == true ||
-            data['verificationStatus']?.toString().toUpperCase() == 'VERIFICATION_APPROVED' ||
-            data['verificationStatus']?.toString().toUpperCase() == 'APPROVED')) {
+        if (!verified &&
+            (data['isVerified'] == true ||
+                data['verified'] == true ||
+                data['verificationStatus']?.toString().toUpperCase() ==
+                    'VERIFICATION_APPROVED' ||
+                data['verificationStatus']?.toString().toUpperCase() ==
+                    'APPROVED')) {
           verified = true;
         }
         resolvedVideo ??= data['verificationVideoUrl']?.toString();
-        if (resolvedLogo == null || resolvedLogo.isEmpty || resolvedLogo == 'null') {
+        if (resolvedLogo == null ||
+            resolvedLogo.isEmpty ||
+            resolvedLogo == 'null') {
           resolvedLogo = data['businessLogoUrl']?.toString() ??
               data['logoUrl']?.toString() ??
               data['imageUrl']?.toString() ??
@@ -175,11 +199,15 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
               data['shopLogo']?.toString();
         }
         if (shopName == null || shopName!.isEmpty) {
-          resolvedName = (data['shopName'] ?? data['name'] ?? 'Verified Business').toString();
+          resolvedName =
+              (data['shopName'] ?? data['name'] ?? 'Verified Business')
+                  .toString();
         }
       }
 
-      if (resolvedLogo == null || resolvedLogo.isEmpty || resolvedLogo == 'null') {
+      if (resolvedLogo == null ||
+          resolvedLogo.isEmpty ||
+          resolvedLogo == 'null') {
         final profileAsync = ref.watch(resolvedShopProfileProvider(shopId!));
         if (profileAsync.hasValue && profileAsync.value != null) {
           final profData = profileAsync.value!;
@@ -211,7 +239,8 @@ class VerifiedBadgeAvatar extends ConsumerWidget {
             right: badgeOffset,
             bottom: badgeOffset,
             child: GestureDetector(
-              onTap: () => _showVerificationVideoDialog(context, ref, resolvedVideo, resolvedName, verified),
+              onTap: () => _showVerificationVideoDialog(
+                  context, ref, resolvedVideo, resolvedName, verified),
               child: Container(
                 padding: EdgeInsets.all((radius * 0.05).clamp(1.5, 3.0)),
                 decoration: const BoxDecoration(
@@ -256,7 +285,8 @@ class AnimatedStatusRing extends StatefulWidget {
   State<AnimatedStatusRing> createState() => _AnimatedStatusRingState();
 }
 
-class _AnimatedStatusRingState extends State<AnimatedStatusRing> with SingleTickerProviderStateMixin {
+class _AnimatedStatusRingState extends State<AnimatedStatusRing>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
 
   @override
@@ -335,7 +365,8 @@ class AnimatedStatusRingPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = (size.width / 2) - 1.5;
 
-    final sweepAngle = (math.pi * 0.7) + (math.pi * 0.6 * math.sin(animationValue * math.pi * 2));
+    final sweepAngle = (math.pi * 0.7) +
+        (math.pi * 0.6 * math.sin(animationValue * math.pi * 2));
     final startAngle = (animationValue * math.pi * 2);
 
     final rect = Rect.fromCircle(center: center, radius: radius);
@@ -465,7 +496,8 @@ class _VerificationVideoModalState extends State<VerificationVideoModal> {
                           ),
                           const Text(
                             'Official Premises Verification Video',
-                            style: TextStyle(color: Colors.white70, fontSize: 11),
+                            style:
+                                TextStyle(color: Colors.white70, fontSize: 11),
                           ),
                         ],
                       ),
@@ -474,91 +506,102 @@ class _VerificationVideoModalState extends State<VerificationVideoModal> {
                       icon: const Icon(Icons.close, color: Colors.white70),
                       onPressed: _closeModal,
                     ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const Divider(color: Colors.white12, height: 1),
+              const Divider(color: Colors.white12, height: 1),
 
-            // Video Container
-            Container(
-              height: 320,
-              color: Colors.black,
-              child: _hasError
-                  ? const Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.error_outline, color: Colors.red, size: 40),
-                          SizedBox(height: 8),
-                          Text('Failed to play verification video', style: TextStyle(color: Colors.white70)),
-                        ],
-                      ),
-                    )
-                  : (_isInitialized && _controller != null
-                      ? Stack(
-                          alignment: Alignment.center,
+              // Video Container
+              Container(
+                height: 320,
+                color: Colors.black,
+                child: _hasError
+                    ? const Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            AspectRatio(
-                              aspectRatio: _controller!.value.aspectRatio > 0
-                                  ? _controller!.value.aspectRatio
-                                  : 9 / 16,
-                              child: VideoPlayer(_controller!),
-                            ),
-                            GestureDetector(
-                              onTap: () {
-                                setState(() {
-                                  _controller!.value.isPlaying ? _controller!.pause() : _controller!.play();
-                                });
-                              },
-                              child: CircleAvatar(
-                                radius: 26,
-                                backgroundColor: Colors.black45,
-                                child: Icon(
-                                  _controller!.value.isPlaying ? Icons.pause : Icons.play_arrow,
-                                  color: Colors.white,
-                                  size: 30,
-                                ),
-                              ),
-                            ),
-                            Positioned(
-                              bottom: 8,
-                              left: 12,
-                              right: 12,
-                              child: VideoProgressIndicator(
-                                _controller!,
-                                allowScrubbing: true,
-                                colors: const VideoProgressColors(
-                                  playedColor: Colors.blue,
-                                  bufferedColor: Colors.white30,
-                                  backgroundColor: Colors.white12,
-                                ),
-                              ),
-                            ),
+                            Icon(Icons.error_outline,
+                                color: Colors.red, size: 40),
+                            SizedBox(height: 8),
+                            Text('Failed to play verification video',
+                                style: TextStyle(color: Colors.white70)),
                           ],
-                        )
-                      : const Center(child: CircularProgressIndicator(color: Colors.blue))),
-            ),
-
-            // Footer
-            Container(
-              padding: const EdgeInsets.all(12),
-              color: Colors.grey[850],
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.check_circle, color: Colors.green, size: 16),
-                  SizedBox(width: 6),
-                  Text(
-                    'Verified Physical Premises & Merchant Identity',
-                    style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold),
-                  ),
-                ],
+                        ),
+                      )
+                    : (_isInitialized && _controller != null
+                        ? Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              AspectRatio(
+                                aspectRatio: _controller!.value.aspectRatio > 0
+                                    ? _controller!.value.aspectRatio
+                                    : 9 / 16,
+                                child: VideoPlayer(_controller!),
+                              ),
+                              GestureDetector(
+                                onTap: () {
+                                  setState(() {
+                                    _controller!.value.isPlaying
+                                        ? _controller!.pause()
+                                        : _controller!.play();
+                                  });
+                                },
+                                child: CircleAvatar(
+                                  radius: 26,
+                                  backgroundColor: Colors.black45,
+                                  child: Icon(
+                                    _controller!.value.isPlaying
+                                        ? Icons.pause
+                                        : Icons.play_arrow,
+                                    color: Colors.white,
+                                    size: 30,
+                                  ),
+                                ),
+                              ),
+                              Positioned(
+                                bottom: 8,
+                                left: 12,
+                                right: 12,
+                                child: VideoProgressIndicator(
+                                  _controller!,
+                                  allowScrubbing: true,
+                                  colors: const VideoProgressColors(
+                                    playedColor: Colors.blue,
+                                    bufferedColor: Colors.white30,
+                                    backgroundColor: Colors.white12,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          )
+                        : const Center(
+                            child:
+                                CircularProgressIndicator(color: Colors.blue))),
               ),
-            ),
-          ],
+
+              // Footer
+              Container(
+                padding: const EdgeInsets.all(12),
+                color: Colors.grey[850],
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.check_circle, color: Colors.green, size: 16),
+                    SizedBox(width: 6),
+                    Text(
+                      'Verified Physical Premises & Merchant Identity',
+                      style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 }

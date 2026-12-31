@@ -12,7 +12,8 @@ import 'package:locato/features/reels/data/repositories/reels_repository_impl.da
 import 'shop_provider.dart';
 
 // 1. Search Query
-final shopSearchQueryProvider = NotifierProvider<ShopSearchQuery, String>(ShopSearchQuery.new);
+final shopSearchQueryProvider =
+    NotifierProvider<ShopSearchQuery, String>(ShopSearchQuery.new);
 
 class ShopSearchQuery extends Notifier<String> {
   @override
@@ -21,7 +22,8 @@ class ShopSearchQuery extends Notifier<String> {
 }
 
 // 📍 User-adjustable Distance Radius Filter (in Kilometers)
-final nearbyRadiusProvider = NotifierProvider<NearbyRadiusNotifier, double>(NearbyRadiusNotifier.new);
+final nearbyRadiusProvider =
+    NotifierProvider<NearbyRadiusNotifier, double>(NearbyRadiusNotifier.new);
 
 class NearbyRadiusNotifier extends Notifier<double> {
   bool _isManualSelection = false;
@@ -42,7 +44,8 @@ class NearbyRadiusNotifier extends Notifier<double> {
 }
 
 // 2. Main Nearby Shop List (Matches Backend NearbyController GET /api/nearby/shops)
-final shopControllerProvider = AsyncNotifierProvider<ShopController, List<Shop>>(ShopController.new);
+final shopControllerProvider =
+    AsyncNotifierProvider<ShopController, List<Shop>>(ShopController.new);
 
 class ShopController extends AsyncNotifier<List<Shop>> {
   @override
@@ -84,7 +87,8 @@ class ShopController extends AsyncNotifier<List<Shop>> {
 
 // 2b. Unified Blended Feed (Matches Backend NearbyController GET /api/nearby/feed)
 final nearbyFeedControllerProvider =
-    AsyncNotifierProvider<NearbyFeedController, List<FeedItem>>(NearbyFeedController.new);
+    AsyncNotifierProvider<NearbyFeedController, List<FeedItem>>(
+        NearbyFeedController.new);
 
 class NearbyFeedController extends AsyncNotifier<List<FeedItem>> {
   @override
@@ -121,7 +125,9 @@ class NearbyFeedController extends AsyncNotifier<List<FeedItem>> {
 }
 
 // 3. Nearby Products (Derived from GET /api/nearby/feed when not searching)
-final nearbyProductsControllerProvider = AsyncNotifierProvider<NearbyProductsController, List<dynamic>>(NearbyProductsController.new);
+final nearbyProductsControllerProvider =
+    AsyncNotifierProvider<NearbyProductsController, List<dynamic>>(
+        NearbyProductsController.new);
 
 class NearbyProductsController extends AsyncNotifier<List<dynamic>> {
   @override
@@ -168,7 +174,9 @@ class NearbyProductsController extends AsyncNotifier<List<dynamic>> {
 }
 
 // 4. Nearby Services (Derived from GET /api/nearby/feed when not searching)
-final nearbyServicesControllerProvider = AsyncNotifierProvider<NearbyServicesController, List<dynamic>>(NearbyServicesController.new);
+final nearbyServicesControllerProvider =
+    AsyncNotifierProvider<NearbyServicesController, List<dynamic>>(
+        NearbyServicesController.new);
 
 class NearbyServicesController extends AsyncNotifier<List<dynamic>> {
   @override
@@ -215,7 +223,9 @@ class NearbyServicesController extends AsyncNotifier<List<dynamic>> {
 }
 
 // 5. Nearby Reels (Derived from GET /api/nearby/feed when not searching)
-final nearbyReelsControllerProvider = AsyncNotifierProvider<NearbyReelsController, List<dynamic>>(NearbyReelsController.new);
+final nearbyReelsControllerProvider =
+    AsyncNotifierProvider<NearbyReelsController, List<dynamic>>(
+        NearbyReelsController.new);
 
 class NearbyReelsController extends AsyncNotifier<List<dynamic>> {
   @override

@@ -15,7 +15,7 @@ final chatSocketServiceProvider = Provider<ChatSocketService>((ref) {
 class ChatSocketService {
   StompClient? _stompClient;
   bool _isConnected = false;
-  
+
   final _messageController = StreamController<ChatMessage>.broadcast();
   final _typingController = StreamController<Map<String, dynamic>>.broadcast();
   final _statusController = StreamController<Map<String, dynamic>>.broadcast();
@@ -40,25 +40,30 @@ class ChatSocketService {
     debugPrint('🔌 [SOCKET] Attempting connection...');
     debugPrint('   - URL: $wsUrl');
     debugPrint('   - UserID: $userId');
-    
+
     if (!kIsWeb && wsUrl.contains('127.0.0.1')) {
-      debugPrint('💡 [TIP] Running on Android? Ensure you ran: adb reverse tcp:8085 tcp:8085');
+      debugPrint(
+          '💡 [TIP] Running on Android? Ensure you ran: adb reverse tcp:8085 tcp:8085');
     }
 
     void createClient(bool useSockJs) {
       final endpoint = useSockJs
-          ? (wsUrl.contains('/ws-sockjs') ? wsUrl : wsUrl.replaceAll('/ws', '/ws-sockjs'))
+          ? (wsUrl.contains('/ws-sockjs')
+              ? wsUrl
+              : wsUrl.replaceAll('/ws', '/ws-sockjs'))
           : wsUrl;
+
+      final Map<String, String> headers = <String, String>{
+        if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+      };
 
       final config = useSockJs
           ? StompConfig.sockJS(
-              url: endpoint.replaceFirst('wss://', 'https://').replaceFirst('ws://', 'http://'),
-              stompConnectHeaders: {
-                if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
-              },
-              webSocketConnectHeaders: {
-                if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
-              },
+              url: endpoint
+                  .replaceFirst('wss://', 'https://')
+                  .replaceFirst('ws://', 'http://'),
+              stompConnectHeaders: headers,
+              webSocketConnectHeaders: headers,
               reconnectDelay: const Duration(seconds: 5),
               onConnect: (frame) {
                 debugPrint('✅ [SOCKET] Connected via SockJS');
@@ -76,16 +81,13 @@ class ChatSocketService {
                 _isConnected = false;
                 _connectionController.add(false);
               },
-              onStompError: (frame) => debugPrint('🚨 [SOCKET] STOMP Error: ${frame.body}'),
+              onStompError: (frame) =>
+                  debugPrint('🚨 [SOCKET] STOMP Error: ${frame.body}'),
             )
           : StompConfig(
               url: endpoint,
-              stompConnectHeaders: {
-                if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
-              },
-              webSocketConnectHeaders: {
-                if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
-              },
+              stompConnectHeaders: headers,
+              webSocketConnectHeaders: headers,
               reconnectDelay: const Duration(seconds: 5),
               onConnect: (frame) {
                 debugPrint('✅ [SOCKET] Connected via raw WebSocket');
@@ -94,7 +96,8 @@ class ChatSocketService {
                 _subscribe(userId);
               },
               onWebSocketError: (e) {
-                debugPrint('🚨 [SOCKET] Raw WebSocket Error: $e. Falling back to SockJS...');
+                debugPrint(
+                    '🚨 [SOCKET] Raw WebSocket Error: $e. Falling back to SockJS...');
                 _isConnected = false;
                 _connectionController.add(false);
                 // Attempt automatic SockJS fallback
@@ -106,7 +109,8 @@ class ChatSocketService {
                 _isConnected = false;
                 _connectionController.add(false);
               },
-              onStompError: (frame) => debugPrint('🚨 [SOCKET] STOMP Error: ${frame.body}'),
+              onStompError: (frame) =>
+                  debugPrint('🚨 [SOCKET] STOMP Error: ${frame.body}'),
             );
 
       _stompClient = StompClient(config: config);

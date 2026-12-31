@@ -28,12 +28,16 @@ class AppRoutes {
   static const String dashboard = 'dashboard';
   static const String analytics = 'analytics';
   static const String createShop = 'create-shop';
+  static const String formShop = 'form-shop';
   static const String addProduct = 'add-product';
   static const String editProduct = 'edit-product';
+  static const String formProduct = 'form-product';
   static const String addService = 'add-service';
   static const String editService = 'edit-service';
+  static const String formService = 'form-service';
   static const String addReel = 'add-reel';
   static const String editReel = 'edit-reel';
+  static const String formReel = 'form-reel';
   static const String profileQr = 'profile-qr';
   static const String manageBusiness = 'manage-business';
   static const String managePaymentMethods = 'manage-payment-methods';

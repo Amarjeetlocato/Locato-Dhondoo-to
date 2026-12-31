@@ -25,7 +25,8 @@ class PwaInstallPlatformHelper {
       final res = js.context.callMethod('promptPwaInstall');
       if (res != null) {
         // Handle JS Promise
-        final outcome = await js.context['Promise'].callMethod('resolve', [res]);
+        final outcome =
+            await js.context['Promise'].callMethod('resolve', [res]);
         return outcome == true;
       }
       return false;

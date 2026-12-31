@@ -51,8 +51,8 @@ class CartAuthWallWidget extends StatelessWidget {
                 const SizedBox(height: 20),
                 Text(
                   l10n.authRequired,
-                  style:
-                      const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                      fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
                 Text(

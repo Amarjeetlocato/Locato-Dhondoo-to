@@ -67,8 +67,10 @@ class StatusCanvas extends ConsumerWidget {
                           scale: state.imageScale,
                           child: Container(
                             constraints: BoxConstraints(
-                              maxWidth: MediaQuery.of(context).size.width * 0.85,
-                              maxHeight: MediaQuery.of(context).size.height * 0.45,
+                              maxWidth:
+                                  MediaQuery.of(context).size.width * 0.85,
+                              maxHeight:
+                                  MediaQuery.of(context).size.height * 0.45,
                             ),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(12),
@@ -95,10 +97,12 @@ class StatusCanvas extends ConsumerWidget {
                           right: 4,
                           child: CircleAvatar(
                             radius: 14,
-                            backgroundColor: Colors.black.withValues(alpha: 0.7),
+                            backgroundColor:
+                                Colors.black.withValues(alpha: 0.7),
                             child: IconButton(
                               padding: EdgeInsets.zero,
-                              icon: const Icon(Icons.close, size: 16, color: Colors.white),
+                              icon: const Icon(Icons.close,
+                                  size: 16, color: Colors.white),
                               onPressed: notifier.removeImage,
                             ),
                           ),
@@ -108,7 +112,8 @@ class StatusCanvas extends ConsumerWidget {
                     const SizedBox(height: 12),
                     // Image Scale Controls
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 4),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.6),
                         borderRadius: BorderRadius.circular(20),
@@ -116,7 +121,8 @@ class StatusCanvas extends ConsumerWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.zoom_out, color: Colors.white70, size: 16),
+                          const Icon(Icons.zoom_out,
+                              color: Colors.white70, size: 16),
                           SizedBox(
                             width: 140,
                             child: Slider(
@@ -128,7 +134,8 @@ class StatusCanvas extends ConsumerWidget {
                               onChanged: notifier.setImageScale,
                             ),
                           ),
-                          const Icon(Icons.zoom_in, color: Colors.white70, size: 16),
+                          const Icon(Icons.zoom_in,
+                              color: Colors.white70, size: 16),
                         ],
                       ),
                     ),

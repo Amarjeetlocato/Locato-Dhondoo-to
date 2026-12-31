@@ -36,7 +36,7 @@ class SplashController extends Notifier<SplashState> {
   Future<void> init() async {
     final startupService = ref.read(startupServiceProvider);
     state = state.copyWith(status: SplashStatus.loading, progress: 0.1);
-    
+
     try {
       await startupService.initialize((message) {
         state = state.copyWith(statusMessage: message);
@@ -55,4 +55,5 @@ class SplashController extends Notifier<SplashState> {
   }
 }
 
-final splashControllerProvider = NotifierProvider<SplashController, SplashState>(SplashController.new);
+final splashControllerProvider =
+    NotifierProvider<SplashController, SplashState>(SplashController.new);

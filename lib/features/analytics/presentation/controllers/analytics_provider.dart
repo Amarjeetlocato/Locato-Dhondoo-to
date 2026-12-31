@@ -10,7 +10,8 @@ export 'package:locato/features/analytics/domain/entities/sale_item.dart';
 export 'package:locato/features/analytics/domain/repositories/analytics_repository.dart';
 export 'package:locato/features/analytics/data/repositories/analytics_repository_impl.dart';
 
-final analyticsFilterProvider = NotifierProvider<AnalyticsFilter, String>(AnalyticsFilter.new);
+final analyticsFilterProvider =
+    NotifierProvider<AnalyticsFilter, String>(AnalyticsFilter.new);
 
 class AnalyticsFilter extends Notifier<String> {
   @override
@@ -20,15 +21,19 @@ class AnalyticsFilter extends Notifier<String> {
 
 final analyticsSummaryProvider = FutureProvider<AnalyticsSummary>((ref) async {
   final filter = ref.watch(analyticsFilterProvider);
-  final dashboard = await ref.watch(shopkeeperDashboardControllerProvider.future);
+  final dashboard =
+      await ref.watch(shopkeeperDashboardControllerProvider.future);
   final shopId = dashboard['shopId']?.toString();
 
   if (shopId == null) return AnalyticsSummary.empty();
 
-  return ref.watch(analyticsRepositoryProvider).getSummary(shopId, dateFilter: filter);
+  return ref
+      .watch(analyticsRepositoryProvider)
+      .getSummary(shopId, dateFilter: filter);
 });
 
-final analyticsSalesProvider = AsyncNotifierProvider<AnalyticsSalesNotifier, List<SaleItem>>(
+final analyticsSalesProvider =
+    AsyncNotifierProvider<AnalyticsSalesNotifier, List<SaleItem>>(
   AnalyticsSalesNotifier.new,
 );
 
@@ -39,7 +44,8 @@ class AnalyticsSalesNotifier extends AsyncNotifier<List<SaleItem>> {
   @override
   Future<List<SaleItem>> build() async {
     final filter = ref.watch(analyticsFilterProvider);
-    final dashboard = await ref.watch(shopkeeperDashboardControllerProvider.future);
+    final dashboard =
+        await ref.watch(shopkeeperDashboardControllerProvider.future);
     final shopId = dashboard['shopId']?.toString();
 
     if (shopId == null) return [];
@@ -47,7 +53,9 @@ class AnalyticsSalesNotifier extends AsyncNotifier<List<SaleItem>> {
     _currentPage = 0;
     _hasMore = true;
 
-    return ref.watch(analyticsRepositoryProvider).getSales(shopId, dateFilter: filter, page: _currentPage);
+    return ref
+        .watch(analyticsRepositoryProvider)
+        .getSales(shopId, dateFilter: filter, page: _currentPage);
   }
 
   Future<void> fetchNextPage() async {
@@ -61,11 +69,9 @@ class AnalyticsSalesNotifier extends AsyncNotifier<List<SaleItem>> {
 
     _currentPage++;
 
-    final nextList = await ref.read(analyticsRepositoryProvider).getSales(
-      shopId,
-      dateFilter: filter,
-      page: _currentPage
-    );
+    final nextList = await ref
+        .read(analyticsRepositoryProvider)
+        .getSales(shopId, dateFilter: filter, page: _currentPage);
 
     if (nextList.isEmpty) {
       _hasMore = false;

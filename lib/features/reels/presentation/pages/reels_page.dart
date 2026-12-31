@@ -12,12 +12,17 @@ class ReelsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     SeoHelper.updateMetadata(
       title: 'Video Reels & Local Promotions',
-      description: 'Watch short video reels and promotional clips from local businesses on Dhondoo To.',
+      description:
+          'Watch short video reels and promotional clips from local businesses on Dhondoo To.',
       canonicalPath: initialReelId != null ? '/reel/$initialReelId' : '/reels',
     );
 
     final theme = Theme.of(context);
-    final isDesktop = !kIsWeb && (defaultTargetPlatform == TargetPlatform.windows || defaultTargetPlatform == TargetPlatform.linux || defaultTargetPlatform == TargetPlatform.macOS) || MediaQuery.of(context).size.width > 900;
+    final isDesktop = !kIsWeb &&
+            (defaultTargetPlatform == TargetPlatform.windows ||
+                defaultTargetPlatform == TargetPlatform.linux ||
+                defaultTargetPlatform == TargetPlatform.macOS) ||
+        MediaQuery.of(context).size.width > 900;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -25,10 +30,12 @@ class ReelsPage extends StatelessWidget {
         child: Container(
           width: isDesktop ? 450 : MediaQuery.of(context).size.width,
           height: isDesktop ? 800 : MediaQuery.of(context).size.height,
-          decoration: isDesktop ? BoxDecoration(
-            border: Border.all(color: theme.dividerColor, width: 0.5),
-            borderRadius: BorderRadius.circular(16),
-          ) : const BoxDecoration(),
+          decoration: isDesktop
+              ? BoxDecoration(
+                  border: Border.all(color: theme.dividerColor, width: 0.5),
+                  borderRadius: BorderRadius.circular(16),
+                )
+              : const BoxDecoration(),
           clipBehavior: isDesktop ? Clip.antiAlias : Clip.none,
           child: Stack(
             children: [

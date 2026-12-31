@@ -16,7 +16,8 @@ class _SearchBarWidgetState extends ConsumerState<SearchBarWidget> {
   @override
   void initState() {
     super.initState();
-    _controller = TextEditingController(text: ref.read(shopSearchQueryProvider));
+    _controller =
+        TextEditingController(text: ref.read(shopSearchQueryProvider));
   }
 
   @override
@@ -49,8 +50,12 @@ class _SearchBarWidgetState extends ConsumerState<SearchBarWidget> {
         style: TextStyle(fontSize: 14, color: theme.colorScheme.onSurface),
         decoration: InputDecoration(
           hintText: l10n.search,
-          hintStyle: TextStyle(fontSize: 13, color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
-          prefixIcon: Icon(Icons.search, size: 20, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
+          hintStyle: TextStyle(
+              fontSize: 13,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
+          prefixIcon: Icon(Icons.search,
+              size: 20,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
           suffixIcon: _controller.text.isNotEmpty
               ? GestureDetector(
                   onTap: () {
@@ -58,11 +63,15 @@ class _SearchBarWidgetState extends ConsumerState<SearchBarWidget> {
                     ref.read(shopSearchQueryProvider.notifier).updateQuery('');
                     setState(() {});
                   },
-                  child: Icon(Icons.clear, size: 18, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
+                  child: Icon(Icons.clear,
+                      size: 18,
+                      color:
+                          theme.colorScheme.onSurface.withValues(alpha: 0.6)),
                 )
               : null,
           border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+          contentPadding:
+              const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
         ),
       ),
     );

@@ -56,12 +56,16 @@ class DailyStatusReelItemWidget extends StatelessWidget {
     final imageUrl = CommonNetworkImage.cleanUrl(
       payload['dailyStatusImageUrl'] ?? payload['imageUrl'] ?? payload['image'],
     );
-    final bgColorHex = (payload['dailyStatusBgColor'] ?? payload['bgColor'])?.toString();
+    final bgColorHex =
+        (payload['dailyStatusBgColor'] ?? payload['bgColor'])?.toString();
     final bgColor = _parseHexColor(bgColorHex, const Color(0xFF1E293B));
     final isDarkBg = bgColor.computeLuminance() < 0.5;
 
-    final shopName = item.businessName ?? payload['businessName']?.toString() ?? 'Local Shop';
-    final logoUrl = item.businessLogoUrl ?? payload['businessLogoUrl']?.toString();
+    final shopName = item.businessName ??
+        payload['businessName']?.toString() ??
+        'Local Shop';
+    final logoUrl =
+        item.businessLogoUrl ?? payload['businessLogoUrl']?.toString();
     final timeLabel = _formatTime(item.createdAt);
     final distanceLabel = _formatDistance(item.distanceKm);
 
@@ -102,7 +106,8 @@ class DailyStatusReelItemWidget extends StatelessWidget {
                         if (imageUrl != null && imageUrl.isNotEmpty)
                           Container(
                             constraints: BoxConstraints(
-                              maxHeight: MediaQuery.of(context).size.height * 0.42,
+                              maxHeight:
+                                  MediaQuery.of(context).size.height * 0.42,
                             ),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(16),
@@ -123,13 +128,16 @@ class DailyStatusReelItemWidget extends StatelessWidget {
                             ),
                           ),
 
-                        if (imageUrl != null && imageUrl.isNotEmpty && statusText.isNotEmpty)
+                        if (imageUrl != null &&
+                            imageUrl.isNotEmpty &&
+                            statusText.isNotEmpty)
                           const SizedBox(height: 16),
 
                         // Styled Status Text Card
                         if (statusText.isNotEmpty)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 18, vertical: 14),
                             decoration: BoxDecoration(
                               color: isDarkBg
                                   ? Colors.black.withValues(alpha: 0.45)
@@ -176,7 +184,8 @@ class DailyStatusReelItemWidget extends StatelessWidget {
                     padding: const EdgeInsets.all(2.5),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.orange.shade700, width: 2.2),
+                      border:
+                          Border.all(color: Colors.orange.shade700, width: 2.2),
                       boxShadow: const [
                         BoxShadow(
                           color: Colors.orange,
@@ -212,13 +221,16 @@ class DailyStatusReelItemWidget extends StatelessWidget {
                               style: const TextStyle(
                                 fontSize: 11,
                                 color: Colors.white70,
-                                shadows: [Shadow(blurRadius: 3, color: Colors.black)],
+                                shadows: [
+                                  Shadow(blurRadius: 3, color: Colors.black)
+                                ],
                               ),
                             ),
                           if (distanceLabel.isNotEmpty && timeLabel.isNotEmpty)
                             const Text(
                               ' • ',
-                              style: TextStyle(fontSize: 11, color: Colors.white60),
+                              style: TextStyle(
+                                  fontSize: 11, color: Colors.white60),
                             ),
                           if (timeLabel.isNotEmpty)
                             Text(
@@ -226,7 +238,9 @@ class DailyStatusReelItemWidget extends StatelessWidget {
                               style: const TextStyle(
                                 fontSize: 11,
                                 color: Colors.white70,
-                                shadows: [Shadow(blurRadius: 3, color: Colors.black)],
+                                shadows: [
+                                  Shadow(blurRadius: 3, color: Colors.black)
+                                ],
                               ),
                             ),
                         ],
@@ -235,7 +249,8 @@ class DailyStatusReelItemWidget extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: Colors.orange.shade800,
                     borderRadius: BorderRadius.circular(12),
@@ -289,7 +304,8 @@ class DailyStatusReelItemWidget extends StatelessWidget {
                   icon: Icons.share_rounded,
                   label: 'Share',
                   onTap: () {
-                    final shareText = 'Check out $shopName\'s Daily Status: "$statusText" on Dhondoo To!';
+                    final shareText =
+                        'Check out $shopName\'s Daily Status: "$statusText" on Dhondoo To!';
                     Share.share(shareText);
                   },
                 ),
@@ -307,7 +323,8 @@ class DailyStatusReelItemWidget extends StatelessWidget {
                 backgroundColor: Colors.orange.shade800,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24)),
                 elevation: 4,
               ),
               icon: const Icon(Icons.shopping_bag_outlined, size: 18),

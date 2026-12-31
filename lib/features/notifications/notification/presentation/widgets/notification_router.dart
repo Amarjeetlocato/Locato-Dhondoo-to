@@ -48,15 +48,17 @@ class NotificationRouter {
       return;
     }
 
-    final cleanTargetId =
-        (targetId != null && targetId.trim().isNotEmpty) ? targetId.trim() : null;
+    final cleanTargetId = (targetId != null && targetId.trim().isNotEmpty)
+        ? targetId.trim()
+        : null;
     final upperTargetType = targetType?.trim().toUpperCase();
 
     if (subType == NotificationType.BUSINESS_VERIFICATION ||
         type == NotificationType.BUSINESS_VERIFICATION ||
         upperTargetType == 'BUSINESS_VERIFICATION') {
       final query = cleanTargetId != null ? '?businessId=$cleanTargetId' : '';
-      context.go('${AppRoutes.account}/${AppRoutes.verificationDashboard}$query');
+      context
+          .go('${AppRoutes.account}/${AppRoutes.verificationDashboard}$query');
       return;
     }
 
@@ -72,7 +74,8 @@ class NotificationRouter {
         context.go(AppRoutes.chat);
       } else if (effectiveType.isReel) {
         context.go(AppRoutes.reels);
-      } else if (effectiveType.isShop || effectiveType == NotificationType.FOLLOW) {
+      } else if (effectiveType.isShop ||
+          effectiveType == NotificationType.FOLLOW) {
         context.go(AppRoutes.account);
       } else {
         context.go(AppRoutes.notifications);
@@ -82,7 +85,9 @@ class NotificationRouter {
 
     if (effectiveType.isOrder) {
       context.go(
-        cleanTargetId != null ? '${AppRoutes.orders}/$cleanTargetId' : AppRoutes.orders,
+        cleanTargetId != null
+            ? '${AppRoutes.orders}/$cleanTargetId'
+            : AppRoutes.orders,
       );
       return;
     }
@@ -107,7 +112,10 @@ class NotificationRouter {
 
     if (effectiveType.isProduct) {
       if (cleanTargetId != null && ref != null) {
-        ref.read(productRepositoryProvider).getProductDetail(cleanTargetId).then((product) {
+        ref
+            .read(productRepositoryProvider)
+            .getProductDetail(cleanTargetId)
+            .then((product) {
           if (context.mounted) {
             context.goNamed('product-detail', extra: product.toJson());
           }
@@ -126,7 +134,10 @@ class NotificationRouter {
 
     if (effectiveType.isService) {
       if (cleanTargetId != null && ref != null) {
-        ref.read(serviceRepositoryProvider).getServiceDetail(cleanTargetId).then((service) {
+        ref
+            .read(serviceRepositoryProvider)
+            .getServiceDetail(cleanTargetId)
+            .then((service) {
           if (context.mounted) {
             context.goNamed('product-detail', extra: service.toJson());
           }

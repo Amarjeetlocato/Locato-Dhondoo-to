@@ -15,8 +15,10 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
   AnalyticsRepositoryImpl(this._dio);
 
   @override
-  Future<AnalyticsSummary> getSummary(String shopId, {String? dateFilter}) async {
-    final response = await _dio.get('/api/analytics/summary/$shopId', queryParameters: {
+  Future<AnalyticsSummary> getSummary(String shopId,
+      {String? dateFilter}) async {
+    final response =
+        await _dio.get('/api/analytics/summary/$shopId', queryParameters: {
       if (dateFilter != null) 'date': dateFilter,
     });
 
@@ -28,8 +30,10 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
   }
 
   @override
-  Future<List<SaleItem>> getSales(String shopId, {String? dateFilter, int page = 0, int size = 20}) async {
-    final response = await _dio.get('/api/analytics/sales/$shopId', queryParameters: {
+  Future<List<SaleItem>> getSales(String shopId,
+      {String? dateFilter, int page = 0, int size = 20}) async {
+    final response =
+        await _dio.get('/api/analytics/sales/$shopId', queryParameters: {
       if (dateFilter != null) 'date': dateFilter,
       'page': page,
       'size': size,
@@ -40,9 +44,12 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
     if (rawData is List) {
       dataList = rawData;
     } else if (rawData is Map) {
-      dataList = rawData['content'] ?? rawData['data'] ?? rawData['sales'] ?? [];
+      dataList =
+          rawData['content'] ?? rawData['data'] ?? rawData['sales'] ?? [];
     }
 
-    return dataList.map((e) => SaleItem.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+    return dataList
+        .map((e) => SaleItem.fromJson(Map<String, dynamic>.from(e as Map)))
+        .toList();
   }
 }

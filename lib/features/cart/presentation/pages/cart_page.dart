@@ -132,8 +132,8 @@ class _CartPageState extends ConsumerState<CartPage> {
               child: SizedBox(
                 height: MediaQuery.of(context).size.height * 0.7,
                 child: Center(
-                    child: Text(ErrorTranslator.translate(
-                        context, e.toString()))),
+                    child:
+                        Text(ErrorTranslator.translate(context, e.toString()))),
               ),
             ),
           ),
@@ -240,9 +240,7 @@ class _CartPageState extends ConsumerState<CartPage> {
       if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(l10n.orderPlacedSuccess)));
-        ref
-            .read(cartControllerProvider.notifier)
-            .fetchCart(isBackground: true);
+        ref.read(cartControllerProvider.notifier).fetchCart(isBackground: true);
         context.pushReplacement('/orders');
       }
     } catch (e) {

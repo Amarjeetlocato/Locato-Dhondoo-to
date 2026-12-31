@@ -65,7 +65,8 @@ class _ReelBodyState extends ConsumerState<ReelBody> {
         items.isNotEmpty) {
       final index = items.indexWhere((r) {
         if (r is Reel) return r.id == targetId;
-        if (r is FeedItem) return r.feedItemId == targetId || r.payload['reelId'] == targetId;
+        if (r is FeedItem)
+          return r.feedItemId == targetId || r.payload['reelId'] == targetId;
         if (r is Map) return (r['id'] ?? r['reelId']).toString() == targetId;
         return false;
       });
@@ -189,12 +190,15 @@ class _ReelBodyState extends ConsumerState<ReelBody> {
           },
         );
       },
-      loading: () => Center(child: CircularProgressIndicator(color: theme.colorScheme.primary)),
+      loading: () => Center(
+          child: CircularProgressIndicator(color: theme.colorScheme.primary)),
       error: (err, stack) => Center(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Text(
-            EnvironmentConfig.isProduction ? l10n.somethingWentWrong : '${l10n.somethingWentWrong}: $err',
+            EnvironmentConfig.isProduction
+                ? l10n.somethingWentWrong
+                : '${l10n.somethingWentWrong}: $err',
             textAlign: TextAlign.center,
             style: TextStyle(color: theme.colorScheme.error),
           ),

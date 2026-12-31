@@ -23,13 +23,15 @@ class VerificationHistoryPage extends ConsumerStatefulWidget {
       _VerificationHistoryPageState();
 }
 
-class _VerificationHistoryPageState extends ConsumerState<VerificationHistoryPage> {
+class _VerificationHistoryPageState
+    extends ConsumerState<VerificationHistoryPage> {
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref
-          .read(verificationDashboardControllerProvider(widget.businessId).notifier)
+          .read(verificationDashboardControllerProvider(widget.businessId)
+              .notifier)
           .loadOrInitDashboard(
             businessId: widget.businessId,
           );
@@ -38,7 +40,8 @@ class _VerificationHistoryPageState extends ConsumerState<VerificationHistoryPag
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(verificationDashboardControllerProvider(widget.businessId));
+    final state =
+        ref.watch(verificationDashboardControllerProvider(widget.businessId));
 
     if (state.isLoading) {
       return Scaffold(
@@ -51,9 +54,12 @@ class _VerificationHistoryPageState extends ConsumerState<VerificationHistoryPag
     }
 
     final verif = state.verification;
-    final logoUrl = widget.dashboard?['logoUrl'] ?? widget.dashboard?['imageUrl'];
+    final logoUrl =
+        widget.dashboard?['logoUrl'] ?? widget.dashboard?['imageUrl'];
     final certNo = 'CERT-${widget.businessId.substring(0, 8).toUpperCase()}';
-    final approvedDate = verif?.updatedAt != null ? verif!.updatedAt!.split('T')[0] : '2026-12-14';
+    final approvedDate = verif?.updatedAt != null
+        ? verif!.updatedAt!.split('T')[0]
+        : '2026-12-14';
 
     return Scaffold(
       appBar: AppBar(
@@ -124,14 +130,18 @@ class _VerificationHistoryPageState extends ConsumerState<VerificationHistoryPag
                     ),
                     const SizedBox(height: 6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         'Certificate No: $certNo',
-                        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],
@@ -172,16 +182,22 @@ class _VerificationHistoryPageState extends ConsumerState<VerificationHistoryPag
                               children: [
                                 Text(
                                   widget.businessName,
-                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16),
                                 ),
                                 const SizedBox(width: 4),
-                                Icon(Icons.verified, color: Colors.blue.shade700, size: 18),
+                                Icon(Icons.verified,
+                                    color: Colors.blue.shade700, size: 18),
                               ],
                             ),
                             const SizedBox(height: 2),
                             const Text(
                               'Official Blue Badge active on Search, Explore & Reels',
-                              style: TextStyle(fontSize: 12, color: Colors.green, fontWeight: FontWeight.w600),
+                              style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.green,
+                                  fontWeight: FontWeight.w600),
                             ),
                           ],
                         ),
@@ -208,21 +224,38 @@ class _VerificationHistoryPageState extends ConsumerState<VerificationHistoryPag
                 child: Column(
                   children: [
                     ListTile(
-                      leading: const Icon(Icons.event_available, color: Colors.green),
-                      title: const Text('Approved Date', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                      trailing: Text(approvedDate, style: const TextStyle(fontWeight: FontWeight.bold)),
+                      leading: const Icon(Icons.event_available,
+                          color: Colors.green),
+                      title: const Text('Approved Date',
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 13)),
+                      trailing: Text(approvedDate,
+                          style: const TextStyle(fontWeight: FontWeight.bold)),
                     ),
                     const Divider(height: 1),
                     ListTile(
-                      leading: const Icon(Icons.verified_user, color: Colors.blue),
-                      title: const Text('Validity Period', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                      trailing: const Text('1 Year (Active)', style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold)),
+                      leading:
+                          const Icon(Icons.verified_user, color: Colors.blue),
+                      title: const Text('Validity Period',
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 13)),
+                      trailing: const Text('1 Year (Active)',
+                          style: TextStyle(
+                              color: Colors.green,
+                              fontWeight: FontWeight.bold)),
                     ),
                     const Divider(height: 1),
                     ListTile(
-                      leading: const Icon(Icons.videocam_outlined, color: Colors.purple),
-                      title: const Text('360° Premises Video', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                      trailing: const Text('Archived & Verified ✓', style: TextStyle(color: Colors.green, fontSize: 12, fontWeight: FontWeight.bold)),
+                      leading: const Icon(Icons.videocam_outlined,
+                          color: Colors.purple),
+                      title: const Text('360° Premises Video',
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 13)),
+                      trailing: const Text('Archived & Verified ✓',
+                          style: TextStyle(
+                              color: Colors.green,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold)),
                     ),
                   ],
                 ),
@@ -243,13 +276,18 @@ class _VerificationHistoryPageState extends ConsumerState<VerificationHistoryPag
                   ),
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Downloading Tax Invoice & Verified Certificate...')),
+                      const SnackBar(
+                          content: Text(
+                              'Downloading Tax Invoice & Verified Certificate...')),
                     );
                   },
-                  icon: const Icon(Icons.download, color: AppTheme.primaryColor),
+                  icon:
+                      const Icon(Icons.download, color: AppTheme.primaryColor),
                   label: const Text(
                     'DOWNLOAD TAX INVOICE & CERTIFICATE',
-                    style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primaryColor),
+                    style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.primaryColor),
                   ),
                 ),
               ),

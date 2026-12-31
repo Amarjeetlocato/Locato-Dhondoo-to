@@ -53,7 +53,9 @@ class BackgroundColorSelector extends StatelessWidget {
                       border: Border.all(
                         color: isSelected
                             ? Colors.orange
-                            : (color == Colors.white ? Colors.grey.shade400 : Colors.transparent),
+                            : (color == Colors.white
+                                ? Colors.grey.shade400
+                                : Colors.transparent),
                         width: isSelected ? 3.0 : 1.0,
                       ),
                       boxShadow: isSelected
@@ -69,7 +71,9 @@ class BackgroundColorSelector extends StatelessWidget {
                         ? Icon(
                             Icons.check,
                             size: 16,
-                            color: color == Colors.white ? Colors.black : Colors.white,
+                            color: color == Colors.white
+                                ? Colors.black
+                                : Colors.white,
                           )
                         : null,
                   ),

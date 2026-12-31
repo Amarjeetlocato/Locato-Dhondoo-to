@@ -15,7 +15,8 @@ export 'package:locato/features/products/presentation/controllers/product_contro
 export 'package:locato/features/services/presentation/controllers/service_controller.dart';
 export 'package:locato/features/reels/presentation/controllers/reels_controller.dart';
 
-final shopRepositoryProvider = Provider<ShopRepository>((ref) => ShopRepositoryImpl(
-  ref.watch(dioProvider),
-  ref.watch(shopFollowServiceProvider),
-));
+final shopRepositoryProvider =
+    Provider<ShopRepository>((ref) => ShopRepositoryImpl(
+          ref.watch(dioProvider),
+          ref.watch(shopFollowServiceProvider),
+        ));

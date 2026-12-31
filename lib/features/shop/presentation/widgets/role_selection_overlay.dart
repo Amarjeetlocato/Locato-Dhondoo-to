@@ -9,7 +9,8 @@ class RoleSelectionOverlay extends ConsumerStatefulWidget {
   const RoleSelectionOverlay({super.key, required this.child});
 
   @override
-  ConsumerState<RoleSelectionOverlay> createState() => _RoleSelectionOverlayState();
+  ConsumerState<RoleSelectionOverlay> createState() =>
+      _RoleSelectionOverlayState();
 }
 
 class _RoleSelectionOverlayState extends ConsumerState<RoleSelectionOverlay> {
@@ -52,7 +53,9 @@ class _RoleSelectionOverlayState extends ConsumerState<RoleSelectionOverlay> {
                     icon: Icons.shopping_bag_outlined,
                     color: Colors.blue,
                     onTap: () {
-                      ref.read(shopRoleControllerProvider.notifier).setRole(ShopRole.customer);
+                      ref
+                          .read(shopRoleControllerProvider.notifier)
+                          .setRole(ShopRole.customer);
                       setState(() => _hasSelected = true);
                     },
                   ),
@@ -63,7 +66,9 @@ class _RoleSelectionOverlayState extends ConsumerState<RoleSelectionOverlay> {
                     icon: Icons.storefront_outlined,
                     color: Colors.green,
                     onTap: () {
-                      ref.read(shopRoleControllerProvider.notifier).setRole(ShopRole.shopkeeper);
+                      ref
+                          .read(shopRoleControllerProvider.notifier)
+                          .setRole(ShopRole.shopkeeper);
                       setState(() => _hasSelected = true);
                       context.go(AppRoutes.account);
                     },
@@ -107,8 +112,10 @@ class _RoleSelectionOverlayState extends ConsumerState<RoleSelectionOverlay> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-                  Text(subtitle, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                  Text(title,
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text(subtitle,
+                      style: const TextStyle(fontSize: 12, color: Colors.grey)),
                 ],
               ),
             ),

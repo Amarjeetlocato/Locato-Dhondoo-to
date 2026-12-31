@@ -44,7 +44,8 @@ class DistanceFilterBar extends ConsumerWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.radar_rounded, size: 16, color: theme.colorScheme.primary),
+                  Icon(Icons.radar_rounded,
+                      size: 16, color: theme.colorScheme.primary),
                   const SizedBox(width: 4),
                   Text(
                     'Radius:',

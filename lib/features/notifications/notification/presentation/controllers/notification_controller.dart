@@ -18,22 +18,28 @@ final notificationRepositoryProvider = Provider<NotificationRepository>((ref) {
   return NotificationRepositoryImpl(dio);
 });
 
-final notificationActionExecutorProvider = Provider<NotificationActionExecutor>((ref) {
+final notificationActionExecutorProvider =
+    Provider<NotificationActionExecutor>((ref) {
   return NotificationActionExecutorImpl();
 });
 
-final notificationActionHandlerProvider = Provider<NotificationActionHandler>((ref) {
-  return NotificationActionHandler(ref.read(notificationActionExecutorProvider));
+final notificationActionHandlerProvider =
+    Provider<NotificationActionHandler>((ref) {
+  return NotificationActionHandler(
+      ref.read(notificationActionExecutorProvider));
 });
 
 final unreadCountProvider = FutureProvider<int>((ref) async {
   final user = await ref.watch(authControllerProvider.future);
   if (user == null || user.userId == null) return 0;
-  final result = await ref.watch(notificationRepositoryProvider).getUnreadCount(user.userId!);
+  final result = await ref
+      .watch(notificationRepositoryProvider)
+      .getUnreadCount(user.userId!);
   return result.unreadCount;
 });
 
-final notificationListProvider = AsyncNotifierProvider.family<NotificationList, List<NotificationModel>, NotificationType?>(
+final notificationListProvider = AsyncNotifierProvider.family<NotificationList,
+    List<NotificationModel>, NotificationType?>(
   (arg) => NotificationList(arg),
 );
 
@@ -57,9 +63,13 @@ class NotificationList extends AsyncNotifier<List<NotificationModel>> {
     final user = await ref.watch(authControllerProvider.future);
     if (user == null || user.userId == null) return [];
     if (arg != null) {
-      return ref.watch(notificationRepositoryProvider).getNotificationsByType(user.userId!, arg!.name);
+      return ref
+          .watch(notificationRepositoryProvider)
+          .getNotificationsByType(user.userId!, arg!.name);
     }
-    return ref.watch(notificationRepositoryProvider).getUserNotifications(user.userId!);
+    return ref
+        .watch(notificationRepositoryProvider)
+        .getUserNotifications(user.userId!);
   }
 
   Future<void> fetchNextPage({int page = 0, int size = 20}) async {
@@ -69,8 +79,13 @@ class NotificationList extends AsyncNotifier<List<NotificationModel>> {
     state = await AsyncValue.guard(() async {
       final List<NotificationModel> currentList = state.value ?? [];
       final List<NotificationModel> newList = arg != null
-          ? await ref.read(notificationRepositoryProvider).getNotificationsByType(user.userId!, arg!.name, page: page, size: size)
-          : await ref.read(notificationRepositoryProvider).getUserNotifications(user.userId!, page: page, size: size);
+          ? await ref
+              .read(notificationRepositoryProvider)
+              .getNotificationsByType(user.userId!, arg!.name,
+                  page: page, size: size)
+          : await ref
+              .read(notificationRepositoryProvider)
+              .getUserNotifications(user.userId!, page: page, size: size);
       return [...currentList, ...newList];
     });
   }
@@ -101,35 +116,46 @@ class NotificationList extends AsyncNotifier<List<NotificationModel>> {
 
     if (state.hasValue) {
       state = AsyncValue.data(
-        state.value!.map((NotificationModel n) => n.copyWith(isRead: true)).toList(),
+        state.value!
+            .map((NotificationModel n) => n.copyWith(isRead: true))
+            .toList(),
       );
     }
     _invalidateSiblingLists();
   }
 
   Future<void> deleteNotification(String notificationId) async {
-    await ref.read(notificationRepositoryProvider).deleteNotification(notificationId);
+    await ref
+        .read(notificationRepositoryProvider)
+        .deleteNotification(notificationId);
     ref.invalidate(unreadCountProvider);
 
     if (state.hasValue) {
       state = AsyncValue.data(
-        state.value!.where((NotificationModel n) => n.notificationId != notificationId).toList(),
+        state.value!
+            .where((NotificationModel n) => n.notificationId != notificationId)
+            .toList(),
       );
     }
     _invalidateSiblingLists();
   }
 }
 
-final notificationPreferencesProvider = AsyncNotifierProvider<NotificationPreferences, NotificationPreferenceModel>(
+final notificationPreferencesProvider =
+    AsyncNotifierProvider<NotificationPreferences, NotificationPreferenceModel>(
   NotificationPreferences.new,
 );
 
-class NotificationPreferences extends AsyncNotifier<NotificationPreferenceModel> {
+class NotificationPreferences
+    extends AsyncNotifier<NotificationPreferenceModel> {
   @override
   FutureOr<NotificationPreferenceModel> build() async {
     final user = await ref.watch(authControllerProvider.future);
-    if (user == null || user.userId == null) throw Exception('User not logged in');
-    return ref.watch(notificationRepositoryProvider).getPreferences(user.userId!);
+    if (user == null || user.userId == null)
+      throw Exception('User not logged in');
+    return ref
+        .watch(notificationRepositoryProvider)
+        .getPreferences(user.userId!);
   }
 
   Future<void> updatePreference(NotificationPreferenceModel preferences) async {
@@ -137,7 +163,9 @@ class NotificationPreferences extends AsyncNotifier<NotificationPreferenceModel>
     if (user == null || user.userId == null) return;
 
     state = await AsyncValue.guard(() async {
-      await ref.read(notificationRepositoryProvider).updatePreferences(user.userId!, preferences);
+      await ref
+          .read(notificationRepositoryProvider)
+          .updatePreferences(user.userId!, preferences);
       return preferences;
     });
   }
@@ -175,10 +203,8 @@ class NotificationState {
   }
 }
 
-final notificationControllerProvider = NotifierProvider.family<
-    NotificationController,
-    NotificationState,
-    String>(
+final notificationControllerProvider =
+    NotifierProvider.family<NotificationController, NotificationState, String>(
   (userId) => NotificationController(userId),
 );
 
@@ -198,7 +224,8 @@ class NotificationController extends Notifier<NotificationState> {
     state = state.copyWith(isLoading: true, error: null);
     try {
       final repo = ref.read(notificationRepositoryProvider);
-      final list = await repo.getUserNotifications(userId, page: page, size: size);
+      final list =
+          await repo.getUserNotifications(userId, page: page, size: size);
       state = state.copyWith(isLoading: false, notifications: list);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
@@ -231,7 +258,8 @@ class NotificationController extends Notifier<NotificationState> {
     try {
       final repo = ref.read(notificationRepositoryProvider);
       await repo.markAllAsRead(userId);
-      final list = state.notifications.map((n) => n.copyWith(isRead: true)).toList();
+      final list =
+          state.notifications.map((n) => n.copyWith(isRead: true)).toList();
       state = state.copyWith(notifications: list);
       loadUnreadCount();
     } catch (e) {
@@ -243,7 +271,9 @@ class NotificationController extends Notifier<NotificationState> {
     try {
       final repo = ref.read(notificationRepositoryProvider);
       await repo.deleteNotification(notificationId);
-      final list = state.notifications.where((n) => n.notificationId != notificationId).toList();
+      final list = state.notifications
+          .where((n) => n.notificationId != notificationId)
+          .toList();
       state = state.copyWith(notifications: list);
       loadUnreadCount();
     } catch (e) {
@@ -259,7 +289,8 @@ class NotificationController extends Notifier<NotificationState> {
     } catch (_) {}
   }
 
-  Future<void> updatePreferences(NotificationPreferencesEntity preferences) async {
+  Future<void> updatePreferences(
+      NotificationPreferencesEntity preferences) async {
     try {
       final repo = ref.read(notificationRepositoryProvider);
       final updated = await repo.updatePreferences(userId, preferences);

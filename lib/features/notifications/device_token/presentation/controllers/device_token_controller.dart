@@ -5,7 +5,8 @@ import '../../domain/repositories/device_token_repository.dart';
 import '../../data/repositories/device_token_repository_impl.dart';
 import '../../../services/firebase_notification_service.dart';
 
-final firebaseNotificationServiceProvider = Provider<FirebaseNotificationService>((ref) {
+final firebaseNotificationServiceProvider =
+    Provider<FirebaseNotificationService>((ref) {
   return FirebaseNotificationService(ref);
 });
 
@@ -38,7 +39,8 @@ class DeviceTokenState {
   }
 }
 
-final deviceTokenControllerProvider = NotifierProvider<DeviceTokenController, DeviceTokenState>(
+final deviceTokenControllerProvider =
+    NotifierProvider<DeviceTokenController, DeviceTokenState>(
   DeviceTokenController.new,
 );
 

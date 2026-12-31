@@ -23,7 +23,8 @@ class DetailAppBar extends ConsumerWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cartItems = ref.watch(cartControllerProvider).value ?? [];
-    final cartCount = cartItems.fold<int>(0, (sum, item) => sum + item.quantity);
+    final cartCount =
+        cartItems.fold<int>(0, (sum, item) => sum + item.quantity);
 
     final unreadCountAsync = ref.watch(unreadCountProvider);
     final notificationCount = unreadCountAsync.value ?? 0;
@@ -36,7 +37,11 @@ class DetailAppBar extends ConsumerWidget implements PreferredSizeWidget {
         fallbackRoute: '/explore',
       ),
       title: title != null && title!.isNotEmpty
-          ? Text(title!, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black))
+          ? Text(title!,
+              style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black))
           : null,
       actions: [
         AutoSemantics(
@@ -58,7 +63,8 @@ class DetailAppBar extends ConsumerWidget implements PreferredSizeWidget {
                         color: Colors.red,
                         shape: BoxShape.circle,
                       ),
-                      constraints: const BoxConstraints(minWidth: 14, minHeight: 14),
+                      constraints:
+                          const BoxConstraints(minWidth: 14, minHeight: 14),
                       child: Text(
                         cartCount > 99 ? '99+' : '$cartCount',
                         style: const TextStyle(
@@ -78,7 +84,11 @@ class DetailAppBar extends ConsumerWidget implements PreferredSizeWidget {
           label: 'notifications_button',
           isButton: true,
           child: IconButton(
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (c) => NotificationScreen(initialType: notificationType))),
+            onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (c) =>
+                        NotificationScreen(initialType: notificationType))),
             icon: Stack(
               clipBehavior: Clip.none,
               children: [
@@ -93,7 +103,8 @@ class DetailAppBar extends ConsumerWidget implements PreferredSizeWidget {
                         color: Colors.red,
                         shape: BoxShape.circle,
                       ),
-                      constraints: const BoxConstraints(minWidth: 14, minHeight: 14),
+                      constraints:
+                          const BoxConstraints(minWidth: 14, minHeight: 14),
                       child: Text(
                         notificationCount > 99 ? '99+' : '$notificationCount',
                         style: const TextStyle(

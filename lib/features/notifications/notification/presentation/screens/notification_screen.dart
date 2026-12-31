@@ -234,8 +234,10 @@ class _NotificationListViewState extends ConsumerState<NotificationListView> {
           itemBuilder: (context, index) =>
               NotificationCardFactory.shimmer(context),
         ),
-        error: (Object err, StackTrace stack) =>
-            Center(child: Text(EnvironmentConfig.isProduction ? l10n.somethingWentWrong : '${l10n.somethingWentWrong}: $err')),
+        error: (Object err, StackTrace stack) => Center(
+            child: Text(EnvironmentConfig.isProduction
+                ? l10n.somethingWentWrong
+                : '${l10n.somethingWentWrong}: $err')),
       ),
     );
   }

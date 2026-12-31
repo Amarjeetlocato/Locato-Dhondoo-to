@@ -72,7 +72,8 @@ class _CameraTestScreenState extends State<CameraTestScreen> {
                               height: 250,
                               color: Colors.grey[300],
                               child: const Center(
-                                child: Icon(Icons.broken_image, size: 48, color: Colors.grey),
+                                child: Icon(Icons.broken_image,
+                                    size: 48, color: Colors.grey),
                               ),
                             );
                           },
@@ -81,17 +82,21 @@ class _CameraTestScreenState extends State<CameraTestScreen> {
                       const SizedBox(height: 16),
                       Text(
                         l10n.metadata,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                        style:
+                            Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
                       ),
                       const SizedBox(height: 8),
                       _buildMetadataTile(context, l10n.fileName, _result!.name),
                       _buildMetadataTile(context, l10n.filePath, _result!.path),
-                      _buildMetadataTile(context, l10n.fileSize, '${(_result!.size / 1024).toStringAsFixed(2)} KB'),
-                      _buildMetadataTile(context, l10n.captureTime, _result!.captureTime.toString()),
+                      _buildMetadataTile(context, l10n.fileSize,
+                          '${(_result!.size / 1024).toStringAsFixed(2)} KB'),
+                      _buildMetadataTile(context, l10n.captureTime,
+                          _result!.captureTime.toString()),
                       if (_result!.width != null && _result!.height != null)
-                        _buildMetadataTile(context, l10n.resolution, '${_result!.width}x${_result!.height}'),
+                        _buildMetadataTile(context, l10n.resolution,
+                            '${_result!.width}x${_result!.height}'),
                       const SizedBox(height: 24),
                       SizedBox(
                         width: double.infinity,

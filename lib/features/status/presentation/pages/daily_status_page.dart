@@ -21,7 +21,9 @@ class _DailyStatusPageState extends ConsumerState<DailyStatusPage> {
   void initState() {
     super.initState();
     Future.microtask(() {
-      ref.read(statusEditorControllerProvider.notifier).loadRecentGalleryImages();
+      ref
+          .read(statusEditorControllerProvider.notifier)
+          .loadRecentGalleryImages();
     });
   }
 
@@ -44,9 +46,11 @@ class _DailyStatusPageState extends ConsumerState<DailyStatusPage> {
     final existingUpdatedAt = dashboard?['dailyStatusUpdatedAt']?.toString();
     final shopName = dashboard?['name']?.toString() ?? 'My Shop';
     final logoUrl = dashboard?['logoUrl']?.toString();
-    final shopId = dashboard?['shopId']?.toString() ?? dashboard?['_id']?.toString() ?? '';
+    final shopId =
+        dashboard?['shopId']?.toString() ?? dashboard?['_id']?.toString() ?? '';
 
-    final hasActiveStatus = existingStatus.isNotEmpty || (existingImageUrl != null && existingImageUrl.isNotEmpty);
+    final hasActiveStatus = existingStatus.isNotEmpty ||
+        (existingImageUrl != null && existingImageUrl.isNotEmpty);
 
     final editorState = ref.watch(statusEditorControllerProvider);
     final editorNotifier = ref.read(statusEditorControllerProvider.notifier);
@@ -64,7 +68,8 @@ class _DailyStatusPageState extends ConsumerState<DailyStatusPage> {
         actions: [
           if (!isEditingMode && hasActiveStatus)
             IconButton(
-              icon: const Icon(Icons.add_circle_outline_rounded, color: Colors.orange),
+              icon: const Icon(Icons.add_circle_outline_rounded,
+                  color: Colors.orange),
               tooltip: 'New Status',
               onPressed: () {
                 editorNotifier.resetCanvas();

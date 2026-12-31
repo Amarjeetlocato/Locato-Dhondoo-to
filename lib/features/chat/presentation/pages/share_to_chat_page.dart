@@ -41,18 +41,37 @@ class _ShareToChatPageState extends ConsumerState<ShareToChatPage> {
   }
 
   void _shareToConversation(Conversation convo) {
-    final referenceId = (widget.item['id'] ?? widget.item['productId'] ?? widget.item['serviceId'] ?? widget.item['reelId'] ?? widget.item['shopId'] ?? widget.item['orderId']).toString();
-    final content = widget.item['name'] ?? widget.item['productName'] ?? widget.item['serviceName'] ?? widget.item['caption'] ?? widget.item['shopName'] ?? 'Order #${widget.item['orderId']}';
+    final referenceId = (widget.item['id'] ??
+            widget.item['productId'] ??
+            widget.item['serviceId'] ??
+            widget.item['reelId'] ??
+            widget.item['shopId'] ??
+            widget.item['orderId'])
+        .toString();
+    final content = widget.item['name'] ??
+        widget.item['productName'] ??
+        widget.item['serviceName'] ??
+        widget.item['caption'] ??
+        widget.item['shopName'] ??
+        'Order #${widget.item['orderId']}';
 
-    ref.read(chatControllerProvider(convo.id.isNotEmpty ? convo.id : convo.otherUserId).notifier).sendMessage(
-      content,
-      type: MessageType.values.firstWhere((e) => e.name == widget.type.toUpperCase(), orElse: () => MessageType.TEXT),
-      referenceId: referenceId,
-      referenceType: widget.type.toUpperCase(),
-    );
+    ref
+        .read(chatControllerProvider(
+                convo.id.isNotEmpty ? convo.id : convo.otherUserId)
+            .notifier)
+        .sendMessage(
+          content,
+          type: MessageType.values.firstWhere(
+              (e) => e.name == widget.type.toUpperCase(),
+              orElse: () => MessageType.TEXT),
+          referenceId: referenceId,
+          referenceType: widget.type.toUpperCase(),
+        );
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context)!.sharedTo(convo.otherUserName))),
+      SnackBar(
+          content: Text(
+              AppLocalizations.of(context)!.sharedTo(convo.otherUserName))),
     );
     context.pop();
   }
@@ -65,7 +84,9 @@ class _ShareToChatPageState extends ConsumerState<ShareToChatPage> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: Text(l10n.shareToChat, style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.bold)),
+        title: Text(l10n.shareToChat,
+            style: const TextStyle(
+                color: Colors.black87, fontWeight: FontWeight.bold)),
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
@@ -81,9 +102,11 @@ class _ShareToChatPageState extends ConsumerState<ShareToChatPage> {
               data: (conversations) {
                 var displayList = conversations;
                 if (_searchQuery.isNotEmpty) {
-                  displayList = displayList.where((c) => 
-                    c.otherUserName.toLowerCase().contains(_searchQuery.toLowerCase())
-                  ).toList();
+                  displayList = displayList
+                      .where((c) => c.otherUserName
+                          .toLowerCase()
+                          .contains(_searchQuery.toLowerCase()))
+                      .toList();
                 }
 
                 if (displayList.isEmpty && _searchQuery.isEmpty) {
@@ -95,7 +118,8 @@ class _ShareToChatPageState extends ConsumerState<ShareToChatPage> {
 
                 return ListView.separated(
                   itemCount: displayList.length,
-                  separatorBuilder: (context, index) => const Divider(height: 1, indent: 70, color: Color(0xFFF1F1F1)),
+                  separatorBuilder: (context, index) => const Divider(
+                      height: 1, indent: 70, color: Color(0xFFF1F1F1)),
                   itemBuilder: (context, index) {
                     final convo = displayList[index];
                     return _ShareTile(
@@ -106,7 +130,8 @@ class _ShareToChatPageState extends ConsumerState<ShareToChatPage> {
                 );
               },
               loading: () => const ChatLoadingSkeleton(),
-              error: (err, _) => Center(child: Text(l10n.errorWithDetails(err.toString()))),
+              error: (err, _) =>
+                  Center(child: Text(l10n.errorWithDetails(err.toString()))),
             ),
           ),
         ],
@@ -149,7 +174,8 @@ class _ShareTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final resolvedAsync = ref.watch(resolvedProfileProvider(convo.otherUserId));
     final displayName = resolvedAsync.value?['name'] ?? convo.otherUserName;
-    final displayImage = resolvedAsync.value?['image'] ?? convo.otherUserImageUrl;
+    final displayImage =
+        resolvedAsync.value?['image'] ?? convo.otherUserImageUrl;
 
     return Material(
       color: Colors.transparent,
@@ -158,17 +184,24 @@ class _ShareTile extends ConsumerWidget {
         leading: VerifiedBadgeAvatar(
           logoUrl: displayImage,
           radius: 24,
-          shopId: resolvedAsync.value?['shopId'] ?? convo.shopId ?? convo.otherUserId,
+          shopId: resolvedAsync.value?['shopId'] ??
+              convo.shopId ??
+              convo.otherUserId,
           shopName: displayName,
         ),
-        title: Text(displayName, style: const TextStyle(fontWeight: FontWeight.w600)),
+        title: Text(displayName,
+            style: const TextStyle(fontWeight: FontWeight.w600)),
         trailing: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           decoration: BoxDecoration(
             color: Colors.black,
             borderRadius: BorderRadius.circular(20),
           ),
-          child: Text(AppLocalizations.of(context)!.send, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+          child: Text(AppLocalizations.of(context)!.send,
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold)),
         ),
       ),
     );

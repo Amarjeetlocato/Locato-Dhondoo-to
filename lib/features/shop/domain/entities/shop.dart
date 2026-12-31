@@ -5,7 +5,8 @@ class Shop {
   final String? userId;
   final String? slug;
   final String name;
-  final String businessType; // RESTAURANT, PHARMACY, GROCERY, B2B_SUPPLIER, RETAIL, SERVICE, OTHER
+  final String
+      businessType; // RESTAURANT, PHARMACY, GROCERY, B2B_SUPPLIER, RETAIL, SERVICE, OTHER
   final String description;
   final String imageUrl;
   final String? bannerUrl;
@@ -108,9 +109,13 @@ class Shop {
   }
 
   factory Shop.fromJson(Map<String, dynamic> json) {
-    final businessId = (json['businessId'] ?? json['shopId'] ?? json['id'] ?? '').toString();
-    final businessName = (json['businessName'] ?? json['shopName'] ?? json['name'] ?? '').toString();
-    final status = (json['businessStatus'] ?? json['status'] ?? 'OPEN').toString();
+    final businessId =
+        (json['businessId'] ?? json['shopId'] ?? json['id'] ?? '').toString();
+    final businessName =
+        (json['businessName'] ?? json['shopName'] ?? json['name'] ?? '')
+            .toString();
+    final status =
+        (json['businessStatus'] ?? json['status'] ?? 'OPEN').toString();
 
     List<Map<String, String>> parseSocialLinks(dynamic raw) {
       if (raw == null) return const [];
@@ -123,15 +128,19 @@ class Shop {
         } catch (_) {}
       }
       if (raw is List) {
-        return raw.map((item) {
-          if (item is Map) {
-            return {
-              'platform': (item['platform'] ?? item['type'] ?? 'website').toString(),
-              'url': (item['url'] ?? item['link'] ?? '').toString(),
-            };
-          }
-          return <String, String>{};
-        }).where((map) => map['url'] != null && map['url']!.isNotEmpty).toList();
+        return raw
+            .map((item) {
+              if (item is Map) {
+                return {
+                  'platform': (item['platform'] ?? item['type'] ?? 'website')
+                      .toString(),
+                  'url': (item['url'] ?? item['link'] ?? '').toString(),
+                };
+              }
+              return <String, String>{};
+            })
+            .where((map) => map['url'] != null && map['url']!.isNotEmpty)
+            .toList();
       } else if (raw is Map) {
         final List<Map<String, String>> list = [];
         raw.forEach((key, val) {
@@ -152,8 +161,11 @@ class Shop {
       slug: json['slug']?.toString(),
       name: businessName,
       businessType: (json['businessType'] ?? 'RETAIL').toString().toUpperCase(),
-      description: json['address']?.toString() ?? json['description']?.toString() ?? '',
-      imageUrl: (json['businessLogoUrl'] ?? json['logoUrl'] ?? json['imageUrl'] ?? '').toString(),
+      description:
+          json['address']?.toString() ?? json['description']?.toString() ?? '',
+      imageUrl:
+          (json['businessLogoUrl'] ?? json['logoUrl'] ?? json['imageUrl'] ?? '')
+              .toString(),
       bannerUrl: json['bannerUrl']?.toString(),
       address: json['address']?.toString() ?? '',
       village: json['village']?.toString(),
@@ -188,7 +200,8 @@ class Shop {
       englishName: json['englishName']?.toString(),
       englishDescription: json['englishDescription']?.toString(),
       translatedNameCache: json['translatedNameCache']?.toString(),
-      translatedDescriptionCache: json['translatedDescriptionCache']?.toString(),
+      translatedDescriptionCache:
+          json['translatedDescriptionCache']?.toString(),
       upiId: json['upiId']?.toString(),
       upiId2: json['upiId2']?.toString(),
       paymentNotes: json['paymentNotes']?.toString(),
@@ -319,7 +332,8 @@ class Shop {
       status: status ?? this.status,
       activity: activity ?? this.activity,
       acceptingOrders: acceptingOrders ?? this.acceptingOrders,
-      hideProductsWhenClosed: hideProductsWhenClosed ?? this.hideProductsWhenClosed,
+      hideProductsWhenClosed:
+          hideProductsWhenClosed ?? this.hideProductsWhenClosed,
       autoMode: autoMode ?? this.autoMode,
       openingTime: openingTime ?? this.openingTime,
       closingTime: closingTime ?? this.closingTime,

@@ -1895,7 +1895,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get openInGoogleMaps => 'Google Maps / Uber-ൽ തുറക്കുക 🗺️';
 
   @override
-  String get customerDeliveryLocation => 'ഉപഭോക്താവിന്റെ ഡെലിവറി സ്ഥലം';
+  String get customerDeliveryLocation => 'ഉപഭോക്താവിന്റെ ഡെലിവറി ലൊക്കേഷൻ';
 
   @override
   String get confirmDispatchNotifyCustomer =>
@@ -2757,7 +2757,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get slugLabel => 'സ്ലഗ്';
 
   @override
-  String get statusLabel => 'നില';
+  String get statusLabel => 'സ്റ്റാറ്റസ്:';
 
   @override
   String get changeProfileLogo => 'പ്രൊഫൈൽ ലോഗോ മാറ്റുക';
@@ -3107,11 +3107,12 @@ class AppLocalizationsMl extends AppLocalizations {
   String get pincode6DigitsRequired => '6-അക്ക പിൻകോഡ് ആവശ്യമാണ്';
 
   @override
-  String get hideProductsWhenClosed => 'അടയ്ക്കുമ്പോൾ ഉൽപ്പന്നങ്ങൾ മറയ്ക്കുക';
+  String get hideProductsWhenClosed =>
+      'അടച്ചിരിക്കുമ്പോൾ ഉൽപ്പന്നങ്ങൾ മറയ്ക്കുക';
 
   @override
   String get hideProductsWhenClosedSub =>
-      'ഷോപ്പ് അടച്ചിരിക്കുമ്പോൾ ഉൽപ്പന്നങ്ങൾ തിരയലിൽ കാണിക്കില്ല';
+      'സ്റ്റോർ CLOSED ആകുമ്പോൾ കാറ്റലോഗ് മറയ്ക്കുക.';
 
   @override
   String get exactMapPin => 'കൃത്യമായ മാപ്പ് പിൻ';
@@ -4090,10 +4091,11 @@ class AppLocalizationsMl extends AppLocalizations {
   }
 
   @override
-  String get storePickupLocation => 'സ്റ്റോർ പിക്കപ്പ് സ്ഥലം';
+  String get storePickupLocation => 'സ്റ്റോർ പിക്ക്അപ്പ് ലൊക്കേഷൻ';
 
   @override
-  String get customerDropoffDestination => 'ഉപഭോക്തൃ ഡ്രോപ്പ്ഓഫ് ലക്ഷ്യസ്ഥാനം';
+  String get customerDropoffDestination =>
+      'ഉപഭോക്താവിന്റെ ഡ്രോപ്പ്-ഓഫ് ലക്ഷ്യസ്ഥാനം';
 
   @override
   String get callAgent => 'ഏജന്റിനെ വിളിക്കുക';
@@ -4669,7 +4671,7 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String districtMismatchNotice(
       String detectedDistrict, String enteredDistrict) {
-    return 'Notice: Detected district is \"$detectedDistrict\", but you entered \"$enteredDistrict\". Please verify on map.';
+    return 'അറിയിപ്പ്: കണ്ടെത്തിയ ജില്ല \"$detectedDistrict\" ആണ്, എന്നാൽ നിങ്ങൾ \"$enteredDistrict\" നൽകി. ദയവായി മാപ്പിൽ പരിശോധിക്കുക.';
   }
 
   @override
@@ -5143,4 +5145,131 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get selectMessages => 'സന്ദേശങ്ങൾ തിരഞ്ഞെടുക്കുക';
+
+  @override
+  String get statusUpdate => 'സ്റ്റാറ്റസ് അപ്ഡേറ്റ്';
+
+  @override
+  String customPaymentAmount(String amount) {
+    return 'കസ്റ്റം പേയ്മെന്റ് • ₹$amount';
+  }
+
+  @override
+  String get deleteShop => 'കട ഇല്ലാതാക്കുക';
+
+  @override
+  String get subtotal => 'സബ്‌ടോട്ടൽ';
+
+  @override
+  String get deliveryFee => 'ഡെലിവറി ഫീസ്';
+
+  @override
+  String get billedTo => 'ബിൽ ചെയ്തത്';
+
+  @override
+  String get priceHeader => 'വില';
+
+  @override
+  String get totalHeader => 'ആകെ';
+
+  @override
+  String get qtyHeader => 'അളവ്';
+
+  @override
+  String get receiptNo => 'രസീത് നമ്പർ:';
+
+  @override
+  String get fulfillmentLabel => 'പൂർത്തീകരണം:';
+
+  @override
+  String get notesLabel => 'കുറിപ്പുകൾ:';
+
+  @override
+  String get dynamicGeneratedQrPreview => 'ഡൈനാമിക് ആയി സൃഷ്ടിച്ച QR പ്രിവ്യൂ';
+
+  @override
+  String get pleaseEnterValidUpiFirst =>
+      'ദയവായി ആദ്യം സാധുവായ ഒരു UPI ID നൽകുക.';
+
+  @override
+  String get refreshQrCode => 'QR കോഡ് റിഫ്രഷ് ചെയ്യുക';
+
+  @override
+  String get gotIt => 'മനസ്സിലായി';
+
+  @override
+  String get openingTime => 'തുറക്കുന്ന സമയം';
+
+  @override
+  String get closingTime => 'അടയ്ക്കുന്ന സമയം';
+
+  @override
+  String get acceptingCustomerOrders => 'ഉപഭോക്തൃ ഓർഡറുകൾ സ്വീകരിക്കുന്നു';
+
+  @override
+  String get turnOnAcceptOrdersSub =>
+      'ആപ്പ് വഴി ഓർഡറുകൾ സ്വീകരിക്കാൻ ഓൺ ചെയ്യുക.';
+
+  @override
+  String get autoOperationalStatus => 'ഓട്ടോ ഓപ്പറേറ്റിംഗ് സ്റ്റാറ്റസ്';
+
+  @override
+  String get openNow => 'ഇപ്പോൾ തുറന്നിരിക്കുന്നു';
+
+  @override
+  String get visitStorefront => 'സ്റ്റോർഫ്രണ്ട് സന്ദർശിക്കുക';
+
+  @override
+  String get removeLogo => 'ലോഗോ നീക്കംചെയ്യുക';
+
+  @override
+  String get stockAvailabilityStatus => 'സ്റ്റോക്ക് ലഭ്യത സ്റ്റാറ്റസ്';
+
+  @override
+  String get qualityTier => 'ഗുണനിലവാര തലം';
+
+  @override
+  String get displayBadge => 'ഡിസ്പ്ലേ ബാഡ്ജ്';
+
+  @override
+  String get suggestionTag => 'സജഷൻ ടാഗ്';
+
+  @override
+  String get customDurationClock => 'കസ്റ്റം ഡ്യൂറേഷൻ ക്ലോക്ക്';
+
+  @override
+  String get setDuration => 'സമയം സജ്ജീകരിക്കുക';
+
+  @override
+  String get setCustomTimeRequired => 'ഈ സേവനത്തിന് ആവശ്യമായ സമയം സജ്ജമാക്കുക:';
+
+  @override
+  String get deleteStatusTitle => 'സ്റ്റാറ്റസ് നീക്കംചെയ്യണോ?';
+
+  @override
+  String get deleteStatusConfirm =>
+      'നിങ്ങളുടെ ലൈവ് സ്റ്റാറ്റസ് നീക്കം ചെയ്യാൻ ആഗ്രഹിക്കുന്നുണ്ടോ?';
+
+  @override
+  String get dailyStatusRemoved => 'ഡെയ്‌ലി സ്റ്റാറ്റസ് നീക്കംചെയ്‌തു';
+
+  @override
+  String get applyTextToCanvas => 'ക്യാൻവാസിൽ ടെക്സ്റ്റ് ചേർക്കുക';
+
+  @override
+  String get fontStyle => 'ഫോണ്ട് ശൈലി:';
+
+  @override
+  String get textColor => 'ടെക്സ്റ്റ് കളർ:';
+
+  @override
+  String get textBackgroundTag => 'ടെക്സ്റ്റ് പശ്ചാത്തല ടാഗ്:';
+
+  @override
+  String get pleaseEnterStatusOrPhoto =>
+      'ദയവായി സ്റ്റാറ്റസ് ടെക്സ്റ്റ് നൽകുക അല്ലെങ്കിൽ ഫോട്ടോ ചേർക്കുക';
+
+  @override
+  String get dailyStatusPublished =>
+      'ഡെയ്‌ലി സ്റ്റാറ്റസ് പ്രസിദ്ധീകരിച്ചു! ആനിമേറ്റഡ് റിംഗ് ആക്റ്റീവായി.';
 }

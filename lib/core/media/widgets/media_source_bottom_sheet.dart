@@ -15,26 +15,30 @@ class MediaSourceBottomSheet extends StatelessWidget {
     this.allowImage = true,
   });
 
-  static Future<MediaFile?> show(BuildContext context, {bool allowVideo = true, bool allowImage = true}) {
+  static Future<MediaFile?> show(BuildContext context,
+      {bool allowVideo = true, bool allowImage = true}) {
     return showModalBottomSheet<MediaFile?>(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (context) => MediaSourceBottomSheet(allowVideo: allowVideo, allowImage: allowImage),
+      builder: (context) => MediaSourceBottomSheet(
+          allowVideo: allowVideo, allowImage: allowImage),
     );
   }
 
   Future<void> _onCameraSelected(BuildContext context, CameraMode mode) async {
     final l10n = AppLocalizations.of(context)!;
     try {
-      final file = mode == CameraMode.photo 
+      final file = mode == CameraMode.photo
           ? await MediaPickerService.pickImageFromCamera(context)
           : await MediaPickerService.pickVideoFromCamera(context);
-      
+
       if (context.mounted) Navigator.pop(context, file);
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.errorUsingCamera(ErrorTranslator.translate(context, e.toString())))),
+          SnackBar(
+              content: Text(l10n.errorUsingCamera(
+                  ErrorTranslator.translate(context, e.toString())))),
         );
         Navigator.pop(context);
       }
@@ -45,7 +49,7 @@ class MediaSourceBottomSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    
+
     return Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
@@ -80,7 +84,8 @@ class MediaSourceBottomSheet extends StatelessWidget {
                     label: l10n.gallery,
                     onTap: () async {
                       try {
-                        final file = await MediaPickerService.pickImageFromGallery();
+                        final file =
+                            await MediaPickerService.pickImageFromGallery();
                         if (context.mounted) Navigator.pop(context, file);
                       } catch (e) {
                         if (context.mounted) {
@@ -99,7 +104,8 @@ class MediaSourceBottomSheet extends StatelessWidget {
                     label: l10n.galleryVideo,
                     onTap: () async {
                       try {
-                        final file = await MediaPickerService.pickVideoFromGallery();
+                        final file =
+                            await MediaPickerService.pickVideoFromGallery();
                         if (context.mounted) Navigator.pop(context, file);
                       } catch (e) {
                         if (context.mounted) {
@@ -149,7 +155,9 @@ class _Option extends StatelessWidget {
             child: Icon(icon, color: color, size: 28),
           ),
           const SizedBox(height: 8),
-          Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+          Text(label,
+              style:
+                  const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
         ],
       ),
     );

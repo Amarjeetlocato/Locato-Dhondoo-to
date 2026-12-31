@@ -166,7 +166,8 @@ class SmartLocationService {
         longitude: pos.longitude,
         methodUsed: 'Layer 1: High Precision GPS',
         accuracyNote: '${pos.accuracy.toStringAsFixed(1)}m accuracy',
-        fullAddress: 'Lat: ${pos.latitude.toStringAsFixed(6)}, Lng: ${pos.longitude.toStringAsFixed(6)}',
+        fullAddress:
+            'Lat: ${pos.latitude.toStringAsFixed(6)}, Lng: ${pos.longitude.toStringAsFixed(6)}',
         devicePlatformInfo: deviceInfo,
       );
     } catch (_) {
@@ -186,7 +187,8 @@ class SmartLocationService {
     double lat,
     double lng,
   ) async {
-    final coordLabel = 'Lat: ${lat.toStringAsFixed(6)}, Lng: ${lng.toStringAsFixed(6)}';
+    final coordLabel =
+        'Lat: ${lat.toStringAsFixed(6)}, Lng: ${lng.toStringAsFixed(6)}';
     try {
       final uri = Uri.parse(
         'https://nominatim.openstreetmap.org/reverse'
@@ -398,7 +400,10 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.initialLat != null && widget.initialLng != null && widget.initialLat! != 0 && widget.initialLng! != 0) {
+    if (widget.initialLat != null &&
+        widget.initialLng != null &&
+        widget.initialLat! != 0 &&
+        widget.initialLng! != 0) {
       _pickedLatLng = LatLng(widget.initialLat!, widget.initialLng!);
     }
     _latController.text = _pickedLatLng.latitude.toStringAsFixed(6);
@@ -445,7 +450,8 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
     debugPrint('📍 [LOC] Starting location detection (target <= 5m)...');
     setState(() {
       _loading = true;
-      _statusText = 'Layer 1: Querying High-Accuracy positioning (target <= 5m)...';
+      _statusText =
+          'Layer 1: Querying High-Accuracy positioning (target <= 5m)...';
     });
 
     try {
@@ -497,7 +503,8 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
       if (!mounted || _userLockedLocation) return;
 
       final detected = LatLng(pos.latitude, pos.longitude);
-      final isWithin5m = pos.accuracy <= SmartLocationService.targetAccuracyMeters;
+      final isWithin5m =
+          pos.accuracy <= SmartLocationService.targetAccuracyMeters;
       final method = isWithin5m
           ? 'Layer 1: Within 5m Lock'
           : 'Layer 2: Accuracy > 5m (±${pos.accuracy.toStringAsFixed(0)}m) → Pincode/Pin';
@@ -559,7 +566,8 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
           _searchingPincode = false;
           _postOffices = result.postOffices;
           _suggestions = result.estimatedPlaces;
-          _statusText = 'PIN $digitsOnly found (${result.postOffices.length} post office branches).';
+          _statusText =
+              'PIN $digitsOnly found (${result.postOffices.length} post office branches).';
         });
 
         if (result.estimatedPlaces.isNotEmpty) {
@@ -624,7 +632,8 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
       );
     } else {
       setState(() {
-        _statusText = 'Post Office selected: ${po.formattedAddress}. Drag map pin to refine location.';
+        _statusText =
+            'Post Office selected: ${po.formattedAddress}. Drag map pin to refine location.';
       });
     }
   }
@@ -681,7 +690,12 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
     final lat = double.tryParse(_latController.text.trim());
     final lng = double.tryParse(_lngController.text.trim());
 
-    if (lat == null || lng == null || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+    if (lat == null ||
+        lng == null ||
+        lat < -90 ||
+        lat > 90 ||
+        lng < -180 ||
+        lng > 180) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Invalid Latitude/Longitude values entered.'),
@@ -711,7 +725,8 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
           accuracyNote: _accuracyMeters != null
               ? '${_accuracyMeters!.toStringAsFixed(1)}m GPS Accuracy'
               : 'Manual Location Lock',
-          fullAddress: 'Lat: ${_pickedLatLng.latitude.toStringAsFixed(6)}, Lng: ${_pickedLatLng.longitude.toStringAsFixed(6)}',
+          fullAddress:
+              'Lat: ${_pickedLatLng.latitude.toStringAsFixed(6)}, Lng: ${_pickedLatLng.longitude.toStringAsFixed(6)}',
           devicePlatformInfo: _deviceInfo,
         );
   }
@@ -737,7 +752,8 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
                     focusNode: _pincodeFocusNode,
                     keyboardType: TextInputType.number,
                     maxLength: 6,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                        fontSize: 13, fontWeight: FontWeight.bold),
                     decoration: InputDecoration(
                       labelText: 'Enter 6-Digit PIN Code',
                       hintText: 'e.g. 110001, 400001',
@@ -750,7 +766,8 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
                               child: SizedBox(
                                 width: 16,
                                 height: 16,
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2),
                               ),
                             )
                           : null,
@@ -1111,7 +1128,8 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
               children: [
                 Icon(
                   isExact ? Icons.verified : Icons.info_outline,
-                  color: isExact ? Colors.green.shade900 : Colors.amber.shade900,
+                  color:
+                      isExact ? Colors.green.shade900 : Colors.amber.shade900,
                   size: 20,
                 ),
                 const SizedBox(width: 10),
@@ -1139,7 +1157,8 @@ class _LocationTestScreenState extends State<LocationTestScreen> {
                   return Row(
                     children: [
                       SizedBox(
-                        width: (constraints.maxWidth * 0.42).clamp(320.0, 480.0),
+                        width:
+                            (constraints.maxWidth * 0.42).clamp(320.0, 480.0),
                         child: Column(
                           children: [
                             if (_showPincodePanel) _buildPincodeLookupPanel(),
@@ -1195,29 +1214,30 @@ Future<void> applyLocationPinAndRefreshFeed({
 }) async {
   // 1. Set manual location pin in Riverpod state & SharedPreferences
   await ref.read(locationServiceProvider.notifier).setManualLocation(
-    latitude: lat,
-    longitude: lng,
-    areaLabel: addressLabel,
-  );
+        latitude: lat,
+        longitude: lng,
+        areaLabel: addressLabel,
+      );
 
   // 2. Sync updated location to Backend Server DB (PUT /api/locations/user/{userId})
   final user = ref.read(authControllerProvider).value;
   if (user != null && user.userId != null && user.userId!.isNotEmpty) {
     try {
       await ref.read(shopRepositoryProvider).updateCustomerLocation(
-        latitude: lat,
-        longitude: lng,
-        userId: user.userId!,
-      );
-      debugPrint('✅ [LOCATION] Real location ($lat, $lng) updated on server DB for user ${user.userId}');
+            latitude: lat,
+            longitude: lng,
+            userId: user.userId!,
+          );
+      debugPrint(
+          '✅ [LOCATION] Real location ($lat, $lng) updated on server DB for user ${user.userId}');
     } catch (e) {
       debugPrint('⚠️ [LOCATION] Server location update note: $e');
     }
   }
 
   // 3. Invalidate & refresh nearby discovery feed APIs
-  ref.invalidate(shopControllerProvider);           // API 1: Nearby Shops
-  ref.invalidate(nearbyFeedControllerProvider);     // API 2: Unified Blended Feed
+  ref.invalidate(shopControllerProvider); // API 1: Nearby Shops
+  ref.invalidate(nearbyFeedControllerProvider); // API 2: Unified Blended Feed
   ref.invalidate(nearbyProductsControllerProvider);
   ref.invalidate(nearbyServicesControllerProvider);
   ref.invalidate(nearbyReelsControllerProvider);
@@ -1239,25 +1259,27 @@ class AppLocationSelectorHeader extends ConsumerWidget {
 
     String displayAddr = 'Detecting Location...';
     if (pos != null) {
-      displayAddr = 'Lat: ${pos.latitude.toStringAsFixed(4)}, Lng: ${pos.longitude.toStringAsFixed(4)}';
+      displayAddr =
+          'Lat: ${pos.latitude.toStringAsFixed(4)}, Lng: ${pos.longitude.toStringAsFixed(4)}';
     }
 
     return InkWell(
-      onTap: onTap ?? () async {
-        final res = await LocationTestScreen.showModalPicker(
-          context,
-          initialLat: pos?.latitude,
-          initialLng: pos?.longitude,
-        );
-        if (res != null) {
-          await applyLocationPinAndRefreshFeed(
-            ref: ref,
-            lat: res.latitude,
-            lng: res.longitude,
-            addressLabel: res.fullAddress,
-          );
-        }
-      },
+      onTap: onTap ??
+          () async {
+            final res = await LocationTestScreen.showModalPicker(
+              context,
+              initialLat: pos?.latitude,
+              initialLng: pos?.longitude,
+            );
+            if (res != null) {
+              await applyLocationPinAndRefreshFeed(
+                ref: ref,
+                lat: res.latitude,
+                lng: res.longitude,
+                addressLabel: res.fullAddress,
+              );
+            }
+          },
       borderRadius: BorderRadius.circular(12),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -1276,7 +1298,10 @@ class AppLocationSelectorHeader extends ConsumerWidget {
                 displayAddr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.black87),
+                style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    color: Colors.black87),
               ),
             ),
             const Icon(Icons.arrow_drop_down, color: Colors.blue),

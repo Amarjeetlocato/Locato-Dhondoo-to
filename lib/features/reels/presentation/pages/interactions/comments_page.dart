@@ -5,6 +5,7 @@ import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/reels/presentation/controllers/reels_controller.dart';
+import 'package:locato/features/shell/presentation/special/avatar/customer_avatar_widget.dart';
 
 class CommentsPage extends ConsumerStatefulWidget {
   final String reelId;
@@ -70,9 +71,15 @@ class _CommentsPageState extends ConsumerState<CommentsPage> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.chat_bubble_outline, size: 48, color: theme.colorScheme.onSurface.withValues(alpha: 0.4)),
+                          Icon(Icons.chat_bubble_outline,
+                              size: 48,
+                              color: theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.4)),
                           const SizedBox(height: 12),
-                          Text(l10n.noCommentsYet, style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.6))),
+                          Text(l10n.noCommentsYet,
+                              style: TextStyle(
+                                  color: theme.colorScheme.onSurface
+                                      .withValues(alpha: 0.6))),
                         ],
                       ),
                     );
@@ -85,20 +92,16 @@ class _CommentsPageState extends ConsumerState<CommentsPage> {
                     itemBuilder: (context, index) {
                       final comment = comments[index];
                       final isOwner = currentUser != null &&
-                          (currentUser.userId == comment.userId || currentUser.email == comment.userId);
+                          (currentUser.userId == comment.userId ||
+                              currentUser.email == comment.userId);
 
                       return Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          ClipOval(
-                            child: SizedBox(
-                              width: 36,
-                              height: 36,
-                              child: CommonNetworkImage(
-                                imageUrl: comment.userAvatar,
-                                placeholderAsset: 'assets/images/default_logo.png',
-                              ),
-                            ),
+                          const CustomerAvatarWidget(
+                            radius: 18,
+                            showName: false,
+                            showBadge: true,
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -107,27 +110,39 @@ class _CommentsPageState extends ConsumerState<CommentsPage> {
                               children: [
                                 Text(
                                   comment.userName ?? 'User',
-                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   comment.comment,
-                                  style: TextStyle(fontSize: 14, color: theme.colorScheme.onSurface),
+                                  style: TextStyle(
+                                      fontSize: 14,
+                                      color: theme.colorScheme.onSurface),
                                 ),
                                 const SizedBox(height: 4),
                                 if (comment.createdAt != null)
                                   Text(
-                                    DateFormat('dd MMM, hh:mm a').format(comment.createdAt!),
-                                    style: TextStyle(fontSize: 10, color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
+                                    DateFormat('dd MMM, hh:mm a')
+                                        .format(comment.createdAt!),
+                                    style: TextStyle(
+                                        fontSize: 10,
+                                        color: theme.colorScheme.onSurface
+                                            .withValues(alpha: 0.5)),
                                   ),
                               ],
                             ),
                           ),
                           if (isOwner)
                             IconButton(
-                              icon: const Icon(Icons.delete_outline, size: 18, color: Colors.redAccent),
+                              icon: const Icon(Icons.delete_outline,
+                                  size: 18, color: Colors.redAccent),
                               onPressed: () {
-                                ref.read(reelCommentsProvider(widget.reelId).notifier).deleteComment(comment.commentId);
+                                ref
+                                    .read(reelCommentsProvider(widget.reelId)
+                                        .notifier)
+                                    .deleteComment(comment.commentId);
                               },
                             ),
                         ],
@@ -136,7 +151,8 @@ class _CommentsPageState extends ConsumerState<CommentsPage> {
                   );
                 },
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (err, _) => Center(child: Text('${l10n.somethingWentWrong}: $err')),
+                error: (err, _) =>
+                    Center(child: Text('${l10n.somethingWentWrong}: $err')),
               ),
             ),
             Container(

@@ -54,7 +54,8 @@ class BusinessApplication {
       address: (json['address'] ?? '').toString(),
       latitude: (json['latitude'] as num?)?.toDouble(),
       longitude: (json['longitude'] as num?)?.toDouble(),
-      applicationStatus: (json['applicationStatus'] ?? json['status'] ?? 'PENDING').toString(),
+      applicationStatus:
+          (json['applicationStatus'] ?? json['status'] ?? 'PENDING').toString(),
       operationalStatus: (json['operationalStatus'] ?? 'PENDING').toString(),
       submittedAt: json['submittedAt']?.toString(),
       approvedAt: json['approvedAt']?.toString(),

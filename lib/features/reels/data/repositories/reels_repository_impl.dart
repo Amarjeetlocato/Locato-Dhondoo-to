@@ -31,7 +31,8 @@ class ReelsRepositoryImpl implements ReelsRepository {
       final hasCoords = lat != null && lon != null;
 
       if (!hasCoords && !isSearching) {
-        debugPrint('📍 [REELS REPO] Coordinates null & no search query; returning [] to preserve local integrity');
+        debugPrint(
+            '📍 [REELS REPO] Coordinates null & no search query; returning [] to preserve local integrity');
         return [];
       }
 
@@ -49,7 +50,8 @@ class ReelsRepositoryImpl implements ReelsRepository {
       });
 
       final raw = response.data;
-      final List data = raw is List ? raw : (raw['data'] ?? raw['content'] ?? []);
+      final List data =
+          raw is List ? raw : (raw['data'] ?? raw['content'] ?? []);
       return data.map((json) {
         if (json is Map) {
           return Reel.fromJson(Map<String, dynamic>.from(json));
@@ -75,15 +77,20 @@ class ReelsRepositoryImpl implements ReelsRepository {
   }
 
   @override
-  Future<List<Reel>> getBusinessReels(String businessId, {int page = 0, int size = 10}) async {
+  Future<List<Reel>> getBusinessReels(String businessId,
+      {int page = 0, int size = 10}) async {
     try {
-      final res = await _dio.get('/api/businesses/$businessId/reels', queryParameters: {
+      final res =
+          await _dio.get('/api/businesses/$businessId/reels', queryParameters: {
         'page': page,
         'size': size,
       });
       final raw = res.data;
-      final List data = raw is List ? raw : (raw['data'] ?? raw['content'] ?? []);
-      return data.map((e) => Reel.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+      final List data =
+          raw is List ? raw : (raw['data'] ?? raw['content'] ?? []);
+      return data
+          .map((e) => Reel.fromJson(Map<String, dynamic>.from(e as Map)))
+          .toList();
     } catch (e) {
       debugPrint('❌ Error fetching business reels: $e');
       return [];
@@ -91,7 +98,8 @@ class ReelsRepositoryImpl implements ReelsRepository {
   }
 
   @override
-  Future<Reel> createReel(String businessId, Map<String, dynamic> reelData) async {
+  Future<Reel> createReel(
+      String businessId, Map<String, dynamic> reelData) async {
     final payload = Map<String, dynamic>.from(reelData);
     payload['businessId'] = businessId;
     final res = await _dio.post('/api/reels/create', data: payload);
@@ -150,15 +158,21 @@ class ReelsRepositoryImpl implements ReelsRepository {
   // ================= REEL COMMENT CRUD =================
 
   @override
-  Future<List<ReelComment>> getComments(String reelId, {int page = 0, int size = 10}) async {
+  Future<List<ReelComment>> getComments(String reelId,
+      {int page = 0, int size = 10}) async {
     try {
-      final res = await _dio.get('/api/reels/$reelId/comments', queryParameters: {
+      final res =
+          await _dio.get('/api/reels/$reelId/comments', queryParameters: {
         'page': page,
         'size': size,
       });
       final raw = res.data;
-      final List data = raw is List ? raw : (raw['data']?['content'] ?? raw['content'] ?? raw['data'] ?? []);
-      return data.map((e) => ReelComment.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+      final List data = raw is List
+          ? raw
+          : (raw['data']?['content'] ?? raw['content'] ?? raw['data'] ?? []);
+      return data
+          .map((e) => ReelComment.fromJson(Map<String, dynamic>.from(e as Map)))
+          .toList();
     } catch (e) {
       debugPrint('❌ Error fetching reel comments: $e');
       return [];
@@ -166,7 +180,8 @@ class ReelsRepositoryImpl implements ReelsRepository {
   }
 
   @override
-  Future<ReelComment> addComment(String userId, String reelId, String comment) async {
+  Future<ReelComment> addComment(
+      String userId, String reelId, String comment) async {
     try {
       final res = await _dio.post('/api/users/$userId/reels/comments', data: {
         'reelId': reelId,
@@ -181,9 +196,11 @@ class ReelsRepositoryImpl implements ReelsRepository {
   }
 
   @override
-  Future<ReelComment> updateComment(String userId, String commentId, String reelId, String comment) async {
+  Future<ReelComment> updateComment(
+      String userId, String commentId, String reelId, String comment) async {
     try {
-      final res = await _dio.put('/api/users/$userId/reels/comments/$commentId', data: {
+      final res =
+          await _dio.put('/api/users/$userId/reels/comments/$commentId', data: {
         'reelId': reelId,
         'comment': comment,
       });

@@ -124,28 +124,34 @@ class ShopSocialFooter extends StatelessWidget {
     }
   }
 
-  Future<void> _launchSocialUrl(BuildContext context, String rawUrl, String platform) async {
+  Future<void> _launchSocialUrl(
+      BuildContext context, String rawUrl, String platform) async {
     if (rawUrl.trim().isEmpty) return;
 
     String cleanUrl = rawUrl.trim();
-    if (platform.toLowerCase() == 'gmail' || platform.toLowerCase() == 'email') {
+    if (platform.toLowerCase() == 'gmail' ||
+        platform.toLowerCase() == 'email') {
       if (!cleanUrl.startsWith('mailto:')) {
         cleanUrl = 'mailto:$cleanUrl';
       }
-    } else if (!cleanUrl.startsWith('http://') && !cleanUrl.startsWith('https://')) {
+    } else if (!cleanUrl.startsWith('http://') &&
+        !cleanUrl.startsWith('https://')) {
       cleanUrl = 'https://$cleanUrl';
     }
 
     final Uri uri = Uri.parse(cleanUrl);
     try {
-      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      final launched =
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
       if (!launched && context.mounted) {
         await launchUrl(uri);
       }
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.couldNotOpenLink(e.toString(), cleanUrl))),
+          SnackBar(
+              content:
+                  Text(context.l10n.couldNotOpenLink(e.toString(), cleanUrl))),
         );
       }
     }
@@ -199,7 +205,8 @@ class ShopSocialFooter extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           shape: BoxShape.circle,
-                          border: Border.all(color: Colors.grey.shade300, width: 1.5),
+                          border: Border.all(
+                              color: Colors.grey.shade300, width: 1.5),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withValues(alpha: 0.05),

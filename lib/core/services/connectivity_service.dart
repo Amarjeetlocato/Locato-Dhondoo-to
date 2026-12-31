@@ -9,7 +9,7 @@ enum ServerStatus { checking, online, offline }
 class ServerStatusNotifier extends Notifier<ServerStatus> {
   late final Dio _dio;
   Timer? _retryTimer;
-  
+
   @override
   ServerStatus build() {
     _dio = Dio(BaseOptions(
@@ -18,7 +18,7 @@ class ServerStatusNotifier extends Notifier<ServerStatus> {
       receiveTimeout: const Duration(seconds: 10),
     ));
     ref.onDispose(() => _stopRetryTimer());
-    
+
     // Initial health check
     Future.microtask(() => checkHealth());
 
@@ -26,12 +26,14 @@ class ServerStatusNotifier extends Notifier<ServerStatus> {
   }
 
   Future<void> checkHealth() async {
-    debugPrint('🔍 [HEALTH] Checking health at: ${_dio.options.baseUrl}/public/health');
+    debugPrint(
+        '🔍 [HEALTH] Checking health at: ${_dio.options.baseUrl}/public/health');
     try {
-      await _dio.get('/public/health', options: Options(
-        receiveTimeout: const Duration(seconds: 5),
-        validateStatus: (status) => status == 200,
-      ));
+      await _dio.get('/public/health',
+          options: Options(
+            receiveTimeout: const Duration(seconds: 5),
+            validateStatus: (status) => status == 200,
+          ));
       debugPrint('✅ [HEALTH] Server is ONLINE');
       if (state != ServerStatus.online) {
         state = ServerStatus.online;
@@ -48,7 +50,7 @@ class ServerStatusNotifier extends Notifier<ServerStatus> {
 
   void _startRetryTimer() {
     if (_retryTimer != null && _retryTimer!.isActive) return;
-    
+
     _retryTimer = Timer.periodic(const Duration(seconds: 10), (timer) {
       if (state == ServerStatus.offline) {
         checkHealth();
@@ -78,4 +80,6 @@ class ServerStatusNotifier extends Notifier<ServerStatus> {
   }
 }
 
-final serverStatusProvider = NotifierProvider<ServerStatusNotifier, ServerStatus>(ServerStatusNotifier.new);
+final serverStatusProvider =
+    NotifierProvider<ServerStatusNotifier, ServerStatus>(
+        ServerStatusNotifier.new);

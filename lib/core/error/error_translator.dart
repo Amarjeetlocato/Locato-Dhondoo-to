@@ -9,7 +9,8 @@ class ErrorTranslator {
 
     // In Production environment, sanitize technical stack traces or backend internal error dumps
     if (EnvironmentConfig.isProduction) {
-      if (trimmed.startsWith('SERVER_ERROR_') || _isTechnicalOrRawBackendError(trimmed)) {
+      if (trimmed.startsWith('SERVER_ERROR_') ||
+          _isTechnicalOrRawBackendError(trimmed)) {
         return l10n.somethingWentWrong;
       }
     }
@@ -101,7 +102,8 @@ class ErrorTranslator {
       default:
         if (EnvironmentConfig.isProduction) {
           // If it's not a recognized user-friendly code in Production, show somethingWentWrong
-          if (!trimmed.contains(' ') || _isTechnicalOrRawBackendError(trimmed)) {
+          if (!trimmed.contains(' ') ||
+              _isTechnicalOrRawBackendError(trimmed)) {
             return l10n.somethingWentWrong;
           }
         }

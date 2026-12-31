@@ -15,11 +15,13 @@ class ShoppingCartWidget extends ConsumerWidget {
 
     return Badge(
       isLabelVisible: count > 0,
-      label: Text('$count', style: const TextStyle(fontSize: 10, color: Colors.white)),
+      label: Text('$count',
+          style: const TextStyle(fontSize: 10, color: Colors.white)),
       backgroundColor: theme.colorScheme.primary,
       child: IconButton(
         tooltip: 'Cart',
-        icon: Icon(Icons.shopping_cart_outlined, color: theme.colorScheme.onSurface, size: 24),
+        icon: Icon(Icons.shopping_cart_outlined,
+            color: theme.colorScheme.onSurface, size: 24),
         onPressed: () => context.push(AppRoutes.cart),
       ),
     );

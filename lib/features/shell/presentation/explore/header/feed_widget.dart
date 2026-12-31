@@ -31,7 +31,9 @@ class FeedWidget extends ConsumerWidget {
     final pos = locationAsync.value;
 
     final String displayAddress = meta?.areaLabel ??
-        (pos != null ? '${pos.latitude.toStringAsFixed(3)}, ${pos.longitude.toStringAsFixed(3)}' : 'Locating...');
+        (pos != null
+            ? '${pos.latitude.toStringAsFixed(3)}, ${pos.longitude.toStringAsFixed(3)}'
+            : 'Locating...');
 
     return InkWell(
       onTap: () => _openLocationPicker(context, ref),
@@ -55,7 +57,9 @@ class FeedWidget extends ConsumerWidget {
                 ),
               ),
             ),
-            Icon(Icons.keyboard_arrow_down, color: theme.colorScheme.onSurface.withValues(alpha: 0.6), size: 18),
+            Icon(Icons.keyboard_arrow_down,
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                size: 18),
           ],
         ),
       ),

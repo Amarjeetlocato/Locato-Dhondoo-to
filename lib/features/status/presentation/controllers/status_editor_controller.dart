@@ -57,8 +57,10 @@ class StatusEditorState {
     return StatusEditorState(
       isEditingMode: isEditingMode ?? this.isEditingMode,
       selectedBgColor: selectedBgColor ?? this.selectedBgColor,
-      selectedImageFile: clearImage ? null : (selectedImageFile ?? this.selectedImageFile),
-      selectedImageBytes: clearImage ? null : (selectedImageBytes ?? this.selectedImageBytes),
+      selectedImageFile:
+          clearImage ? null : (selectedImageFile ?? this.selectedImageFile),
+      selectedImageBytes:
+          clearImage ? null : (selectedImageBytes ?? this.selectedImageBytes),
       imageScale: imageScale ?? this.imageScale,
       statusText: statusText ?? this.statusText,
       selectedTextStyle: selectedTextStyle ?? this.selectedTextStyle,
@@ -172,7 +174,8 @@ class StatusEditorNotifier extends Notifier<StatusEditorState> {
   }) async {
     if (state.statusText.isEmpty && state.selectedImageFile == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select an image or add status text')),
+        const SnackBar(
+            content: Text('Please select an image or add status text')),
       );
       return false;
     }

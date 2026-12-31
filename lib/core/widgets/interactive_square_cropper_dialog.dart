@@ -71,10 +71,12 @@ class InteractiveSquareCropperDialog extends StatefulWidget {
   }
 
   @override
-  State<InteractiveSquareCropperDialog> createState() => _InteractiveSquareCropperDialogState();
+  State<InteractiveSquareCropperDialog> createState() =>
+      _InteractiveSquareCropperDialogState();
 }
 
-class _InteractiveSquareCropperDialogState extends State<InteractiveSquareCropperDialog> {
+class _InteractiveSquareCropperDialogState
+    extends State<InteractiveSquareCropperDialog> {
   final GlobalKey _repaintBoundaryKey = GlobalKey();
   final TransformationController _controller = TransformationController();
   bool _isProcessing = false;
@@ -88,14 +90,16 @@ class _InteractiveSquareCropperDialogState extends State<InteractiveSquareCroppe
       // Allow frame to render completely
       await Future.delayed(const Duration(milliseconds: 60));
 
-      final boundary = _repaintBoundaryKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+      final boundary = _repaintBoundaryKey.currentContext?.findRenderObject()
+          as RenderRepaintBoundary?;
       if (boundary == null) {
         throw Exception('Repaint boundary not ready');
       }
 
       // pixelRatio 3.5 gives super-sharp crystal clear image (up to 1200+ px)
       final ui.Image image = await boundary.toImage(pixelRatio: 3.5);
-      final ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      final ByteData? byteData =
+          await image.toByteData(format: ui.ImageByteFormat.png);
 
       if (byteData != null && mounted) {
         Navigator.pop(context, byteData.buffer.asUint8List());
@@ -172,7 +176,9 @@ class _InteractiveSquareCropperDialogState extends State<InteractiveSquareCroppe
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Icon(
-                            isCircle ? Icons.account_circle_outlined : Icons.crop_rounded,
+                            isCircle
+                                ? Icons.account_circle_outlined
+                                : Icons.crop_rounded,
                             color: Colors.blueAccent,
                             size: 20,
                           ),
@@ -230,7 +236,9 @@ class _InteractiveSquareCropperDialogState extends State<InteractiveSquareCroppe
                   ],
                 ),
                 child: ClipRRect(
-                  borderRadius: isCircle ? BorderRadius.circular(frameWidth / 2) : frameRadius,
+                  borderRadius: isCircle
+                      ? BorderRadius.circular(frameWidth / 2)
+                      : frameRadius,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
@@ -245,7 +253,8 @@ class _InteractiveSquareCropperDialogState extends State<InteractiveSquareCroppe
                             maxScale: 5.0,
                             panEnabled: true,
                             scaleEnabled: true,
-                            boundaryMargin: const EdgeInsets.all(double.infinity),
+                            boundaryMargin:
+                                const EdgeInsets.all(double.infinity),
                             child: Center(
                               child: Image.memory(
                                 widget.imageBytes,
@@ -269,27 +278,90 @@ class _InteractiveSquareCropperDialogState extends State<InteractiveSquareCroppe
                                   Expanded(
                                     child: Row(
                                       children: [
-                                        Expanded(child: Container(decoration: BoxDecoration(border: Border.all(color: Colors.black.withValues(alpha: 0.08))))),
-                                        Expanded(child: Container(decoration: BoxDecoration(border: Border.all(color: Colors.black.withValues(alpha: 0.08))))),
-                                        Expanded(child: Container(decoration: BoxDecoration(border: Border.all(color: Colors.black.withValues(alpha: 0.08))))),
+                                        Expanded(
+                                            child: Container(
+                                                decoration: BoxDecoration(
+                                                    border: Border.all(
+                                                        color: Colors.black
+                                                            .withValues(
+                                                                alpha:
+                                                                    0.08))))),
+                                        Expanded(
+                                            child: Container(
+                                                decoration: BoxDecoration(
+                                                    border: Border.all(
+                                                        color: Colors.black
+                                                            .withValues(
+                                                                alpha:
+                                                                    0.08))))),
+                                        Expanded(
+                                            child: Container(
+                                                decoration: BoxDecoration(
+                                                    border: Border.all(
+                                                        color: Colors.black
+                                                            .withValues(
+                                                                alpha:
+                                                                    0.08))))),
                                       ],
                                     ),
                                   ),
                                   Expanded(
                                     child: Row(
                                       children: [
-                                        Expanded(child: Container(decoration: BoxDecoration(border: Border.all(color: Colors.black.withValues(alpha: 0.08))))),
-                                        Expanded(child: Container(decoration: BoxDecoration(border: Border.all(color: Colors.black.withValues(alpha: 0.08))))),
-                                        Expanded(child: Container(decoration: BoxDecoration(border: Border.all(color: Colors.black.withValues(alpha: 0.08))))),
+                                        Expanded(
+                                            child: Container(
+                                                decoration: BoxDecoration(
+                                                    border: Border.all(
+                                                        color: Colors.black
+                                                            .withValues(
+                                                                alpha:
+                                                                    0.08))))),
+                                        Expanded(
+                                            child: Container(
+                                                decoration: BoxDecoration(
+                                                    border: Border.all(
+                                                        color: Colors.black
+                                                            .withValues(
+                                                                alpha:
+                                                                    0.08))))),
+                                        Expanded(
+                                            child: Container(
+                                                decoration: BoxDecoration(
+                                                    border: Border.all(
+                                                        color: Colors.black
+                                                            .withValues(
+                                                                alpha:
+                                                                    0.08))))),
                                       ],
                                     ),
                                   ),
                                   Expanded(
                                     child: Row(
                                       children: [
-                                        Expanded(child: Container(decoration: BoxDecoration(border: Border.all(color: Colors.black.withValues(alpha: 0.08))))),
-                                        Expanded(child: Container(decoration: BoxDecoration(border: Border.all(color: Colors.black.withValues(alpha: 0.08))))),
-                                        Expanded(child: Container(decoration: BoxDecoration(border: Border.all(color: Colors.black.withValues(alpha: 0.08))))),
+                                        Expanded(
+                                            child: Container(
+                                                decoration: BoxDecoration(
+                                                    border: Border.all(
+                                                        color: Colors.black
+                                                            .withValues(
+                                                                alpha:
+                                                                    0.08))))),
+                                        Expanded(
+                                            child: Container(
+                                                decoration: BoxDecoration(
+                                                    border: Border.all(
+                                                        color: Colors.black
+                                                            .withValues(
+                                                                alpha:
+                                                                    0.08))))),
+                                        Expanded(
+                                            child: Container(
+                                                decoration: BoxDecoration(
+                                                    border: Border.all(
+                                                        color: Colors.black
+                                                            .withValues(
+                                                                alpha:
+                                                                    0.08))))),
                                       ],
                                     ),
                                   ),
@@ -299,22 +371,62 @@ class _InteractiveSquareCropperDialogState extends State<InteractiveSquareCroppe
                               Positioned(
                                 top: 6,
                                 left: 6,
-                                child: Container(width: 18, height: 18, decoration: const BoxDecoration(border: Border(top: BorderSide(color: Colors.blueAccent, width: 3), left: BorderSide(color: Colors.blueAccent, width: 3)))),
+                                child: Container(
+                                    width: 18,
+                                    height: 18,
+                                    decoration: const BoxDecoration(
+                                        border: Border(
+                                            top: BorderSide(
+                                                color: Colors.blueAccent,
+                                                width: 3),
+                                            left: BorderSide(
+                                                color: Colors.blueAccent,
+                                                width: 3)))),
                               ),
                               Positioned(
                                 top: 6,
                                 right: 6,
-                                child: Container(width: 18, height: 18, decoration: const BoxDecoration(border: Border(top: BorderSide(color: Colors.blueAccent, width: 3), right: BorderSide(color: Colors.blueAccent, width: 3)))),
+                                child: Container(
+                                    width: 18,
+                                    height: 18,
+                                    decoration: const BoxDecoration(
+                                        border: Border(
+                                            top: BorderSide(
+                                                color: Colors.blueAccent,
+                                                width: 3),
+                                            right: BorderSide(
+                                                color: Colors.blueAccent,
+                                                width: 3)))),
                               ),
                               Positioned(
                                 bottom: 6,
                                 left: 6,
-                                child: Container(width: 18, height: 18, decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Colors.blueAccent, width: 3), left: BorderSide(color: Colors.blueAccent, width: 3)))),
+                                child: Container(
+                                    width: 18,
+                                    height: 18,
+                                    decoration: const BoxDecoration(
+                                        border: Border(
+                                            bottom: BorderSide(
+                                                color: Colors.blueAccent,
+                                                width: 3),
+                                            left: BorderSide(
+                                                color: Colors.blueAccent,
+                                                width: 3)))),
                               ),
                               Positioned(
                                 bottom: 6,
                                 right: 6,
-                                child: Container(width: 18, height: 18, decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Colors.blueAccent, width: 3), right: BorderSide(color: Colors.blueAccent, width: 3)))),
+                                child: Container(
+                                    width: 18,
+                                    height: 18,
+                                    decoration: const BoxDecoration(
+                                        border: Border(
+                                            bottom: BorderSide(
+                                                color: Colors.blueAccent,
+                                                width: 3),
+                                            right: BorderSide(
+                                                color: Colors.blueAccent,
+                                                width: 3)))),
                               ),
                             ] else ...[
                               // Circle inner subtle guide ring
@@ -324,7 +436,10 @@ class _InteractiveSquareCropperDialogState extends State<InteractiveSquareCroppe
                                   height: frameHeight - 4,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    border: Border.all(color: Colors.blueAccent.withValues(alpha: 0.4), width: 1.5),
+                                    border: Border.all(
+                                        color: Colors.blueAccent
+                                            .withValues(alpha: 0.4),
+                                        width: 1.5),
                                   ),
                                 ),
                               ),
@@ -352,7 +467,8 @@ class _InteractiveSquareCropperDialogState extends State<InteractiveSquareCroppe
                         foregroundColor: Colors.white70,
                         side: const BorderSide(color: Colors.white24),
                         padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
                       ),
                       child: Text(context.l10n.cancel),
                     ),
@@ -363,14 +479,21 @@ class _InteractiveSquareCropperDialogState extends State<InteractiveSquareCroppe
                     child: ElevatedButton.icon(
                       onPressed: _isProcessing ? null : _cropAndConfirm,
                       icon: _isProcessing
-                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2, color: Colors.white))
                           : const Icon(Icons.check_rounded),
-                      label: Text(_isProcessing ? context.l10n.croppingProgress : context.l10n.cropAndConfirm),
+                      label: Text(_isProcessing
+                          ? context.l10n.croppingProgress
+                          : context.l10n.cropAndConfirm),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.blueAccent,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
                       ),
                     ),
                   ),

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:locato/core/widgets/common_circle_avatar.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
+import 'package:locato/features/shell/presentation/special/avatar/business_avatar_widget.dart';
 import 'package:locato/features/shop/presentation/controllers/shop_controller.dart';
 import 'package:locato/features/status/presentation/controllers/status_editor_controller.dart';
 
@@ -79,13 +80,15 @@ class ActiveStatusView extends ConsumerWidget {
                     children: [
                       const Text(
                         'Live Daily Status Active',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 14),
                       ),
                       Text(
                         'Your status is visible to nearby customers with an animated breathing ring on your shop logo.',
                         style: TextStyle(
                           fontSize: 11,
-                          color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.7),
                         ),
                       ),
                     ],
@@ -112,13 +115,13 @@ class ActiveStatusView extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(2),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.orange.shade700, width: 2),
-                        ),
-                        child: CommonCircleAvatar(logoUrl, radius: 18),
+                      BusinessAvatarWidget(
+                        shopId: shopId,
+                        shopName: shopName,
+                        logoUrl: logoUrl,
+                        radius: 18,
+                        showName: false,
+                        showStatusRing: true,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -149,7 +152,8 @@ class ActiveStatusView extends ConsumerWidget {
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
                           color: Colors.orange,
                           borderRadius: BorderRadius.circular(12),
@@ -166,7 +170,6 @@ class ActiveStatusView extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: 14),
-
                   if (imageUrl != null && imageUrl!.isNotEmpty)
                     ClipRRect(
                       borderRadius: BorderRadius.circular(12),
@@ -178,14 +181,15 @@ class ActiveStatusView extends ConsumerWidget {
                         ),
                       ),
                     ),
-
-                  if (imageUrl != null && imageUrl!.isNotEmpty && statusText.isNotEmpty)
+                  if (imageUrl != null &&
+                      imageUrl!.isNotEmpty &&
+                      statusText.isNotEmpty)
                     const SizedBox(height: 12),
-
                   if (statusText.isNotEmpty)
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.05),
                         borderRadius: BorderRadius.circular(8),
@@ -214,7 +218,8 @@ class ActiveStatusView extends ConsumerWidget {
               backgroundColor: Colors.orange.shade800,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12)),
             ),
             icon: const Icon(Icons.swap_calls_rounded),
             label: const Text(
@@ -231,35 +236,39 @@ class ActiveStatusView extends ConsumerWidget {
               foregroundColor: Colors.red,
               side: const BorderSide(color: Colors.red),
               padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12)),
             ),
             icon: const Icon(Icons.delete_outline_rounded),
-            label: const Text(
-              'Delete Current Status',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+            label: Text(
+              context.l10n.deleteStatusTitle,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
             ),
             onPressed: () async {
               final confirm = await showDialog<bool>(
                 context: context,
                 builder: (ctx) => AlertDialog(
-                  title: const Text('Delete Status?'),
-                  content: const Text('Are you sure you want to remove your live status?'),
+                  title: Text(context.l10n.deleteStatusTitle),
+                  content: Text(context.l10n.deleteStatusConfirm),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(ctx, false),
-                      child: const Text('Cancel'),
+                      child: Text(context.l10n.cancel),
                     ),
                     ElevatedButton(
-                      style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                      style:
+                          ElevatedButton.styleFrom(backgroundColor: Colors.red),
                       onPressed: () => Navigator.pop(ctx, true),
-                      child: const Text('Delete'),
+                      child: Text(context.l10n.delete),
                     ),
                   ],
                 ),
               );
 
               if (confirm == true && context.mounted) {
-                await ref.read(shopManagementControllerProvider.notifier).patchShop(
+                await ref
+                    .read(shopManagementControllerProvider.notifier)
+                    .patchShop(
                   shopId: shopId,
                   details: {
                     'dailyStatus': '',
@@ -270,9 +279,11 @@ class ActiveStatusView extends ConsumerWidget {
                 );
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Daily status removed')),
+                    SnackBar(content: Text(context.l10n.dailyStatusRemoved)),
                   );
-                  ref.read(statusEditorControllerProvider.notifier).setEditingMode(true);
+                  ref
+                      .read(statusEditorControllerProvider.notifier)
+                      .setEditingMode(true);
                 }
               }
             },

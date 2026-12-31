@@ -34,7 +34,8 @@ class ProductStockRibbon extends StatelessWidget {
       label = 'Out of Stock';
       bgColor = const Color(0xFFD32F2F);
       icon = Icons.cancel;
-    } else if (status == 'LOW_STOCK' || (quantity != null && quantity! > 0 && quantity! <= 5)) {
+    } else if (status == 'LOW_STOCK' ||
+        (quantity != null && quantity! > 0 && quantity! <= 5)) {
       label = 'Low Stock';
       bgColor = const Color(0xFFE65100);
       icon = Icons.error_outline;
@@ -95,11 +96,13 @@ class DiscoveryProductCard extends BaseDiscoveryCard {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final rawList = (product['productImages'] is List && (product['productImages'] as List).isNotEmpty)
+    final rawList = (product['productImages'] is List &&
+            (product['productImages'] as List).isNotEmpty)
         ? (product['productImages'] as List)
         : ((product['images'] is List && (product['images'] as List).isNotEmpty)
             ? (product['images'] as List)
-            : ((product['media'] is List && (product['media'] as List).isNotEmpty)
+            : ((product['media'] is List &&
+                    (product['media'] as List).isNotEmpty)
                 ? (product['media'] as List)
                 : null));
 
@@ -113,14 +116,17 @@ class DiscoveryProductCard extends BaseDiscoveryCard {
       }
     }
     if (images.isEmpty) {
-      final singleImg = CommonNetworkImage.cleanUrl(
-        product['imageUrl'] ?? product['image'] ?? product['firstImage'] ?? product['thumbnailUrl']
-      );
+      final singleImg = CommonNetworkImage.cleanUrl(product['imageUrl'] ??
+          product['image'] ??
+          product['firstImage'] ??
+          product['thumbnailUrl']);
       if (singleImg != null && singleImg.isNotEmpty) {
         images.add(singleImg);
       }
     }
-    final imageUrl = images.firstOrNull ?? CommonNetworkImage.cleanUrl(product['imageUrl'] ?? product['firstImage']);
+    final imageUrl = images.firstOrNull ??
+        CommonNetworkImage.cleanUrl(
+            product['imageUrl'] ?? product['firstImage']);
     final shopId = (product['businessId'] ??
             product['shopId'] ??
             product['shop']?['businessId'] ??
@@ -128,19 +134,26 @@ class DiscoveryProductCard extends BaseDiscoveryCard {
             product['channel']?['email'] ??
             '')
         .toString();
-    final distance = product['distance']?.toString() ?? product['distanceKm']?.toString();
-    final lat = product['latitude'] ?? product['lat'] ?? product['shop']?['latitude'];
-    final lon = product['longitude'] ?? product['lng'] ?? product['shop']?['longitude'];
+    final distance =
+        product['distance']?.toString() ?? product['distanceKm']?.toString();
+    final lat =
+        product['latitude'] ?? product['lat'] ?? product['shop']?['latitude'];
+    final lon =
+        product['longitude'] ?? product['lng'] ?? product['shop']?['longitude'];
     final addr = product['address'] ?? product['shop']?['address'];
-    final sName = product['shopName'] ?? product['shop']?['businessName'] ?? product['shop']?['name'];
+    final sName = product['shopName'] ??
+        product['shop']?['businessName'] ??
+        product['shop']?['name'];
 
     final productId = (product['id'] ?? product['productId'] ?? '').toString();
     final cartItems = ref.watch(cartControllerProvider).value ?? [];
-    final cartItem = cartItems.where((i) => i.productId == productId).firstOrNull;
+    final cartItem =
+        cartItems.where((i) => i.productId == productId).firstOrNull;
     final quantity = cartItem?.quantity ?? 0;
 
     final updatingSet = ref.watch(cartUpdatingItemsProvider);
-    final isUpdating = updatingSet.contains(productId) || (cartItem != null && updatingSet.contains(cartItem.id));
+    final isUpdating = updatingSet.contains(productId) ||
+        (cartItem != null && updatingSet.contains(cartItem.id));
 
     Widget? cartPill;
     if (quantity > 0 && cartItem != null) {
@@ -151,26 +164,36 @@ class DiscoveryProductCard extends BaseDiscoveryCard {
           decoration: BoxDecoration(
             color: Colors.black.withValues(alpha: 0.85),
             borderRadius: BorderRadius.circular(11),
-            border: Border.all(color: isUpdating ? Colors.grey : Colors.blueAccent, width: 1),
+            border: Border.all(
+                color: isUpdating ? Colors.grey : Colors.blueAccent, width: 1),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               InkWell(
-                onTap: isUpdating ? null : () {
-                  ref.read(cartControllerProvider.notifier).updateQuantity(
-                    cartItem.id,
-                    quantity - 1,
-                    productId: productId,
-                    shopId: shopId,
-                    productName: product['name']?.toString() ?? product['productName']?.toString() ?? context.l10n.product,
-                    imageUrl: imageUrl ?? '',
-                    price: double.tryParse(product['price']?.toString() ?? '0') ?? 0.0,
-                  );
-                },
+                onTap: isUpdating
+                    ? null
+                    : () {
+                        ref
+                            .read(cartControllerProvider.notifier)
+                            .updateQuantity(
+                              cartItem.id,
+                              quantity - 1,
+                              productId: productId,
+                              shopId: shopId,
+                              productName: product['name']?.toString() ??
+                                  product['productName']?.toString() ??
+                                  context.l10n.product,
+                              imageUrl: imageUrl ?? '',
+                              price: double.tryParse(
+                                      product['price']?.toString() ?? '0') ??
+                                  0.0,
+                            );
+                      },
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: Icon(Icons.remove, color: isUpdating ? Colors.grey : Colors.white, size: 12),
+                  child: Icon(Icons.remove,
+                      color: isUpdating ? Colors.grey : Colors.white, size: 12),
                 ),
               ),
               if (isUpdating)
@@ -179,29 +202,42 @@ class DiscoveryProductCard extends BaseDiscoveryCard {
                   child: SizedBox(
                     width: 8,
                     height: 8,
-                    child: CircularProgressIndicator(strokeWidth: 1.5, color: Colors.white),
+                    child: CircularProgressIndicator(
+                        strokeWidth: 1.5, color: Colors.white),
                   ),
                 )
               else
                 Text(
                   '$quantity',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 10),
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 10),
                 ),
               InkWell(
-                onTap: isUpdating ? null : () {
-                  ref.read(cartControllerProvider.notifier).updateQuantity(
-                    cartItem.id,
-                    quantity + 1,
-                    productId: productId,
-                    shopId: shopId,
-                    productName: product['name']?.toString() ?? product['productName']?.toString() ?? context.l10n.product,
-                    imageUrl: imageUrl ?? '',
-                    price: double.tryParse(product['price']?.toString() ?? '0') ?? 0.0,
-                  );
-                },
+                onTap: isUpdating
+                    ? null
+                    : () {
+                        ref
+                            .read(cartControllerProvider.notifier)
+                            .updateQuantity(
+                              cartItem.id,
+                              quantity + 1,
+                              productId: productId,
+                              shopId: shopId,
+                              productName: product['name']?.toString() ??
+                                  product['productName']?.toString() ??
+                                  context.l10n.product,
+                              imageUrl: imageUrl ?? '',
+                              price: double.tryParse(
+                                      product['price']?.toString() ?? '0') ??
+                                  0.0,
+                            );
+                      },
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: Icon(Icons.add, color: isUpdating ? Colors.grey : Colors.white, size: 12),
+                  child: Icon(Icons.add,
+                      color: isUpdating ? Colors.grey : Colors.white, size: 12),
                 ),
               ),
             ],
@@ -210,7 +246,8 @@ class DiscoveryProductCard extends BaseDiscoveryCard {
       );
     }
 
-    final stockStatus = (product['stockStatus'] ?? product['stock'] ?? 'AVAILABLE').toString();
+    final stockStatus =
+        (product['stockStatus'] ?? product['stock'] ?? 'AVAILABLE').toString();
     final qty = (product['quantity'] as num?)?.toInt();
 
     return buildCardFrame(
@@ -222,8 +259,12 @@ class DiscoveryProductCard extends BaseDiscoveryCard {
       title: product['name']?.toString() ?? product['productName']?.toString(),
       shopId: shopId,
       distance: distance,
-      latitude: (lat is num) ? lat.toDouble() : double.tryParse(lat?.toString() ?? ''),
-      longitude: (lon is num) ? lon.toDouble() : double.tryParse(lon?.toString() ?? ''),
+      latitude: (lat is num)
+          ? lat.toDouble()
+          : double.tryParse(lat?.toString() ?? ''),
+      longitude: (lon is num)
+          ? lon.toDouble()
+          : double.tryParse(lon?.toString() ?? ''),
       shopAddress: addr?.toString(),
       shopName: sName?.toString(),
       isOwner: isOwner,
@@ -240,19 +281,23 @@ class DiscoveryProductCard extends BaseDiscoveryCard {
         ref: ref,
         productId: (product['id'] ?? product['productId'] ?? '').toString(),
         shopId: shopId,
-        name: product['name']?.toString() ?? product['productName']?.toString() ?? context.l10n.product,
+        name: product['name']?.toString() ??
+            product['productName']?.toString() ??
+            context.l10n.product,
         imageUrl: imageUrl ?? '',
         price: double.tryParse(product['price']?.toString() ?? '0') ?? 0.0,
       ),
       onChat: () {
         ref.read(chatNavigationProvider).navigateToChat(
-          context: context,
-          shopId: shopId,
-          sellerUserId: product['userId'] ?? product['sellerId'],
-          displayName: product['name']?.toString() ?? product['productName']?.toString() ?? context.l10n.shop,
-          displayImage: product['imageUrl'] ?? '',
-          prefilledItem: product,
-        );
+              context: context,
+              shopId: shopId,
+              sellerUserId: product['userId'] ?? product['sellerId'],
+              displayName: product['name']?.toString() ??
+                  product['productName']?.toString() ??
+                  context.l10n.shop,
+              displayImage: product['imageUrl'] ?? '',
+              prefilledItem: product,
+            );
       },
       onTap: () {
         final Map<String, dynamic> productData = product is Map<String, dynamic>

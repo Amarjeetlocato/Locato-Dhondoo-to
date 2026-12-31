@@ -31,7 +31,11 @@ class VerificationRepositoryImpl implements VerificationRepository {
   List _castList(dynamic data) {
     if (data is List) return data;
     if (data is Map) {
-      return data['data'] ?? data['content'] ?? data['documents'] ?? data['verifications'] ?? [];
+      return data['data'] ??
+          data['content'] ??
+          data['documents'] ??
+          data['verifications'] ??
+          [];
     }
     return [];
   }
@@ -44,7 +48,8 @@ class VerificationRepositoryImpl implements VerificationRepository {
     try {
       final response = await _dio.get(
         url,
-        options: Options(validateStatus: (status) => status != null && status < 500),
+        options:
+            Options(validateStatus: (status) => status != null && status < 500),
       );
       if (response.statusCode != 200) return null;
       final data = _cast(response.data);
@@ -64,7 +69,8 @@ class VerificationRepositoryImpl implements VerificationRepository {
     required String businessId,
     required String applicationId,
   }) async {
-    final url = '/api/business-operations/verifications?businessId=$businessId&applicationId=$applicationId';
+    final url =
+        '/api/business-operations/verifications?businessId=$businessId&applicationId=$applicationId';
     debugPrint('🛡️ [VERIFICATION REPO Step 2] POST $url');
 
     try {
@@ -77,7 +83,8 @@ class VerificationRepositoryImpl implements VerificationRepository {
       if (existing != null) return existing;
       throw Exception('Failed to create or retrieve verification');
     } on DioException catch (e) {
-      debugPrint('🛡️ [VERIFICATION REPO Step 2] createVerification error: ${e.message}, attempting fallback getVerification...');
+      debugPrint(
+          '🛡️ [VERIFICATION REPO Step 2] createVerification error: ${e.message}, attempting fallback getVerification...');
       final existing = await getVerification(businessId);
       if (existing != null) return existing;
       rethrow;
@@ -103,15 +110,19 @@ class VerificationRepositoryImpl implements VerificationRepository {
     final payload = {
       'businessId': businessId,
       'verificationId': verificationId,
-      if (applicationId != null && applicationId.isNotEmpty) 'applicationId': applicationId,
+      if (applicationId != null && applicationId.isNotEmpty)
+        'applicationId': applicationId,
       'documentType': documentType,
       'documentUrl': documentUrl,
-      if (documentName != null && documentName.isNotEmpty) 'documentName': documentName,
-      if (documentNumber != null && documentNumber.isNotEmpty) 'documentNumber': documentNumber,
+      if (documentName != null && documentName.isNotEmpty)
+        'documentName': documentName,
+      if (documentNumber != null && documentNumber.isNotEmpty)
+        'documentNumber': documentNumber,
       if (expiryDate != null && expiryDate.isNotEmpty) 'expiryDate': expiryDate,
     };
 
-    debugPrint('🛡️ [VERIFICATION REPO Step 3] POST /api/business-operations/documents: $payload');
+    debugPrint(
+        '🛡️ [VERIFICATION REPO Step 3] POST /api/business-operations/documents: $payload');
 
     try {
       final response = await _dio.post(
@@ -121,7 +132,8 @@ class VerificationRepositoryImpl implements VerificationRepository {
       final data = _cast(response.data);
       return BusinessDocument.fromJson(data);
     } on DioException catch (e) {
-      debugPrint('❌ [VERIFICATION REPO Step 3] uploadDocument Error: ${e.message}');
+      debugPrint(
+          '❌ [VERIFICATION REPO Step 3] uploadDocument Error: ${e.message}');
       rethrow;
     }
   }
@@ -135,7 +147,8 @@ class VerificationRepositoryImpl implements VerificationRepository {
     try {
       await _dio.delete(url);
     } on DioException catch (e) {
-      debugPrint('❌ [VERIFICATION REPO Step 4] deleteDocument Error: ${e.message}');
+      debugPrint(
+          '❌ [VERIFICATION REPO Step 4] deleteDocument Error: ${e.message}');
       rethrow;
     }
   }
@@ -149,13 +162,15 @@ class VerificationRepositoryImpl implements VerificationRepository {
     try {
       final response = await _dio.get(
         url,
-        options: Options(validateStatus: (status) => status != null && status < 500),
+        options:
+            Options(validateStatus: (status) => status != null && status < 500),
       );
       if (response.statusCode == 404) return [];
       final list = _castList(response.data);
       return list
           .map((e) => BusinessDocument.fromJson(_cast(e as Map)))
-          .where((doc) => doc.documentId.isNotEmpty || doc.documentUrl.isNotEmpty)
+          .where(
+              (doc) => doc.documentId.isNotEmpty || doc.documentUrl.isNotEmpty)
           .toList();
     } catch (e) {
       debugPrint('🛡️ [VERIFICATION REPO Step 5] getDocuments Note: $e');
@@ -172,7 +187,8 @@ class VerificationRepositoryImpl implements VerificationRepository {
     try {
       final response = await _dio.get(
         url,
-        options: Options(validateStatus: (status) => status != null && status < 500),
+        options:
+            Options(validateStatus: (status) => status != null && status < 500),
       );
       if (response.statusCode != 200) return null;
       final data = _cast(response.data);
@@ -205,7 +221,8 @@ class VerificationRepositoryImpl implements VerificationRepository {
       if (longitude != null) 'longitude': longitude,
     };
 
-    debugPrint('🛡️ [VERIFICATION REPO Step 7] POST /api/business-operations/verifications/video: $payload');
+    debugPrint(
+        '🛡️ [VERIFICATION REPO Step 7] POST /api/business-operations/verifications/video: $payload');
 
     try {
       Response response;
@@ -228,7 +245,8 @@ class VerificationRepositoryImpl implements VerificationRepository {
       final data = _cast(response.data);
       return BusinessVerification.fromJson(data);
     } on DioException catch (e) {
-      debugPrint('❌ [VERIFICATION REPO Step 7] submitVerificationVideo Error: ${e.message}');
+      debugPrint(
+          '❌ [VERIFICATION REPO Step 7] submitVerificationVideo Error: ${e.message}');
       rethrow;
     }
   }
@@ -241,14 +259,17 @@ class VerificationRepositoryImpl implements VerificationRepository {
 
   /// 9️⃣ Step 9: GET /api/business-operations/verifications/{businessId}/history
   @override
-  Future<List<BusinessVerification>> getVerificationHistory(String businessId) async {
+  Future<List<BusinessVerification>> getVerificationHistory(
+      String businessId) async {
     final url = '/api/business-operations/verifications/$businessId/history';
     debugPrint('🛡️ [VERIFICATION REPO Step 9] GET $url');
 
     try {
       final response = await _dio.get(url);
       final list = _castList(response.data);
-      return list.map((e) => BusinessVerification.fromJson(_cast(e as Map))).toList();
+      return list
+          .map((e) => BusinessVerification.fromJson(_cast(e as Map)))
+          .toList();
     } catch (_) {
       return [];
     }
@@ -257,7 +278,8 @@ class VerificationRepositoryImpl implements VerificationRepository {
   /// Extra Operations Helpers
   @override
   Future<BusinessVerification?> markPaymentCompleted(String businessId) async {
-    final url = '/api/business-operations/verifications/$businessId/payment-completed';
+    final url =
+        '/api/business-operations/verifications/$businessId/payment-completed';
     debugPrint('🛡️ [VERIFICATION REPO] PUT $url');
 
     try {
@@ -266,20 +288,23 @@ class VerificationRepositoryImpl implements VerificationRepository {
       if (data.isEmpty) return null;
       return BusinessVerification.fromJson(data);
     } on DioException catch (e) {
-      debugPrint('❌ [VERIFICATION REPO] markPaymentCompleted Error: ${e.message}');
+      debugPrint(
+          '❌ [VERIFICATION REPO] markPaymentCompleted Error: ${e.message}');
       return null;
     }
   }
 
   @override
-  Future<Map<String, dynamic>?> getBusinessAccessState(String businessId) async {
+  Future<Map<String, dynamic>?> getBusinessAccessState(
+      String businessId) async {
     final url = '/api/businesses/$businessId/access-state';
     debugPrint('🛡️ [VERIFICATION REPO] GET $url');
 
     try {
       final response = await _dio.get(
         url,
-        options: Options(validateStatus: (status) => status != null && status < 500),
+        options:
+            Options(validateStatus: (status) => status != null && status < 500),
       );
       if (response.statusCode == 404) return null;
       return _cast(response.data);

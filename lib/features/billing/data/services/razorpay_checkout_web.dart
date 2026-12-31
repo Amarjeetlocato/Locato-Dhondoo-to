@@ -19,7 +19,9 @@ void openPlatformRazorpayCheckout({
 }) {
   try {
     // 1. Ensure Razorpay checkout.js script is attached
-    if (html.document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]') == null) {
+    if (html.document.querySelector(
+            'script[src="https://checkout.razorpay.com/v1/checkout.js"]') ==
+        null) {
       final script = html.ScriptElement()
         ..src = 'https://checkout.razorpay.com/v1/checkout.js'
         ..async = true;
@@ -56,7 +58,8 @@ void openPlatformRazorpayCheckout({
       'amount': amountInPaise,
       'currency': currency,
       'name': 'Dhondoo To',
-      'description': '${businessName.isNotEmpty ? businessName : 'Payment'} (₹${amount.toStringAsFixed(0)})',
+      'description':
+          '${businessName.isNotEmpty ? businessName : 'Payment'} (₹${amount.toStringAsFixed(0)})',
       'image': 'https://dhondoto.com/icons/Icon-512.png',
       if (orderId.isNotEmpty && !isMockOrder) 'order_id': orderId,
       'prefill': {

@@ -28,7 +28,8 @@ class GalleryImagePickerTray extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.photo_library_outlined, size: 16, color: Colors.orange),
+              const Icon(Icons.photo_library_outlined,
+                  size: 16, color: Colors.orange),
               const SizedBox(width: 6),
               const Text(
                 'Phone Photos',
@@ -95,7 +96,8 @@ class GalleryImagePickerTray extends ConsumerWidget {
                       }
 
                       final xFile = state.recentGalleryImages[index - 1];
-                      final isSelected = state.selectedImageFile?.path == xFile.path;
+                      final isSelected =
+                          state.selectedImageFile?.path == xFile.path;
 
                       return GestureDetector(
                         onTap: () async {
@@ -108,7 +110,9 @@ class GalleryImagePickerTray extends ConsumerWidget {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                              color: isSelected ? Colors.orange : Colors.grey.shade300,
+                              color: isSelected
+                                  ? Colors.orange
+                                  : Colors.grey.shade300,
                               width: isSelected ? 3.0 : 1.0,
                             ),
                           ),

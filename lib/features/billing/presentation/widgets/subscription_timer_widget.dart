@@ -16,7 +16,8 @@ class SubscriptionTimerWidget extends StatefulWidget {
   });
 
   @override
-  State<SubscriptionTimerWidget> createState() => _SubscriptionTimerWidgetState();
+  State<SubscriptionTimerWidget> createState() =>
+      _SubscriptionTimerWidgetState();
 }
 
 class _SubscriptionTimerWidgetState extends State<SubscriptionTimerWidget> {
@@ -34,7 +35,8 @@ class _SubscriptionTimerWidgetState extends State<SubscriptionTimerWidget> {
   void didUpdateWidget(covariant SubscriptionTimerWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.subscription?.id != oldWidget.subscription?.id ||
-        widget.subscription?.remainingSeconds != oldWidget.subscription?.remainingSeconds) {
+        widget.subscription?.remainingSeconds !=
+            oldWidget.subscription?.remainingSeconds) {
       _timer?.cancel();
       _secondsLeft = widget.subscription?.calculatedRemainingSeconds ?? 0;
       _startTimer();
@@ -91,7 +93,8 @@ class _SubscriptionTimerWidgetState extends State<SubscriptionTimerWidget> {
               Icon(
                 isSubActive ? Icons.timer : Icons.card_membership_outlined,
                 size: 16,
-                color: isSubActive ? Colors.green.shade700 : Colors.blue.shade700,
+                color:
+                    isSubActive ? Colors.green.shade700 : Colors.blue.shade700,
               ),
               const SizedBox(width: 6),
               Flexible(
@@ -103,7 +106,9 @@ class _SubscriptionTimerWidgetState extends State<SubscriptionTimerWidget> {
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                     fontFeatures: const [FontFeature.tabularFigures()],
-                    color: isSubActive ? Colors.green.shade800 : Colors.blue.shade800,
+                    color: isSubActive
+                        ? Colors.green.shade800
+                        : Colors.blue.shade800,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -128,7 +133,8 @@ class _SubscriptionTimerWidgetState extends State<SubscriptionTimerWidget> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: (isSubActive ? Colors.green : Colors.orange).withValues(alpha: 0.3),
+            color: (isSubActive ? Colors.green : Colors.orange)
+                .withValues(alpha: 0.3),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -157,7 +163,9 @@ class _SubscriptionTimerWidgetState extends State<SubscriptionTimerWidget> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isSubActive ? 'SUBSCRIPTION ACTIVE ⏱️' : 'SUBSCRIPTION EXPIRED',
+                      isSubActive
+                          ? 'SUBSCRIPTION ACTIVE ⏱️'
+                          : 'SUBSCRIPTION EXPIRED',
                       style: const TextStyle(
                         color: Colors.white70,
                         fontSize: 12,
@@ -168,13 +176,16 @@ class _SubscriptionTimerWidgetState extends State<SubscriptionTimerWidget> {
                     const SizedBox(height: 2),
                     Text(
                       isSubActive
-                          ? widget.subscription!.formatRemainingTime(_secondsLeft)
+                          ? widget.subscription!
+                              .formatRemainingTime(_secondsLeft)
                           : 'Renew now to post unlimited products, reels & services!',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: isSubActive ? 22 : 14,
                         fontWeight: FontWeight.bold,
-                        fontFeatures: isSubActive ? const [FontFeature.tabularFigures()] : null,
+                        fontFeatures: isSubActive
+                            ? const [FontFeature.tabularFigures()]
+                            : null,
                       ),
                     ),
                   ],
@@ -200,7 +211,10 @@ class _SubscriptionTimerWidgetState extends State<SubscriptionTimerWidget> {
                 const SizedBox(width: 8),
                 const Text(
                   'Unlimited Posting Unlocked',
-                  style: TextStyle(color: Colors.amberAccent, fontSize: 11, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                      color: Colors.amberAccent,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold),
                 ),
               ],
             ),

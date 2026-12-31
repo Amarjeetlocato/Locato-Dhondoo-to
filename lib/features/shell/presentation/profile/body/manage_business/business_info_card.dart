@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:locato/core/widgets/common_circle_avatar.dart';
 import 'package:locato/core/widgets/common_network_image.dart';
+import 'package:locato/features/shell/presentation/special/avatar/business_avatar_widget.dart';
 
 class BusinessInfoCard extends StatelessWidget {
   final Map<String, dynamic> dashboard;
@@ -16,10 +16,19 @@ class BusinessInfoCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final businessId = (dashboard['businessId'] ?? dashboard['shopId'] ?? dashboard['id'] ?? '').toString();
-    final shopName = (dashboard['businessName'] ?? dashboard['shopName'] ?? dashboard['name'] ?? 'Business').toString();
+    final businessId = (dashboard['businessId'] ??
+            dashboard['shopId'] ??
+            dashboard['id'] ??
+            '')
+        .toString();
+    final shopName = (dashboard['businessName'] ??
+            dashboard['shopName'] ??
+            dashboard['name'] ??
+            'Business')
+        .toString();
     final address = (dashboard['address'] ?? '').toString();
-    final phone = (dashboard['mobileNumber'] ?? dashboard['phone'] ?? '').toString();
+    final phone =
+        (dashboard['mobileNumber'] ?? dashboard['phone'] ?? '').toString();
 
     final logoUrl = CommonNetworkImage.cleanUrl(
       dashboard['businessLogoUrl'] ?? dashboard['logoUrl'],
@@ -35,7 +44,8 @@ class BusinessInfoCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.3)),
+        side: BorderSide(
+            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,16 +70,14 @@ class BusinessInfoCard extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(2),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: theme.colorScheme.primary.withValues(alpha: 0.5),
-                          width: 1.5,
-                        ),
-                      ),
-                      child: CommonCircleAvatar(logoUrl, radius: 24),
+                    BusinessAvatarWidget(
+                      shopId: businessId,
+                      shopName: shopName,
+                      logoUrl: logoUrl,
+                      bannerUrl: bannerUrl,
+                      radius: 24,
+                      showName: false,
+                      showStatusRing: true,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -90,19 +98,23 @@ class BusinessInfoCard extends StatelessWidget {
                             const SizedBox(height: 4),
                             InkWell(
                               onTap: () {
-                                Clipboard.setData(ClipboardData(text: businessId));
+                                Clipboard.setData(
+                                    ClipboardData(text: businessId));
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Text('Copied Business ID: $businessId'),
+                                    content:
+                                        Text('Copied Business ID: $businessId'),
                                     duration: const Duration(seconds: 2),
                                   ),
                                 );
                               },
                               borderRadius: BorderRadius.circular(4),
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: theme.colorScheme.primaryContainer.withValues(alpha: 0.4),
+                                  color: theme.colorScheme.primaryContainer
+                                      .withValues(alpha: 0.4),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Row(
@@ -126,7 +138,8 @@ class BusinessInfoCard extends StatelessWidget {
                                     Icon(
                                       Icons.copy_rounded,
                                       size: 10,
-                                      color: theme.colorScheme.primary.withValues(alpha: 0.7),
+                                      color: theme.colorScheme.primary
+                                          .withValues(alpha: 0.7),
                                     ),
                                   ],
                                 ),
@@ -150,7 +163,8 @@ class BusinessInfoCard extends StatelessWidget {
                       Icon(
                         Icons.location_on_outlined,
                         size: 16,
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                        color:
+                            theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       ),
                       const SizedBox(width: 6),
                       Expanded(
@@ -158,7 +172,8 @@ class BusinessInfoCard extends StatelessWidget {
                           address,
                           style: TextStyle(
                             fontSize: 13,
-                            color: theme.colorScheme.onSurface.withValues(alpha: 0.75),
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.75),
                           ),
                         ),
                       ),
@@ -174,7 +189,8 @@ class BusinessInfoCard extends StatelessWidget {
                       Icon(
                         Icons.phone_outlined,
                         size: 16,
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                        color:
+                            theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -182,7 +198,8 @@ class BusinessInfoCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
-                          color: theme.colorScheme.onSurface.withValues(alpha: 0.75),
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.75),
                         ),
                       ),
                     ],

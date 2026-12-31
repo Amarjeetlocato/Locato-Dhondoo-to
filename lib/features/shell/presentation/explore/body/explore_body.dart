@@ -48,7 +48,8 @@ class _ExploreBodyState extends ConsumerState<ExploreBody> {
           child: RefreshIndicator(
             onRefresh: _refreshFeeds,
             child: CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+              physics: const AlwaysScrollableScrollPhysics(
+                  parent: BouncingScrollPhysics()),
               slivers: [
                 if (_selectedCategory == 'all' || _selectedCategory == 'shops')
                   const SliverToBoxAdapter(child: ShopCardWidget()),
@@ -69,8 +70,10 @@ class _ExploreBodyState extends ConsumerState<ExploreBody> {
   }
 
   Widget _buildMiscellaneousVerticalFeed() {
-    bool showProducts = _selectedCategory == 'all' || _selectedCategory == 'products';
-    bool showServices = _selectedCategory == 'all' || _selectedCategory == 'services';
+    bool showProducts =
+        _selectedCategory == 'all' || _selectedCategory == 'products';
+    bool showServices =
+        _selectedCategory == 'all' || _selectedCategory == 'services';
     bool showReels = _selectedCategory == 'all' || _selectedCategory == 'reels';
 
     return Consumer(
@@ -100,8 +103,12 @@ class _ExploreBodyState extends ConsumerState<ExploreBody> {
           final productsAsync = ref.watch(nearbyProductsControllerProvider);
           final servicesAsync = ref.watch(nearbyServicesControllerProvider);
           final reelsAsync = ref.watch(nearbyReelsControllerProvider);
-          isLoading = productsAsync.isLoading || servicesAsync.isLoading || reelsAsync.isLoading;
-          isRefreshing = productsAsync.isRefreshing || servicesAsync.isRefreshing || reelsAsync.isRefreshing;
+          isLoading = productsAsync.isLoading ||
+              servicesAsync.isLoading ||
+              reelsAsync.isLoading;
+          isRefreshing = productsAsync.isRefreshing ||
+              servicesAsync.isRefreshing ||
+              reelsAsync.isRefreshing;
 
           final products = productsAsync.value ?? [];
           if (showProducts && products.isNotEmpty) {
@@ -153,7 +160,8 @@ class _ExploreBodyState extends ConsumerState<ExploreBody> {
           child: Stack(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                 child: Wrap(
                   spacing: 12,
                   runSpacing: 24,

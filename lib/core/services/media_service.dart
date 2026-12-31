@@ -34,7 +34,7 @@ class MediaService {
 
   // Cloudinary fallback credentials
   final String _cloudName = 'djgic5a4h';
-  final String _uploadPreset = 'ml_default'; 
+  final String _uploadPreset = 'ml_default';
 
   /// Normalizes folder names to exact Cloudflare R2 bucket folder names:
   /// 'Banner', 'Document', 'Logo', 'Product', 'QR Code', 'Reel', 'Service', 'Verification_Video'
@@ -93,8 +93,8 @@ class MediaService {
 
   /// Picks and uploads media to Cloudflare R2 (with Cloudinary fallback)
   Future<CloudinaryResponse?> uploadMedia({
-    required String folder, 
-    bool isVideo = false, 
+    required String folder,
+    bool isVideo = false,
     bool isAudio = false,
     ImageSource source = ImageSource.gallery,
     BuildContext? context,
@@ -109,13 +109,14 @@ class MediaService {
           type: FileType.audio,
           withData: kIsWeb,
         );
-        
+
         if (result == null || result.files.isEmpty) return null;
         final platformFile = result.files.first;
-        
+
         if (kIsWeb) {
           if (platformFile.bytes == null) return null;
-          pickedXFile = XFile.fromData(platformFile.bytes!, name: platformFile.name);
+          pickedXFile =
+              XFile.fromData(platformFile.bytes!, name: platformFile.name);
         } else {
           if (platformFile.path == null) return null;
           pickedXFile = XFile(platformFile.path!, name: platformFile.name);
@@ -123,14 +124,15 @@ class MediaService {
       } else if (source == ImageSource.camera && !kIsWeb) {
         final effectiveContext = context ?? rootNavigatorKey.currentContext;
         if (effectiveContext != null) {
-          final media = isVideo 
+          final media = isVideo
               ? await MediaPickerService.pickVideoFromCamera(effectiveContext)
               : await MediaPickerService.pickImageFromCamera(effectiveContext);
           if (media == null) return null;
           pickedXFile = XFile(media.path, name: media.fileName);
         } else {
-          pickedXFile = isVideo 
-              ? await _picker.pickVideo(source: source, maxDuration: const Duration(minutes: 1))
+          pickedXFile = isVideo
+              ? await _picker.pickVideo(
+                  source: source, maxDuration: const Duration(minutes: 1))
               : await _picker.pickImage(
                   source: source,
                   maxWidth: 1280,
@@ -139,8 +141,9 @@ class MediaService {
                 );
         }
       } else {
-        pickedXFile = isVideo 
-            ? await _picker.pickVideo(source: source, maxDuration: const Duration(minutes: 1))
+        pickedXFile = isVideo
+            ? await _picker.pickVideo(
+                source: source, maxDuration: const Duration(minutes: 1))
             : await _picker.pickImage(
                 source: source,
                 maxWidth: 1280,
@@ -154,8 +157,8 @@ class MediaService {
       // CROP FLOW
       if (!isVideo && !isAudio && cropStyle != null && !kIsWeb) {
         final croppedPath = await cropImage(
-          pickedXFile.path, 
-          cropStyle: cropStyle, 
+          pickedXFile.path,
+          cropStyle: cropStyle,
           aspectRatio: aspectRatio,
         );
         if (croppedPath == null) return null; // User cancelled crop
@@ -163,10 +166,10 @@ class MediaService {
       }
 
       return await uploadXFile(
-        pickedXFile, 
-        folder: folder, 
-        isVideo: isVideo, 
-        isAudio: isAudio, 
+        pickedXFile,
+        folder: folder,
+        isVideo: isVideo,
+        isAudio: isAudio,
       );
     } catch (e) {
       rethrow;
@@ -176,15 +179,16 @@ class MediaService {
   /// Uploads an XFile directly to Cloudflare R2 (via Worker API) with Cloudinary fallback
   Future<CloudinaryResponse?> uploadXFile(
     XFile xFile, {
-    required String folder, 
-    bool isVideo = false, 
+    required String folder,
+    bool isVideo = false,
     bool isAudio = false,
     void Function(double)? onProgress,
   }) async {
     final normalizedFolder = normalizeFolder(folder);
     debugPrint('🚀 [MEDIA_SERVICE] Upload started for: ${xFile.name}');
     debugPrint('🚀 [MEDIA_SERVICE] Path: ${xFile.path}');
-    debugPrint('🚀 [MEDIA_SERVICE] Target Folder: $normalizedFolder (raw: $folder)');
+    debugPrint(
+        '🚀 [MEDIA_SERVICE] Target Folder: $normalizedFolder (raw: $folder)');
 
     try {
       String fileName = xFile.name;
@@ -204,7 +208,8 @@ class MediaService {
 
         // Materialize in-memory XFile.fromData(...) or non-file URIs to a temp file
         if (file == null) {
-          debugPrint('🚀 [MEDIA_SERVICE] Materializing in-memory XFile to temp file...');
+          debugPrint(
+              '🚀 [MEDIA_SERVICE] Materializing in-memory XFile to temp file...');
           final bytes = await xFile.readAsBytes();
           final tempDir = await getTemporaryDirectory();
           if (!await tempDir.exists()) {
@@ -214,7 +219,8 @@ class MediaService {
           final rawName = fileName.isNotEmpty
               ? p.basename(fileName).replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_')
               : 'upload_${DateTime.now().millisecondsSinceEpoch}.$ext';
-          final safeFileName = p.extension(rawName).isEmpty ? '$rawName.$ext' : rawName;
+          final safeFileName =
+              p.extension(rawName).isEmpty ? '$rawName.$ext' : rawName;
           final tempFile = File(p.join(
             tempDir.path,
             '${DateTime.now().millisecondsSinceEpoch}_$safeFileName',
@@ -238,7 +244,7 @@ class MediaService {
         // On Web, read bytes directly as File(path) doesn't exist
         fileBytes = await xFile.readAsBytes();
         debugPrint('🚀 [MEDIA_SERVICE] Read ${fileBytes.length} bytes');
-        
+
         // Fallback filename if empty or blob URL
         if (fileName.isEmpty || fileName.contains('blob:')) {
           final ext = isVideo ? 'mp4' : (isAudio ? 'mp3' : 'jpg');
@@ -274,11 +280,14 @@ class MediaService {
       }
 
       // --- 1. ATTEMPT CLOUDFLARE R2 WORKER UPLOAD ---
-      final workerBaseUrl = EnvironmentConfig.mediaApiUrl.trim().replaceAll(RegExp(r'/+$'), '');
+      final workerBaseUrl =
+          EnvironmentConfig.mediaApiUrl.trim().replaceAll(RegExp(r'/+$'), '');
       if (workerBaseUrl.isNotEmpty) {
         try {
-          final workerUploadUrl = '$workerBaseUrl/upload?folder=$normalizedFolder';
-          debugPrint('⚡ [R2_WORKER] Uploading to Cloudflare R2 Worker: $workerUploadUrl');
+          final workerUploadUrl =
+              '$workerBaseUrl/upload?folder=$normalizedFolder';
+          debugPrint(
+              '⚡ [R2_WORKER] Uploading to Cloudflare R2 Worker: $workerUploadUrl');
 
           final r2Multipart = await createMultipartFile();
           final r2FormData = FormData.fromMap({
@@ -287,7 +296,8 @@ class MediaService {
 
           final headers = <String, dynamic>{};
           if (EnvironmentConfig.mediaApiToken.isNotEmpty) {
-            headers['Authorization'] = 'Bearer ${EnvironmentConfig.mediaApiToken}';
+            headers['Authorization'] =
+                'Bearer ${EnvironmentConfig.mediaApiToken}';
           }
 
           final response = await _dio.post(
@@ -301,7 +311,8 @@ class MediaService {
             onSendProgress: (sent, total) {
               if (onProgress != null && total > 0) {
                 final progress = sent / total;
-                debugPrint('⚡ [R2_WORKER] Progress: ${(progress * 100).toStringAsFixed(1)}%');
+                debugPrint(
+                    '⚡ [R2_WORKER] Progress: ${(progress * 100).toStringAsFixed(1)}%');
                 onProgress(progress);
               }
             },
@@ -313,7 +324,8 @@ class MediaService {
             if (data is Map && data['success'] == true && data['url'] != null) {
               final String uploadedUrl = data['url'];
               final String key = data['key'] ?? uploadedUrl;
-              debugPrint('✅ [R2_WORKER] Upload success! Public URL: $uploadedUrl, Key: $key');
+              debugPrint(
+                  '✅ [R2_WORKER] Upload success! Public URL: $uploadedUrl, Key: $key');
               return CloudinaryResponse(
                 url: uploadedUrl,
                 publicId: key,
@@ -322,7 +334,8 @@ class MediaService {
             }
           }
         } catch (r2Error) {
-          debugPrint('⚠️ [R2_WORKER] Cloudflare Worker upload failed: $r2Error');
+          debugPrint(
+              '⚠️ [R2_WORKER] Cloudflare Worker upload failed: $r2Error');
           debugPrint('⚠️ [R2_WORKER] Falling back to Cloudinary...');
         }
       }
@@ -330,7 +343,8 @@ class MediaService {
       // --- 2. FALLBACK TO CLOUDINARY ---
       debugPrint('☁️ [CLOUDINARY] Uploading to fallback Cloudinary...');
       final String resourceType = (isVideo || isAudio) ? 'video' : 'image';
-      final String uploadUrl = 'https://api.cloudinary.com/v1_1/$_cloudName/$resourceType/upload';
+      final String uploadUrl =
+          'https://api.cloudinary.com/v1_1/$_cloudName/$resourceType/upload';
 
       final fallbackMultipart = await createMultipartFile();
       final formData = FormData.fromMap({
@@ -345,7 +359,8 @@ class MediaService {
         onSendProgress: (sent, total) {
           if (onProgress != null && total > 0) {
             final progress = sent / total;
-            debugPrint('☁️ [CLOUDINARY] Progress: ${(progress * 100).toStringAsFixed(1)}%');
+            debugPrint(
+                '☁️ [CLOUDINARY] Progress: ${(progress * 100).toStringAsFixed(1)}%');
             onProgress(progress);
           }
         },
@@ -353,14 +368,16 @@ class MediaService {
 
       debugPrint('☁️ [CLOUDINARY] Response status: ${response.statusCode}');
       if (response.statusCode == 200) {
-        debugPrint('☁️ [CLOUDINARY] Upload success: ${response.data['secure_url']}');
+        debugPrint(
+            '☁️ [CLOUDINARY] Upload success: ${response.data['secure_url']}');
         return CloudinaryResponse(
           url: response.data['secure_url'],
           publicId: response.data['public_id'],
           provider: 'cloudinary',
         );
       }
-      debugPrint('☁️ [CLOUDINARY] Upload failed with status ${response.statusCode}');
+      debugPrint(
+          '☁️ [CLOUDINARY] Upload failed with status ${response.statusCode}');
       return null;
     } catch (e, stack) {
       debugPrint('❌ [MEDIA_SERVICE] ERROR: $e');
@@ -371,7 +388,8 @@ class MediaService {
 
   /// Deletes a file from Cloudflare R2 bucket via the Worker API
   Future<bool> deleteMedia(String mediaUrlOrKey) async {
-    final workerBaseUrl = EnvironmentConfig.mediaApiUrl.trim().replaceAll(RegExp(r'/+$'), '');
+    final workerBaseUrl =
+        EnvironmentConfig.mediaApiUrl.trim().replaceAll(RegExp(r'/+$'), '');
     if (workerBaseUrl.isEmpty || mediaUrlOrKey.isEmpty) return false;
 
     // Clean key if a full URL was passed
@@ -386,9 +404,11 @@ class MediaService {
     }
     key = key.replaceAll(RegExp(r'^/+'), '');
 
-    debugPrint('🗑️ [R2_WORKER] Deleting file from R2. Key: $key (Raw: $mediaUrlOrKey)');
+    debugPrint(
+        '🗑️ [R2_WORKER] Deleting file from R2. Key: $key (Raw: $mediaUrlOrKey)');
     try {
-      final deleteUrl = '$workerBaseUrl/delete?key=${Uri.encodeQueryComponent(key)}';
+      final deleteUrl =
+          '$workerBaseUrl/delete?key=${Uri.encodeQueryComponent(key)}';
       final headers = <String, dynamic>{};
       if (EnvironmentConfig.mediaApiToken.isNotEmpty) {
         headers['Authorization'] = 'Bearer ${EnvironmentConfig.mediaApiToken}';
@@ -403,7 +423,8 @@ class MediaService {
         ),
       );
 
-      debugPrint('🗑️ [R2_WORKER] Delete response status: ${response.statusCode}, data: ${response.data}');
+      debugPrint(
+          '🗑️ [R2_WORKER] Delete response status: ${response.statusCode}, data: ${response.data}');
       if (response.statusCode == 200 && response.data != null) {
         final data = response.data;
         final bool success = data is Map && data['success'] == true;
@@ -419,8 +440,8 @@ class MediaService {
   /// Legacy support for File based uploads (proxies to uploadXFile)
   Future<CloudinaryResponse?> uploadFile(
     File file, {
-    required String folder, 
-    bool isVideo = false, 
+    required String folder,
+    bool isVideo = false,
     bool isAudio = false,
     String? fileName,
   }) async {
@@ -449,12 +470,14 @@ class MediaService {
   // Specialized Upload Helpers
   Future<CloudinaryResponse?> uploadLogo() => uploadMedia(folder: 'logo');
   Future<CloudinaryResponse?> uploadBanner() => uploadMedia(folder: 'banner');
-  Future<CloudinaryResponse?> uploadProductImage() => uploadMedia(folder: 'product');
-  Future<CloudinaryResponse?> uploadServiceImage() => uploadMedia(folder: 'service');
+  Future<CloudinaryResponse?> uploadProductImage() =>
+      uploadMedia(folder: 'product');
+  Future<CloudinaryResponse?> uploadServiceImage() =>
+      uploadMedia(folder: 'service');
 
   Future<String?> cropImage(
     String path, {
-    CropStyle cropStyle = CropStyle.rectangle, 
+    CropStyle cropStyle = CropStyle.rectangle,
     CropAspectRatio? aspectRatio,
     String title = 'Edit Image',
   }) async {
@@ -470,7 +493,9 @@ class MediaService {
           dimmedLayerColor: Colors.black.withValues(alpha: 0.8),
           cropFrameColor: Colors.white,
           cropGridColor: Colors.white70,
-          initAspectRatio: aspectRatio != null ? CropAspectRatioPreset.square : CropAspectRatioPreset.original,
+          initAspectRatio: aspectRatio != null
+              ? CropAspectRatioPreset.square
+              : CropAspectRatioPreset.original,
           lockAspectRatio: aspectRatio != null,
           cropStyle: cropStyle,
           showCropGrid: true,
@@ -494,9 +519,11 @@ class MediaService {
     if (fileSize > targetMaxFileSize) {
       // Auto compress
       final String dir = (await getTemporaryDirectory()).path;
-      final String targetPath = p.join(dir, "${DateTime.now().millisecondsSinceEpoch}_compressed.jpg");
-      
-      final XFile? compressedFile = await FlutterImageCompress.compressAndGetFile(
+      final String targetPath = p.join(
+          dir, "${DateTime.now().millisecondsSinceEpoch}_compressed.jpg");
+
+      final XFile? compressedFile =
+          await FlutterImageCompress.compressAndGetFile(
         file.absolute.path,
         targetPath,
         quality: 80,
@@ -523,13 +550,15 @@ class MediaService {
         deleteOrigin: false,
       );
 
-      if (info == null || info.file == null) throw Exception("Failed to compress video");
-      
+      if (info == null || info.file == null)
+        throw Exception("Failed to compress video");
+
       file = info.file!;
       fileSize = await file.length();
 
       if (fileSize > maxVideoSize) {
-        throw Exception("Video size must be less than 50 MB even after compression.");
+        throw Exception(
+            "Video size must be less than 50 MB even after compression.");
       }
     }
     return file;

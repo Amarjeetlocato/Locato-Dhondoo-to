@@ -39,7 +39,7 @@ class ActionButton extends StatelessWidget {
                   label,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 12, 
+                    fontSize: 12,
                     fontWeight: FontWeight.bold,
                     shadows: [Shadow(blurRadius: 4, color: Colors.black45)],
                   ),

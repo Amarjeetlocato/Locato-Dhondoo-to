@@ -24,7 +24,8 @@ class _ReceiptDraftItem {
     this.imageSnapshot,
     String name = '',
     String price = '',
-  })  : productId = productId ?? 'MANUAL_${DateTime.now().millisecondsSinceEpoch}',
+  })  : productId =
+            productId ?? 'MANUAL_${DateTime.now().millisecondsSinceEpoch}',
         nameCtrl = TextEditingController(text: name),
         priceCtrl = TextEditingController(text: price),
         quantity = 1;
@@ -181,7 +182,8 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
                         : (double.tryParse(rawPrice?.toString() ?? '') ?? 0.0);
                     final img = _firstNonEmpty([
                       p['imageUrl'],
-                      if (p['images'] is List && (p['images'] as List).isNotEmpty)
+                      if (p['images'] is List &&
+                          (p['images'] as List).isNotEmpty)
                         (p['images'] as List).first,
                     ]);
 
@@ -209,8 +211,9 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
                                   : priceNum.toStringAsFixed(2))
                               : '';
                           if (emptyIdx != -1) {
-                            _items[emptyIdx].productId =
-                                pId.isNotEmpty ? pId : _items[emptyIdx].productId;
+                            _items[emptyIdx].productId = pId.isNotEmpty
+                                ? pId
+                                : _items[emptyIdx].productId;
                             _items[emptyIdx].imageSnapshot = img;
                             _items[emptyIdx].nameCtrl.text = pName;
                             _items[emptyIdx].priceCtrl.text = priceText;
@@ -237,7 +240,9 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.couldNotLoadShopProducts(e.toString()))),
+          SnackBar(
+              content:
+                  Text(context.l10n.couldNotLoadShopProducts(e.toString()))),
         );
       }
     }
@@ -257,7 +262,8 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
       final item = _items[i];
       if (item.nameCtrl.text.trim().isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.pleaseEnterItemNamePrefix(i + 1))),
+          SnackBar(
+              content: Text(context.l10n.pleaseEnterItemNamePrefix(i + 1))),
         );
         return;
       }
@@ -315,7 +321,8 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(context.l10n.failedToCreateReceiptOrder(ErrorTranslator.translate(context, errText))),
+            content: Text(context.l10n.failedToCreateReceiptOrder(
+                ErrorTranslator.translate(context, errText))),
             backgroundColor: isLimitError ? Colors.amber.shade900 : null,
             action: isLimitError
                 ? SnackBarAction(
@@ -345,8 +352,9 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
       userChannel?['id'],
     ]);
 
-    final cachedShop =
-        businessId.isNotEmpty ? ShopRepositoryImpl.getCachedShop(businessId) : null;
+    final cachedShop = businessId.isNotEmpty
+        ? ShopRepositoryImpl.getCachedShop(businessId)
+        : null;
 
     final businessName = _firstNonEmpty([
       dashboard?['businessName'],
@@ -483,8 +491,9 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
                 prefixIcon: const Icon(Icons.person_outline),
                 border: const OutlineInputBorder(),
               ),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? context.l10n.enterCustomerName : null,
+              validator: (v) => (v == null || v.trim().isEmpty)
+                  ? context.l10n.enterCustomerName
+                  : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
@@ -622,7 +631,8 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
                 children: [
                   Text(
                     context.l10n.itemsParticulars,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                   Row(
                     mainAxisSize: MainAxisSize.min,
@@ -676,7 +686,8 @@ class _CreateReceiptPageState extends ConsumerState<CreateReceiptPage> {
                               controller: item.nameCtrl,
                               textCapitalization: TextCapitalization.words,
                               decoration: InputDecoration(
-                                labelText: context.l10n.itemIndexNameRequired(idx + 1),
+                                labelText:
+                                    context.l10n.itemIndexNameRequired(idx + 1),
                                 border: const OutlineInputBorder(),
                               ),
                               onChanged: (_) => setState(() {}),

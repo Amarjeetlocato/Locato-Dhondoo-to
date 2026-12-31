@@ -70,22 +70,32 @@ class ChatMessage {
       receiverId: (json['receiverId'] ?? '').toString(),
       content: (json['text'] ?? json['content'])?.toString() ?? '',
       type: _parseType(json['messageType'] ?? json['type']),
-      status: _parseStatus(json['status'] ?? (json['isRead'] == true ? 'READ' : 'SENT')),
+      status: _parseStatus(
+          json['status'] ?? (json['isRead'] == true ? 'READ' : 'SENT')),
       createdAt: _parseDateTime(json['timestamp'] ?? json['createdAt']),
       updatedAt: _parseNullableDateTime(json['updatedAt']),
       mediaUrl: json['mediaUrl']?.toString(),
       thumbnailUrl: json['thumbnailUrl']?.toString(),
       fileName: json['fileName']?.toString(),
-      fileSize: json['fileSize'] != null ? (json['fileSize'] as num).toInt() : null,
-      mediaWidth: json['mediaWidth'] != null ? (json['mediaWidth'] as num).toInt() : null,
-      mediaHeight: json['mediaHeight'] != null ? (json['mediaHeight'] as num).toInt() : null,
-      durationSeconds: json['durationSeconds'] != null ? (json['durationSeconds'] as num).toInt() : null,
+      fileSize:
+          json['fileSize'] != null ? (json['fileSize'] as num).toInt() : null,
+      mediaWidth: json['mediaWidth'] != null
+          ? (json['mediaWidth'] as num).toInt()
+          : null,
+      mediaHeight: json['mediaHeight'] != null
+          ? (json['mediaHeight'] as num).toInt()
+          : null,
+      durationSeconds: json['durationSeconds'] != null
+          ? (json['durationSeconds'] as num).toInt()
+          : null,
       localMediaPath: json['localMediaPath']?.toString(),
       replyToMessageId: json['replyToMessageId']?.toString(),
-      replyToContent: (json['replyPreview'] ?? json['replyToContent'])?.toString(),
+      replyToContent:
+          (json['replyPreview'] ?? json['replyToContent'])?.toString(),
       replyToSenderName: json['replyToSenderName']?.toString(),
       replyToSenderId: json['replySenderId']?.toString(),
-      replyToType: json['replyToType'] != null ? _parseType(json['replyToType']) : null,
+      replyToType:
+          json['replyToType'] != null ? _parseType(json['replyToType']) : null,
       referenceId: json['referenceId']?.toString(),
       referenceType: json['referenceType']?.toString(),
       isEdited: json['isEdited'] ?? false,

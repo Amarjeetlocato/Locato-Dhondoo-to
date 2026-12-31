@@ -32,8 +32,14 @@ RadialActionSpec getCustomAmountQrActionSpec({
       if (!ModularLogic.validateShopOwnership(context, ref)) return;
 
       // 2. UPI ID Presence Validation Check
-      final dashboard = ref.read(shopkeeperDashboardControllerProvider).value ?? {};
-      final upiId = (dashboard['upiId'] ?? dashboard['upi'] ?? dashboard['paymentUpiId'] ?? '').toString().trim();
+      final dashboard =
+          ref.read(shopkeeperDashboardControllerProvider).value ?? {};
+      final upiId = (dashboard['upiId'] ??
+              dashboard['upi'] ??
+              dashboard['paymentUpiId'] ??
+              '')
+          .toString()
+          .trim();
 
       if (upiId.isEmpty || upiId == 'null') {
         ModularLogic.showCustomSnackBar(
@@ -42,7 +48,8 @@ RadialActionSpec getCustomAmountQrActionSpec({
           icon: Icons.account_balance_wallet_outlined,
           iconColor: Colors.orangeAccent,
           actionLabel: l10n.updateUpi,
-          onActionPressed: () => context.push('/account/manage-payment-methods'),
+          onActionPressed: () =>
+              context.push('/account/manage-payment-methods'),
         );
         return;
       }
@@ -56,9 +63,16 @@ void _showCustomAmountInputDialog(BuildContext context, WidgetRef ref) {
   final l10n = context.l10n;
   final amountCtrl = TextEditingController();
   final dashboard = ref.read(shopkeeperDashboardControllerProvider).value ?? {};
-  final shopName = (dashboard['businessName'] ?? dashboard['shopName'] ?? 'Shop').toString();
-  final upiId = (dashboard['upiId'] ?? dashboard['upi'] ?? dashboard['paymentUpiId'] ?? '').toString().trim();
-  final upiId2 = (dashboard['upiId2'] ?? dashboard['upi2'] ?? '').toString().trim();
+  final shopName =
+      (dashboard['businessName'] ?? dashboard['shopName'] ?? 'Shop').toString();
+  final upiId = (dashboard['upiId'] ??
+          dashboard['upi'] ??
+          dashboard['paymentUpiId'] ??
+          '')
+      .toString()
+      .trim();
+  final upiId2 =
+      (dashboard['upiId2'] ?? dashboard['upi2'] ?? '').toString().trim();
 
   showDialog(
     context: context,
@@ -87,12 +101,15 @@ void _showCustomAmountInputDialog(BuildContext context, WidgetRef ref) {
             TextField(
               controller: amountCtrl,
               autofocus: true,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
                 labelText: l10n.payableAmountRupees,
                 hintText: 'e.g. 250',
-                prefixIcon: const Icon(Icons.currency_rupee, color: Color(0xFF10B981)),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                prefixIcon:
+                    const Icon(Icons.currency_rupee, color: Color(0xFF10B981)),
+                border:
+                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
           ],
@@ -107,7 +124,8 @@ void _showCustomAmountInputDialog(BuildContext context, WidgetRef ref) {
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF10B981),
             foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
           onPressed: () {
             final val = amountCtrl.text.trim();
@@ -129,7 +147,8 @@ void _showCustomAmountInputDialog(BuildContext context, WidgetRef ref) {
             );
           },
           icon: const Icon(Icons.qr_code_rounded, size: 18),
-          label: Text(l10n.generateQrCode, style: const TextStyle(fontWeight: FontWeight.bold)),
+          label: Text(l10n.generateQrCode,
+              style: const TextStyle(fontWeight: FontWeight.bold)),
         ),
       ],
     ),
@@ -176,11 +195,15 @@ void _showGeneratedQrModal(
                 children: [
                   Text(
                     shopName,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                   Text(
-                    'Custom Payment • ₹$amountFormatted',
-                    style: const TextStyle(fontSize: 12, color: Colors.green, fontWeight: FontWeight.bold),
+                    context.l10n.customPaymentAmount(amountFormatted),
+                    style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.green,
+                        fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
@@ -191,7 +214,6 @@ void _showGeneratedQrModal(
             ],
           ),
           const SizedBox(height: 16),
-
           UpiQrGeneratorWidget(
             upiId: upiId,
             upiId2: upiId2,

@@ -75,7 +75,8 @@ class _WebCameraScreenState extends State<WebCameraScreen> {
         'audio': widget.initialMode == CameraMode.video,
       };
 
-      final stream = await html.window.navigator.mediaDevices?.getUserMedia(constraints);
+      final stream =
+          await html.window.navigator.mediaDevices?.getUserMedia(constraints);
       if (stream == null) {
         if (mounted) {
           setState(() {
@@ -249,14 +250,16 @@ class _WebCameraScreenState extends State<WebCameraScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.videocam_off_outlined, color: Colors.white70, size: 64),
+                    const Icon(Icons.videocam_off_outlined,
+                        color: Colors.white70, size: 64),
                     const SizedBox(height: 16),
                     Text(
                       _errorCode == 'NOT_ACCESSIBLE'
                           ? context.l10n.cameraNotAccessible
                           : (_errorCode == 'PERMISSION_DENIED'
                               ? context.l10n.cameraPermissionDeniedBrowser
-                              : context.l10n.couldNotConnectCamera(_errorDetail)),
+                              : context.l10n
+                                  .couldNotConnectCamera(_errorDetail)),
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: Colors.white, fontSize: 16),
                     ),
@@ -284,7 +287,8 @@ class _WebCameraScreenState extends State<WebCameraScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: Colors.white, size: 30),
+                  icon: const Icon(Icons.close_rounded,
+                      color: Colors.white, size: 30),
                   onPressed: () {
                     _stopExistingStream();
                     if (Navigator.of(context).canPop()) {
@@ -294,7 +298,8 @@ class _WebCameraScreenState extends State<WebCameraScreen> {
                 ),
                 if (_isRecording)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                     decoration: BoxDecoration(
                       color: Colors.red.withOpacity(0.85),
                       borderRadius: BorderRadius.circular(20),
@@ -302,11 +307,13 @@ class _WebCameraScreenState extends State<WebCameraScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.fiber_manual_record, color: Colors.white, size: 14),
+                        const Icon(Icons.fiber_manual_record,
+                            color: Colors.white, size: 14),
                         const SizedBox(width: 6),
                         Text(
                           '${(_recordingSeconds ~/ 60).toString().padLeft(2, '0')}:${(_recordingSeconds % 60).toString().padLeft(2, '0')}',
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                              color: Colors.white, fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),
@@ -354,7 +361,9 @@ class _WebCameraScreenState extends State<WebCameraScreen> {
                     )
                   else
                     GestureDetector(
-                      onTap: _isRecording ? _stopVideoRecording : _startVideoRecording,
+                      onTap: _isRecording
+                          ? _stopVideoRecording
+                          : _startVideoRecording,
                       child: Container(
                         width: 76,
                         height: 76,
@@ -368,7 +377,9 @@ class _WebCameraScreenState extends State<WebCameraScreen> {
                             width: _isRecording ? 32 : 60,
                             height: _isRecording ? 32 : 60,
                             decoration: BoxDecoration(
-                              borderRadius: _isRecording ? BorderRadius.circular(6) : BorderRadius.circular(30),
+                              borderRadius: _isRecording
+                                  ? BorderRadius.circular(6)
+                                  : BorderRadius.circular(30),
                               color: Colors.red,
                             ),
                           ),
@@ -378,7 +389,8 @@ class _WebCameraScreenState extends State<WebCameraScreen> {
 
                   // Camera Switch Button (Front / Back)
                   IconButton(
-                    icon: const Icon(Icons.flip_camera_ios_rounded, color: Colors.white, size: 32),
+                    icon: const Icon(Icons.flip_camera_ios_rounded,
+                        color: Colors.white, size: 32),
                     onPressed: _isRecording ? null : _switchCamera,
                   ),
                 ],

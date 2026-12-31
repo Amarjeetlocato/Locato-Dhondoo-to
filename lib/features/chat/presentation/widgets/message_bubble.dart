@@ -50,7 +50,8 @@ class MessageBubble extends StatefulWidget {
   State<MessageBubble> createState() => _MessageBubbleState();
 }
 
-class _MessageBubbleState extends State<MessageBubble> with SingleTickerProviderStateMixin {
+class _MessageBubbleState extends State<MessageBubble>
+    with SingleTickerProviderStateMixin {
   late AnimationController _highlightController;
   late Animation<Color?> _highlightAnimation;
   double _swipeOffset = 0;
@@ -63,7 +64,7 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
       vsync: this,
       duration: const Duration(milliseconds: 500),
     );
-    
+
     _highlightAnimation = ColorTween(
       begin: Colors.transparent,
       end: Colors.amber.withValues(alpha: 0.3),
@@ -102,29 +103,34 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return GestureDetector(
       onTap: widget.isSelectionMode ? widget.onTap : widget.onTap,
-      onHorizontalDragUpdate: widget.isSelectionMode ? null : (details) {
-        if (widget.onReply != null && details.delta.dx > 0) {
-          setState(() {
-            _swipeOffset = (_swipeOffset + details.delta.dx).clamp(0, 100);
-            if (_swipeOffset >= 60 && !_hapticTriggered) {
-              HapticFeedback.lightImpact();
-              _hapticTriggered = true;
-            }
-          });
-        }
-      },
-      onHorizontalDragEnd: widget.isSelectionMode ? null : (details) {
-        if (_swipeOffset >= 60) {
-          widget.onReply?.call();
-        }
-        setState(() {
-          _swipeOffset = 0;
-          _hapticTriggered = false;
-        });
-      },
+      onHorizontalDragUpdate: widget.isSelectionMode
+          ? null
+          : (details) {
+              if (widget.onReply != null && details.delta.dx > 0) {
+                setState(() {
+                  _swipeOffset =
+                      (_swipeOffset + details.delta.dx).clamp(0, 100);
+                  if (_swipeOffset >= 60 && !_hapticTriggered) {
+                    HapticFeedback.lightImpact();
+                    _hapticTriggered = true;
+                  }
+                });
+              }
+            },
+      onHorizontalDragEnd: widget.isSelectionMode
+          ? null
+          : (details) {
+              if (_swipeOffset >= 60) {
+                widget.onReply?.call();
+              }
+              setState(() {
+                _swipeOffset = 0;
+                _hapticTriggered = false;
+              });
+            },
       onLongPressStart: (details) {
         if (widget.isSelectionMode) {
           widget.onTap?.call();
@@ -145,8 +151,10 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
               child: Opacity(
                 opacity: (_swipeOffset / 60).clamp(0, 1),
                 child: Icon(
-                  Icons.reply_rounded, 
-                  color: _swipeOffset >= 60 ? theme.colorScheme.primary : theme.colorScheme.outline,
+                  Icons.reply_rounded,
+                  color: _swipeOffset >= 60
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.outline,
                 ),
               ),
             ),
@@ -176,89 +184,119 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
                       Padding(
                         padding: const EdgeInsets.only(right: 10.0),
                         child: Icon(
-                          widget.isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
+                          widget.isSelected
+                              ? Icons.check_circle
+                              : Icons.radio_button_unchecked,
                           color: widget.isSelected ? Colors.blue : Colors.grey,
                           size: 22,
                         ),
                       ),
                     Expanded(
                       child: Column(
-                        crossAxisAlignment: widget.isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                        crossAxisAlignment: widget.isMe
+                            ? CrossAxisAlignment.end
+                            : CrossAxisAlignment.start,
                         children: [
                           Row(
-                            mainAxisAlignment: widget.isMe ? MainAxisAlignment.end : MainAxisAlignment.start,
+                            mainAxisAlignment: widget.isMe
+                                ? MainAxisAlignment.end
+                                : MainAxisAlignment.start,
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                        Flexible(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: widget.isMe 
-                                  ? theme.colorScheme.primary 
-                                  : theme.colorScheme.surfaceContainerHighest,
-                              borderRadius: _getBorderRadius(),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (widget.repliedMessage != null) _buildReplyPreview(theme),
-                                if (widget.message.type == MessageType.IMAGE ||
-                                    widget.message.type == MessageType.VIDEO ||
-                                    widget.message.type == MessageType.REEL)
-                                  _buildMediaContent(theme),
-                                if (widget.message.type == MessageType.PRODUCT ||
-                                    widget.message.type == MessageType.SERVICE ||
-                                    widget.message.type == MessageType.SHOP ||
-                                    widget.message.type == MessageType.ORDER)
-                                  _buildRichCardPreview(theme),
-                                if (widget.content != null) ...[
-                                  widget.content!,
-                                  const SizedBox(height: 4),
-                                ],
-                                if (widget.message.content.isNotEmpty)
-                                  Padding(
-                                    padding: EdgeInsets.only(top: (widget.message.type == MessageType.IMAGE || widget.message.type == MessageType.VIDEO) ? 8 : 0),
-                                    child: Text(
-                                      widget.message.content,
-                                      style: TextStyle(
-                                        color: widget.isMe ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
-                                        fontSize: 16,
-                                      ),
-                                    ),
+                              Flexible(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 14, vertical: 10),
+                                  decoration: BoxDecoration(
+                                    color: widget.isMe
+                                        ? theme.colorScheme.primary
+                                        : theme.colorScheme
+                                            .surfaceContainerHighest,
+                                    borderRadius: _getBorderRadius(),
                                   ),
-                                const SizedBox(height: 2),
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      DateFormat('hh:mm a').format(widget.message.createdAt),
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        color: widget.isMe 
-                                            ? theme.colorScheme.onPrimary.withValues(alpha: 0.7)
-                                            : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
-                                      ),
-                                    ),
-                                    if (widget.isMe) ...[
-                                      const SizedBox(width: 4),
-                                      ChatStatusIndicator(
-                                        status: widget.message.status,
-                                        color: theme.colorScheme.onPrimary.withValues(alpha: 0.8),
-                                        size: 14,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      if (widget.repliedMessage != null)
+                                        _buildReplyPreview(theme),
+                                      if (widget.message.type ==
+                                              MessageType.IMAGE ||
+                                          widget.message.type ==
+                                              MessageType.VIDEO ||
+                                          widget.message.type ==
+                                              MessageType.REEL)
+                                        _buildMediaContent(theme),
+                                      if (widget.message.type ==
+                                              MessageType.PRODUCT ||
+                                          widget.message.type ==
+                                              MessageType.SERVICE ||
+                                          widget.message.type ==
+                                              MessageType.SHOP ||
+                                          widget.message.type ==
+                                              MessageType.ORDER)
+                                        _buildRichCardPreview(theme),
+                                      if (widget.content != null) ...[
+                                        widget.content!,
+                                        const SizedBox(height: 4),
+                                      ],
+                                      if (widget.message.content.isNotEmpty)
+                                        Padding(
+                                          padding: EdgeInsets.only(
+                                              top: (widget.message.type ==
+                                                          MessageType.IMAGE ||
+                                                      widget.message.type ==
+                                                          MessageType.VIDEO)
+                                                  ? 8
+                                                  : 0),
+                                          child: Text(
+                                            widget.message.content,
+                                            style: TextStyle(
+                                              color: widget.isMe
+                                                  ? theme.colorScheme.onPrimary
+                                                  : theme.colorScheme.onSurface,
+                                              fontSize: 16,
+                                            ),
+                                          ),
+                                        ),
+                                      const SizedBox(height: 2),
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            DateFormat('hh:mm a').format(
+                                                widget.message.createdAt),
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              color: widget.isMe
+                                                  ? theme.colorScheme.onPrimary
+                                                      .withValues(alpha: 0.7)
+                                                  : theme.colorScheme
+                                                      .onSurfaceVariant
+                                                      .withValues(alpha: 0.7),
+                                            ),
+                                          ),
+                                          if (widget.isMe) ...[
+                                            const SizedBox(width: 4),
+                                            ChatStatusIndicator(
+                                              status: widget.message.status,
+                                              color: theme.colorScheme.onPrimary
+                                                  .withValues(alpha: 0.8),
+                                              size: 14,
+                                            ),
+                                          ],
+                                        ],
                                       ),
                                     ],
-                                  ],
+                                  ),
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                        ],
                       ),
+                    ),
                   ],
                 ),
               ),
@@ -280,7 +318,7 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
       content = widget.repliedMessage!.content;
       type = widget.repliedMessage!.type;
     }
-    
+
     // If we still have no name, use ID or default
     senderName ??= widget.message.replyToSenderId;
     if (senderName != null && senderName.startsWith('USER_')) {
@@ -328,13 +366,15 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
         margin: const EdgeInsets.only(bottom: 6),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: (widget.isMe ? Colors.black : theme.colorScheme.surface).withValues(alpha: 0.1),
+          color: (widget.isMe ? Colors.black : theme.colorScheme.surface)
+              .withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(8),
           border: Border(
             left: BorderSide(
-              color: widget.isMe ? theme.colorScheme.onPrimary : theme.colorScheme.primary, 
-              width: 3
-            ),
+                color: widget.isMe
+                    ? theme.colorScheme.onPrimary
+                    : theme.colorScheme.primary,
+                width: 3),
           ),
         ),
         child: Column(
@@ -346,14 +386,21 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 12,
-                color: widget.isMe ? theme.colorScheme.onPrimary : theme.colorScheme.primary,
+                color: widget.isMe
+                    ? theme.colorScheme.onPrimary
+                    : theme.colorScheme.primary,
               ),
             ),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (icon != null) ...[
-                  Icon(icon, size: 12, color: (widget.isMe ? theme.colorScheme.onPrimary : theme.colorScheme.onSurfaceVariant).withValues(alpha: 0.8)),
+                  Icon(icon,
+                      size: 12,
+                      color: (widget.isMe
+                              ? theme.colorScheme.onPrimary
+                              : theme.colorScheme.onSurfaceVariant)
+                          .withValues(alpha: 0.8)),
                   const SizedBox(width: 4),
                 ],
                 Flexible(
@@ -363,7 +410,10 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 13,
-                      color: (widget.isMe ? theme.colorScheme.onPrimary : theme.colorScheme.onSurfaceVariant).withValues(alpha: 0.8),
+                      color: (widget.isMe
+                              ? theme.colorScheme.onPrimary
+                              : theme.colorScheme.onSurfaceVariant)
+                          .withValues(alpha: 0.8),
                     ),
                   ),
                 ),
@@ -380,7 +430,7 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
     final isImage = m.type == MessageType.IMAGE;
     final isVideo = m.type == MessageType.VIDEO;
     final isReel = m.type == MessageType.REEL;
-    
+
     if (!isImage && !isVideo && !isReel) return const SizedBox.shrink();
 
     final url = m.mediaUrl ?? m.localMediaPath;
@@ -389,15 +439,18 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
     return GestureDetector(
       onTap: () {
         if (isImage) {
-          context.push('/chat/media/image', extra: {'url': url, 'messageId': m.id});
+          context.push('/chat/media/image',
+              extra: {'url': url, 'messageId': m.id});
         } else if (isVideo) {
-          context.push('/chat/media/video', extra: {'url': url, 'thumbnail': m.thumbnailUrl});
+          context.push('/chat/media/video',
+              extra: {'url': url, 'thumbnail': m.thumbnailUrl});
         } else if (isReel) {
           final reelId = m.referenceId?.trim();
           if (reelId != null && reelId.isNotEmpty) {
             context.push('/reel/${Uri.encodeComponent(reelId)}');
           } else if (m.mediaUrl != null && m.mediaUrl!.startsWith('http')) {
-            context.push('/chat/media/video', extra: {'url': m.mediaUrl, 'thumbnail': m.thumbnailUrl});
+            context.push('/chat/media/video',
+                extra: {'url': m.mediaUrl, 'thumbnail': m.thumbnailUrl});
           } else {
             context.go('/reels');
           }
@@ -412,7 +465,7 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: widget.isMe 
+            color: widget.isMe
                 ? theme.colorScheme.onPrimary.withValues(alpha: 0.2)
                 : theme.colorScheme.outlineVariant,
             width: 0.5,
@@ -426,7 +479,6 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
               _buildImagePreview(url)
             else
               _buildVideoPreview(url, m.thumbnailUrl),
-            
             if (isVideo || isReel)
               Container(
                 padding: const EdgeInsets.all(8),
@@ -434,10 +486,12 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
                   color: Colors.black.withValues(alpha: 0.4),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(isReel ? Icons.play_circle_fill : Icons.play_arrow, color: Colors.white, size: 30),
+                child: Icon(isReel ? Icons.play_circle_fill : Icons.play_arrow,
+                    color: Colors.white, size: 30),
               ),
-
-            if (m.uploadProgress != null && m.uploadProgress! < 0.99 && m.status == MessageStatus.SENDING)
+            if (m.uploadProgress != null &&
+                m.uploadProgress! < 0.99 &&
+                m.status == MessageStatus.SENDING)
               Container(
                 color: Colors.black38,
                 child: Center(
@@ -448,13 +502,13 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
                   ),
                 ),
               ),
-              
             if (isVideo && m.durationSeconds != null)
               Positioned(
                 bottom: 8,
                 right: 8,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.6),
                     borderRadius: BorderRadius.circular(4),
@@ -522,7 +576,9 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
         margin: const EdgeInsets.only(bottom: 6),
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: widget.isMe ? Colors.white.withValues(alpha: 0.18) : Colors.grey.shade100,
+          color: widget.isMe
+              ? Colors.white.withValues(alpha: 0.18)
+              : Colors.grey.shade100,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: widget.isMe ? Colors.white30 : Colors.grey.shade300,
@@ -564,7 +620,8 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
                       color: badgeColor.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(4),
@@ -645,8 +702,9 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
 
   Widget _buildVideoFallback(String url) {
     if (url.contains('cloudinary.com') && url.contains('/video/upload/')) {
-      final thumbUrl = url.replaceAll('/video/upload/', '/video/upload/so_0/')
-                         .replaceAll(RegExp(r'\.(mp4|mov|webm)$'), '.jpg');
+      final thumbUrl = url
+          .replaceAll('/video/upload/', '/video/upload/so_0/')
+          .replaceAll(RegExp(r'\.(mp4|mov|webm)$'), '.jpg');
       return CachedNetworkImage(
         imageUrl: thumbUrl,
         fit: BoxFit.cover,
@@ -658,7 +716,7 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
         ),
       );
     }
-    
+
     return Container(
       color: Colors.black87,
       width: double.infinity,
@@ -675,16 +733,17 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
 
   void _showContextMenu(BuildContext context, Offset position) async {
     if (widget.contextMenuItems == null) return;
-    
+
     HapticFeedback.mediumImpact();
-    
+
     final result = await showMenu<String>(
       context: context,
-      position: RelativeRect.fromLTRB(position.dx, position.dy, position.dx, position.dy),
+      position: RelativeRect.fromLTRB(
+          position.dx, position.dy, position.dx, position.dy),
       items: widget.contextMenuItems!,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     );
-    
+
     if (result != null) {
       widget.onContextMenuItemSelected?.call(result);
     }
@@ -719,24 +778,56 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
     if (widget.isMe) {
       switch (widget.position) {
         case BubblePosition.top:
-          return const BorderRadius.only(topLeft: radius, bottomLeft: radius, topRight: radius, bottomRight: smallRadius);
+          return const BorderRadius.only(
+              topLeft: radius,
+              bottomLeft: radius,
+              topRight: radius,
+              bottomRight: smallRadius);
         case BubblePosition.middle:
-          return const BorderRadius.only(topLeft: radius, bottomLeft: radius, topRight: smallRadius, bottomRight: smallRadius);
+          return const BorderRadius.only(
+              topLeft: radius,
+              bottomLeft: radius,
+              topRight: smallRadius,
+              bottomRight: smallRadius);
         case BubblePosition.bottom:
-          return const BorderRadius.only(topLeft: radius, bottomLeft: radius, topRight: smallRadius, bottomRight: radius);
+          return const BorderRadius.only(
+              topLeft: radius,
+              bottomLeft: radius,
+              topRight: smallRadius,
+              bottomRight: radius);
         case BubblePosition.single:
-          return const BorderRadius.only(topLeft: radius, bottomLeft: radius, topRight: radius, bottomRight: smallRadius);
+          return const BorderRadius.only(
+              topLeft: radius,
+              bottomLeft: radius,
+              topRight: radius,
+              bottomRight: smallRadius);
       }
     } else {
       switch (widget.position) {
         case BubblePosition.top:
-          return const BorderRadius.only(topLeft: radius, bottomLeft: smallRadius, topRight: radius, bottomRight: radius);
+          return const BorderRadius.only(
+              topLeft: radius,
+              bottomLeft: smallRadius,
+              topRight: radius,
+              bottomRight: radius);
         case BubblePosition.middle:
-          return const BorderRadius.only(topLeft: smallRadius, bottomLeft: smallRadius, topRight: radius, bottomRight: radius);
+          return const BorderRadius.only(
+              topLeft: smallRadius,
+              bottomLeft: smallRadius,
+              topRight: radius,
+              bottomRight: radius);
         case BubblePosition.bottom:
-          return const BorderRadius.only(topLeft: smallRadius, bottomLeft: radius, topRight: radius, bottomRight: radius);
+          return const BorderRadius.only(
+              topLeft: smallRadius,
+              bottomLeft: radius,
+              topRight: radius,
+              bottomRight: radius);
         case BubblePosition.single:
-          return const BorderRadius.only(topLeft: radius, bottomLeft: smallRadius, topRight: radius, bottomRight: radius);
+          return const BorderRadius.only(
+              topLeft: radius,
+              bottomLeft: smallRadius,
+              topRight: radius,
+              bottomRight: radius);
       }
     }
   }

@@ -30,7 +30,8 @@ class _VerificationVideoUploadPageState
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref
-          .read(verificationDashboardControllerProvider(widget.businessId).notifier)
+          .read(verificationDashboardControllerProvider(widget.businessId)
+              .notifier)
           .loadOrInitDashboard(
             businessId: widget.businessId,
           );
@@ -48,13 +49,15 @@ class _VerificationVideoUploadPageState
       context: context,
     );
 
-    final state = ref.read(verificationDashboardControllerProvider(widget.businessId));
+    final state =
+        ref.read(verificationDashboardControllerProvider(widget.businessId));
     if (state.verification?.verificationVideoUrl != null &&
         state.verification!.verificationVideoUrl!.isNotEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('✅ 360° Premises Video Submitted! Moving to admin review.'),
+            content: Text(
+                '✅ 360° Premises Video Submitted! Moving to admin review.'),
             backgroundColor: Colors.green,
           ),
         );
@@ -73,7 +76,8 @@ class _VerificationVideoUploadPageState
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(verificationDashboardControllerProvider(widget.businessId));
+    final state =
+        ref.watch(verificationDashboardControllerProvider(widget.businessId));
     final isUploading = state.isUploadingVideo || state.isSubmittingVideo;
 
     return Scaffold(
@@ -89,7 +93,8 @@ class _VerificationVideoUploadPageState
             children: [
               // 1. Step Header Badge
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: Colors.amber.shade100,
                   borderRadius: BorderRadius.circular(12),
@@ -98,7 +103,8 @@ class _VerificationVideoUploadPageState
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.video_camera_back, color: Colors.amber.shade900, size: 18),
+                    Icon(Icons.video_camera_back,
+                        color: Colors.amber.shade900, size: 18),
                     const SizedBox(width: 6),
                     Text(
                       'STEP 2 OF 4: PREMISES VIDEO SUBMISSION',
@@ -116,7 +122,8 @@ class _VerificationVideoUploadPageState
 
               Text(
                 'Record 360° Video of ${widget.businessName}',
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                style:
+                    const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 6),
               Text(
@@ -140,25 +147,29 @@ class _VerificationVideoUploadPageState
                     children: [
                       const Text(
                         'Video Guidelines for Instant Approval:',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 14),
                       ),
                       const SizedBox(height: 12),
                       _buildGuideLine(
                         icon: Icons.storefront,
                         title: '1. Store Frontboard',
-                        subtitle: 'Start video facing your outer shop signboard / name banner.',
+                        subtitle:
+                            'Start video facing your outer shop signboard / name banner.',
                       ),
                       const Divider(height: 16),
                       _buildGuideLine(
                         icon: Icons.rotate_90_degrees_ccw,
                         title: '2. 360° Walkthrough',
-                        subtitle: 'Walk inside and scan your counters, product shelves or service area.',
+                        subtitle:
+                            'Walk inside and scan your counters, product shelves or service area.',
                       ),
                       const Divider(height: 16),
                       _buildGuideLine(
                         icon: Icons.timer,
                         title: '3. Duration 15–30 Seconds',
-                        subtitle: 'Keep it clear, steady, and under 30 seconds.',
+                        subtitle:
+                            'Keep it clear, steady, and under 30 seconds.',
                       ),
                     ],
                   ),
@@ -168,7 +179,8 @@ class _VerificationVideoUploadPageState
               const SizedBox(height: 28),
 
               // 3. Current Video Status Preview / Record Button
-              if (state.cachedVideoUrl != null && state.cachedVideoUrl!.isNotEmpty) ...[
+              if (state.cachedVideoUrl != null &&
+                  state.cachedVideoUrl!.isNotEmpty) ...[
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
@@ -183,7 +195,8 @@ class _VerificationVideoUploadPageState
                       Expanded(
                         child: Text(
                           'Video Recorded & Uploaded! Ready for submission.',
-                          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.green),
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, color: Colors.green),
                         ),
                       ),
                     ],
@@ -203,17 +216,22 @@ class _VerificationVideoUploadPageState
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  onPressed: isUploading ? null : () => _recordAndSubmitVideo(context),
+                  onPressed:
+                      isUploading ? null : () => _recordAndSubmitVideo(context),
                   icon: isUploading
                       ? const SizedBox(
                           width: 20,
                           height: 20,
-                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                          child: CircularProgressIndicator(
+                              color: Colors.white, strokeWidth: 2),
                         )
                       : const Icon(Icons.videocam),
                   label: Text(
-                    isUploading ? 'Uploading Video...' : 'RECORD / UPLOAD 360° VIDEO',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                    isUploading
+                        ? 'Uploading Video...'
+                        : 'RECORD / UPLOAD 360° VIDEO',
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 14),
                   ),
                 ),
               ),
@@ -238,9 +256,12 @@ class _VerificationVideoUploadPageState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              Text(title,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 13)),
               const SizedBox(height: 2),
-              Text(subtitle, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+              Text(subtitle,
+                  style: const TextStyle(fontSize: 11, color: Colors.grey)),
             ],
           ),
         ),

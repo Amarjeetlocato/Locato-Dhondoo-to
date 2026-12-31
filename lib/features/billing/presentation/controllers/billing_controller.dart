@@ -48,7 +48,9 @@ class BusinessVerificationPaymentState {
       step == VerificationPaymentStep.processingGateway;
 
   bool get canInitiatePayment =>
-      isGuidelinesAccepted && !isLoading && step != VerificationPaymentStep.paymentSuccess;
+      isGuidelinesAccepted &&
+      !isLoading &&
+      step != VerificationPaymentStep.paymentSuccess;
 
   BusinessVerificationPaymentState copyWith({
     VerificationPaymentStep? step,
@@ -70,9 +72,7 @@ class BusinessVerificationPaymentState {
 }
 
 final businessVerificationControllerProvider = NotifierProvider.family<
-    BusinessVerificationController,
-    BusinessVerificationPaymentState,
-    String>(
+    BusinessVerificationController, BusinessVerificationPaymentState, String>(
   (arg) => BusinessVerificationController(arg),
 );
 
@@ -101,12 +101,14 @@ class BusinessVerificationController
     if (!state.isGuidelinesAccepted) {
       state = state.copyWith(
         step: VerificationPaymentStep.failed,
-        errorMessage: 'Please accept the mandatory verification guidelines first.',
+        errorMessage:
+            'Please accept the mandatory verification guidelines first.',
       );
       return;
     }
 
-    if (state.isLoading || state.step == VerificationPaymentStep.paymentSuccess) {
+    if (state.isLoading ||
+        state.step == VerificationPaymentStep.paymentSuccess) {
       return;
     }
 
@@ -123,7 +125,10 @@ class BusinessVerificationController
       try {
         var verif = await verificationRepo.getVerification(businessId);
         if (verif == null) {
-          final resolvedAppId = (dashboard['applicationId'] ?? dashboard['appId'] ?? dashboard['application_id'])?.toString();
+          final resolvedAppId = (dashboard['applicationId'] ??
+                  dashboard['appId'] ??
+                  dashboard['application_id'])
+              ?.toString();
           if (resolvedAppId != null && resolvedAppId.isNotEmpty) {
             await verificationRepo.createVerification(
               businessId: businessId,
@@ -153,11 +158,15 @@ class BusinessVerificationController
 
       // If already paid, complete verification immediately
       if (payment.isConfirmedSuccess) {
-        debugPrint('✅ [BILLING CTRL] Payment order is already SUCCESS! Completing verification.');
-        await ref.read(verificationRepositoryProvider).markPaymentCompleted(businessId);
+        debugPrint(
+            '✅ [BILLING CTRL] Payment order is already SUCCESS! Completing verification.');
+        await ref
+            .read(verificationRepositoryProvider)
+            .markPaymentCompleted(businessId);
         try {
           await ref
-              .read(verificationDashboardControllerProvider(businessId).notifier)
+              .read(
+                  verificationDashboardControllerProvider(businessId).notifier)
               .loadOrInitDashboard(businessId: businessId);
         } catch (_) {}
 
@@ -180,13 +189,17 @@ class BusinessVerificationController
         orderId: payment.gatewayOrderId ?? '',
         amount: payment.amount,
         currency: payment.currency.isNotEmpty ? payment.currency : 'INR',
-        businessName: (dashboard['businessName'] ?? 'Business Verification').toString(),
+        businessName:
+            (dashboard['businessName'] ?? 'Business Verification').toString(),
         userEmail: (dashboard['email'] ?? '').toString(),
-        userPhone: (dashboard['mobileNumber'] ?? dashboard['phone'] ?? '').toString(),
+        userPhone:
+            (dashboard['mobileNumber'] ?? dashboard['phone'] ?? '').toString(),
         onSuccess: (Map<String, dynamic> response) async {
           debugPrint('✅ [RAZORPAY] Payment Success response: $response');
-          final razorpayPaymentId = (response['razorpay_payment_id'] ?? '').toString();
-          final razorpaySignature = (response['razorpay_signature'] ?? '').toString();
+          final razorpayPaymentId =
+              (response['razorpay_payment_id'] ?? '').toString();
+          final razorpaySignature =
+              (response['razorpay_signature'] ?? '').toString();
 
           try {
             final verifiedPayment = await paymentRepo.verifyRazorpayPayment(
@@ -199,16 +212,21 @@ class BusinessVerificationController
             final verifRepo = ref.read(verificationRepositoryProvider);
             var updatedVerif = await verifRepo.markPaymentCompleted(businessId);
             if (updatedVerif == null) {
-              final resolvedAppId = (dashboard['applicationId'] ?? dashboard['appId'] ?? dashboard['application_id'])?.toString();
+              final resolvedAppId = (dashboard['applicationId'] ??
+                      dashboard['appId'] ??
+                      dashboard['application_id'])
+                  ?.toString();
               if (resolvedAppId != null && resolvedAppId.isNotEmpty) {
-                await verifRepo.createVerification(businessId: businessId, applicationId: resolvedAppId);
+                await verifRepo.createVerification(
+                    businessId: businessId, applicationId: resolvedAppId);
                 await verifRepo.markPaymentCompleted(businessId);
               }
             }
 
             try {
               await ref
-                  .read(verificationDashboardControllerProvider(businessId).notifier)
+                  .read(verificationDashboardControllerProvider(businessId)
+                      .notifier)
                   .loadOrInitDashboard(businessId: businessId);
             } catch (_) {}
 
@@ -221,7 +239,8 @@ class BusinessVerificationController
             debugPrint('❌ [RAZORPAY] Backend verification failed: $verifyErr');
             state = state.copyWith(
               step: VerificationPaymentStep.failed,
-              errorMessage: 'Payment verification failed: ${getDioError(verifyErr)}',
+              errorMessage:
+                  'Payment verification failed: ${getDioError(verifyErr)}',
             );
           }
         },
@@ -297,10 +316,13 @@ class BusinessVerificationController
         currency: payment.currency.isNotEmpty ? payment.currency : 'INR',
         businessName: planName,
         userEmail: (dashboard['email'] ?? '').toString(),
-        userPhone: (dashboard['mobileNumber'] ?? dashboard['phone'] ?? '').toString(),
+        userPhone:
+            (dashboard['mobileNumber'] ?? dashboard['phone'] ?? '').toString(),
         onSuccess: (Map<String, dynamic> response) async {
-          final razorpayPaymentId = (response['razorpay_payment_id'] ?? '').toString();
-          final razorpaySignature = (response['razorpay_signature'] ?? '').toString();
+          final razorpayPaymentId =
+              (response['razorpay_payment_id'] ?? '').toString();
+          final razorpaySignature =
+              (response['razorpay_signature'] ?? '').toString();
 
           try {
             final verifiedPayment = await paymentRepo.verifyRazorpayPayment(
@@ -315,10 +337,12 @@ class BusinessVerificationController
               errorMessage: null,
             );
           } catch (verifyErr) {
-            debugPrint('❌ [RAZORPAY] Subscription verification failed: $verifyErr');
+            debugPrint(
+                '❌ [RAZORPAY] Subscription verification failed: $verifyErr');
             state = state.copyWith(
               step: VerificationPaymentStep.failed,
-              errorMessage: 'Subscription payment verification failed: ${getDioError(verifyErr)}',
+              errorMessage:
+                  'Subscription payment verification failed: ${getDioError(verifyErr)}',
             );
           }
         },
@@ -337,7 +361,8 @@ class BusinessVerificationController
     } catch (e) {
       state = state.copyWith(
         step: VerificationPaymentStep.failed,
-        errorMessage: 'Subscription payment initialization failed: ${getDioError(e)}',
+        errorMessage:
+            'Subscription payment initialization failed: ${getDioError(e)}',
       );
     }
   }

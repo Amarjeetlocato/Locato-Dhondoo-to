@@ -97,18 +97,24 @@ class _AnimatedQrScannerBoxState extends State<AnimatedQrScannerBox>
                 left: bracketPadding + 2,
                 right: bracketPadding + 2,
                 top: isMovingDown
-                    ? (beamY - beamTrailHeight).clamp(qrTop, qrTop + widget.size - beamTrailHeight)
+                    ? (beamY - beamTrailHeight)
+                        .clamp(qrTop, qrTop + widget.size - beamTrailHeight)
                     : beamY.clamp(qrTop, qrTop + widget.size - beamTrailHeight),
                 height: beamTrailHeight,
                 child: IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        begin: isMovingDown ? Alignment.topCenter : Alignment.bottomCenter,
-                        end: isMovingDown ? Alignment.bottomCenter : Alignment.topCenter,
+                        begin: isMovingDown
+                            ? Alignment.topCenter
+                            : Alignment.bottomCenter,
+                        end: isMovingDown
+                            ? Alignment.bottomCenter
+                            : Alignment.topCenter,
                         colors: [
                           widget.accentColor.withValues(alpha: 0.0),
-                          widget.accentColor.withValues(alpha: widget.compact ? 0.20 : 0.24),
+                          widget.accentColor
+                              .withValues(alpha: widget.compact ? 0.20 : 0.24),
                         ],
                       ),
                     ),
@@ -218,7 +224,9 @@ class _AnimatedQrScannerBoxState extends State<AnimatedQrScannerBox>
             ),
             dataModuleStyle: QrDataModuleStyle(
               dataModuleShape: QrDataModuleShape.square,
-              color: widget.compact ? widget.primaryColor : const Color(0xFF111827),
+              color: widget.compact
+                  ? widget.primaryColor
+                  : const Color(0xFF111827),
             ),
           ),
         ),

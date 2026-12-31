@@ -51,7 +51,9 @@ class DeploymentVersionState {
   }
 
   String get shortServerCommit {
-    if (serverCommit == null || serverCommit!.isEmpty || serverCommit == 'unknown') return 'Unknown';
+    if (serverCommit == null ||
+        serverCommit!.isEmpty ||
+        serverCommit == 'unknown') return 'Unknown';
     if (serverCommit!.length > 7) return serverCommit!.substring(0, 7);
     return serverCommit!;
   }
@@ -197,7 +199,8 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
     try {
       final prefs = await SharedPreferences.getInstance();
       if (state.serverBuildNumber != null) {
-        await prefs.setString('dismissed_build_number', state.serverBuildNumber!);
+        await prefs.setString(
+            'dismissed_build_number', state.serverBuildNumber!);
       }
       if (state.serverCommit != null) {
         await prefs.setString('dismissed_git_commit', state.serverCommit!);
@@ -226,7 +229,8 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
         if (!reqStatus.isGranted) {
           state = state.copyWith(
             isDownloading: false,
-            downloadStatus: 'Please enable "Install Unknown Apps" in Settings to update.',
+            downloadStatus:
+                'Please enable "Install Unknown Apps" in Settings to update.',
             error: 'Install permission required',
           );
           await openAppSettings();
@@ -244,12 +248,15 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
     const String apkUrl = 'https://media.dhondooto.com/apk/app-release.apk';
 
     try {
-      OtaUpdate().execute(
+      OtaUpdate()
+          .execute(
         apkUrl,
         destinationFilename: 'app-release.apk',
-      ).listen(
+      )
+          .listen(
         (OtaEvent event) async {
-          debugPrint('📱 [OTA_UPDATE] Status: ${event.status}, Value: ${event.value}');
+          debugPrint(
+              '📱 [OTA_UPDATE] Status: ${event.status}, Value: ${event.value}');
 
           if (event.status == OtaStatus.DOWNLOADING) {
             final double progress = double.tryParse(event.value ?? '0') ?? 0.0;
@@ -265,19 +272,22 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
               downloadStatus: 'Installing update...',
             );
           } else if (event.status == OtaStatus.PERMISSION_NOT_GRANTED_ERROR ||
-                     event.status == OtaStatus.INTERNAL_ERROR ||
-                     event.status == OtaStatus.DOWNLOAD_ERROR) {
-            debugPrint('⚠️ OTA Update status error: ${event.status}. Switching to In-App Downloader...');
+              event.status == OtaStatus.INTERNAL_ERROR ||
+              event.status == OtaStatus.DOWNLOAD_ERROR) {
+            debugPrint(
+                '⚠️ OTA Update status error: ${event.status}. Switching to In-App Downloader...');
             await _downloadAndOpenWithDio(apkUrl);
           }
         },
         onError: (e) async {
-          debugPrint('⚠️ [OTA_UPDATE] Stream error: $e. Switching to In-App Downloader...');
+          debugPrint(
+              '⚠️ [OTA_UPDATE] Stream error: $e. Switching to In-App Downloader...');
           await _downloadAndOpenWithDio(apkUrl);
         },
       );
     } catch (e) {
-      debugPrint('⚠️ [DeploymentVersion] OTA Update execution failed: $e. Switching to In-App Downloader...');
+      debugPrint(
+          '⚠️ [DeploymentVersion] OTA Update execution failed: $e. Switching to In-App Downloader...');
       await _downloadAndOpenWithDio(apkUrl);
     }
   }
@@ -316,7 +326,8 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
             state = state.copyWith(
               isDownloading: true,
               downloadProgress: progress,
-              downloadStatus: '📍 STEP 2: Downloading ${(progress * 100).toInt()}%',
+              downloadStatus:
+                  '📍 STEP 2: Downloading ${(progress * 100).toInt()}%',
             );
           }
         },
@@ -325,7 +336,8 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
       debugPrint('📍 [STEP 3] Verifying downloaded APK file size...');
       final downloadedFile = File(apkPath);
       if (!await downloadedFile.exists()) {
-        final err = 'FAIL AT STEP 3: Downloaded file does not exist at $apkPath';
+        final err =
+            'FAIL AT STEP 3: Downloaded file does not exist at $apkPath';
         debugPrint('❌ [DIAGNOSTIC] $err');
         state = state.copyWith(
           isDownloading: false,
@@ -335,8 +347,10 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
         return;
       }
 
-      final fileSizeMb = (downloadedFile.lengthSync() / (1024 * 1024)).toStringAsFixed(1);
-      debugPrint('📍 [STEP 3] File verified! Path: $apkPath, Size: $fileSizeMb MB');
+      final fileSizeMb =
+          (downloadedFile.lengthSync() / (1024 * 1024)).toStringAsFixed(1);
+      debugPrint(
+          '📍 [STEP 3] File verified! Path: $apkPath, Size: $fileSizeMb MB');
 
       state = state.copyWith(
         isDownloading: false,
@@ -350,10 +364,12 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
           apkPath,
           type: 'application/vnd.android.package-archive',
         );
-        debugPrint('📲 [STEP 4 RESULT] Type: ${result.type}, Message: ${result.message}');
+        debugPrint(
+            '📲 [STEP 4 RESULT] Type: ${result.type}, Message: ${result.message}');
 
         if (result.type != ResultType.done) {
-          final err = 'FAIL AT STEP 4: OpenFilex ${result.type.name} - ${result.message} ($fileSizeMb MB)';
+          final err =
+              'FAIL AT STEP 4: OpenFilex ${result.type.name} - ${result.message} ($fileSizeMb MB)';
           debugPrint('❌ [DIAGNOSTIC] $err');
           state = state.copyWith(
             isDownloading: false,

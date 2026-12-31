@@ -70,15 +70,17 @@ class BusinessHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cleanSlug = (slug != null && slug!.trim().isNotEmpty && slug!.trim() != 'null')
-        ? slug!.trim()
-        : (shopId != null && shopId!.trim().isNotEmpty && shopId!.trim() != 'null'
-            ? shopId!.trim()
-            : name);
+    final cleanSlug =
+        (slug != null && slug!.trim().isNotEmpty && slug!.trim() != 'null')
+            ? slug!.trim()
+            : (shopId != null &&
+                    shopId!.trim().isNotEmpty &&
+                    shopId!.trim() != 'null'
+                ? shopId!.trim()
+                : name);
 
-    final qrData = cleanSlug.startsWith('http')
-        ? cleanSlug
-        : '$qrBaseUrl/shop/$cleanSlug';
+    final qrData =
+        cleanSlug.startsWith('http') ? cleanSlug : '$qrBaseUrl/shop/$cleanSlug';
 
     final hasDistinctShopName = shopName != null &&
         shopName!.trim().isNotEmpty &&
@@ -87,7 +89,9 @@ class BusinessHeader extends StatelessWidget {
 
     final shouldShowQr = showQr &&
         (onQrTap != null ||
-            (shopId != null && shopId!.trim().isNotEmpty && shopId!.trim() != 'null'));
+            (shopId != null &&
+                shopId!.trim().isNotEmpty &&
+                shopId!.trim() != 'null'));
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -121,7 +125,8 @@ class BusinessHeader extends StatelessWidget {
                         width: double.infinity,
                         color: theme.colorScheme.primaryContainer,
                         child: const Center(
-                          child: Icon(Icons.storefront, size: 44, color: AppTheme.primaryColor),
+                          child: Icon(Icons.storefront,
+                              size: 44, color: AppTheme.primaryColor),
                         ),
                       ),
                     ),
@@ -146,7 +151,10 @@ class BusinessHeader extends StatelessWidget {
                   onLogoTap: onLogoTap,
                   shopId: shopId,
                   dailyStatus: dailyStatus,
-                  hasActiveStatus: hasActiveStatus ?? (dailyStatus != null && dailyStatus!.trim().isNotEmpty && dailyStatus!.trim() != 'null'),
+                  hasActiveStatus: hasActiveStatus ??
+                      (dailyStatus != null &&
+                          dailyStatus!.trim().isNotEmpty &&
+                          dailyStatus!.trim() != 'null'),
                 ),
                 const SizedBox(width: 14),
 
@@ -176,7 +184,8 @@ class BusinessHeader extends StatelessWidget {
                               onTap: onAddStatusTap,
                               borderRadius: BorderRadius.circular(12),
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 4),
                                 decoration: BoxDecoration(
                                   color: Colors.orange.shade800,
                                   borderRadius: BorderRadius.circular(12),
@@ -191,7 +200,8 @@ class BusinessHeader extends StatelessWidget {
                                 child: const Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.add, size: 13, color: Colors.white),
+                                    Icon(Icons.add,
+                                        size: 13, color: Colors.white),
                                     SizedBox(width: 3),
                                     Text(
                                       'Status',
@@ -214,7 +224,8 @@ class BusinessHeader extends StatelessWidget {
                         const SizedBox(height: 3),
                         Row(
                           children: [
-                            const Icon(Icons.storefront_rounded, size: 14, color: AppTheme.secondaryColor),
+                            const Icon(Icons.storefront_rounded,
+                                size: 14, color: AppTheme.secondaryColor),
                             const SizedBox(width: 4),
                             Expanded(
                               child: Text(
@@ -237,7 +248,8 @@ class BusinessHeader extends StatelessWidget {
                       if (_isCleanSlug(slug))
                         Row(
                           children: [
-                            const Icon(Icons.link_rounded, size: 14, color: AppTheme.primaryColor),
+                            const Icon(Icons.link_rounded,
+                                size: 14, color: AppTheme.primaryColor),
                             const SizedBox(width: 4),
                             Expanded(
                               child: Text(
@@ -264,7 +276,8 @@ class BusinessHeader extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(vertical: 2.0),
                             child: Row(
                               children: [
-                                const Icon(Icons.phone_outlined, size: 14, color: AppTheme.primaryColor),
+                                const Icon(Icons.phone_outlined,
+                                    size: 14, color: AppTheme.primaryColor),
                                 const SizedBox(width: 4),
                                 Expanded(
                                   child: Text(
@@ -282,7 +295,8 @@ class BusinessHeader extends StatelessWidget {
                             ),
                           ),
                         ),
-                      if (phone != null && phone!.isNotEmpty) const SizedBox(height: 4),
+                      if (phone != null && phone!.isNotEmpty)
+                        const SizedBox(height: 4),
 
                       // Address
                       if (address != null && address!.isNotEmpty)
@@ -291,7 +305,8 @@ class BusinessHeader extends StatelessWidget {
                             NavigationLauncher.navigateToDestination(
                               latitude: latitude ?? 0.0,
                               longitude: longitude ?? 0.0,
-                              name: hasDistinctShopName ? shopName!.trim() : name,
+                              name:
+                                  hasDistinctShopName ? shopName!.trim() : name,
                               address: address,
                             );
                           },
@@ -301,7 +316,8 @@ class BusinessHeader extends StatelessWidget {
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Icon(Icons.location_on_outlined, size: 14, color: AppTheme.primaryColor),
+                                const Icon(Icons.location_on_outlined,
+                                    size: 14, color: AppTheme.primaryColor),
                                 const SizedBox(width: 4),
                                 Expanded(
                                   child: Text(
@@ -346,7 +362,8 @@ class BusinessHeader extends StatelessWidget {
                         borderRadius: BorderRadius.circular(14),
                         boxShadow: [
                           BoxShadow(
-                            color: AppTheme.primaryColor.withValues(alpha: 0.10),
+                            color:
+                                AppTheme.primaryColor.withValues(alpha: 0.10),
                             blurRadius: 8,
                             offset: const Offset(0, 3),
                           ),
@@ -363,10 +380,14 @@ class BusinessHeader extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [AppTheme.primaryColor, AppTheme.secondaryColor],
+                                colors: [
+                                  AppTheme.primaryColor,
+                                  AppTheme.secondaryColor
+                                ],
                               ),
                               borderRadius: BorderRadius.circular(8),
                             ),

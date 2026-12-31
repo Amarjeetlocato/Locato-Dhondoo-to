@@ -35,7 +35,8 @@ class _SmartAppInstallBannerState extends State<SmartAppInstallBanner> {
             child: SafeArea(
               bottom: false,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 child: Row(
                   children: [
                     ClipRRect(
@@ -49,7 +50,8 @@ class _SmartAppInstallBannerState extends State<SmartAppInstallBanner> {
                           width: 32,
                           height: 32,
                           color: Colors.white24,
-                          child: const Icon(Icons.get_app_rounded, color: Colors.white, size: 20),
+                          child: const Icon(Icons.get_app_rounded,
+                              color: Colors.white, size: 20),
                         ),
                       ),
                     ),
@@ -103,7 +105,8 @@ class _SmartAppInstallBannerState extends State<SmartAppInstallBanner> {
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, color: Colors.white70, size: 18),
+                      icon: const Icon(Icons.close,
+                          color: Colors.white70, size: 18),
                       visualDensity: VisualDensity.compact,
                       onPressed: () {
                         setState(() => _isDismissed = true);
@@ -176,7 +179,8 @@ class _SmartAppInstallBannerState extends State<SmartAppInstallBanner> {
 
     // 3. On Android: Direct 1-Click APK Download from Cloudflare R2 CDN without opening new tab
     if (platform == 'android') {
-      const String apkString = 'https://media.dhondooto.com/apk/app-release.apk';
+      const String apkString =
+          'https://media.dhondooto.com/apk/app-release.apk';
       try {
         if (kIsWeb) {
           downloadFileDirectly(apkString, fileName: 'app-release.apk');
@@ -218,7 +222,8 @@ class _SmartAppInstallBannerState extends State<SmartAppInstallBanner> {
             const SizedBox(height: 14),
             Row(
               children: [
-                const Icon(Icons.add_to_home_screen, color: Colors.indigo, size: 22),
+                const Icon(Icons.add_to_home_screen,
+                    color: Colors.indigo, size: 22),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(

@@ -31,4 +31,5 @@ class ThemeNotifier extends Notifier<ThemeSettings> {
   }
 }
 
-final themeProvider = NotifierProvider<ThemeNotifier, ThemeSettings>(ThemeNotifier.new);
+final themeProvider =
+    NotifierProvider<ThemeNotifier, ThemeSettings>(ThemeNotifier.new);

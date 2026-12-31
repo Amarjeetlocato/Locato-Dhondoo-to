@@ -31,7 +31,8 @@ final RouteBase shellRoutes = StatefulShellRoute.indexedStack(
             return CustomTransitionPage(
               key: state.pageKey,
               child: ReelsPage(initialReelId: reelId),
-              transitionsBuilder: (context, animation, secondaryAnimation, child) {
+              transitionsBuilder:
+                  (context, animation, secondaryAnimation, child) {
                 return SlideTransition(
                   position: animation.drive(
                     Tween<Offset>(

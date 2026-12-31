@@ -15,7 +15,7 @@ class ListSearchResultsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final listItems = ref.watch(shoppingListControllerProvider);
-    
+
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.matchingProducts),
@@ -34,7 +34,8 @@ class ListSearchResultsPage extends ConsumerWidget {
                       padding: const EdgeInsets.symmetric(vertical: 8.0),
                       child: Text(
                         listItem.name,
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                     ),
                     _MatchingProductsList(query: listItem.name),
@@ -60,7 +61,8 @@ class _MatchingProductsList extends ConsumerWidget {
         if (items.isEmpty) {
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 8.0),
-            child: Text(context.l10n.noMatchesFoundNearby, style: const TextStyle(color: Colors.grey, fontSize: 13)),
+            child: Text(context.l10n.noMatchesFoundNearby,
+                style: const TextStyle(color: Colors.grey, fontSize: 13)),
           );
         }
         return SizedBox(
@@ -70,33 +72,39 @@ class _MatchingProductsList extends ConsumerWidget {
             itemCount: items.length,
             itemBuilder: (context, index) {
               final item = items[index];
-              final isService = item['serviceName'] != null || item['duration'] != null;
-              
+              final isService =
+                  item['serviceName'] != null || item['duration'] != null;
+
               return Padding(
                 padding: const EdgeInsets.only(right: 12.0),
                 child: SizedBox(
                   width: 140, // Slightly narrower
-                  child: isService 
-                    ? DiscoveryServiceCard(service: item)
-                    : DiscoveryProductCard(product: item),
+                  child: isService
+                      ? DiscoveryServiceCard(service: item)
+                      : DiscoveryProductCard(product: item),
                 ),
               );
             },
           ),
         );
       },
-      loading: () => const SizedBox(height: 100, child: Center(child: CircularProgressIndicator())),
+      loading: () => const SizedBox(
+          height: 100, child: Center(child: CircularProgressIndicator())),
       error: (e, _) => Text(ErrorTranslator.translate(context, e.toString())),
     );
   }
 }
 
-final _matchingItemsProvider = FutureProvider.family<List<dynamic>, String>((ref, query) async {
+final _matchingItemsProvider =
+    FutureProvider.family<List<dynamic>, String>((ref, query) async {
   final productRepo = ref.read(productRepositoryProvider);
   final serviceRepo = ref.read(serviceRepositoryProvider);
-  
+
   final products = await productRepo.getProducts(query: query);
   final services = await serviceRepo.getServices(query: query);
-  
-  return [...products.map((p) => p.toJson()), ...services.map((s) => s.toJson())];
+
+  return [
+    ...products.map((p) => p.toJson()),
+    ...services.map((s) => s.toJson())
+  ];
 });

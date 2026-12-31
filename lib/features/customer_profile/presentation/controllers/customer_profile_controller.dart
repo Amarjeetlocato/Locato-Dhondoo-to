@@ -12,15 +12,20 @@ import 'package:locato/features/shop/presentation/controllers/shop_provider.dart
 bool isPlaceholderProfileName(String? value, {String? userId}) {
   if (value == null) return true;
   final v = value.trim();
-  if (v.isEmpty || v.toLowerCase() == 'null' || v.toLowerCase() == 'undefined') return true;
+  if (v.isEmpty || v.toLowerCase() == 'null' || v.toLowerCase() == 'undefined')
+    return true;
   final upper = v.toUpperCase();
-  if (upper.startsWith('USER_') || upper.startsWith('CUSTOMER_') || upper.startsWith('BUSINESS_')) {
+  if (upper.startsWith('USER_') ||
+      upper.startsWith('CUSTOMER_') ||
+      upper.startsWith('BUSINESS_')) {
     return true;
   }
   if (userId != null && userId.isNotEmpty) {
     final cleanId = userId.trim().toUpperCase();
     final strippedId = cleanId.replaceFirst('USER_', '');
-    if (upper == cleanId || upper == strippedId || upper == 'USER $strippedId') {
+    if (upper == cleanId ||
+        upper == strippedId ||
+        upper == 'USER $strippedId') {
       return true;
     }
   }
@@ -31,14 +36,22 @@ bool isPlaceholderProfileName(String? value, {String? userId}) {
 }
 
 // 🎯 RESOLVED USER LOGO PROFILE (Matches Backend CustomerProfile GET /api/customer-profiles/user/{userId})
-final resolvedShopProfileProvider = FutureProvider.family<Map<String, String?>, String>((ref, userId) async {
+final resolvedShopProfileProvider =
+    FutureProvider.family<Map<String, String?>, String>((ref, userId) async {
   if (userId.isEmpty || userId == 'null') {
-    return {'logoUrl': null, 'businessLogoUrl': null, 'customerBannerUrl': null, 'bannerUrl': null};
+    return {
+      'logoUrl': null,
+      'businessLogoUrl': null,
+      'customerBannerUrl': null,
+      'bannerUrl': null
+    };
   }
   final cached = ShopRepositoryImpl.getCachedShop(userId);
   if (cached != null) {
-    final cachedLogo = (cached['businessLogoUrl'] ?? cached['logoUrl'])?.toString();
-    final cachedBanner = (cached['bannerUrl'] ?? cached['customerBannerUrl'])?.toString();
+    final cachedLogo =
+        (cached['businessLogoUrl'] ?? cached['logoUrl'])?.toString();
+    final cachedBanner =
+        (cached['bannerUrl'] ?? cached['customerBannerUrl'])?.toString();
     if (cachedLogo != null && cachedLogo.isNotEmpty) {
       return {
         'logoUrl': cachedLogo,
@@ -60,7 +73,9 @@ final resolvedShopProfileProvider = FutureProvider.family<Map<String, String?>, 
 });
 
 // 🎯 CUSTOMER PROFILE CONTROLLER (Matches Backend CustomerProfileController GET/PUT /api/customer-profiles)
-final customerProfileControllerProvider = AsyncNotifierProvider<CustomerProfileController, CustomerProfile?>(CustomerProfileController.new);
+final customerProfileControllerProvider =
+    AsyncNotifierProvider<CustomerProfileController, CustomerProfile?>(
+        CustomerProfileController.new);
 
 class CustomerProfileController extends AsyncNotifier<CustomerProfile?> {
   @override
@@ -95,10 +110,12 @@ class CustomerProfileController extends AsyncNotifier<CustomerProfile?> {
     final current = state.value;
     final effectiveId = current?.customerId ?? authUser?.userId;
     debugPrint('👤 [PROFILE CTRL] Updating profile for: $effectiveId');
-    debugPrint('👤 [PROFILE CTRL] Data: fullName=$fullName, email=$email, logo=$logoUrl, banner=$customerBannerUrl');
+    debugPrint(
+        '👤 [PROFILE CTRL] Data: fullName=$fullName, email=$email, logo=$logoUrl, banner=$customerBannerUrl');
 
     if (effectiveId == null || effectiveId.isEmpty) {
-      debugPrint('👤 [PROFILE CTRL] Aborting: No customerId or userId available');
+      debugPrint(
+          '👤 [PROFILE CTRL] Aborting: No customerId or userId available');
       return;
     }
 
@@ -111,35 +128,51 @@ class CustomerProfileController extends AsyncNotifier<CustomerProfile?> {
         );
 
     final updatedProfile = baseProfile.copyWith(
-      fullName: (fullName != null && fullName.trim().isNotEmpty) ? fullName.trim() : null,
-      email: (email != null && email.trim().isNotEmpty) ? email.trim() : null,
-      logoUrl: (logoUrl != null && logoUrl.trim().isNotEmpty) ? logoUrl.trim() : null,
-      customerBannerUrl: (customerBannerUrl != null && customerBannerUrl.trim().isNotEmpty)
-          ? customerBannerUrl.trim()
+      fullName: (fullName != null && fullName.trim().isNotEmpty)
+          ? fullName.trim()
           : null,
+      email: (email != null && email.trim().isNotEmpty) ? email.trim() : null,
+      logoUrl: (logoUrl != null && logoUrl.trim().isNotEmpty)
+          ? logoUrl.trim()
+          : null,
+      customerBannerUrl:
+          (customerBannerUrl != null && customerBannerUrl.trim().isNotEmpty)
+              ? customerBannerUrl.trim()
+              : null,
     );
 
     try {
       // 1. Update shop-service Customer Profile DB
       CustomerProfile? result = updatedProfile;
-      if (fullName != null || email != null || logoUrl != null || customerBannerUrl != null) {
-        result = await ref.read(customerProfileRepositoryProvider).updateCustomerProfile(
-          effectiveId,
-          updatedProfile,
-        );
+      if (fullName != null ||
+          email != null ||
+          logoUrl != null ||
+          customerBannerUrl != null) {
+        result = await ref
+            .read(customerProfileRepositoryProvider)
+            .updateCustomerProfile(
+              effectiveId,
+              updatedProfile,
+            );
         if (result == null) {
-          throw Exception('Internal Server Error: Failed to update customer profile');
+          throw Exception(
+              'Internal Server Error: Failed to update customer profile');
         }
       }
 
       // 2. Update userRegistry Auth DB (BOTH APIs MUST SUCCEED FOR TRANSACTIONAL INTEGRITY)
       if (fullName != null && fullName.trim().isNotEmpty) {
-        await ref.read(authDioProvider).put('/api/auth/update-name', data: {'fullName': fullName.trim()});
-        debugPrint('👤 [PROFILE CTRL] Synced updated fullName to userRegistry DB');
+        await ref
+            .read(authDioProvider)
+            .put('/api/auth/update-name', data: {'fullName': fullName.trim()});
+        debugPrint(
+            '👤 [PROFILE CTRL] Synced updated fullName to userRegistry DB');
       }
 
       if (email != null && email.trim().isNotEmpty) {
-        await ref.read(authDioProvider).put('/api/auth/change-email', data: {'newEmail': email.trim()});
+        await ref
+            .read(authDioProvider)
+            .put('/api/auth/change-email', data: {'newEmail': email.trim()});
         debugPrint('👤 [PROFILE CTRL] Synced updated email to userRegistry DB');
       }
 
@@ -152,7 +185,8 @@ class CustomerProfileController extends AsyncNotifier<CustomerProfile?> {
         await storage.setUserEmail(email.trim());
       }
 
-      debugPrint('👤 [PROFILE CTRL] Both APIs succeeded! Update committed: name=${result.fullName}, logo=${result.logoUrl}');
+      debugPrint(
+          '👤 [PROFILE CTRL] Both APIs succeeded! Update committed: name=${result.fullName}, logo=${result.logoUrl}');
       state = AsyncValue.data(result);
       ref.invalidate(shopkeeperDashboardControllerProvider);
       if (authUser?.userId != null) {

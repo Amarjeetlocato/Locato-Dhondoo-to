@@ -56,7 +56,8 @@ class ProfileBody extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     void openOwnerShopTab(WidgetRef ref, int tabIndex) {
-      final liveDashboard = ref.read(shopkeeperDashboardControllerProvider).value ?? dashboard;
+      final liveDashboard =
+          ref.read(shopkeeperDashboardControllerProvider).value ?? dashboard;
       final bId = _clean(liveDashboard['businessId']) ??
           _clean(liveDashboard['shopId']) ??
           _clean(liveDashboard['id']);
@@ -97,11 +98,15 @@ class ProfileBody extends StatelessWidget {
                     : double.tryParse(dashboard['longitude']?.toString() ?? ''),
                 isVerified: dashboard['isVerified'] == true ||
                     dashboard['verified'] == true ||
-                    _clean(dashboard['verificationStatus'])?.toUpperCase() == 'VERIFICATION_APPROVED' ||
-                    _clean(dashboard['verificationStatus'])?.toUpperCase() == 'APPROVED',
+                    _clean(dashboard['verificationStatus'])?.toUpperCase() ==
+                        'VERIFICATION_APPROVED' ||
+                    _clean(dashboard['verificationStatus'])?.toUpperCase() ==
+                        'APPROVED',
                 verificationVideoUrl: _clean(dashboard['verificationVideoUrl']),
                 shopId: businessId,
-                dailyStatus: _clean(dashboard['dailyStatus'] ?? dashboard['statusText'] ?? dashboard['dailyStatusText']),
+                dailyStatus: _clean(dashboard['dailyStatus'] ??
+                    dashboard['statusText'] ??
+                    dashboard['dailyStatusText']),
                 onAddStatusTap: null,
                 showQr: hasShop,
                 onBannerTap: onBannerTap,

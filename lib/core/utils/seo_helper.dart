@@ -2,8 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:locato/core/config/environment_config.dart';
 
 // Conditionally import html for web
-import 'seo_helper_stub.dart'
-    if (dart.library.html) 'seo_helper_web.dart';
+import 'seo_helper_stub.dart' if (dart.library.html) 'seo_helper_web.dart';
 
 class SeoHelper {
   static void updateMetadata({
@@ -14,14 +13,15 @@ class SeoHelper {
     Map<String, dynamic>? jsonLd,
   }) {
     if (!kIsWeb) return;
-    
-    final domain = EnvironmentConfig.apiUrl.startsWith('http') 
-        ? EnvironmentConfig.apiUrl 
-        : (Uri.base.origin.isNotEmpty && !Uri.base.origin.startsWith('file://') ? Uri.base.origin : 'https://dhondoo.to');
-    
-    final canonicalUrl = canonicalPath != null 
-        ? '$domain$canonicalPath' 
-        : domain;
+
+    final domain = EnvironmentConfig.apiUrl.startsWith('http')
+        ? EnvironmentConfig.apiUrl
+        : (Uri.base.origin.isNotEmpty && !Uri.base.origin.startsWith('file://')
+            ? Uri.base.origin
+            : 'https://dhondoo.to');
+
+    final canonicalUrl =
+        canonicalPath != null ? '$domain$canonicalPath' : domain;
 
     updateWebSeo(
       title: title,
@@ -84,7 +84,8 @@ class SeoHelper {
         "price": price.toString(),
         "priceCurrency": "INR",
         "availability": "https://schema.org/InStock",
-        if (businessName != null) "seller": {"@type": "Organization", "name": businessName},
+        if (businessName != null)
+          "seller": {"@type": "Organization", "name": businessName},
       },
     };
   }

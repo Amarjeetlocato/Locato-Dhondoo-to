@@ -28,7 +28,8 @@ class OrderRepositoryImpl implements OrderRepository {
       'deliveryAddress': deliveryAddress,
       'fulfillmentType': fulfillmentType,
       if (deliveryFee != null) 'deliveryFee': deliveryFee,
-      if (customerNote != null && customerNote.isNotEmpty) 'customerNote': customerNote,
+      if (customerNote != null && customerNote.isNotEmpty)
+        'customerNote': customerNote,
       if (customerLat != null) 'customerLat': customerLat,
       if (customerLng != null) 'customerLng': customerLng,
       if (customerPhone != null && customerPhone.isNotEmpty)
@@ -42,8 +43,9 @@ class OrderRepositoryImpl implements OrderRepository {
     );
 
     final raw = response.data;
-    final List list =
-        raw is List ? raw : (raw is Map && raw['data'] is List ? raw['data'] : []);
+    final List list = raw is List
+        ? raw
+        : (raw is Map && raw['data'] is List ? raw['data'] : []);
 
     return list
         .whereType<Map>()
@@ -59,8 +61,9 @@ class OrderRepositoryImpl implements OrderRepository {
     );
 
     final raw = response.data;
-    final List list =
-        raw is List ? raw : (raw is Map && raw['data'] is List ? raw['data'] : []);
+    final List list = raw is List
+        ? raw
+        : (raw is Map && raw['data'] is List ? raw['data'] : []);
 
     return list
         .whereType<Map>()
@@ -85,8 +88,9 @@ class OrderRepositoryImpl implements OrderRepository {
       queryParameters: params,
     );
 
-    final data =
-        response.data is Map ? (response.data['data'] ?? response.data) : response.data;
+    final data = response.data is Map
+        ? (response.data['data'] ?? response.data)
+        : response.data;
     return Order.fromJson(Map<String, dynamic>.from(data as Map));
   }
 
@@ -98,8 +102,9 @@ class OrderRepositoryImpl implements OrderRepository {
     );
 
     final raw = response.data;
-    final List list =
-        raw is List ? raw : (raw is Map && raw['data'] is List ? raw['data'] : []);
+    final List list = raw is List
+        ? raw
+        : (raw is Map && raw['data'] is List ? raw['data'] : []);
 
     return list
         .whereType<Map>()
@@ -131,8 +136,9 @@ class OrderRepositoryImpl implements OrderRepository {
       queryParameters: {'businessId': businessId},
     );
 
-    final data =
-        response.data is Map ? (response.data['data'] ?? response.data) : response.data;
+    final data = response.data is Map
+        ? (response.data['data'] ?? response.data)
+        : response.data;
     return Order.fromJson(Map<String, dynamic>.from(data as Map));
   }
 
@@ -202,8 +208,9 @@ class OrderRepositoryImpl implements OrderRepository {
       queryParameters: {'businessId': businessId},
     );
 
-    final data =
-        response.data is Map ? (response.data['data'] ?? response.data) : response.data;
+    final data = response.data is Map
+        ? (response.data['data'] ?? response.data)
+        : response.data;
     return Order.fromJson(Map<String, dynamic>.from(data as Map));
   }
 
@@ -221,8 +228,9 @@ class OrderRepositoryImpl implements OrderRepository {
       },
     );
 
-    final data =
-        response.data is Map ? (response.data['data'] ?? response.data) : response.data;
+    final data = response.data is Map
+        ? (response.data['data'] ?? response.data)
+        : response.data;
     return Order.fromJson(Map<String, dynamic>.from(data as Map));
   }
 }

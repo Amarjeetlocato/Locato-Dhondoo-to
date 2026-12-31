@@ -28,8 +28,8 @@ class CartFulfillmentToggleWidget extends StatelessWidget {
             Expanded(
               child: ChoiceChip(
                 label: Text(l10n.homeDelivery,
-                    style:
-                        const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 12)),
                 selected: isHomeDelivery,
                 onSelected: (val) {
                   if (val) onFulfillmentTypeChanged('HOME_DELIVERY');
@@ -41,8 +41,8 @@ class CartFulfillmentToggleWidget extends StatelessWidget {
             Expanded(
               child: ChoiceChip(
                 label: Text(l10n.selfPickup,
-                    style:
-                        const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 12)),
                 selected: !isHomeDelivery,
                 onSelected: (val) {
                   if (val) onFulfillmentTypeChanged('SELF_PICKUP');

@@ -38,7 +38,8 @@ void openPlatformRazorpayCheckout({
   final razorpay = Razorpay();
   _activeRazorpay = razorpay;
 
-  razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, (PaymentSuccessResponse response) {
+  razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS,
+      (PaymentSuccessResponse response) {
     _cleanup();
     onSuccess({
       'razorpay_payment_id': response.paymentId ?? '',
@@ -53,14 +54,17 @@ void openPlatformRazorpayCheckout({
       onDismiss();
       return;
     }
-    final msg = (response.message != null && response.message!.trim().isNotEmpty)
-        ? response.message!.trim()
-        : 'Razorpay payment failed (code: ${response.code})';
+    final msg =
+        (response.message != null && response.message!.trim().isNotEmpty)
+            ? response.message!.trim()
+            : 'Razorpay payment failed (code: ${response.code})';
     onFailure(msg);
   });
 
-  razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, (ExternalWalletResponse response) {
-    debugPrint('ℹ️ [RAZORPAY] External wallet selected: ${response.walletName}');
+  razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET,
+      (ExternalWalletResponse response) {
+    debugPrint(
+        'ℹ️ [RAZORPAY] External wallet selected: ${response.walletName}');
   });
 
   final amountInPaise = (amount * 100).round();
@@ -71,7 +75,8 @@ void openPlatformRazorpayCheckout({
     'amount': amountInPaise,
     'currency': currency.isNotEmpty ? currency : 'INR',
     'name': 'Dhondoo To',
-    'description': '${businessName.isNotEmpty ? businessName : 'Payment'} (₹${amount.toStringAsFixed(0)})',
+    'description':
+        '${businessName.isNotEmpty ? businessName : 'Payment'} (₹${amount.toStringAsFixed(0)})',
     if (orderId.isNotEmpty && !isMockOrder) 'order_id': orderId,
     'prefill': {
       'name': businessName,

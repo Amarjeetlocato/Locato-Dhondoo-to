@@ -26,7 +26,8 @@ class CommonCircleAvatar extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: isDark ? Colors.grey[900] : Colors.grey[100],
-        border: Border.all(color: isDark ? Colors.grey[800]! : Colors.grey[300]!, width: 0.5),
+        border: Border.all(
+            color: isDark ? Colors.grey[800]! : Colors.grey[300]!, width: 0.5),
       ),
       child: ClipOval(
         child: CommonNetworkImage(
@@ -42,7 +43,9 @@ class CommonCircleAvatar extends StatelessWidget {
             fit: BoxFit.cover,
             errorBuilder: (_, __, ___) => Container(
               color: isDark ? Colors.grey[900] : Colors.grey[100],
-              child: Icon(Icons.person, color: isDark ? Colors.white24 : Colors.grey[300], size: radius),
+              child: Icon(Icons.person,
+                  color: isDark ? Colors.white24 : Colors.grey[300],
+                  size: radius),
             ),
           ),
         ),

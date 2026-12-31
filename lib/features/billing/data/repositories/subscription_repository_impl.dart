@@ -30,7 +30,11 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
   List _castList(dynamic data) {
     if (data is List) return data;
     if (data is Map) {
-      return data['data'] ?? data['content'] ?? data['subscriptions'] ?? data['plans'] ?? [];
+      return data['data'] ??
+          data['content'] ??
+          data['subscriptions'] ??
+          data['plans'] ??
+          [];
     }
     return [];
   }
@@ -48,7 +52,8 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
         'gatewaySubscriptionId': gatewaySubscriptionId,
     };
 
-    debugPrint('💳 [SUBSCRIPTION REPO] POST /api/billing/subscriptions: $payload');
+    debugPrint(
+        '💳 [SUBSCRIPTION REPO] POST /api/billing/subscriptions: $payload');
 
     try {
       final response = await _dio.post(
@@ -58,26 +63,32 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
       final data = _cast(response.data);
       return SubscriptionModel.fromJson(data);
     } on DioException catch (e) {
-      debugPrint('❌ [SUBSCRIPTION REPO] createSubscription Error: ${e.message}');
+      debugPrint(
+          '❌ [SUBSCRIPTION REPO] createSubscription Error: ${e.message}');
       rethrow;
     }
   }
 
   @override
-  Future<List<SubscriptionModel>> getSubscriptionsByCustomerId(String customerId) async {
+  Future<List<SubscriptionModel>> getSubscriptionsByCustomerId(
+      String customerId) async {
     final url = '/api/billing/subscriptions/customer/$customerId';
     debugPrint('💳 [SUBSCRIPTION REPO] GET $url');
 
     try {
       final response = await _dio.get(
         url,
-        options: Options(validateStatus: (status) => status != null && status < 500),
+        options:
+            Options(validateStatus: (status) => status != null && status < 500),
       );
       if (response.statusCode == 404) return [];
       final list = _castList(response.data);
-      return list.map((e) => SubscriptionModel.fromJson(_cast(e as Map))).toList();
+      return list
+          .map((e) => SubscriptionModel.fromJson(_cast(e as Map)))
+          .toList();
     } catch (e) {
-      debugPrint('💳 [SUBSCRIPTION REPO] getSubscriptionsByCustomerId note: $e');
+      debugPrint(
+          '💳 [SUBSCRIPTION REPO] getSubscriptionsByCustomerId note: $e');
       return [];
     }
   }
@@ -107,7 +118,8 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
       final data = _cast(response.data);
       return SubscriptionModel.fromJson(data);
     } on DioException catch (e) {
-      debugPrint('❌ [SUBSCRIPTION REPO] cancelSubscription Error: ${e.message}');
+      debugPrint(
+          '❌ [SUBSCRIPTION REPO] cancelSubscription Error: ${e.message}');
       rethrow;
     }
   }
@@ -120,7 +132,9 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
     try {
       final response = await _dio.get(url);
       final list = _castList(response.data);
-      return list.map((e) => BillingPlanModel.fromJson(_cast(e as Map))).toList();
+      return list
+          .map((e) => BillingPlanModel.fromJson(_cast(e as Map)))
+          .toList();
     } catch (e) {
       debugPrint('💳 [SUBSCRIPTION REPO] getActiveBillingPlans note: $e');
       return [];

@@ -2727,7 +2727,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get slugLabel => 'Slug';
 
   @override
-  String get statusLabel => 'Status';
+  String get statusLabel => 'Status:';
 
   @override
   String get changeProfileLogo => 'Change Profile Logo';
@@ -3076,7 +3076,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hideProductsWhenClosedSub =>
-      'Products will not appear in discovery when shop is closed';
+      'Hide catalog from public discovery when store status is CLOSED';
 
   @override
   String get exactMapPin => 'Exact Map Pin';
@@ -5074,4 +5074,132 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selectMessages => 'Select Messages';
+
+  @override
+  String get statusUpdate => 'Status Update';
+
+  @override
+  String customPaymentAmount(String amount) {
+    return 'Custom Payment • ₹$amount';
+  }
+
+  @override
+  String get deleteShop => 'Delete Shop';
+
+  @override
+  String get subtotal => 'Subtotal';
+
+  @override
+  String get deliveryFee => 'Delivery Fee';
+
+  @override
+  String get billedTo => 'Billed To';
+
+  @override
+  String get priceHeader => 'Price';
+
+  @override
+  String get totalHeader => 'Total';
+
+  @override
+  String get qtyHeader => 'QTY';
+
+  @override
+  String get receiptNo => 'Receipt No:';
+
+  @override
+  String get fulfillmentLabel => 'Fulfillment:';
+
+  @override
+  String get notesLabel => 'Notes:';
+
+  @override
+  String get dynamicGeneratedQrPreview => 'Dynamic Generated QR Preview';
+
+  @override
+  String get pleaseEnterValidUpiFirst =>
+      'Please enter a valid UPI ID first to test payment launch.';
+
+  @override
+  String get refreshQrCode => 'Refresh QR Code';
+
+  @override
+  String get gotIt => 'Got It';
+
+  @override
+  String get openingTime => 'Opening Time';
+
+  @override
+  String get closingTime => 'Closing Time';
+
+  @override
+  String get acceptingCustomerOrders => 'Accepting Customer Orders';
+
+  @override
+  String get turnOnAcceptOrdersSub =>
+      'Turn on to accept customer orders through app.';
+
+  @override
+  String get autoOperationalStatus => 'Auto Operational Status';
+
+  @override
+  String get openNow => 'OPEN NOW';
+
+  @override
+  String get visitStorefront => 'Visit Storefront';
+
+  @override
+  String get removeLogo => 'Remove Logo';
+
+  @override
+  String get stockAvailabilityStatus => 'Stock Availability Status';
+
+  @override
+  String get qualityTier => 'Quality Tier';
+
+  @override
+  String get displayBadge => 'Display Badge';
+
+  @override
+  String get suggestionTag => 'Suggestion Tag';
+
+  @override
+  String get customDurationClock => 'Custom Duration Clock';
+
+  @override
+  String get setDuration => 'Set Duration';
+
+  @override
+  String get setCustomTimeRequired =>
+      'Set custom time required for this service:';
+
+  @override
+  String get deleteStatusTitle => 'Delete Status?';
+
+  @override
+  String get deleteStatusConfirm =>
+      'Are you sure you want to remove your live status?';
+
+  @override
+  String get dailyStatusRemoved => 'Daily status removed';
+
+  @override
+  String get applyTextToCanvas => 'Apply Text to Canvas';
+
+  @override
+  String get fontStyle => 'Font Style:';
+
+  @override
+  String get textColor => 'Text Color:';
+
+  @override
+  String get textBackgroundTag => 'Text Background Tag:';
+
+  @override
+  String get pleaseEnterStatusOrPhoto =>
+      'Please enter status text or attach a photo';
+
+  @override
+  String get dailyStatusPublished =>
+      'Daily Status published! Animated ring activated.';
 }

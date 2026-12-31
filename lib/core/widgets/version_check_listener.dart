@@ -9,7 +9,7 @@ class VersionCheckListener extends ConsumerWidget {
   const VersionCheckListener({super.key, required this.child});
 
   /// Feature toggle: Set to `true` to re-enable version check banner in production
-  static const bool isEnabled = true;
+  static const bool isEnabled = false;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -20,12 +20,14 @@ class VersionCheckListener extends ConsumerWidget {
     final showBanner = versionState.hasNewDeployment ||
         versionState.isDownloading ||
         versionState.error != null ||
-        (versionState.downloadStatus != null && versionState.downloadStatus!.contains('STEP'));
+        (versionState.downloadStatus != null &&
+            versionState.downloadStatus!.contains('STEP'));
 
     if (!showBanner) return child;
 
     final isError = versionState.error != null ||
-        (versionState.downloadStatus != null && versionState.downloadStatus!.startsWith('❌'));
+        (versionState.downloadStatus != null &&
+            versionState.downloadStatus!.startsWith('❌'));
 
     return Stack(
       children: [
@@ -37,7 +39,9 @@ class VersionCheckListener extends ConsumerWidget {
           child: Material(
             elevation: 16,
             borderRadius: BorderRadius.circular(16),
-            color: isError ? const Color(0xFF450A0A) : const Color(0xFF0F172A), // Red for error, slate for update
+            color: isError
+                ? const Color(0xFF450A0A)
+                : const Color(0xFF0F172A), // Red for error, slate for update
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -63,7 +67,10 @@ class VersionCheckListener extends ConsumerWidget {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: (isError ? Colors.redAccent : Colors.amber.shade400).withValues(alpha: 0.2),
+                          color: (isError
+                                  ? Colors.redAccent
+                                  : Colors.amber.shade400)
+                              .withValues(alpha: 0.2),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
@@ -72,7 +79,9 @@ class VersionCheckListener extends ConsumerWidget {
                               : (versionState.isDownloading
                                   ? Icons.download_for_offline_rounded
                                   : Icons.rocket_launch_rounded),
-                          color: isError ? Colors.redAccent : Colors.amber.shade400,
+                          color: isError
+                              ? Colors.redAccent
+                              : Colors.amber.shade400,
                           size: 24,
                         ),
                       ),
@@ -88,7 +97,9 @@ class VersionCheckListener extends ConsumerWidget {
                                       ? context.l10n.newWebsiteDeploymentTitle
                                       : 'New App Update Available!'),
                               style: TextStyle(
-                                color: isError ? Colors.red.shade100 : Colors.white,
+                                color: isError
+                                    ? Colors.red.shade100
+                                    : Colors.white,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
                               ),
@@ -104,7 +115,9 @@ class VersionCheckListener extends ConsumerWidget {
                                           versionState.shortServerCommit,
                                         )),
                               style: TextStyle(
-                                color: isError ? Colors.red.shade200 : Colors.grey.shade400,
+                                color: isError
+                                    ? Colors.red.shade200
+                                    : Colors.grey.shade400,
                                 fontSize: 11,
                               ),
                             ),
@@ -117,18 +130,25 @@ class VersionCheckListener extends ConsumerWidget {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.amber.shade400,
                             foregroundColor: Colors.black,
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 10),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
                           onPressed: () {
-                            ref.read(deploymentVersionProvider.notifier).moveToLatestDeployment();
+                            ref
+                                .read(deploymentVersionProvider.notifier)
+                                .moveToLatestDeployment();
                           },
-                          icon: const Icon(Icons.refresh, size: 16, color: Colors.black),
+                          icon: const Icon(Icons.refresh,
+                              size: 16, color: Colors.black),
                           label: Text(
-                            kIsWeb ? context.l10n.moveToLatestDeployment : 'UPDATE NOW',
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
+                            kIsWeb
+                                ? context.l10n.moveToLatestDeployment
+                                : 'UPDATE NOW',
+                            style: const TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 11),
                           ),
                         ),
                       ],
@@ -137,7 +157,9 @@ class VersionCheckListener extends ConsumerWidget {
                         IconButton(
                           icon: const Icon(Icons.close, color: Colors.white70),
                           onPressed: () {
-                            ref.read(deploymentVersionProvider.notifier).clearError();
+                            ref
+                                .read(deploymentVersionProvider.notifier)
+                                .clearError();
                           },
                         ),
                       ],
@@ -151,7 +173,9 @@ class VersionCheckListener extends ConsumerWidget {
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(6),
                             child: LinearProgressIndicator(
-                              value: versionState.downloadProgress > 0 ? versionState.downloadProgress : null,
+                              value: versionState.downloadProgress > 0
+                                  ? versionState.downloadProgress
+                                  : null,
                               backgroundColor: Colors.white12,
                               color: Colors.amber.shade400,
                               minHeight: 8,

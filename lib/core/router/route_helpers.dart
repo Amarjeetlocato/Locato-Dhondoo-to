@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'route_names.dart';
 
 class AppNav {
-
   /// 🔐 Login → Home
   static void toHome(BuildContext context) {
     context.go(AppRoutes.explore);
@@ -11,7 +10,8 @@ class AppNav {
 
   /// 🛍 Open business detail
   static void toExploreDetail(BuildContext context, dynamic business) {
-    context.push('${AppRoutes.explore}/${AppRoutes.exploreDetail}', extra: business);
+    context.push('${AppRoutes.explore}/${AppRoutes.exploreDetail}',
+        extra: business);
   }
 
   /// 🎬 Open comments
@@ -21,7 +21,10 @@ class AppNav {
 
   /// 💬 Open chat
   static void toChat(BuildContext context, Map<String, dynamic> data) {
-    final id = (data['conversationId'] ?? data['id'] ?? data['receiverId'] ?? '').toString().trim();
+    final id =
+        (data['conversationId'] ?? data['id'] ?? data['receiverId'] ?? '')
+            .toString()
+            .trim();
     if (id.isNotEmpty) {
       context.push('${AppRoutes.chat}/detail/$id', extra: data);
     } else {

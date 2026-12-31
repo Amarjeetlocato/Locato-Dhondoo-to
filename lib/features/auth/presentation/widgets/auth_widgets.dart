@@ -43,28 +43,44 @@ class _AuthTextFieldState extends State<AuthTextField> {
         obscureText: _obscured,
         keyboardType: widget.keyboardType,
         cursorColor: Colors.black,
-        style: const TextStyle(color: Colors.black, fontSize: 14, fontWeight: FontWeight.bold),
+        style: const TextStyle(
+            color: Colors.black, fontSize: 14, fontWeight: FontWeight.bold),
         decoration: InputDecoration(
           labelText: widget.label,
-          labelStyle: const TextStyle(color: Colors.black54, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1),
+          labelStyle: const TextStyle(
+              color: Colors.black54,
+              fontSize: 11,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 1),
           prefixIcon: Icon(widget.icon, color: Colors.black, size: 20),
-          suffixIcon: widget.obscureText 
-            ? IconButton(
-                icon: Icon(
-                  _obscured ? Icons.visibility_off : Icons.visibility,
-                  color: Colors.black54,
-                  size: 20,
-                ),
-                onPressed: () => setState(() => _obscured = !_obscured),
-              )
-            : null,
+          suffixIcon: widget.obscureText
+              ? IconButton(
+                  icon: Icon(
+                    _obscured ? Icons.visibility_off : Icons.visibility,
+                    color: Colors.black54,
+                    size: 20,
+                  ),
+                  onPressed: () => setState(() => _obscured = !_obscured),
+                )
+              : null,
           filled: true,
           fillColor: Colors.black.withValues(alpha: 0.03),
-          enabledBorder: const OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: Colors.black, width: 1.5)),
-          focusedBorder: const OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: Colors.black, width: 2.5)),
-          errorStyle: const TextStyle(color: Color(0xFFD32F2F), fontWeight: FontWeight.bold, fontSize: 11),
-          errorBorder: const OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: Color(0xFFD32F2F), width: 1.5)),
-          focusedErrorBorder: const OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: Color(0xFFD32F2F), width: 2.5)),
+          enabledBorder: const OutlineInputBorder(
+              borderRadius: BorderRadius.zero,
+              borderSide: BorderSide(color: Colors.black, width: 1.5)),
+          focusedBorder: const OutlineInputBorder(
+              borderRadius: BorderRadius.zero,
+              borderSide: BorderSide(color: Colors.black, width: 2.5)),
+          errorStyle: const TextStyle(
+              color: Color(0xFFD32F2F),
+              fontWeight: FontWeight.bold,
+              fontSize: 11),
+          errorBorder: const OutlineInputBorder(
+              borderRadius: BorderRadius.zero,
+              borderSide: BorderSide(color: Color(0xFFD32F2F), width: 1.5)),
+          focusedErrorBorder: const OutlineInputBorder(
+              borderRadius: BorderRadius.zero,
+              borderSide: BorderSide(color: Color(0xFFD32F2F), width: 2.5)),
         ),
         validator: widget.validator,
       ),
@@ -78,7 +94,12 @@ class AuthButton extends StatelessWidget {
   final Color color;
   final bool isLoading;
 
-  const AuthButton({super.key, required this.text, this.onPressed, required this.color, this.isLoading = false});
+  const AuthButton(
+      {super.key,
+      required this.text,
+      this.onPressed,
+      required this.color,
+      this.isLoading = false});
 
   @override
   Widget build(BuildContext context) {
@@ -89,10 +110,23 @@ class AuthButton extends StatelessWidget {
         height: 55,
         child: ElevatedButton(
           onPressed: onPressed,
-          style: ElevatedButton.styleFrom(backgroundColor: color, foregroundColor: Colors.white, elevation: 0, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero)),
-          child: isLoading 
-            ? const SizedBox(height: 24, width: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-            : Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 2)),
+          style: ElevatedButton.styleFrom(
+              backgroundColor: color,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.zero)),
+          child: isLoading
+              ? const SizedBox(
+                  height: 24,
+                  width: 24,
+                  child: CircularProgressIndicator(
+                      color: Colors.white, strokeWidth: 2))
+              : Text(text,
+                  style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 2)),
         ),
       ),
     );
@@ -130,7 +164,8 @@ class GoogleSignInButton extends StatelessWidget {
               color: borderColor,
               width: isDark ? 1.5 : 2,
             ),
-            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+            shape:
+                const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
             padding: const EdgeInsets.symmetric(horizontal: 16),
           ),
           child: isLoading
@@ -178,14 +213,16 @@ class GoogleLogoPainter extends CustomPainter {
     // Blue: Right bar & arc
     final bluePath = Path()
       ..moveTo(w * 0.989, h * 0.511)
-      ..cubicTo(w * 0.989, h * 0.482, w * 0.986, h * 0.453, w * 0.981, h * 0.425)
+      ..cubicTo(
+          w * 0.989, h * 0.482, w * 0.986, h * 0.453, w * 0.981, h * 0.425)
       ..lineTo(w * 0.5, h * 0.425)
       ..lineTo(w * 0.5, h * 0.613)
       ..lineTo(w * 0.775, h * 0.613)
       ..cubicTo(w * 0.763, h * 0.676, w * 0.728, h * 0.73, w * 0.675, h * 0.766)
       ..lineTo(w * 0.675, h * 0.893)
       ..lineTo(w * 0.837, h * 0.893)
-      ..cubicTo(w * 0.932, h * 0.806, w * 0.989, h * 0.677, w * 0.989, h * 0.511)
+      ..cubicTo(
+          w * 0.932, h * 0.806, w * 0.989, h * 0.677, w * 0.989, h * 0.511)
       ..close();
     canvas.drawPath(bluePath, Paint()..color = const Color(0xFF4285F4));
 
@@ -218,7 +255,8 @@ class GoogleLogoPainter extends CustomPainter {
     // Red: Top arc
     final redPath = Path()
       ..moveTo(w * 0.5, h * 0.199)
-      ..cubicTo(w * 0.573, h * 0.199, w * 0.639, h * 0.224, w * 0.691, h * 0.274)
+      ..cubicTo(
+          w * 0.573, h * 0.199, w * 0.639, h * 0.224, w * 0.691, h * 0.274)
       ..lineTo(w * 0.834, h * 0.131)
       ..cubicTo(w * 0.748, h * 0.05, w * 0.635, 0, w * 0.5, 0)
       ..cubicTo(w * 0.305, 0, w * 0.136, h * 0.11, w * 0.053, h * 0.275)

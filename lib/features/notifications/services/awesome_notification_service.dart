@@ -135,7 +135,8 @@ class AwesomeNotificationService {
 
   Future<void> init() async {
     if (kIsWeb) {
-      debugPrint('ℹ️ [Awesome] Skipping AwesomeNotifications initialization on Web.');
+      debugPrint(
+          'ℹ️ [Awesome] Skipping AwesomeNotifications initialization on Web.');
       return;
     }
     if (_ref == null) {
@@ -170,7 +171,8 @@ class AwesomeNotificationService {
 
     // Subscribe to internal action stream (replace prior sub if re-initialized)
     await _actionStreamSubscription?.cancel();
-    _actionStreamSubscription = _actionStreamController.stream.listen((receivedAction) {
+    _actionStreamSubscription =
+        _actionStreamController.stream.listen((receivedAction) {
       _handleAction(receivedAction);
     });
 
@@ -298,7 +300,8 @@ class AwesomeNotificationService {
             receivedAction.actionType == ActionType.SilentAction;
 
     if (isSilentAction && actionKey.isNotEmpty) {
-      final handler = NotificationActionHandler(NotificationActionExecutorImpl());
+      final handler =
+          NotificationActionHandler(NotificationActionExecutorImpl());
       await handler.handleNotificationInteraction(
         payload,
         actionKey: actionKey,

@@ -25,14 +25,17 @@ class BusinessCapabilityModel {
     this.updatedAt,
   });
 
-  bool get isEnabled => capabilityStatus.toUpperCase() == 'ENABLED' || capabilityStatus.toUpperCase() == 'ACTIVE';
+  bool get isEnabled =>
+      capabilityStatus.toUpperCase() == 'ENABLED' ||
+      capabilityStatus.toUpperCase() == 'ACTIVE';
 
   factory BusinessCapabilityModel.fromJson(Map<String, dynamic> json) {
     return BusinessCapabilityModel(
       capabilityId: (json['capabilityId'] ?? json['id'] ?? '').toString(),
       businessId: (json['businessId'] ?? '').toString(),
       capabilityType: (json['capabilityType'] ?? '').toString(),
-      capabilityStatus: (json['capabilityStatus'] ?? json['status'] ?? 'DISABLED').toString(),
+      capabilityStatus:
+          (json['capabilityStatus'] ?? json['status'] ?? 'DISABLED').toString(),
       enabledBy: json['enabledBy']?.toString(),
       disabledBy: json['disabledBy']?.toString(),
       reason: json['reason']?.toString(),

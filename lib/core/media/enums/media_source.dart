@@ -1,4 +1,1 @@
-enum MediaSourceType {
-  camera,
-  gallery
-}
+enum MediaSourceType { camera, gallery }

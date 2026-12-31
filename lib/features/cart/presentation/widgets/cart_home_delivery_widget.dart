@@ -48,16 +48,17 @@ class _CartHomeDeliveryWidgetState
           setState(() {
             if (widget.addressController.text.trim().isEmpty ||
                 widget.addressController.text.startsWith('GPS:')) {
-              widget.addressController.text =
-                  (addr?.formattedAddress.isNotEmpty == true)
-                      ? addr!.formattedAddress
-                      : 'GPS: ${pos.latitude.toStringAsFixed(6)}, ${pos.longitude.toStringAsFixed(6)}';
+              widget.addressController.text = (addr
+                          ?.formattedAddress.isNotEmpty ==
+                      true)
+                  ? addr!.formattedAddress
+                  : 'GPS: ${pos.latitude.toStringAsFixed(6)}, ${pos.longitude.toStringAsFixed(6)}';
             }
           });
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-                content: Text(
-                    context.l10n.exactDeliveryGpsCaptured(pos.accuracy.round()))),
+                content: Text(context.l10n
+                    .exactDeliveryGpsCaptured(pos.accuracy.round()))),
           );
         }
       }

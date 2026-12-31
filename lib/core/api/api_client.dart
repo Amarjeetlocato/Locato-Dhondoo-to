@@ -35,7 +35,7 @@ String getDioError(Object e) {
         return "TIMEOUT_ERROR";
       case DioExceptionType.badResponse:
         final statusCode = e.response?.statusCode ?? 500;
-        
+
         // In Production environment, do not expose raw 5xx server crash details
         if (EnvironmentConfig.isProduction && statusCode >= 500) {
           return "INTERNAL_SERVER_ERROR";
@@ -49,7 +49,11 @@ String getDioError(Object e) {
               data['phone'] ??
               data['details'] ??
               data['detail'] ??
-              (data['data'] is Map ? data['data']['message'] ?? data['data']['error'] ?? data['data']['mobileNumber'] : null) ??
+              (data['data'] is Map
+                  ? data['data']['message'] ??
+                      data['data']['error'] ??
+                      data['data']['mobileNumber']
+                  : null) ??
               (data['errors'] is Map ? data['errors'].values.first : null);
           if (msg != null && msg.toString().trim().isNotEmpty) {
             final rawMsg = msg.toString().trim();
@@ -62,10 +66,14 @@ String getDioError(Object e) {
           try {
             final decoded = jsonDecode(data);
             if (decoded is Map) {
-              final msg = decoded['message'] ?? decoded['error'] ?? decoded['mobileNumber'] ?? decoded['details'];
+              final msg = decoded['message'] ??
+                  decoded['error'] ??
+                  decoded['mobileNumber'] ??
+                  decoded['details'];
               if (msg != null && msg.toString().trim().isNotEmpty) {
                 final rawMsg = msg.toString().trim();
-                if (EnvironmentConfig.isProduction && _isTechnicalError(rawMsg)) {
+                if (EnvironmentConfig.isProduction &&
+                    _isTechnicalError(rawMsg)) {
                   return "INTERNAL_SERVER_ERROR";
                 }
                 return rawMsg;
@@ -150,11 +158,13 @@ void _addInterceptors(Dio dio, dynamic ref) {
   dio.interceptors.add(
     InterceptorsWrapper(
       onRequest: (options, handler) async {
-        debugPrint('🌐 [DIO] Request: ${options.method} ${options.baseUrl}${options.path}');
-        
+        debugPrint(
+            '🌐 [DIO] Request: ${options.method} ${options.baseUrl}${options.path}');
+
         // Block all non-health requests if server is known to be offline
         final status = ref.read(serverStatusProvider);
-        if (status == ServerStatus.offline && !options.path.contains('/public/health')) {
+        if (status == ServerStatus.offline &&
+            !options.path.contains('/public/health')) {
           debugPrint('🚫 [DIO] Blocking request because server is OFFLINE');
           return handler.reject(
             DioException(
@@ -175,21 +185,26 @@ void _addInterceptors(Dio dio, dynamic ref) {
         return handler.next(options);
       },
       onResponse: (response, handler) {
-        debugPrint('✅ [DIO] Response: ${response.statusCode} from ${response.requestOptions.path}');
+        debugPrint(
+            '✅ [DIO] Response: ${response.statusCode} from ${response.requestOptions.path}');
         return handler.next(response);
       },
       onError: (e, handler) async {
-        debugPrint('❌ [DIO] Error: ${e.type} (${e.response?.statusCode}) on ${e.requestOptions.path}');
+        debugPrint(
+            '❌ [DIO] Error: ${e.type} (${e.response?.statusCode}) on ${e.requestOptions.path}');
         if (e.response?.statusCode == 401) {
           final path = e.requestOptions.path;
           final method = e.requestOptions.method.toUpperCase();
-          
+
           final isPublicGet = _isPublicGetRequest(method, path);
 
           if (isPublicGet && e.requestOptions.extra['noAuth'] != true) {
-            debugPrint('🌐 [DIO] Retrying public GET $path WITHOUT Authorization header...');
-            final extra = Map<String, dynamic>.from(e.requestOptions.extra)..['noAuth'] = true;
-            final headers = Map<String, dynamic>.from(e.requestOptions.headers)..remove('Authorization');
+            debugPrint(
+                '🌐 [DIO] Retrying public GET $path WITHOUT Authorization header...');
+            final extra = Map<String, dynamic>.from(e.requestOptions.extra)
+              ..['noAuth'] = true;
+            final headers = Map<String, dynamic>.from(e.requestOptions.headers)
+              ..remove('Authorization');
             final opts = Options(
               method: e.requestOptions.method,
               headers: headers,
@@ -207,11 +222,10 @@ void _addInterceptors(Dio dio, dynamic ref) {
           }
 
           // Avoid triggering refresh/logout on login/auth attempts
-          if (!path.contains('/api/auth/login') && 
+          if (!path.contains('/api/auth/login') &&
               !path.contains('/api/auth/register') &&
               !path.contains('/api/auth/verify') &&
               !path.contains('/api/auth/refresh')) {
-            
             final success = await _tryRefreshToken(ref);
             if (success) {
               // Retry the failed request with the new token
@@ -240,7 +254,7 @@ void _addInterceptors(Dio dio, dynamic ref) {
         }
 
         // If we get a connection error, trigger a health check to confirm server status
-        if (e.type == DioExceptionType.connectionError || 
+        if (e.type == DioExceptionType.connectionError ||
             e.type == DioExceptionType.connectionTimeout) {
           ref.read(serverStatusProvider.notifier).checkHealth();
         }
@@ -280,12 +294,16 @@ Future<bool> _tryRefreshToken(dynamic ref) async {
 
     final responseData = response.data;
     if (response.statusCode == 200 && responseData != null) {
-      final Map<String, dynamic> data = responseData is Map 
-          ? (responseData['data'] is Map ? Map<String, dynamic>.from(responseData['data']) : Map<String, dynamic>.from(responseData))
+      final Map<String, dynamic> data = responseData is Map
+          ? (responseData['data'] is Map
+              ? Map<String, dynamic>.from(responseData['data'])
+              : Map<String, dynamic>.from(responseData))
           : {};
-      final newToken = data['jwtToken']?.toString() ?? data['accessToken']?.toString() ?? data['token']?.toString();
+      final newToken = data['jwtToken']?.toString() ??
+          data['accessToken']?.toString() ??
+          data['token']?.toString();
       final newRefreshToken = data['refreshToken']?.toString();
-      
+
       if (newToken != null && newToken.isNotEmpty) {
         debugPrint('✅ [DIO] Token refresh successful');
         await storage.setToken(newToken);
@@ -298,7 +316,8 @@ Future<bool> _tryRefreshToken(dynamic ref) async {
       }
     }
 
-    debugPrint('❌ [DIO] Token refresh failed with status: ${response.statusCode}');
+    debugPrint(
+        '❌ [DIO] Token refresh failed with status: ${response.statusCode}');
     await _handleRefreshFailure(ref);
     _refreshCompleter!.complete(false);
     _refreshCompleter = null;
@@ -342,7 +361,8 @@ class _RetryInterceptor extends Interceptor {
   _RetryInterceptor(this.dio, this.ref);
 
   @override
-  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
+  Future<void> onError(
+      DioException err, ErrorInterceptorHandler handler) async {
     // Don't retry if the server is known to be offline
     final status = ref.read(serverStatusProvider);
     if (status == ServerStatus.offline) {
@@ -370,7 +390,7 @@ class _RetryInterceptor extends Interceptor {
 
   bool _shouldRetry(DioException err) {
     return err.type == DioExceptionType.connectionTimeout ||
-           err.type == DioExceptionType.connectionError ||
-           (err.response?.statusCode != null && err.response!.statusCode! >= 500);
+        err.type == DioExceptionType.connectionError ||
+        (err.response?.statusCode != null && err.response!.statusCode! >= 500);
   }
 }

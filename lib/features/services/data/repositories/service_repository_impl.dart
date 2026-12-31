@@ -38,14 +38,19 @@ class ServiceRepositoryImpl implements ServiceRepository {
       params['limit'] = 50;
     } else {
       // Hyperlocal integrity: Do not fetch global catalog fallback when location is missing
-      debugPrint('📍 [SERVICE REPO] Coordinates null & no search query; returning [] to preserve local integrity');
+      debugPrint(
+          '📍 [SERVICE REPO] Coordinates null & no search query; returning [] to preserve local integrity');
       return [];
     }
 
-    final res = await _dio.get(url, queryParameters: params.isNotEmpty ? params : null);
+    final res =
+        await _dio.get(url, queryParameters: params.isNotEmpty ? params : null);
     final list = res.data is List ? res.data : (res.data['data'] ?? []);
     if (list is List) {
-      return list.map((item) => ServiceModel.fromJson(Map<String, dynamic>.from(item as Map))).toList();
+      return list
+          .map((item) =>
+              ServiceModel.fromJson(Map<String, dynamic>.from(item as Map)))
+          .toList();
     }
     return [];
   }
@@ -63,7 +68,8 @@ class ServiceRepositoryImpl implements ServiceRepository {
   }
 
   @override
-  Future<void> updateService(String serviceId, Map<String, dynamic> serviceData) async {
+  Future<void> updateService(
+      String serviceId, Map<String, dynamic> serviceData) async {
     await _dio.put('/api/services/$serviceId', data: serviceData);
   }
 

@@ -67,7 +67,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         String destination = AppRoutes.explore;
 
         // 1. Check if cold-started from notification
-        final pendingRoute = NotificationActionExecutorImpl.consumePendingRoute();
+        final pendingRoute =
+            NotificationActionExecutorImpl.consumePendingRoute();
         if (pendingRoute != null && pendingRoute.isNotEmpty) {
           destination = pendingRoute;
         } else {
@@ -95,7 +96,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         } else {
           Future.delayed(Duration(milliseconds: 1000 - elapsed), () {
             if (mounted) {
-              final latePending = NotificationActionExecutorImpl.consumePendingRoute();
+              final latePending =
+                  NotificationActionExecutorImpl.consumePendingRoute();
               context.go(
                 (latePending != null && latePending.isNotEmpty)
                     ? latePending
@@ -155,7 +157,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                               height: 170 + (wave * 60),
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: (isDark ? Colors.blue.shade400 : Colors.blue.shade600)
+                                color: (isDark
+                                        ? Colors.blue.shade400
+                                        : Colors.blue.shade600)
                                     .withValues(alpha: (1.0 - wave) * 0.15),
                               ),
                             ),
@@ -165,7 +169,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                               height: 150 + (wave * 35),
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: (isDark ? Colors.blue.shade400 : Colors.blue.shade600)
+                                color: (isDark
+                                        ? Colors.blue.shade400
+                                        : Colors.blue.shade600)
                                     .withValues(alpha: (1.0 - wave) * 0.25),
                               ),
                             ),
@@ -205,7 +211,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 0.3,
-                          color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.6),
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -230,7 +237,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                   children: [
                     Text(
                       splashState.statusMessage,
-                      style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                          color: Colors.redAccent, fontWeight: FontWeight.bold),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 12),

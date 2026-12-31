@@ -13,9 +13,7 @@ RadialActionSpec getStatusActionSpec({
   final l10n = context.l10n;
 
   return RadialActionSpec(
-    label: l10n.statusWithColon('Daily Status').replaceAll(': Daily Status', '').isNotEmpty
-        ? 'Status Update'
-        : 'Status Update',
+    label: l10n.statusUpdate,
     colors: const [Color(0xFFFF5722), Color(0xFFE64A19)],
     iconBuilder: (_) => const BadgeIconWrapper(
       icon: Icons.motion_photos_on_rounded,

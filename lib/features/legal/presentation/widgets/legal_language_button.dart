@@ -53,28 +53,36 @@ class LegalLanguageButton extends ConsumerWidget {
                       Expanded(
                         child: ListView.separated(
                           controller: scrollController,
-                          itemCount: LegalContentRepository.supportedLanguages.length,
+                          itemCount:
+                              LegalContentRepository.supportedLanguages.length,
                           separatorBuilder: (_, __) => const Divider(height: 1),
                           itemBuilder: (_, index) {
-                            final lang = LegalContentRepository.supportedLanguages[index];
+                            final lang = LegalContentRepository
+                                .supportedLanguages[index];
                             final code = lang['code']!;
-                            final isSelected = currentLocale.languageCode == code;
+                            final isSelected =
+                                currentLocale.languageCode == code;
 
                             return ListTile(
                               title: Text(
                                 lang['native']!,
                                 style: TextStyle(
-                                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w800
+                                      : FontWeight.w500,
                                 ),
                               ),
                               trailing: isSelected
                                   ? Icon(
                                       Icons.check_circle_rounded,
-                                      color: Theme.of(context).colorScheme.primary,
+                                      color:
+                                          Theme.of(context).colorScheme.primary,
                                     )
                                   : null,
                               onTap: () {
-                                ref.read(localeProvider.notifier).setLocale(Locale(code));
+                                ref
+                                    .read(localeProvider.notifier)
+                                    .setLocale(Locale(code));
                                 Navigator.pop(sheetCtx);
                               },
                             );

@@ -54,7 +54,8 @@ class ParcelDispatchModal extends ConsumerStatefulWidget {
   }
 
   @override
-  ConsumerState<ParcelDispatchModal> createState() => _ParcelDispatchModalState();
+  ConsumerState<ParcelDispatchModal> createState() =>
+      _ParcelDispatchModalState();
 }
 
 class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
@@ -72,7 +73,8 @@ class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
     _riderNameController = TextEditingController(text: 'Courier Rider');
     _riderPhoneController = TextEditingController();
     _partnerController = TextEditingController(text: 'Uber / Local Courier');
-    _statusMessageController = TextEditingController(text: 'Order dispatched and on the way 🛵');
+    _statusMessageController =
+        TextEditingController(text: 'Order dispatched and on the way 🛵');
   }
 
   @override
@@ -89,9 +91,12 @@ class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
     final lat = widget.customerLat;
     final lng = widget.customerLng;
     final address = widget.deliveryAddress;
-    final shortOrderId = widget.orderId.length > 6 ? widget.orderId.substring(widget.orderId.length - 6).toUpperCase() : widget.orderId.toUpperCase();
+    final shortOrderId = widget.orderId.length > 6
+        ? widget.orderId.substring(widget.orderId.length - 6).toUpperCase()
+        : widget.orderId.toUpperCase();
 
-    if ((lat != null && lng != null && lat != 0.0 && lng != 0.0) || (address != null && address.isNotEmpty)) {
+    if ((lat != null && lng != null && lat != 0.0 && lng != 0.0) ||
+        (address != null && address.isNotEmpty)) {
       NavigationLauncher.navigateToDestination(
         latitude: lat ?? 0.0,
         longitude: lng ?? 0.0,
@@ -106,7 +111,8 @@ class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
   }
 
   void _copyCustomerDetails() {
-    final text = 'Order ID: #${widget.orderId}\nAddress: ${widget.deliveryAddress ?? "N/A"}\nPhone: ${widget.customerPhone ?? "N/A"}\nGPS: ${widget.customerLat ?? ""}, ${widget.customerLng ?? ""}';
+    final text =
+        'Order ID: #${widget.orderId}\nAddress: ${widget.deliveryAddress ?? "N/A"}\nPhone: ${widget.customerPhone ?? "N/A"}\nGPS: ${widget.customerLat ?? ""}, ${widget.customerLng ?? ""}';
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(context.l10n.deliveryLocationCopied)),
@@ -143,13 +149,19 @@ class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
         await dio.put(
           '/api/orders/business/orders/status/${widget.orderId}',
           data: statusUpdateData,
-          queryParameters: {'businessId': widget.businessId, 'shopId': widget.businessId},
+          queryParameters: {
+            'businessId': widget.businessId,
+            'shopId': widget.businessId
+          },
         );
       } catch (_) {
         await dio.put(
           '/api/orders/shop/orders/status/${widget.orderId}',
           data: statusUpdateData,
-          queryParameters: {'shopId': widget.businessId, 'businessId': widget.businessId},
+          queryParameters: {
+            'shopId': widget.businessId,
+            'businessId': widget.businessId
+          },
         );
       }
 
@@ -167,7 +179,9 @@ class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
       if (mounted) {
         setState(() => _isDispatching = false);
         messenger.showSnackBar(
-          SnackBar(content: Text(context.l10n.failedToUpdateDispatchStatus(e.toString()))),
+          SnackBar(
+              content: Text(
+                  context.l10n.failedToUpdateDispatchStatus(e.toString()))),
         );
       }
     }
@@ -177,7 +191,9 @@ class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final shortOrderId = widget.orderId.length > 6 ? widget.orderId.substring(widget.orderId.length - 6).toUpperCase() : widget.orderId.toUpperCase();
+    final shortOrderId = widget.orderId.length > 6
+        ? widget.orderId.substring(widget.orderId.length - 6).toUpperCase()
+        : widget.orderId.toUpperCase();
 
     return Container(
       decoration: BoxDecoration(
@@ -210,7 +226,8 @@ class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
 
               Row(
                 children: [
-                  const Icon(Icons.local_shipping_rounded, color: Colors.blue, size: 28),
+                  const Icon(Icons.local_shipping_rounded,
+                      color: Colors.blue, size: 28),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -218,11 +235,13 @@ class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
                       children: [
                         const Text(
                           'Book Parcel / Dispatch Order 🛵',
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.bold),
                         ),
                         Text(
                           'Order ID: #$shortOrderId',
-                          style: const TextStyle(fontSize: 12, color: Colors.grey),
+                          style:
+                              const TextStyle(fontSize: 12, color: Colors.grey),
                         ),
                       ],
                     ),
@@ -246,23 +265,33 @@ class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(
+                    Row(
                       children: [
-                        Icon(Icons.location_on_rounded, color: Colors.red, size: 18),
-                        SizedBox(width: 6),
-                        Text('Customer Delivery Location', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.black87)),
+                        const Icon(Icons.location_on_rounded,
+                            color: Colors.red, size: 18),
+                        const SizedBox(width: 6),
+                        Text(context.l10n.customerDeliveryLocation,
+                            style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                                color: Colors.black87)),
                       ],
                     ),
                     const SizedBox(height: 6),
                     Text(
                       widget.deliveryAddress ?? 'No address string provided',
-                      style: const TextStyle(fontSize: 12, color: Colors.black87, height: 1.3),
+                      style: const TextStyle(
+                          fontSize: 12, color: Colors.black87, height: 1.3),
                     ),
-                    if (widget.customerLat != null && widget.customerLng != null) ...[
+                    if (widget.customerLat != null &&
+                        widget.customerLng != null) ...[
                       const SizedBox(height: 4),
                       Text(
                         'GPS Coordinates: ${widget.customerLat!.toStringAsFixed(4)}, ${widget.customerLng!.toStringAsFixed(4)}',
-                        style: const TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                            fontSize: 11,
+                            color: Colors.grey,
+                            fontWeight: FontWeight.bold),
                       ),
                     ],
                     const SizedBox(height: 12),
@@ -272,7 +301,9 @@ class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
                           child: ElevatedButton.icon(
                             onPressed: _openExternalMaps,
                             icon: const Icon(Icons.map_rounded, size: 16),
-                            label: const Text('Open in Google Maps / Uber 🗺️', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                            label: const Text('Open in Google Maps / Uber 🗺️',
+                                style: TextStyle(
+                                    fontSize: 11, fontWeight: FontWeight.bold)),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.blue.shade800,
                               foregroundColor: Colors.white,
@@ -284,9 +315,12 @@ class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
                         OutlinedButton.icon(
                           onPressed: _copyCustomerDetails,
                           icon: const Icon(Icons.copy, size: 14),
-                          label: const Text('COPY', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                          label: Text(context.l10n.copy.toUpperCase(),
+                              style: const TextStyle(
+                                  fontSize: 11, fontWeight: FontWeight.bold)),
                           style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 10),
                           ),
                         ),
                       ],
@@ -297,16 +331,20 @@ class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
               const SizedBox(height: 20),
 
               // 2. Tracking URL Field
-              const Text('Custom Tracking Link / URL (Optional)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+              const Text('Custom Tracking Link / URL (Optional)',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
               const SizedBox(height: 4),
               TextField(
                 controller: _trackingUrlController,
                 decoration: InputDecoration(
                   hintText: 'e.g. Uber/Porter/Dunzo tracking link...',
-                  prefixIcon: const Icon(Icons.link_rounded, color: Colors.blue),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  prefixIcon:
+                      const Icon(Icons.link_rounded, color: Colors.blue),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12)),
                   filled: true,
-                  fillColor: isDark ? Colors.grey.shade900 : Colors.grey.shade50,
+                  fillColor:
+                      isDark ? Colors.grey.shade900 : Colors.grey.shade50,
                 ),
               ),
               const SizedBox(height: 14),
@@ -318,15 +356,20 @@ class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Driver / Partner Name', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                        const Text('Driver / Partner Name',
+                            style: TextStyle(
+                                fontSize: 12, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 4),
                         TextField(
                           controller: _riderNameController,
                           decoration: InputDecoration(
                             hintText: 'e.g. Ramesh',
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                            border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12)),
                             filled: true,
-                            fillColor: isDark ? Colors.grey.shade900 : Colors.grey.shade50,
+                            fillColor: isDark
+                                ? Colors.grey.shade900
+                                : Colors.grey.shade50,
                           ),
                         ),
                       ],
@@ -337,16 +380,21 @@ class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Driver Phone Number', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                        const Text('Driver Phone Number',
+                            style: TextStyle(
+                                fontSize: 12, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 4),
                         TextField(
                           controller: _riderPhoneController,
                           keyboardType: TextInputType.phone,
                           decoration: InputDecoration(
                             hintText: 'e.g. 9876543210',
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                            border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12)),
                             filled: true,
-                            fillColor: isDark ? Colors.grey.shade900 : Colors.grey.shade50,
+                            fillColor: isDark
+                                ? Colors.grey.shade900
+                                : Colors.grey.shade50,
                           ),
                         ),
                       ],
@@ -357,16 +405,20 @@ class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
               const SizedBox(height: 14),
 
               // 4. Custom Message Field
-              const Text('Status Message / Delivery Note', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+              const Text('Status Message / Delivery Note',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
               const SizedBox(height: 4),
               TextField(
                 controller: _statusMessageController,
                 decoration: InputDecoration(
                   hintText: 'e.g. On the way! Estimated delivery 20 mins.',
-                  prefixIcon: const Icon(Icons.message_outlined, color: Colors.blue),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  prefixIcon:
+                      const Icon(Icons.message_outlined, color: Colors.blue),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12)),
                   filled: true,
-                  fillColor: isDark ? Colors.grey.shade900 : Colors.grey.shade50,
+                  fillColor:
+                      isDark ? Colors.grey.shade900 : Colors.grey.shade50,
                 ),
               ),
               const SizedBox(height: 24),
@@ -378,18 +430,23 @@ class _ParcelDispatchModalState extends ConsumerState<ParcelDispatchModal> {
                     ? const SizedBox(
                         width: 20,
                         height: 20,
-                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                        child: CircularProgressIndicator(
+                            color: Colors.white, strokeWidth: 2),
                       )
                     : const Icon(Icons.check_circle_outline),
                 label: Text(
-                  _isDispatching ? 'Updating Status...' : 'CONFIRM DISPATCH & NOTIFY CUSTOMER 🛵',
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                  _isDispatching
+                      ? 'Updating Status...'
+                      : 'CONFIRM DISPATCH & NOTIFY CUSTOMER 🛵',
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 14),
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.black,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
                 ),
               ),
             ],
@@ -408,17 +465,20 @@ class LiveDeliveryTrackingModal extends StatefulWidget {
     required this.trackingData,
   });
 
-  static void show(BuildContext context, {required Map<String, dynamic> trackingData}) {
+  static void show(BuildContext context,
+      {required Map<String, dynamic> trackingData}) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => LiveDeliveryTrackingModal(trackingData: trackingData),
+      builder: (context) =>
+          LiveDeliveryTrackingModal(trackingData: trackingData),
     );
   }
 
   @override
-  State<LiveDeliveryTrackingModal> createState() => _LiveDeliveryTrackingModalState();
+  State<LiveDeliveryTrackingModal> createState() =>
+      _LiveDeliveryTrackingModalState();
 }
 
 class _LiveDeliveryTrackingModalState extends State<LiveDeliveryTrackingModal> {
@@ -445,13 +505,24 @@ class _LiveDeliveryTrackingModalState extends State<LiveDeliveryTrackingModal> {
     final orderId = (data['orderId'] ?? 'ORDER').toString();
     final partner = (data['deliveryPartner'] ?? 'UBER').toString();
     final trackingId = (data['trackingId'] ?? 'TRK_PENDING').toString();
-    final status = (data['deliveryStatus'] ?? data['status'] ?? 'DISPATCHED').toString().toUpperCase();
-    final agentName = (data['deliveryBoyName'] ?? 'Uber Direct Rider').toString();
-    final agentPhone = (data['deliveryBoyPhone'] ?? '+1-800-593-8237').toString();
-    final eta = (data['estimatedDeliveryTime'] ?? '15-25 mins (Uber Direct)').toString();
+    final status = (data['deliveryStatus'] ?? data['status'] ?? 'DISPATCHED')
+        .toString()
+        .toUpperCase();
+    final agentName =
+        (data['deliveryBoyName'] ?? 'Uber Direct Rider').toString();
+    final agentPhone =
+        (data['deliveryBoyPhone'] ?? '+1-800-593-8237').toString();
+    final eta = (data['estimatedDeliveryTime'] ?? '15-25 mins (Uber Direct)')
+        .toString();
     final trackingUrl = data['dispatchApiUrl']?.toString();
-    final storeAddress = (data['storeAddress'] ?? data['businessAddress'] ?? 'Merchant Store Location').toString();
-    final customerAddress = (data['deliveryAddress'] ?? data['address'] ?? 'Customer Delivery Address').toString();
+    final storeAddress = (data['storeAddress'] ??
+            data['businessAddress'] ??
+            'Merchant Store Location')
+        .toString();
+    final customerAddress = (data['deliveryAddress'] ??
+            data['address'] ??
+            'Customer Delivery Address')
+        .toString();
 
     return Container(
       decoration: BoxDecoration(
@@ -478,7 +549,8 @@ class _LiveDeliveryTrackingModalState extends State<LiveDeliveryTrackingModal> {
               const SizedBox(height: 16),
               Row(
                 children: [
-                  Icon(Icons.directions_bike, color: Colors.blue.shade700, size: 28),
+                  Icon(Icons.directions_bike,
+                      color: Colors.blue.shade700, size: 28),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -486,11 +558,13 @@ class _LiveDeliveryTrackingModalState extends State<LiveDeliveryTrackingModal> {
                       children: [
                         const Text(
                           'Live Delivery Tracking 🛵',
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.bold),
                         ),
                         Text(
                           'Order: #${orderId.substring(orderId.length > 6 ? orderId.length - 6 : 0).toUpperCase()} • Partner: $partner',
-                          style: const TextStyle(fontSize: 11, color: Colors.grey),
+                          style:
+                              const TextStyle(fontSize: 11, color: Colors.grey),
                         ),
                       ],
                     ),
@@ -513,7 +587,8 @@ class _LiveDeliveryTrackingModalState extends State<LiveDeliveryTrackingModal> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.local_shipping, color: Colors.blue, size: 30),
+                    const Icon(Icons.local_shipping,
+                        color: Colors.blue, size: 30),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -521,11 +596,15 @@ class _LiveDeliveryTrackingModalState extends State<LiveDeliveryTrackingModal> {
                         children: [
                           Text(
                             'Status: $status',
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.blue),
+                            style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.blue),
                           ),
                           Text(
                             'Tracking ID: $trackingId • ETA: $eta',
-                            style: const TextStyle(fontSize: 12, color: Colors.black87),
+                            style: const TextStyle(
+                                fontSize: 12, color: Colors.black87),
                           ),
                         ],
                       ),
@@ -548,31 +627,55 @@ class _LiveDeliveryTrackingModalState extends State<LiveDeliveryTrackingModal> {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.storefront, color: Colors.blue, size: 20),
+                        const Icon(Icons.storefront,
+                            color: Colors.blue, size: 20),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text('Store Pickup Location', style: TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.bold)),
-                              Text(storeAddress, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: isDark ? Colors.white : Colors.black87)),
+                              const Text('Store Pickup Location',
+                                  style: TextStyle(
+                                      fontSize: 11,
+                                      color: Colors.grey,
+                                      fontWeight: FontWeight.bold)),
+                              Text(storeAddress,
+                                  style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                      color: isDark
+                                          ? Colors.white
+                                          : Colors.black87)),
                             ],
                           ),
                         ),
                       ],
                     ),
-                    const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Divider(height: 1)),
+                    const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                        child: Divider(height: 1)),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.location_on, color: Colors.red, size: 20),
+                        const Icon(Icons.location_on,
+                            color: Colors.red, size: 20),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text('Customer Dropoff Destination', style: TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.bold)),
-                              Text(customerAddress, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: isDark ? Colors.white : Colors.black87)),
+                              const Text('Customer Dropoff Destination',
+                                  style: TextStyle(
+                                      fontSize: 11,
+                                      color: Colors.grey,
+                                      fontWeight: FontWeight.bold)),
+                              Text(customerAddress,
+                                  style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                      color: isDark
+                                          ? Colors.white
+                                          : Colors.black87)),
                             ],
                           ),
                         ),
@@ -605,11 +708,13 @@ class _LiveDeliveryTrackingModalState extends State<LiveDeliveryTrackingModal> {
                         children: [
                           Text(
                             agentName,
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                            style: const TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 14),
                           ),
                           Text(
                             agentPhone,
-                            style: const TextStyle(fontSize: 12, color: Colors.grey),
+                            style: const TextStyle(
+                                fontSize: 12, color: Colors.grey),
                           ),
                         ],
                       ),
@@ -621,7 +726,8 @@ class _LiveDeliveryTrackingModalState extends State<LiveDeliveryTrackingModal> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.green,
                         foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10)),
                       ),
                     ),
                   ],
@@ -643,15 +749,21 @@ class _LiveDeliveryTrackingModalState extends State<LiveDeliveryTrackingModal> {
                     Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.near_me, color: Colors.blue.shade300, size: 40),
+                        Icon(Icons.near_me,
+                            color: Colors.blue.shade300, size: 40),
                         const SizedBox(height: 8),
                         const Text(
                           'Live GPS Map Simulation Active 📍',
-                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13),
                         ),
                         Text(
                           'Rider Position: Live GPS Broadcast Active',
-                          style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 11),
+                          style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.7),
+                              fontSize: 11),
                         ),
                       ],
                     ),
@@ -667,7 +779,8 @@ class _LiveDeliveryTrackingModalState extends State<LiveDeliveryTrackingModal> {
                   label: Text(context.l10n.openExternalTrackingBtn),
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
             ],

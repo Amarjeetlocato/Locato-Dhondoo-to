@@ -24,7 +24,8 @@ import 'routes/shop_routes.dart';
 import 'routes/subscription_routes.dart';
 import 'routes/verification_routes.dart';
 
-GlobalKey<NavigatorState> _activeRootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+GlobalKey<NavigatorState> _activeRootNavigatorKey =
+    GlobalKey<NavigatorState>(debugLabel: 'root');
 GlobalKey<NavigatorState> get rootNavigatorKey => _activeRootNavigatorKey;
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -55,9 +56,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       final loggedIn = ref.read(isLoggedInProvider) || hasTokenHandoff;
       final isSplash = state.matchedLocation == AppRoutes.splash;
-      final isAuthPage =
-          state.matchedLocation == AppRoutes.login ||
-              state.matchedLocation == AppRoutes.register;
+      final isAuthPage = state.matchedLocation == AppRoutes.login ||
+          state.matchedLocation == AppRoutes.register;
       final isPasswordResetPage =
           state.matchedLocation == AppRoutes.forgotPassword;
 
@@ -99,7 +99,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             children: [
               const Icon(Icons.error_outline, size: 64, color: Colors.red),
               const SizedBox(height: 16),
-              Text('${l10n.pageNotFound}: ${state.uri.path}', style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text('${l10n.pageNotFound}: ${state.uri.path}',
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: () => context.go(AppRoutes.explore),
@@ -141,7 +142,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-final routerNotifierProvider = NotifierProvider<RouterNotifier, void>(RouterNotifier.new);
+final routerNotifierProvider =
+    NotifierProvider<RouterNotifier, void>(RouterNotifier.new);
 
 class RouterNotifier extends Notifier<void> implements Listenable {
   final Set<VoidCallback> _listeners = {};

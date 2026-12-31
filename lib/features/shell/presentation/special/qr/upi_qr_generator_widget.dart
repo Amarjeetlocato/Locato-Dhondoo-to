@@ -60,19 +60,24 @@ class _UpiQrGeneratorWidgetState extends State<UpiQrGeneratorWidget>
     if (cleanUpi.toLowerCase().startsWith('upi://')) {
       var uriStr = cleanUpi;
       final amountStr = widget.amountFormatted?.trim() ?? '';
-      if (amountStr.isNotEmpty && !uriStr.contains('&am=') && !uriStr.contains('?am=')) {
+      if (amountStr.isNotEmpty &&
+          !uriStr.contains('&am=') &&
+          !uriStr.contains('?am=')) {
         uriStr += '${uriStr.contains('?') ? '&' : '?'}am=$amountStr&cu=INR';
       }
       return uriStr;
     }
 
     final amountStr = widget.amountFormatted?.trim() ?? '';
-    final orderNote = (widget.shortOrderId != null && widget.shortOrderId!.trim().isNotEmpty)
-        ? 'Order_${widget.shortOrderId!.trim()}'
-        : 'Order Payment';
-    final cleanShopName = widget.shopName.replaceAll(RegExp(r'[^a-zA-Z0-9 ]'), '').trim();
+    final orderNote =
+        (widget.shortOrderId != null && widget.shortOrderId!.trim().isNotEmpty)
+            ? 'Order_${widget.shortOrderId!.trim()}'
+            : 'Order Payment';
+    final cleanShopName =
+        widget.shopName.replaceAll(RegExp(r'[^a-zA-Z0-9 ]'), '').trim();
 
-    final String amountParam = amountStr.isNotEmpty ? '&am=$amountStr&cu=INR' : '';
+    final String amountParam =
+        amountStr.isNotEmpty ? '&am=$amountStr&cu=INR' : '';
     return 'upi://pay?pa=$cleanUpi&pn=${Uri.encodeComponent(cleanShopName)}$amountParam&tn=${Uri.encodeComponent(orderNote)}';
   }
 
@@ -107,7 +112,8 @@ class _UpiQrGeneratorWidgetState extends State<UpiQrGeneratorWidget>
     }
 
     final primaryPayload = _buildUpiPayload(primaryUpi);
-    final secondaryPayload = hasSecondary ? _buildUpiPayload(secondaryUpi) : primaryPayload;
+    final secondaryPayload =
+        hasSecondary ? _buildUpiPayload(secondaryUpi) : primaryPayload;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -130,7 +136,9 @@ class _UpiQrGeneratorWidgetState extends State<UpiQrGeneratorWidget>
                 child: showFront
                     ? _buildQrCard(
                         payload: primaryPayload,
-                        label: hasSecondary ? 'PRIMARY UPI QR (Tap to Flip 🔄)' : 'GENERATED SHOP UPI QR',
+                        label: hasSecondary
+                            ? 'PRIMARY UPI QR (Tap to Flip 🔄)'
+                            : 'GENERATED SHOP UPI QR',
                         upiId: primaryUpi,
                         badgeColor: theme.colorScheme.primary,
                       )
@@ -155,12 +163,16 @@ class _UpiQrGeneratorWidgetState extends State<UpiQrGeneratorWidget>
             icon: const Icon(Icons.open_in_new, size: 16, color: Colors.green),
             label: const Text(
               'Test Payment App Launch (GPay / PhonePe)',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.green),
+              style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                  color: Colors.green),
             ),
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               side: const BorderSide(color: Colors.green),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
             ),
           ),
         ],
@@ -180,7 +192,8 @@ class _UpiQrGeneratorWidgetState extends State<UpiQrGeneratorWidget>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: badgeColor.withValues(alpha: 0.5), width: 1.8),
+        border:
+            Border.all(color: badgeColor.withValues(alpha: 0.5), width: 1.8),
         boxShadow: [
           BoxShadow(
             color: badgeColor.withValues(alpha: 0.12),
@@ -247,7 +260,8 @@ class _UpiQrGeneratorWidgetState extends State<UpiQrGeneratorWidget>
                   ],
                 ),
                 child: ClipOval(
-                  child: Image.asset('assets/images/app_logo.png', fit: BoxFit.cover),
+                  child: Image.asset('assets/images/app_logo.png',
+                      fit: BoxFit.cover),
                 ),
               ),
             ],
@@ -255,7 +269,10 @@ class _UpiQrGeneratorWidgetState extends State<UpiQrGeneratorWidget>
           const SizedBox(height: 8),
           Text(
             upiId,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87),
+            style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

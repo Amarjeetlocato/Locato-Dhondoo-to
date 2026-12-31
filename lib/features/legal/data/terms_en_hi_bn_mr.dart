@@ -119,7 +119,8 @@ const Map<String, List<LegalSection>> termsContentPart1 = {
           '• User & Merchant Content Ownership: Users and Shopkeepers retain ownership of their original uploaded product photos, descriptions, and Reels, subject to a non-exclusive, royalty-free license granted to Dhondoo To to host, display, and promote them on the Platform.',
     ),
     LegalSection(
-      title: '15. "As-Is" Service, Liability Limits, Downtime & Force Majeure Shield',
+      title:
+          '15. "As-Is" Service, Liability Limits, Downtime & Force Majeure Shield',
       content:
           '• "AS-IS" & "AS-AVAILABLE" Basis: The Platform is provided strictly on an "AS-IS" and "AS-AVAILABLE" basis without warranties of uninterrupted availability, zero bugs, or exact GPS accuracy.\n'
           '• Zero Liability for Products, Deliveries & UPI Fraud: Dhondoo To bears zero legal liability for defective, substandard, or expired products, food poisoning, late or failed deliveries, or direct peer-to-peer UPI fraud.\n'
@@ -152,7 +153,6 @@ const Map<String, List<LegalSection>> termsContentPart1 = {
           'Governing Law & Jurisdiction: These Terms are governed strictly by the laws of the Republic of India, and competent courts in New Delhi / India shall hold exclusive jurisdiction.',
     ),
   ],
-
   'hi': [
     LegalSection(
       title: '1. परिचय, स्वीकृति और कानूनी पात्रता',
@@ -269,7 +269,8 @@ const Map<String, List<LegalSection>> termsContentPart1 = {
           '• उपयोगकर्ता व दुकानदार की सामग्री का स्वामित्व: अपलोड की गई मूल उत्पाद फ़ोटो, विवरण और रील्स का स्वामित्व उपयोगकर्ता/दुकानदार के पास रहता है, बशर्ते आप Dhondoo To को उन्हें प्लेटफ़ॉर्म पर प्रदर्शित करने का गैर-विशिष्ट (Non-exclusive) लाइसेंस प्रदान करते हैं।',
     ),
     LegalSection(
-      title: '15. "जैसा है" सेवा, दायित्व सीमा, सर्वर डाउनटाइम और Force Majeure सुरक्षा',
+      title:
+          '15. "जैसा है" सेवा, दायित्व सीमा, सर्वर डाउनटाइम और Force Majeure सुरक्षा',
       content:
           '• "जैसा है" (AS-IS) आधार: प्लेटफ़ॉर्म बिना किसी निर्बाध संचालन की गारंटी के प्रदान किया जाता है।\n'
           '• उत्पाद, डिलीवरी व UPI धोखाधड़ी से शून्य दायित्व: खराब या एक्सपायर्ड सामान, फूड पॉइजनिंग, देर/विफल डिलीवरी या सीधे पीयर-टू-पीयर UPI धोखाधड़ी के लिए Dhondoo To कानूनी रूप से उत्तरदायी नहीं होगा।\n'
@@ -301,7 +302,6 @@ const Map<String, List<LegalSection>> termsContentPart1 = {
           'लागू कानून: ये शर्तें भारत गणराज्य के कानूनों द्वारा शासित हैं और विवादों का अधिकार क्षेत्र भारत के सक्षम न्यायालयों के अधीन होगा।',
     ),
   ],
-
   'bn': [
     LegalSection(
       title: '১. ভূমিকা, সম্মতি এবং আইনি যোগ্যতা',
@@ -400,7 +400,8 @@ const Map<String, List<LegalSection>> termsContentPart1 = {
           'অ্যাপের কোড, ডিজাইন, লোগো ও ব্র্যান্ড নাম Dhondoo To-এর একচেটিয়া সম্পত্তি। অনুমতি ছাড়া অনুকরণ বা রিভার্স ইঞ্জিনিয়ারিং নিষিদ্ধ। ব্যবহারকারী ও দোকানদারদের আপলোড করা মূল পণ্যের ছবি, বিবরণ এবং রিলসের মালিকানা তাঁদের নিজেদেরই থাকে, তবে প্ল্যাটফর্মে প্রদর্শনের জন্য Dhondoo To-কে একটি নন-এক্সক্লুসিভ লাইসেন্স দেওয়া হয়।',
     ),
     LegalSection(
-      title: '১৫. "যেমন আছে" পরিষেবা, দায়সীমা, সার্ভার ডাউনটাইম ও Force Majeure সুরক্ষা',
+      title:
+          '১৫. "যেমন আছে" পরিষেবা, দায়সীমা, সার্ভার ডাউনটাইম ও Force Majeure সুরক্ষা',
       content:
           '• "AS-IS" ভিত্তি: প্ল্যাটফর্মটি কোনো নিরবচ্ছিন্নতার গ্যারান্টি ছাড়াই প্রদান করা হয়।\n'
           '• পণ্য, ডেলিভারি ও UPI জালিয়াতিতে শূন্য দায়: ত্রুটিপূর্ণ বা মেয়াদোত্তীর্ণ পণ্য, ফুড পয়জনিং, দেরি বা ব্যর্থ ডেলিভারি কিংবা সরাসরি UPI জালিয়াতির জন্য Dhondoo To আইনত দায়ী নয়।\n'
@@ -420,8 +421,7 @@ const Map<String, List<LegalSection>> termsContentPart1 = {
     ),
     LegalSection(
       title: '১৮. অভিযোগ কর্মকর্তা ও প্রযোজ্য আইন',
-      content:
-          'IT বিধি ২০২১-এর বিধি ৩(২) অনুযায়ী:\n'
+      content: 'IT বিধি ২০২১-এর বিধি ৩(২) অনুযায়ী:\n'
           '• পদবি: Legal & Grievance Officer, Dhondoo To (WhoAmI Technologies)\n'
           '• যোগাযোগের ঠিকানা: নয়াদিল্লি, ভারতীয় প্রজাতন্ত্র (New Delhi, Republic of India)\n'
           '• ইমেল: grievance@dhondooto.com / dhondooto@gmail.com\n'
@@ -429,7 +429,6 @@ const Map<String, List<LegalSection>> termsContentPart1 = {
           'প্রযোজ্য আইন: এই শর্তাবলী ভারতের আইন দ্বারা পরিচালিত এবং ভারতের উপযুক্ত আদালতের একচেটিয়া এখতিয়ারভুক্ত।',
     ),
   ],
-
   'mr': [
     LegalSection(
       title: '१. परिचय, स्वीकृती आणि कायदेशीर पात्रता',
@@ -527,7 +526,8 @@ const Map<String, List<LegalSection>> termsContentPart1 = {
           'अ‍ॅपचा कोड, डिझाइन, लोगो आणि ट्रेडमार्क Dhondoo To च्या मालकीचे आहेत. परवानगीशिवाय कॉपी किंवा रिव्हर्स इंजिनिअरिंग करण्यास मनाई आहे. वापरकर्ते आणि दुकानदारांनी अपलोड केलेल्या मूळ उत्पादनाचे फोटो, वर्णन आणि रील्सची मालकी त्यांच्याकडेच राहते, परंतु प्लॅटफॉर्मवर प्रदर्शित करण्यासाठी Dhondoo To ला नॉन-एक्सक्लुझिव्ह परवाना दिला जातो.',
     ),
     LegalSection(
-      title: '१५. "जसे आहे तसे" सेवा, दायित्व मर्यादा, सर्व्हर डाउनटाइम आणि Force Majeure',
+      title:
+          '१५. "जसे आहे तसे" सेवा, दायित्व मर्यादा, सर्व्हर डाउनटाइम आणि Force Majeure',
       content:
           '• "AS-IS" तत्त्व: अ‍ॅप अखंडित चालेल याची कोणतीही हमी दिली जात नाही.\n'
           '• उत्पादने, डिलिव्हरी व UPI फसवणुकीसाठी शून्य दायित्व: सदोष किंवा मुदत संपलेला माल, अन्न विषबाधा, उशिरा/अयशस्वी डिलिव्हरी किंवा थेट UPI फसवणुकीसाठी Dhondoo To कायदेशीररीत्या जबाबदार राहणार नाही.\n'
@@ -547,8 +547,7 @@ const Map<String, List<LegalSection>> termsContentPart1 = {
     ),
     LegalSection(
       title: '१८. तक्रार निवारण अधिकारी आणि लागू कायदा',
-      content:
-          'IT नियम २०२१ च्या नियम ३(२) अंतर्गत:\n'
+      content: 'IT नियम २०२१ च्या नियम ३(२) अंतर्गत:\n'
           '• पदनाम: Legal & Grievance Officer, Dhondoo To (WhoAmI Technologies)\n'
           '• पत्रव्यवहाराचा पत्ता: नवी दिल्ली, भारत गणराज्य (New Delhi, Republic of India)\n'
           '• ईमेल: grievance@dhondooto.com / dhondooto@gmail.com\n'

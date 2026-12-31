@@ -33,7 +33,8 @@ class _VerificationApplicationStepsPageState
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref
-          .read(verificationDashboardControllerProvider(widget.businessId).notifier)
+          .read(verificationDashboardControllerProvider(widget.businessId)
+              .notifier)
           .loadOrInitDashboard(
             businessId: widget.businessId,
           );
@@ -50,7 +51,10 @@ class _VerificationApplicationStepsPageState
     final numberCtrl = TextEditingController();
 
     final docTypes = [
-      {'key': 'BUSINESS_REGISTRATION', 'label': 'Business Registration / License'},
+      {
+        'key': 'BUSINESS_REGISTRATION',
+        'label': 'Business Registration / License'
+      },
       {'key': 'TAX_CERTIFICATE', 'label': 'Tax / GST Certificate'},
       {'key': 'IDENTITY_PROOF', 'label': 'Government Identity Proof'},
       {'key': 'ADDRESS_PROOF', 'label': 'Business Address Proof'},
@@ -62,25 +66,30 @@ class _VerificationApplicationStepsPageState
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Add Business Document', style: TextStyle(fontWeight: FontWeight.bold)),
+          title: const Text('Add Business Document',
+              style: TextStyle(fontWeight: FontWeight.bold)),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Select Document Type:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                const Text('Select Document Type:',
+                    style:
+                        TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<String>(
                   initialValue: selectedType,
                   isExpanded: true,
                   decoration: const InputDecoration(
                     border: OutlineInputBorder(),
-                    contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    contentPadding:
+                        EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   ),
                   items: docTypes
                       .map((t) => DropdownMenuItem(
                             value: t['key'],
-                            child: Text(t['label']!, style: const TextStyle(fontSize: 13)),
+                            child: Text(t['label']!,
+                                style: const TextStyle(fontSize: 13)),
                           ))
                       .toList(),
                   onChanged: (val) {
@@ -115,7 +124,9 @@ class _VerificationApplicationStepsPageState
               onPressed: () {
                 Navigator.pop(dialogContext);
                 ref
-                    .read(verificationDashboardControllerProvider(widget.businessId).notifier)
+                    .read(verificationDashboardControllerProvider(
+                            widget.businessId)
+                        .notifier)
                     .uploadDocument(
                       businessId: businessId,
                       applicationId: applicationId,
@@ -137,7 +148,8 @@ class _VerificationApplicationStepsPageState
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(verificationDashboardControllerProvider(widget.businessId));
+    final state =
+        ref.watch(verificationDashboardControllerProvider(widget.businessId));
 
     if (state.isLoading) {
       return Scaffold(
@@ -163,12 +175,15 @@ class _VerificationApplicationStepsPageState
               children: [
                 const Icon(Icons.error_outline, size: 48, color: Colors.red),
                 const SizedBox(height: 12),
-                Text('Failed to load application status: ${state.errorMessage}', textAlign: TextAlign.center),
+                Text('Failed to load application status: ${state.errorMessage}',
+                    textAlign: TextAlign.center),
                 const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: () {
                     ref
-                        .read(verificationDashboardControllerProvider(widget.businessId).notifier)
+                        .read(verificationDashboardControllerProvider(
+                                widget.businessId)
+                            .notifier)
                         .loadOrInitDashboard(businessId: widget.businessId);
                   },
                   child: const Text('Retry'),
@@ -183,13 +198,14 @@ class _VerificationApplicationStepsPageState
     final verif = state.verification;
     final app = state.application;
     final docs = state.documents;
-    final appId = (verif?.applicationId != null && verif!.applicationId.isNotEmpty)
-        ? verif.applicationId
-        : ((app?.applicationId != null && app!.applicationId.isNotEmpty)
-            ? app.applicationId
-            : (widget.paymentId != null && widget.paymentId!.isNotEmpty
-                ? widget.paymentId!
-                : 'APP_${widget.businessId}'));
+    final appId =
+        (verif?.applicationId != null && verif!.applicationId.isNotEmpty)
+            ? verif.applicationId
+            : ((app?.applicationId != null && app!.applicationId.isNotEmpty)
+                ? app.applicationId
+                : (widget.paymentId != null && widget.paymentId!.isNotEmpty
+                    ? widget.paymentId!
+                    : 'APP_${widget.businessId}'));
 
     return Scaffold(
       appBar: AppBar(
@@ -201,7 +217,9 @@ class _VerificationApplicationStepsPageState
             tooltip: 'Refresh Status',
             onPressed: () {
               ref
-                  .read(verificationDashboardControllerProvider(widget.businessId).notifier)
+                  .read(
+                      verificationDashboardControllerProvider(widget.businessId)
+                          .notifier)
                   .loadOrInitDashboard(
                     businessId: widget.businessId,
                   );
@@ -233,7 +251,8 @@ class _VerificationApplicationStepsPageState
                           color: Colors.green.shade600,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.check_circle, color: Colors.white, size: 28),
+                        child: const Icon(Icons.check_circle,
+                            color: Colors.white, size: 28),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -251,7 +270,8 @@ class _VerificationApplicationStepsPageState
                                   ),
                                 ),
                                 SizedBox(width: 4),
-                                Icon(Icons.verified_user, color: Colors.green, size: 16),
+                                Icon(Icons.verified_user,
+                                    color: Colors.green, size: 16),
                               ],
                             ),
                             const SizedBox(height: 2),
@@ -266,7 +286,8 @@ class _VerificationApplicationStepsPageState
                             const SizedBox(height: 2),
                             Text(
                               'Merchant: ${widget.businessName}',
-                              style: TextStyle(fontSize: 11, color: Colors.grey.shade700),
+                              style: TextStyle(
+                                  fontSize: 11, color: Colors.grey.shade700),
                             ),
                           ],
                         ),
@@ -311,11 +332,13 @@ class _VerificationApplicationStepsPageState
                             children: [
                               Text(
                                 'Supporting Business Documents',
-                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                                style: TextStyle(
+                                    fontWeight: FontWeight.bold, fontSize: 15),
                               ),
                               Text(
                                 'GST, License, ID Proof (Speeds up admin review)',
-                                style: TextStyle(fontSize: 11, color: Colors.grey),
+                                style:
+                                    TextStyle(fontSize: 11, color: Colors.grey),
                               ),
                             ],
                           ),
@@ -323,12 +346,15 @@ class _VerificationApplicationStepsPageState
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppTheme.primaryColor,
                               foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 6),
                               visualDensity: VisualDensity.compact,
                             ),
-                            onPressed: () => _showAddDocumentDialog(context, widget.businessId, appId),
+                            onPressed: () => _showAddDocumentDialog(
+                                context, widget.businessId, appId),
                             icon: const Icon(Icons.add, size: 16),
-                            label: const Text('Add Doc', style: TextStyle(fontSize: 12)),
+                            label: const Text('Add Doc',
+                                style: TextStyle(fontSize: 12)),
                           ),
                         ],
                       ),
@@ -352,18 +378,27 @@ class _VerificationApplicationStepsPageState
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: docs.length,
-                          separatorBuilder: (_, __) => const Divider(height: 12),
+                          separatorBuilder: (_, __) =>
+                              const Divider(height: 12),
                           itemBuilder: (context, idx) {
                             final doc = docs[idx];
                             return ListTile(
                               dense: true,
                               contentPadding: EdgeInsets.zero,
-                              leading: const Icon(Icons.description_outlined, color: AppTheme.primaryColor),
-                              title: Text(doc.documentName ?? doc.documentType, style: const TextStyle(fontWeight: FontWeight.bold)),
-                              subtitle: Text('Type: ${doc.documentType} • ID: ${doc.documentNumber ?? "N/A"}'),
+                              leading: const Icon(Icons.description_outlined,
+                                  color: AppTheme.primaryColor),
+                              title: Text(doc.documentName ?? doc.documentType,
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.bold)),
+                              subtitle: Text(
+                                  'Type: ${doc.documentType} • ID: ${doc.documentNumber ?? "N/A"}'),
                               trailing: Icon(
-                                doc.isApproved ? Icons.check_circle : Icons.hourglass_top,
-                                color: doc.isApproved ? Colors.green : Colors.orange,
+                                doc.isApproved
+                                    ? Icons.check_circle
+                                    : Icons.hourglass_top,
+                                color: doc.isApproved
+                                    ? Colors.green
+                                    : Colors.orange,
                                 size: 18,
                               ),
                             );
@@ -387,13 +422,15 @@ class _VerificationApplicationStepsPageState
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.info_outline, color: Colors.blue.shade700, size: 22),
+                    Icon(Icons.info_outline,
+                        color: Colors.blue.shade700, size: 22),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         'Our verification team is reviewing your physical premises video. '
                         'Once approved, your Official Verified Badge will automatically activate across search, explore, and reels!',
-                        style: TextStyle(fontSize: 12, color: Colors.blue.shade900),
+                        style: TextStyle(
+                            fontSize: 12, color: Colors.blue.shade900),
                       ),
                     ),
                   ],

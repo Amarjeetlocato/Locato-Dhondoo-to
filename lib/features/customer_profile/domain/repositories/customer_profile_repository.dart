@@ -2,5 +2,6 @@ import 'package:locato/features/customer_profile/domain/entities/customer_profil
 
 abstract class CustomerProfileRepository {
   Future<CustomerProfile?> getCustomerProfileByUserId(String userId);
-  Future<CustomerProfile?> updateCustomerProfile(String customerId, CustomerProfile profile);
+  Future<CustomerProfile?> updateCustomerProfile(
+      String customerId, CustomerProfile profile);
 }

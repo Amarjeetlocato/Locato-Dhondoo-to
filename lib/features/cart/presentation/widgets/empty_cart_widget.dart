@@ -15,7 +15,8 @@ class EmptyCartWidget extends StatelessWidget {
         children: [
           Icon(Icons.shopping_cart_outlined, size: 80, color: Colors.grey[400]),
           const SizedBox(height: 16),
-          Text(l10n.cartEmpty, style: TextStyle(fontSize: 18, color: Colors.grey[600])),
+          Text(l10n.cartEmpty,
+              style: TextStyle(fontSize: 18, color: Colors.grey[600])),
           const SizedBox(height: 24),
           ElevatedButton(
             onPressed: () => context.go('/explore'),

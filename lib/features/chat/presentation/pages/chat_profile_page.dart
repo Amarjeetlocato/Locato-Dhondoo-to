@@ -14,7 +14,8 @@ import 'package:share_plus/share_plus.dart';
 import 'package:locato/l10n/app_localizations.dart';
 
 // State provider for muted chats
-final mutedChatsProvider = NotifierProvider<MutedChatsNotifier, Set<String>>(MutedChatsNotifier.new);
+final mutedChatsProvider =
+    NotifierProvider<MutedChatsNotifier, Set<String>>(MutedChatsNotifier.new);
 
 class MutedChatsNotifier extends Notifier<Set<String>> {
   @override
@@ -32,7 +33,9 @@ class MutedChatsNotifier extends Notifier<Set<String>> {
 }
 
 // State provider for blocked users
-final blockedUsersProvider = NotifierProvider<BlockedUsersNotifier, Set<String>>(BlockedUsersNotifier.new);
+final blockedUsersProvider =
+    NotifierProvider<BlockedUsersNotifier, Set<String>>(
+        BlockedUsersNotifier.new);
 
 class BlockedUsersNotifier extends Notifier<Set<String>> {
   @override
@@ -68,12 +71,15 @@ class ChatProfilePage extends ConsumerWidget {
 
     return profileAsync.when(
       data: (profile) => _buildScaffold(context, ref, profile),
-      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (err, _) => _buildScaffold(context, ref, {'id': userId, 'name': name ?? userId, 'image': imageUrl ?? ''}),
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      error: (err, _) => _buildScaffold(context, ref,
+          {'id': userId, 'name': name ?? userId, 'image': imageUrl ?? ''}),
     );
   }
 
-  Widget _buildScaffold(BuildContext context, WidgetRef ref, Map<String, dynamic> profile) {
+  Widget _buildScaffold(
+      BuildContext context, WidgetRef ref, Map<String, dynamic> profile) {
     final l10n = AppLocalizations.of(context)!;
     final displayName = profile['name'] ?? name ?? userId;
     final displayImage = profile['image'] ?? imageUrl ?? '';
@@ -86,16 +92,20 @@ class ChatProfilePage extends ConsumerWidget {
 
     final targetId = profile['id']?.toString() ?? userId;
     final shopId = profile['shopId']?.toString();
-    final cachedShop = ref.watch(resolvedShopProfileProvider(shopId ?? targetId)).value;
+    final cachedShop =
+        ref.watch(resolvedShopProfileProvider(shopId ?? targetId)).value;
     final bannerUrl = profile['bannerUrl'] ?? cachedShop?['bannerUrl'];
-    final hasBanner = bannerUrl != null && bannerUrl.toString().trim().isNotEmpty;
+    final hasBanner =
+        bannerUrl != null && bannerUrl.toString().trim().isNotEmpty;
     final isShop = profile['isShop'] == true || shopId != null;
 
     final mutedChats = ref.watch(mutedChatsProvider);
-    final isMuted = mutedChats.contains(userId) || (shopId != null && mutedChats.contains(shopId));
+    final isMuted = mutedChats.contains(userId) ||
+        (shopId != null && mutedChats.contains(shopId));
 
     final blockedUsers = ref.watch(blockedUsersProvider);
-    final isBlocked = blockedUsers.contains(userId) || (shopId != null && blockedUsers.contains(shopId));
+    final isBlocked = blockedUsers.contains(userId) ||
+        (shopId != null && blockedUsers.contains(shopId));
 
     return Scaffold(
       backgroundColor: const Color(0xFFF0F2F5),
@@ -106,7 +116,9 @@ class ChatProfilePage extends ConsumerWidget {
           icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => context.pop(),
         ),
-        title: Text(l10n.contactInfo, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+        title: Text(l10n.contactInfo,
+            style: const TextStyle(
+                color: Colors.black, fontWeight: FontWeight.bold)),
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -115,7 +127,9 @@ class ChatProfilePage extends ConsumerWidget {
             Container(
               color: Colors.white,
               width: double.infinity,
-              padding: hasBanner ? const EdgeInsets.only(bottom: 24) : const EdgeInsets.symmetric(vertical: 24),
+              padding: hasBanner
+                  ? const EdgeInsets.only(bottom: 24)
+                  : const EdgeInsets.symmetric(vertical: 24),
               child: Column(
                 children: [
                   if (hasBanner)
@@ -131,7 +145,8 @@ class ChatProfilePage extends ConsumerWidget {
                             child: CommonNetworkImage(
                               imageUrl: bannerUrl,
                               fit: BoxFit.cover,
-                              placeholderAsset: 'assets/images/default_banner.png',
+                              placeholderAsset:
+                                  'assets/images/default_banner.png',
                             ),
                           ),
                         ),
@@ -142,7 +157,8 @@ class ChatProfilePage extends ConsumerWidget {
                             child: Container(
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                border: Border.all(color: Colors.white, width: 4),
+                                border:
+                                    Border.all(color: Colors.white, width: 4),
                                 boxShadow: [
                                   BoxShadow(
                                     color: Colors.black.withValues(alpha: 0.15),
@@ -195,13 +211,15 @@ class ChatProfilePage extends ConsumerWidget {
                         child: Text(
                           displayName,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                              fontSize: 22, fontWeight: FontWeight.bold),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       if (profile['isVerified'] == true) ...[
                         const SizedBox(width: 6),
-                        const Icon(Icons.verified, color: Colors.blue, size: 20),
+                        const Icon(Icons.verified,
+                            color: Colors.blue, size: 20),
                       ],
                     ],
                   ),
@@ -209,10 +227,13 @@ class ChatProfilePage extends ConsumerWidget {
                   if (cleanPhone.isNotEmpty)
                     Text(
                       cleanPhone,
-                      style: const TextStyle(color: Colors.grey, fontSize: 14, fontWeight: FontWeight.w500),
+                      style: const TextStyle(
+                          color: Colors.grey,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500),
                     ),
                   const SizedBox(height: 24),
-                  
+
                   // Action Buttons Row
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -222,7 +243,8 @@ class ChatProfilePage extends ConsumerWidget {
                           context,
                           icon: Icons.storefront_outlined,
                           label: l10n.shop,
-                          onTap: () => AppNav.toShop(context, shopId ?? targetId),
+                          onTap: () =>
+                              AppNav.toShop(context, shopId ?? targetId),
                         ),
                       _buildActionButton(
                         context,
@@ -230,12 +252,16 @@ class ChatProfilePage extends ConsumerWidget {
                         label: l10n.call,
                         onTap: () async {
                           if (cleanPhone.isNotEmpty) {
-                            final ok = await NavigationLauncher.makePhoneCall(cleanPhone);
+                            final ok = await NavigationLauncher.makePhoneCall(
+                                cleanPhone);
                             if (!ok) {
-                              await Clipboard.setData(ClipboardData(text: cleanPhone));
+                              await Clipboard.setData(
+                                  ClipboardData(text: cleanPhone));
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text(l10n.copiedPhoneClipboard(cleanPhone))),
+                                  SnackBar(
+                                      content: Text(l10n
+                                          .copiedPhoneClipboard(cleanPhone))),
                                 );
                               }
                             }
@@ -251,8 +277,12 @@ class ChatProfilePage extends ConsumerWidget {
                         icon: Icons.directions,
                         label: l10n.direction,
                         onTap: () {
-                          final num? pLat = lat is num ? lat : double.tryParse(lat?.toString() ?? '');
-                          final num? pLon = lon is num ? lon : double.tryParse(lon?.toString() ?? '');
+                          final num? pLat = lat is num
+                              ? lat
+                              : double.tryParse(lat?.toString() ?? '');
+                          final num? pLon = lon is num
+                              ? lon
+                              : double.tryParse(lon?.toString() ?? '');
                           NavigationLauncher.navigateToDestination(
                             latitude: pLat?.toDouble() ?? 0.0,
                             longitude: pLon?.toDouble() ?? 0.0,
@@ -266,7 +296,8 @@ class ChatProfilePage extends ConsumerWidget {
                         icon: Icons.share,
                         label: l10n.share,
                         onTap: () {
-                          Share.share(l10n.shareProfileText(displayName, userId));
+                          Share.share(
+                              l10n.shareProfileText(displayName, userId));
                         },
                       ),
                     ],
@@ -274,11 +305,13 @@ class ChatProfilePage extends ConsumerWidget {
                 ],
               ),
             ),
-            
+
             const SizedBox(height: 12),
-            
+
             // About Section (Shop Info)
-            if (address.isNotEmpty || description.isNotEmpty || cleanPhone.isNotEmpty)
+            if (address.isNotEmpty ||
+                description.isNotEmpty ||
+                cleanPhone.isNotEmpty)
               Container(
                 color: Colors.white,
                 width: double.infinity,
@@ -286,7 +319,10 @@ class ChatProfilePage extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l10n.about, style: const TextStyle(color: Color(0xFF075E54), fontWeight: FontWeight.bold)),
+                    Text(l10n.about,
+                        style: const TextStyle(
+                            color: Color(0xFF075E54),
+                            fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
                     if (description.isNotEmpty)
                       Text(description, style: const TextStyle(fontSize: 16)),
@@ -295,11 +331,13 @@ class ChatProfilePage extends ConsumerWidget {
                         padding: const EdgeInsets.only(top: 8),
                         child: Row(
                           children: [
-                            const Icon(Icons.phone_outlined, size: 18, color: Color(0xFF075E54)),
+                            const Icon(Icons.phone_outlined,
+                                size: 18, color: Color(0xFF075E54)),
                             const SizedBox(width: 8),
                             Expanded(
                               child: InkWell(
-                                onTap: () => NavigationLauncher.makePhoneCall(cleanPhone),
+                                onTap: () => NavigationLauncher.makePhoneCall(
+                                    cleanPhone),
                                 child: Text(
                                   cleanPhone,
                                   style: const TextStyle(
@@ -311,12 +349,16 @@ class ChatProfilePage extends ConsumerWidget {
                               ),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.copy, size: 16, color: Colors.grey),
+                              icon: const Icon(Icons.copy,
+                                  size: 16, color: Colors.grey),
                               tooltip: l10n.copyPhone,
                               onPressed: () {
-                                Clipboard.setData(ClipboardData(text: cleanPhone));
+                                Clipboard.setData(
+                                    ClipboardData(text: cleanPhone));
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text(l10n.copiedPhoneClipboard(cleanPhone))),
+                                  SnackBar(
+                                      content: Text(l10n
+                                          .copiedPhoneClipboard(cleanPhone))),
                                 );
                               },
                             ),
@@ -328,8 +370,12 @@ class ChatProfilePage extends ConsumerWidget {
                         padding: const EdgeInsets.only(top: 8),
                         child: InkWell(
                           onTap: () {
-                            final num? pLat = lat is num ? lat : double.tryParse(lat?.toString() ?? '');
-                            final num? pLon = lon is num ? lon : double.tryParse(lon?.toString() ?? '');
+                            final num? pLat = lat is num
+                                ? lat
+                                : double.tryParse(lat?.toString() ?? '');
+                            final num? pLon = lon is num
+                                ? lon
+                                : double.tryParse(lon?.toString() ?? '');
                             NavigationLauncher.navigateToDestination(
                               latitude: pLat?.toDouble() ?? 0.0,
                               longitude: pLon?.toDouble() ?? 0.0,
@@ -339,7 +385,8 @@ class ChatProfilePage extends ConsumerWidget {
                           },
                           child: Row(
                             children: [
-                              const Icon(Icons.location_on_outlined, size: 18, color: Color(0xFF075E54)),
+                              const Icon(Icons.location_on_outlined,
+                                  size: 18, color: Color(0xFF075E54)),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
@@ -350,7 +397,8 @@ class ChatProfilePage extends ConsumerWidget {
                                   ),
                                 ),
                               ),
-                              const Icon(Icons.directions, size: 18, color: Color(0xFF075E54)),
+                              const Icon(Icons.directions,
+                                  size: 18, color: Color(0xFF075E54)),
                             ],
                           ),
                         ),
@@ -360,22 +408,28 @@ class ChatProfilePage extends ConsumerWidget {
               ),
 
             const SizedBox(height: 12),
-            
+
             // Settings Section
             Material(
               color: Colors.white,
               child: Column(
                 children: [
                   _buildSettingTile(
-                    icon: isMuted ? Icons.notifications_off : Icons.notifications_none,
-                    title: isMuted ? l10n.muteNotificationsEnabled(displayName) : l10n.muteNotifications,
+                    icon: isMuted
+                        ? Icons.notifications_off
+                        : Icons.notifications_none,
+                    title: isMuted
+                        ? l10n.muteNotificationsEnabled(displayName)
+                        : l10n.muteNotifications,
                     trailing: Switch.adaptive(
                       value: isMuted,
                       onChanged: (val) {
                         ref.read(mutedChatsProvider.notifier).toggle(userId);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(val ? l10n.muteNotificationsEnabled(displayName) : l10n.muteNotificationsDisabled(displayName)),
+                            content: Text(val
+                                ? l10n.muteNotificationsEnabled(displayName)
+                                : l10n.muteNotificationsDisabled(displayName)),
                             duration: const Duration(seconds: 1),
                           ),
                         );
@@ -385,7 +439,9 @@ class ChatProfilePage extends ConsumerWidget {
                       ref.read(mutedChatsProvider.notifier).toggle(userId);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text(!isMuted ? l10n.muteNotificationsEnabled(displayName) : l10n.muteNotificationsDisabled(displayName)),
+                          content: Text(!isMuted
+                              ? l10n.muteNotificationsEnabled(displayName)
+                              : l10n.muteNotificationsDisabled(displayName)),
                           duration: const Duration(seconds: 1),
                         ),
                       );
@@ -410,9 +466,9 @@ class ChatProfilePage extends ConsumerWidget {
                 ],
               ),
             ),
-            
+
             const SizedBox(height: 12),
-            
+
             // Privacy Actions Section
             Material(
               color: Colors.white,
@@ -420,15 +476,19 @@ class ChatProfilePage extends ConsumerWidget {
                 children: [
                   _buildSettingTile(
                     icon: Icons.block,
-                    title: isBlocked ? l10n.unblockUser(displayName) : '${l10n.blockUser} $displayName',
+                    title: isBlocked
+                        ? l10n.unblockUser(displayName)
+                        : '${l10n.blockUser} $displayName',
                     color: isBlocked ? Colors.grey[700] : Colors.red,
-                    onTap: () => _toggleBlock(context, ref, userId, displayName, isBlocked, l10n),
+                    onTap: () => _toggleBlock(
+                        context, ref, userId, displayName, isBlocked, l10n),
                   ),
                   _buildSettingTile(
                     icon: Icons.report_problem_outlined,
                     title: l10n.reportUser,
                     color: Colors.red,
-                    onTap: () => ReportBottomSheet.show(context, ref, ReportTargetType.USER, userId),
+                    onTap: () => ReportBottomSheet.show(
+                        context, ref, ReportTargetType.USER, userId),
                   ),
                   _buildSettingTile(
                     icon: Icons.delete_outline,
@@ -439,7 +499,7 @@ class ChatProfilePage extends ConsumerWidget {
                 ],
               ),
             ),
-            
+
             const SizedBox(height: 40),
           ],
         ),
@@ -447,7 +507,10 @@ class ChatProfilePage extends ConsumerWidget {
     );
   }
 
-  Widget _buildActionButton(BuildContext context, {required IconData icon, required String label, required VoidCallback onTap}) {
+  Widget _buildActionButton(BuildContext context,
+      {required IconData icon,
+      required String label,
+      required VoidCallback onTap}) {
     return InkWell(
       onTap: onTap,
       child: SizedBox(
@@ -456,7 +519,8 @@ class ChatProfilePage extends ConsumerWidget {
           children: [
             Icon(icon, color: const Color(0xFF075E54), size: 28),
             const SizedBox(height: 8),
-            Text(label, style: const TextStyle(color: Color(0xFF075E54), fontSize: 13)),
+            Text(label,
+                style: const TextStyle(color: Color(0xFF075E54), fontSize: 13)),
           ],
         ),
       ),
@@ -472,7 +536,8 @@ class ChatProfilePage extends ConsumerWidget {
   }) {
     return ListTile(
       leading: Icon(icon, color: color ?? Colors.black54),
-      title: Text(title, style: TextStyle(color: color ?? Colors.black87, fontSize: 16)),
+      title: Text(title,
+          style: TextStyle(color: color ?? Colors.black87, fontSize: 16)),
       trailing: trailing,
       onTap: onTap,
     );
@@ -500,7 +565,8 @@ class ChatProfilePage extends ConsumerWidget {
         title: Text(l10n.blockUserQuestion(targetName)),
         content: Text(l10n.blockedContactsNotice),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: Text(l10n.cancel)),
+          TextButton(
+              onPressed: () => Navigator.pop(c), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () {
               Navigator.pop(c);
@@ -509,7 +575,8 @@ class ChatProfilePage extends ConsumerWidget {
                 SnackBar(content: Text(l10n.blockedUser(targetName))),
               );
             },
-            child: Text(l10n.blockUser, style: const TextStyle(color: Colors.red)),
+            child:
+                Text(l10n.blockUser, style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -528,19 +595,24 @@ class ChatProfilePage extends ConsumerWidget {
         title: Text(l10n.deleteChat),
         content: Text(l10n.deleteChatConfirm),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: Text(l10n.cancel)),
+          TextButton(
+              onPressed: () => Navigator.pop(c), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () async {
               Navigator.pop(c);
-              await ref.read(conversationControllerProvider.notifier).deleteConversation(targetUserId);
+              await ref
+                  .read(conversationControllerProvider.notifier)
+                  .deleteConversation(targetUserId);
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('${l10n.deleteChat} ${l10n.successful}')),
+                  SnackBar(
+                      content: Text('${l10n.deleteChat} ${l10n.successful}')),
                 );
                 context.go('/chat');
               }
             },
-            child: Text(l10n.deleteChat, style: const TextStyle(color: Colors.red)),
+            child: Text(l10n.deleteChat,
+                style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),

@@ -31,8 +31,10 @@ class ChatRepositoryImpl implements ChatRepository {
   }
 
   @override
-  Future<void> deleteConversation(String conversationId, {String? otherUserId, String? currentUserId}) {
-    return _apiService.deleteConversation(conversationId, otherUserId: otherUserId, currentUserId: currentUserId);
+  Future<void> deleteConversation(String conversationId,
+      {String? otherUserId, String? currentUserId}) {
+    return _apiService.deleteConversation(conversationId,
+        otherUserId: otherUserId, currentUserId: currentUserId);
   }
 
   @override
@@ -49,15 +51,15 @@ class ChatRepositoryImpl implements ChatRepository {
   void sendMessage(Map<String, dynamic> data) async {
     final senderId = data['senderId']?.toString() ?? '';
     final receiverId = data['receiverId']?.toString() ?? '';
-    
+
     debugPrint("===== FINAL SEND VALIDATION (sendMessage) =====");
     debugPrint("senderId=$senderId");
     debugPrint("receiverId=$receiverId");
 
-    final bool isInvalid = senderId == "USER" || 
-                          receiverId == "USER" || 
-                          RegExp(r'USER_.*USER_').hasMatch(senderId) || 
-                          RegExp(r'USER_.*USER_').hasMatch(receiverId);
+    final bool isInvalid = senderId == "USER" ||
+        receiverId == "USER" ||
+        RegExp(r'USER_.*USER_').hasMatch(senderId) ||
+        RegExp(r'USER_.*USER_').hasMatch(receiverId);
 
     if (isInvalid) {
       debugPrint("🚨 BLOCKED INVALID CHAT REQUEST: sendMessage");
@@ -66,7 +68,7 @@ class ChatRepositoryImpl implements ChatRepository {
 
     debugPrint("===== SEND MESSAGE (Repository) =====");
     debugPrint("FINAL PAYLOAD: $data");
-    
+
     // Send via socket if connected, otherwise try REST API fallback safely
     if (_socketService.isConnected) {
       _socketService.sendMessage(data);
@@ -83,15 +85,16 @@ class ChatRepositoryImpl implements ChatRepository {
   }
 
   @override
-  void sendTyping(String senderId, String receiverId, bool typing, {String? conversationId}) {
+  void sendTyping(String senderId, String receiverId, bool typing,
+      {String? conversationId}) {
     debugPrint("===== FINAL SEND VALIDATION (sendTyping) =====");
     debugPrint("senderId=$senderId");
     debugPrint("receiverId=$receiverId");
 
-    final bool isInvalid = senderId == "USER" || 
-                          receiverId == "USER" || 
-                          RegExp(r'USER_.*USER_').hasMatch(senderId) || 
-                          RegExp(r'USER_.*USER_').hasMatch(receiverId);
+    final bool isInvalid = senderId == "USER" ||
+        receiverId == "USER" ||
+        RegExp(r'USER_.*USER_').hasMatch(senderId) ||
+        RegExp(r'USER_.*USER_').hasMatch(receiverId);
 
     if (isInvalid) {
       debugPrint("🚨 BLOCKED INVALID CHAT REQUEST: sendTyping");
@@ -99,8 +102,9 @@ class ChatRepositoryImpl implements ChatRepository {
     }
 
     debugPrint("===== SEND TYPING (Repository) =====");
-    debugPrint("senderId: $senderId, receiverId: $receiverId, typing: $typing, conversationId: $conversationId");
-    
+    debugPrint(
+        "senderId: $senderId, receiverId: $receiverId, typing: $typing, conversationId: $conversationId");
+
     _socketService.sendTyping({
       'senderId': senderId,
       'receiverId': receiverId,
@@ -115,8 +119,8 @@ class ChatRepositoryImpl implements ChatRepository {
     debugPrint("===== FINAL SEND VALIDATION (sendStatus) =====");
     debugPrint("receiverId=$receiverId");
 
-    final bool isInvalid = receiverId == "USER" || 
-                          RegExp(r'USER_.*USER_').hasMatch(receiverId);
+    final bool isInvalid =
+        receiverId == "USER" || RegExp(r'USER_.*USER_').hasMatch(receiverId);
 
     if (isInvalid) {
       debugPrint("🚨 BLOCKED INVALID CHAT REQUEST: sendStatus");
@@ -124,7 +128,8 @@ class ChatRepositoryImpl implements ChatRepository {
     }
 
     debugPrint("===== SEND STATUS (Repository) =====");
-    debugPrint("messageId: $messageId, receiverId: $receiverId, status: $status");
+    debugPrint(
+        "messageId: $messageId, receiverId: $receiverId, status: $status");
 
     _socketService.sendStatus({
       'messageId': messageId,

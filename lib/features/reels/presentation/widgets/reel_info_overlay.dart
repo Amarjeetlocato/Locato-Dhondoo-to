@@ -184,7 +184,8 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
   Widget build(BuildContext context) {
     final user = ref.watch(authControllerProvider).value;
     final myDashboard = ref.watch(shopkeeperDashboardControllerProvider).value;
-    final myShopId = (myDashboard?['shopId'] ?? myDashboard?['businessId'])?.toString();
+    final myShopId =
+        (myDashboard?['shopId'] ?? myDashboard?['businessId'])?.toString();
     final shopId = widget.reel.shop?.id;
     final creatorId = widget.reel.creator?.id;
     final isOwner = user != null &&
@@ -199,7 +200,8 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
 
     final likeState = ref.watch(reelLikesProvider(widget.reel.id ?? '')).value;
     final isLiked = likeState?.likedByCurrentUser ?? widget.reel.isLiked;
-    final likesCount = likeState?.totalLikes ?? (widget.reel.metrics?.likes ?? 0);
+    final likesCount =
+        likeState?.totalLikes ?? (widget.reel.metrics?.likes ?? 0);
 
     return Stack(
       children: [
@@ -210,13 +212,19 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
           child: Column(
             children: [
               GestureDetector(
-                onTap: () => ref.read(reelLikesProvider(widget.reel.id ?? '').notifier).toggleLike(),
-                child: _buildSideButton(isLiked ? Icons.favorite : Icons.favorite_border, '$likesCount', color: isLiked ? Colors.red : Colors.white),
+                onTap: () => ref
+                    .read(reelLikesProvider(widget.reel.id ?? '').notifier)
+                    .toggleLike(),
+                child: _buildSideButton(
+                    isLiked ? Icons.favorite : Icons.favorite_border,
+                    '$likesCount',
+                    color: isLiked ? Colors.red : Colors.white),
               ),
               const SizedBox(height: 20),
               GestureDetector(
                 onTap: () => CommentsPage.show(context, widget.reel.id ?? ''),
-                child: _buildSideButton(Icons.chat_bubble_outline, '${widget.reel.metrics?.comments ?? 0}'),
+                child: _buildSideButton(Icons.chat_bubble_outline,
+                    '${widget.reel.metrics?.comments ?? 0}'),
               ),
               const SizedBox(height: 20),
               GestureDetector(
@@ -224,7 +232,9 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
                   final url = '$qrBaseUrl/reels?reelId=${widget.reel.id}';
                   Clipboard.setData(ClipboardData(text: url));
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(context.l10n.linkCopied), duration: const Duration(seconds: 2)),
+                    SnackBar(
+                        content: Text(context.l10n.linkCopied),
+                        duration: const Duration(seconds: 2)),
                   );
                 },
                 child: _buildSideButton(Icons.send_outlined, ''),
@@ -235,22 +245,29 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
                   if (_isNavigating) return;
 
                   final shopId = widget.reel.shop?.id;
-                  if (shopId == null || shopId.isEmpty || shopId == 'null') return;
+                  if (shopId == null || shopId.isEmpty || shopId == 'null')
+                    return;
 
                   setState(() => _isNavigating = true);
-                  
+
                   debugPrint('Reel Id: ${widget.reel.id}');
-                  debugPrint('Opening conversation with seller for shop: $shopId');
+                  debugPrint(
+                      'Opening conversation with seller for shop: $shopId');
 
                   try {
                     await ref.read(chatNavigationProvider).navigateToChat(
-                      context: context,
-                      shopId: shopId,
-                      sellerUserId: widget.reel.userId, // Try if it's already there
-                      displayName: widget.reel.shop?.displayName ?? widget.reel.creator?.name ?? context.l10n.seller,
-                      displayImage: widget.reel.shop?.logoUrl ?? widget.reel.creator?.avatarUrl ?? '',
-                      prefilledItem: widget.reel.toJson(),
-                    );
+                          context: context,
+                          shopId: shopId,
+                          sellerUserId:
+                              widget.reel.userId, // Try if it's already there
+                          displayName: widget.reel.shop?.displayName ??
+                              widget.reel.creator?.name ??
+                              context.l10n.seller,
+                          displayImage: widget.reel.shop?.logoUrl ??
+                              widget.reel.creator?.avatarUrl ??
+                              '',
+                          prefilledItem: widget.reel.toJson(),
+                        );
                   } finally {
                     if (mounted) {
                       setState(() => _isNavigating = false);
@@ -279,7 +296,10 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Colors.transparent, Colors.black.withValues(alpha: 0.8)],
+                colors: [
+                  Colors.transparent,
+                  Colors.black.withValues(alpha: 0.8)
+                ],
               ),
             ),
             child: Column(
@@ -287,20 +307,29 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
               children: [
                 // Reel Detail (Title/Caption/Description)
                 Text(
-                  widget.reel.title ?? widget.reel.caption ?? widget.reel.description ?? '',
+                  widget.reel.title ??
+                      widget.reel.caption ??
+                      widget.reel.description ??
+                      '',
                   style: const TextStyle(
-                    color: Colors.white, 
-                    fontSize: 14, 
-                    fontWeight: FontWeight.bold,
-                    shadows: [Shadow(color: Colors.black54, blurRadius: 4, offset: Offset(0, 1))]
-                  ),
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      shadows: [
+                        Shadow(
+                            color: Colors.black54,
+                            blurRadius: 4,
+                            offset: Offset(0, 1))
+                      ]),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 8),
 
                 // Channel Info
-                if (widget.reel.shop?.id != null && widget.reel.shop!.id!.isNotEmpty && widget.reel.shop!.id != 'null')
+                if (widget.reel.shop?.id != null &&
+                    widget.reel.shop!.id!.isNotEmpty &&
+                    widget.reel.shop!.id != 'null')
                   Row(
                     children: [
                       Expanded(
@@ -309,10 +338,14 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
                           compact: true,
                         ),
                       ),
-                      if (user?.userId != null && user!.userId != widget.reel.shop!.id)
+                      if (user?.userId != null &&
+                          user!.userId != widget.reel.shop!.id)
                         Padding(
                           padding: const EdgeInsets.only(left: 8.0),
-                          child: FollowButton(shopId: widget.reel.shop!.id!, userId: user.userId!, compact: true),
+                          child: FollowButton(
+                              shopId: widget.reel.shop!.id!,
+                              userId: user.userId!,
+                              compact: true),
                         ),
                     ],
                   )
@@ -329,18 +362,29 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
                           border: Border.all(color: Colors.white, width: 1),
                         ),
                         child: ClipOval(
-                          child: (widget.reel.creator?.avatarUrl != null && widget.reel.creator!.avatarUrl!.trim().isNotEmpty)
-                              ? CommonNetworkImage(imageUrl: widget.reel.creator!.avatarUrl, fit: BoxFit.cover)
-                              : const Icon(Icons.person, color: Colors.white70, size: 20),
+                          child: (widget.reel.creator?.avatarUrl != null &&
+                                  widget.reel.creator!.avatarUrl!
+                                      .trim()
+                                      .isNotEmpty)
+                              ? CommonNetworkImage(
+                                  imageUrl: widget.reel.creator!.avatarUrl,
+                                  fit: BoxFit.cover)
+                              : const Icon(Icons.person,
+                                  color: Colors.white70, size: 20),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          widget.reel.creator?.name ?? widget.reel.shop?.displayName ?? context.l10n.locatoCreator,
+                          widget.reel.creator?.name ??
+                              widget.reel.shop?.displayName ??
+                              context.l10n.locatoCreator,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14),
                         ),
                       ),
                     ],
@@ -366,26 +410,33 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.shopping_bag, color: Colors.white, size: 18),
+                          const Icon(Icons.shopping_bag,
+                              color: Colors.white, size: 18),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  widget.reel.featuredProduct?.name ?? context.l10n.viewProduct,
-                                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                                  widget.reel.featuredProduct?.name ??
+                                      context.l10n.viewProduct,
+                                  style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 Text(
                                   '₹${widget.reel.featuredProduct?.price ?? 0}',
-                                  style: const TextStyle(color: Colors.white70, fontSize: 10),
+                                  style: const TextStyle(
+                                      color: Colors.white70, fontSize: 10),
                                 ),
                               ],
                             ),
                           ),
-                          const Icon(Icons.chevron_right, color: Colors.white, size: 16),
+                          const Icon(Icons.chevron_right,
+                              color: Colors.white, size: 16),
                         ],
                       ),
                     ),
@@ -398,7 +449,8 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
     );
   }
 
-  Widget _buildSideButton(IconData icon, String label, {Color color = Colors.white}) {
+  Widget _buildSideButton(IconData icon, String label,
+      {Color color = Colors.white}) {
     return Column(
       children: [
         Icon(icon, color: color, size: 28),
@@ -406,11 +458,11 @@ class _ReelInfoOverlayState extends ConsumerState<ReelInfoOverlay> {
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+            style: const TextStyle(
+                color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
           ),
         ],
       ],
     );
   }
 }
-

@@ -5,13 +5,15 @@ import 'package:locato/features/billing/domain/models/subscription_response.dart
 
 /// 🔄 Customer Subscriptions Provider
 final customerSubscriptionsProvider =
-    FutureProvider.family<List<SubscriptionModel>, String>((ref, customerId) async {
+    FutureProvider.family<List<SubscriptionModel>, String>(
+        (ref, customerId) async {
   final repo = ref.watch(subscriptionRepositoryProvider);
   return repo.getSubscriptionsByCustomerId(customerId);
 });
 
 /// 📜 Active Billing Plans Provider
-final activeBillingPlansProvider = FutureProvider<List<BillingPlanModel>>((ref) async {
+final activeBillingPlansProvider =
+    FutureProvider<List<BillingPlanModel>>((ref) async {
   final repo = ref.watch(subscriptionRepositoryProvider);
   return repo.getActiveBillingPlans();
 });
@@ -46,9 +48,7 @@ class SubscriptionControllerState {
 }
 
 final subscriptionControllerProvider = NotifierProvider.family<
-    SubscriptionController,
-    SubscriptionControllerState,
-    String>(
+    SubscriptionController, SubscriptionControllerState, String>(
   (arg) => SubscriptionController(arg),
 );
 

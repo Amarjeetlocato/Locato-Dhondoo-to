@@ -17,6 +17,13 @@
 -keep class com.google.mlkit.vision.text.** { *; }
 -keep class com.google_mlkit_text_recognition.** { *; }
 
+# Google ML Kit Barcode Scanning
+-dontwarn com.google.mlkit.vision.barcode.**
+-dontwarn com.google_mlkit_barcode_scanning.**
+
+-keep class com.google.mlkit.vision.barcode.** { *; }
+-keep class com.google_mlkit_barcode_scanning.** { *; }
+
 # Google Play Services & Firebase R8 Keep Rules
 -dontwarn com.google.android.gms.**
 -dontwarn com.google.firebase.**
@@ -33,3 +40,9 @@
 -keepclasseswithmembers class * {
     public void onPayment*(...);
 }
+
+# Android OEM / Ultra Framework Keep Rules & Suppressions
+-dontwarn android.os.ufw.**
+-keep class androidx.core.app.CoreComponentFactory { *; }
+-keep class android.os.ufw.** { *; }
+

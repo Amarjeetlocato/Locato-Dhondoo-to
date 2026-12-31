@@ -14,17 +14,24 @@ class OrderPaymentDetails {
   });
 
   factory OrderPaymentDetails.fromJson(Map<String, dynamic> json) {
-    final upiId = (json['upiId'] ?? json['upi_id'] ?? json['paymentUpiId'])?.toString();
+    final upiId =
+        (json['upiId'] ?? json['upi_id'] ?? json['paymentUpiId'])?.toString();
     final upiId2 = (json['upiId2'] ?? json['upi_id_2'])?.toString();
     final logoUrl = (json['businessLogoUrl'] ?? json['logoUrl'])?.toString();
 
-    final paymentNotes = (json['paymentNotes'] ?? json['payment_notes'] ?? json['upiNotes'])?.toString();
+    final paymentNotes =
+        (json['paymentNotes'] ?? json['payment_notes'] ?? json['upiNotes'])
+            ?.toString();
 
     bool configured = json['configured'] == true;
     if (json['configured'] == null) {
-      configured = (upiId != null && upiId.trim().isNotEmpty && upiId != 'null') ||
+      configured = (upiId != null &&
+              upiId.trim().isNotEmpty &&
+              upiId != 'null') ||
           (upiId2 != null && upiId2.trim().isNotEmpty && upiId2 != 'null') ||
-          (paymentNotes != null && paymentNotes.trim().isNotEmpty && paymentNotes != 'null');
+          (paymentNotes != null &&
+              paymentNotes.trim().isNotEmpty &&
+              paymentNotes != 'null');
     }
 
     return OrderPaymentDetails(

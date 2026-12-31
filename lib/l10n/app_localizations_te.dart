@@ -2749,7 +2749,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get slugLabel => 'స్లగ్';
 
   @override
-  String get statusLabel => 'స్థితి';
+  String get statusLabel => 'స్థితి:';
 
   @override
   String get changeProfileLogo => 'ప్రొఫైల్ లోగోను మార్చండి';
@@ -3104,7 +3104,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get hideProductsWhenClosedSub =>
-      'దుకాణం మూసివేసినప్పుడు శోధనలో ఉత్పత్తులు కనిపించవు';
+      'స్టోర్ CLOSED లో ఉన్నప్పుడు కేటలాగ్‌ను దాచండి.';
 
   @override
   String get exactMapPin => 'ఖచ్చితమైన మ్యాప్ పిన్';
@@ -4076,10 +4076,10 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get storePickupLocation => 'దుకాణం పికప్ స్థానం';
+  String get storePickupLocation => 'స్టోర్ పికప్ స్థానం';
 
   @override
-  String get customerDropoffDestination => 'కస్టమర్ డెలివరీ గమ్యం';
+  String get customerDropoffDestination => 'కస్టమర్ డ్రాప్-ఆఫ్ గమ్యస్థానం';
 
   @override
   String get callAgent => 'ఏజెంట్‌కు కాల్ చేయండి';
@@ -4648,477 +4648,604 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String districtMismatchNotice(
       String detectedDistrict, String enteredDistrict) {
-    return 'Notice: Detected district is \"$detectedDistrict\", but you entered \"$enteredDistrict\". Please verify on map.';
+    return 'గమనిక: గుర్తించిన జిల్లా \"$detectedDistrict\", కానీ మీరు \"$enteredDistrict\" నమోదు చేశారు. దయచేసి మ్యాప్‌లో సరిచూడండి.';
   }
 
   @override
-  String get manageSocialMediaLinks => 'Manage Social Media Links';
+  String get manageSocialMediaLinks => 'సోషల్ మీడియా లింక్‌లను నిర్వహించండి';
 
   @override
-  String get refreshLiveLinks => 'Refresh Live Links';
+  String get refreshLiveLinks => 'లైవ్ లింక్‌లను రిఫ్రెష్ చేయండి';
 
   @override
   String get pleaseAddAtLeastOneSocialLink =>
-      'Please add at least one social media link before saving.';
+      'సేవ్ చేయడానికి ముందు కనీసం ఒక సోషల్ మీడియా లింక్‌ను జోడించండి.';
 
   @override
   String pleaseEnterValidLinkForPlatform(String platform) {
-    return 'Please enter a valid link for $platform. Field cannot be blank.';
+    return '$platform కోసం చెల్లుబాటు అయ్యే లింక్‌ను నమోదు చేయండి. ఫీల్డ్ ఖాళీగా ఉండకూడదు.';
   }
 
   @override
   String get loginSessionExpired =>
-      'Your login session has expired. Please log in again to save changes.';
+      'మీ లాగిన్ సెషన్ గడువు ముగిసింది. మార్పులను సేవ్ చేయడానికి మళ్లీ లాగిన్ చేయండి.';
 
   @override
   String get addSocialLinksBannerText =>
-      'Add up to 5 social media or website links. Official brand logos will be rendered at the footer of your public shop page!';
+      'గరిష్టంగా 5 సోషల్ మీడియా లేదా వెబ్‌సైట్ లింక్‌లను జోడించండి. మీ షాప్ పేజీ దిగువన అధికారిక లోగోలు చూపబడతాయి!';
 
   @override
-  String get socialMediaLinksMax5 => 'Social Media Links (Max 5)';
+  String get socialMediaLinksMax5 => 'సోషల్ మీడియా లింక్‌లు (గరిష్టం 5)';
 
   @override
   String socialLinksAddedCount(Object count) {
-    return '$count/5 Added';
+    return '$count/5 జోడించబడ్డాయి';
   }
 
   @override
   String get noSocialLinksAddedYet =>
-      'No social media links added yet.\nTap \"+ Add Social Link\" below to get started!';
+      'ఇంకా సోషల్ మీడియా లింక్‌లు జోడించబడలేదు.\nప్రారంభించడానికి దిగువన ఉన్న \"+ సోషల్ లింక్ జోడించు\" ని నొక్కండి!';
 
   @override
-  String get addSocialLinkBtn => '+ Add Social Link';
+  String get addSocialLinkBtn => '+ సోషల్ లింక్ జోడించు';
 
   @override
-  String get savingChanges => 'Saving Changes...';
+  String get savingChanges => 'మార్పులను సేవ్ చేస్తోంది...';
 
   @override
-  String get saveSocialLinks => 'SAVE SOCIAL LINKS';
+  String get saveSocialLinks => 'సోషల్ లింక్‌లను సేవ్ చేయండి';
 
   @override
-  String get noBusinessRegisteredYet => 'No business registered yet';
+  String get noBusinessRegisteredYet => 'ఇంకా ఏ వ్యాపారం నమోదు కాలేదు';
 
   @override
-  String get storeStatus => 'Store Status';
+  String get storeStatus => 'స్టోర్ స్థితి';
 
   @override
   String get currentlyOpenAcceptingOrders =>
-      'Currently Open & Accepting Orders';
+      'ప్రస్తుతం తెరిచి ఉంది & ఆర్డర్‌లను స్వీకరిస్తోంది';
 
   @override
-  String get currentlyClosed => 'Currently Closed';
+  String get currentlyClosed => 'ప్రస్తుతం మూసివేయబడింది';
 
   @override
-  String get shopQrCode => 'Shop QR Code';
+  String get shopQrCode => 'షాప్ QR కోడ్';
 
   @override
-  String get manageSubscriptionPlans => 'Manage Subscription Plans';
+  String get manageSubscriptionPlans =>
+      'సబ్‌స్క్రిప్షన్ ప్లాన్‌లను నిర్వహించండి';
 
   @override
-  String get paymentMethodsAndQr => 'Payment Methods & QR';
+  String get paymentMethodsAndQr => 'చెల్లింపు పద్ధతులు & QR';
 
   @override
-  String get socialLinksSettings => 'Social Links Settings';
+  String get socialLinksSettings => 'సోషల్ లింక్స్ సెట్టింగ్‌లు';
 
   @override
-  String get businessQrCode => 'Business QR Code';
+  String get businessQrCode => 'బిజినెస్ QR కోడ్';
 
   @override
   String failedToShareQr(String error) {
-    return 'Failed to share QR: $error';
+    return 'QR ని షేర్ చేయడంలో విఫలమైంది: $error';
   }
 
   @override
   String get scanToViewBusinessProfile =>
-      'Scan to view business profile & catalog';
+      'వ్యాపార ప్రొఫైల్ & క్యాటలాగ్ చూడటానికి స్కాన్ చేయండి';
 
   @override
-  String get poweredByDhondooTo => 'Powered by Dhondoo To';
+  String get poweredByDhondooTo => 'పవర్డ్ బై ధోండూ తో';
 
   @override
-  String get shareQrCode => 'Share QR Code';
+  String get shareQrCode => 'QR కోడ్‌ని షేర్ చేయండి';
 
   @override
-  String get editProfileName => 'Edit Profile Name';
+  String get editProfileName => 'ప్రొఫైల్ పేరును సవరించండి';
 
   @override
-  String get deploymentAndSystemVersion => 'Deployment & System Version';
+  String get deploymentAndSystemVersion => 'డిప్లాయ్‌మెంట్ & సిస్టమ్ వెర్షన్';
 
   @override
-  String get updateAvailable => 'Update Available 🚀';
+  String get updateAvailable => 'అప్‌డేట్ అందుబాటులో ఉంది 🚀';
 
   @override
   String get newDeploymentVersionReady =>
-      'A new deployment version is ready. Update now to access the latest features and fixes.';
+      'కొత్త వెర్షన్ సిద్ధంగా ఉంది. తాజా ఫీచర్‌లను పొందడానికి ఇప్పుడే అప్‌డేట్ చేయండి.';
 
   @override
-  String get checkForDeploymentUpdates => 'Check for deployment updates';
+  String get checkForDeploymentUpdates =>
+      'డిప్లాయ్‌మెంట్ అప్‌డేట్‌ల కోసం చూడండి';
 
   @override
-  String get runningOlderCommitBuild =>
-      'You are running an older commit build.';
+  String get runningOlderCommitBuild => 'మీరు పాత బిల్డ్‌ని ఉపయోగిస్తున్నారు.';
 
   @override
   String get appRunningLatestDeployedBuild =>
-      'Your app/website is running the latest deployed commit build.';
+      'మీ యాప్ తాజా బిల్డ్‌లో రన్ అవుతోంది.';
 
   @override
-  String get helpSupportHub => 'Help & Support Hub';
+  String get helpSupportHub => 'సహాయం & మద్దతు కేంద్రం';
 
   @override
-  String get howCanWeHelpYou => 'How can we help you?';
+  String get howCanWeHelpYou => 'మేము మీకు ఎలా సహాయపడగలము?';
 
   @override
   String get helpHubSubtitle =>
-      'Connect with our support team or explore video guides & social channels.';
+      'మా సపోర్ట్ టీమ్‌ని సంప్రదించండి లేదా వీడియో గైడ్‌లను చూడండి.';
 
   @override
-  String get directSupportChannels => 'Direct Support Channels';
+  String get directSupportChannels => 'నేరుగా మద్దతు మార్గాలు';
 
   @override
-  String get officialVideoGuidesAndSocials => 'Official Video Guides & Socials';
+  String get officialVideoGuidesAndSocials =>
+      'అధికారిక వీడియో గైడ్‌లు & సోషల్స్';
 
   @override
-  String get whatsAppSupport => 'WhatsApp Support';
+  String get whatsAppSupport => 'వాట్సాప్ సపోర్ట్';
 
   @override
   String get whatsAppSupportSub =>
-      'Chat directly with our support team on WhatsApp';
+      'వాట్సాప్‌లో మా సపోర్ట్ టీమ్‌తో నేరుగా చాట్ చేయండి';
 
   @override
-  String get emailSupport => 'Email Support';
+  String get emailSupport => 'ఇమెయిల్ సపోర్ట్';
 
   @override
-  String get emailSupportSub =>
-      'Send us a detailed message at dhondooto@gmail.com';
+  String get emailSupportSub => 'dhondooto@gmail.com కి వివరంగా సందేశం పంపండి';
 
   @override
-  String get youTubeChannelAndGuides => 'YouTube Channel & Guides';
+  String get youTubeChannelAndGuides => 'యూట్యూబ్ ఛానెల్ & గైడ్‌లు';
 
   @override
-  String get youTubeChannelSub =>
-      'Watch step-by-step video tutorials and app walkthroughs';
+  String get youTubeChannelSub => 'వీడియో ట్యుటోరియల్స్ చూడండి';
 
   @override
-  String get instagramHandle => 'Instagram Handle';
+  String get instagramHandle => 'ఇన్‌స్టాగ్రామ్ హ్యాండిల్';
 
   @override
   String get instagramHandleSub =>
-      'Follow us on Instagram for offers and updates (@whoami_amarjeet)';
+      'అప్‌డేట్‌ల కోసం ఇన్‌స్టాగ్రామ్‌లో ఫాలో అవ్వండి (@whoami_amarjeet)';
 
   @override
-  String get facebookPage => 'Facebook Page';
+  String get facebookPage => 'ఫేస్‌బుక్ పేజీ';
 
   @override
-  String get facebookPageSub =>
-      'Connect with our Facebook community & announcements';
+  String get facebookPageSub => 'మా ఫేస్‌బుక్ కమ్యూనిటీతో కనెక్ట్ అవ్వండి';
 
   @override
-  String get merchantSubscriptions => 'Merchant Subscriptions';
+  String get merchantSubscriptions => 'మర్చంట్ సబ్‌స్క్రిప్షన్‌లు';
 
   @override
-  String get merchantFeatureOnly => 'Merchant Feature Only';
+  String get merchantFeatureOnly => 'మర్చంట్ ఫీచర్ మాత్రమే';
 
   @override
   String get merchantFeatureOnlySub =>
-      'Subscription plans are designed for Shopkeepers & Business Owners to post unlimited products, reels, and services.';
+      'పరిమితి లేకుండా ఉత్పత్తులు మరియు సేవలను పోస్ట్ చేయడానికి సబ్‌స్క్రిప్షన్ ప్లాన్‌లు అందుబాటులో ఉన్నాయి.';
 
   @override
-  String get createBusinessRegisterShop => 'Create Business / Register Shop';
+  String get createBusinessRegisterShop =>
+      'వ్యాపారాన్ని సృష్టించండి / షాప్‌ను నమోదు చేయండి';
 
   @override
-  String get subscriptionActivatedTitle => 'Subscription Activated!';
+  String get subscriptionActivatedTitle =>
+      'సబ్‌స్క్రిప్షన్ యాక్టివేట్ చేయబడింది!';
 
   @override
   String get subscriptionActivatedContent =>
-      'Your payment succeeded and your subscription is now ACTIVE.';
+      'మీ చెల్లింపు పూర్తయింది మరియు మీ సబ్‌స్క్రిప్షన్ ప్రస్తుతం యాక్టివ్‌గా ఉంది.';
 
   @override
-  String get paymentNotProcessed => 'Payment Not Processed';
+  String get paymentNotProcessed => 'చెల్లింపు ప్రాసెస్ కాలేదు';
 
   @override
-  String get unlimitedSubscriptionPlans => 'Unlimited Subscription Plans';
+  String get unlimitedSubscriptionPlans =>
+      'పరిమితి లేని సబ్‌స్క్రిప్షన్ ప్లాన్‌లు';
 
   @override
   String get unableToFetchPlanPrices =>
-      'We are unable to fetch plan prices from server. Please try again later.';
+      'సర్వర్ నుండి ధరలను పొందలేకపోయాము. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి.';
 
   @override
   String get officialVerifiedAccountSubInfo =>
-      'Official Verified Account: Subscription unlocks unlimited creation.';
+      'అధికారికంగా ధృవీకరించబడిన ఖాతా: పరిమితి లేని క్రియేషన్.';
 
   @override
   String get unverifiedAccountSubInfo =>
-      'Unverified Account: Activate a subscription below to post beyond free limits!';
+      'ధృవీకరించబడని ఖాతా: ఉచిత పరిమితులకు మించి పోస్ట్ చేయడానికి క్రింద సబ్‌స్క్రైబ్ చేయండి!';
 
   @override
-  String get dailyPass24Hours => 'DAILY PASS • 24 HOURS UNLIMITED';
+  String get dailyPass24Hours => 'డైలీ పాస్ • 24 గంటలు అన్‌లిమిటెడ్';
 
   @override
-  String get dailyAccessPass => 'Daily Access Pass';
+  String get dailyAccessPass => 'డైలీ యాక్సెస్ పాస్';
 
   @override
-  String get perDay => '/ day';
+  String get perDay => '/ రోజుకి';
 
   @override
   String get dailyPassFeature1 =>
-      '24 Hours Unlimited Product, Service & Reel Posting';
+      '24 గంటల అన్‌లిమిటెడ్ ప్రొడక్ట్, సర్వీస్ & రీల్ పోస్టింగ్';
 
   @override
-  String get dailyPassFeature2 => 'Post beyond free tier limits immediately';
+  String get dailyPassFeature2 => 'వెంటనే ఉచిత పరిమితులకు మించి పోస్ట్ చేయండి';
 
   @override
-  String get dailyPassFeature3 => 'No long-term commitment required';
+  String get dailyPassFeature3 => 'ఎటువంటి దీర్ఘకాలిక కమిట్‌మెంట్ అవసరం లేదు';
 
   @override
   String subscriptionActiveUntil(String date) {
-    return 'SUBSCRIPTION ACTIVE (UNTIL $date)';
+    return 'సబ్‌స్క్రిప్షన్ యాక్టివ్‌గా ఉంది ($date వరకు)';
   }
 
   @override
   String payAndActivateDailyPass(String price) {
-    return 'PAY & ACTIVATE DAILY PASS (₹$price / DAY)';
+    return 'డైలీ పాస్ చెల్లించి యాక్టివేట్ చేయండి (₹$price / రోజు)';
   }
 
   @override
-  String get mostPopularBestValue => 'MOST POPULAR • BEST VALUE';
+  String get mostPopularBestValue => 'చాలా ప్రాచుర్యం పొందినది • ఉత్తమ విలువ';
 
   @override
-  String get monthlySubscription => 'Monthly Subscription';
+  String get monthlySubscription => 'నెలవారీ సబ్‌స్క్రిప్షన్';
 
   @override
-  String get perMonth => '/ month';
+  String get perMonth => '/ నెలకి';
 
   @override
   String get monthlyPassFeature1 =>
-      '30 Days Unlimited Product, Service & Reel Posting';
+      '30 రోజుల అన్‌లిమిటెడ్ ప్రొడక్ట్, సర్వీస్ & రీల్ పోస్టింగ్';
 
   @override
-  String get monthlyPassFeature2 =>
-      'Create beyond free limits for 30 full days';
+  String get monthlyPassFeature2 => '30 రోజులు పరిమితి లేకుండా సృష్టించండి';
 
   @override
-  String get monthlyPassFeature3 => 'Priority GPS Search & Feed placement';
+  String get monthlyPassFeature3 => 'ప్రాధాన్యతా GPS శోధన & ఫీడ్ స్థానం';
 
   @override
-  String get monthlyPassFeature4 => 'Direct Customer Order Management';
+  String get monthlyPassFeature4 => 'నేరుగా కస్టమర్ ఆర్డర్ నిర్వహణ';
 
   @override
   String payAndSubscribeMonthly(String price) {
-    return 'PAY & SUBSCRIBE FOR ₹$price / MONTH';
+    return 'నెలవారీ ₹$price చెల్లించి సబ్‌స్క్రైబ్ చేయండి';
   }
 
   @override
-  String get unlimitedPlanBenefits => 'UNLIMITED PLAN BENEFITS';
+  String get unlimitedPlanBenefits => 'అన్‌లిమిటెడ్ ప్లాన్ ప్రయోజనాలు';
 
   @override
-  String get unlimitedProductCreation => 'Unlimited Product Creation';
+  String get unlimitedProductCreation => 'పరిమితి లేని ఉత్పత్తుల సృష్టి';
 
   @override
   String get unlimitedProductCreationSub =>
-      'Add & showcase unlimited products on your storefront without limits.';
+      'మీ షాప్‌లో పరిమితి లేకుండా ఉత్పత్తులను జోడించండి.';
 
   @override
-  String get unlimitedServiceCreation => 'Unlimited Service Creation';
+  String get unlimitedServiceCreation => 'పరిమితి లేని సేవలు';
 
   @override
   String get unlimitedServiceCreationSub =>
-      'Create and offer unlimited business services to local customers.';
+      'కస్టమర్లకు పరిమితి లేకుండా సేవలను అందించండి.';
 
   @override
-  String get unlimitedReelPosting => 'Unlimited Reel Posting';
+  String get unlimitedReelPosting => 'పరిమితి లేని రీల్స్ పోస్టింగ్';
 
   @override
   String get unlimitedReelPostingSub =>
-      'Post unlimited promotional video reels to engage customers.';
+      'కస్టమర్‌లను ఆకట్టుకోవడానికి వీడియో రీల్స్ పోస్ట్ చేయండి.';
 
   @override
-  String get unlimitedOrderCreation => 'Unlimited Order Creation';
+  String get unlimitedOrderCreation => 'పరిమితి లేని ఆర్డర్‌లు';
 
   @override
   String get unlimitedOrderCreationSub =>
-      'Accept and manage unlimited customer orders seamlessly.';
+      'కస్టమర్ ఆర్డర్‌లను సులభంగా నిర్వహించండి.';
 
   @override
-  String get unlimitedReceiptCreation => 'Unlimited Receipt Creation';
+  String get unlimitedReceiptCreation => 'పరిమితి లేని రసీదులు';
 
   @override
   String get unlimitedReceiptCreationSub =>
-      'Generate & share unlimited GST / digital sales receipts.';
+      'GST/డిజిటల్ రసీదులను సృష్టించండి & షేర్ చేయండి.';
 
   @override
-  String get officialVerificationBadge => 'OFFICIAL VERIFICATION';
+  String get officialVerificationBadge => 'అధికారిక ధృవీకరణ';
 
   @override
-  String get businessVerificationPlan => 'Business Verification Plan';
+  String get businessVerificationPlan => 'వ్యాపార ధృవీకరణ ప్లాన్';
 
   @override
   String get officialVerificationFeatures =>
-      '• Official Verified Checkmark Badge review\n• Full identity, GST/Document & Video validation\n• One-time verification processing fee';
+      '• అధికారిక వెరిఫైడ్ బ్యాడ్జ్ సమీక్ష\n• గుర్తింపు, GST/పత్రం & వీడియో పరిశీలన\n• ఒకేసారి చెల్లించే ధృవీకరణ రుసుము';
 
   @override
   String get verifiedBusinessStatusSub =>
-      'Gain official verified merchant status after successful admin approval.';
+      'అడ్మిన్ ఆమోదం పొందిన తర్వాత అధికారిక వ్యాపారి హోదా పొందండి.';
 
   @override
-  String get identityEvidenceValidation => 'Identity & Evidence Validation';
+  String get identityEvidenceValidation => 'గుర్తింపు & సాక్ష్యాల పరిశీలన';
 
   @override
   String get identityEvidenceValidationSub =>
-      'Authenticates your business registration, address proof, and shop video.';
+      'మీ వ్యాపార నమోదు మరియు షాప్ వీడియోను పరిశీలిస్తుంది.';
 
   @override
-  String get trustCustomerConversion => 'Trust & Customer Conversion';
+  String get trustCustomerConversion => 'నమ్మకం & కస్టమర్ కన్వర్షన్';
 
   @override
   String get trustCustomerConversionSub =>
-      'Build strong trust with nearby customers on GPS search and shop profile.';
+      'GPS శోధనలో కస్టమర్ల నమ్మకాన్ని పొందండి.';
 
   @override
-  String get verificationProcessingPolicy => 'Verification Processing Policy';
+  String get verificationProcessingPolicy => 'ధృవీకరణ ప్రాసెసింగ్ విధానం';
 
   @override
   String verificationPolicySub(String price) {
-    return 'The ₹$price verification fee covers administrative review and validation. If the admin requests corrected evidence, you may resubmit documents without extra charge.';
+    return '₹$price ధృవీకరణ రుసుము పరిశీలన కోసం ఉపయోగించబడుతుంది. అడ్మిన్ కోరితే అదనపు ఛార్జీ లేకుండా పత్రాలను మళ్లీ సమర్పించవచ్చు.';
   }
 
   @override
-  String get verificationProcessTitle => 'Verification Process';
+  String get verificationProcessTitle => 'ధృవీకరణ ప్రక్రియ';
 
   @override
-  String get verificationStep1 => 'Review guidelines and terms.';
+  String get verificationStep1 => 'మార్గదర్శకాలను సమీక్షించండి.';
 
   @override
   String verificationStep2(String price) {
-    return 'Pay ₹$price verification processing fee via Razorpay.';
+    return 'Razorpay ద్వారా ₹$price ప్రాసెసింగ్ రుసుము చెల్లించండి.';
   }
 
   @override
   String get verificationStep3 =>
-      'Submit business documents (GST/Registration/ID proof).';
+      'వ్యాపార పత్రాలను సమర్పించండి (GST/ID ప్రూఫ్).';
 
   @override
   String get verificationStep4 =>
-      'Once documents approved, upload 15-30s shop video.';
+      'పత్రాలు ఆమోదించబడిన తర్వాత 15-30 సెకన్ల షాప్ వీడియో అప్‌లోడ్ చేయండి.';
 
   @override
   String get verificationStep5 =>
-      'Admin review & official business verification badge!';
+      'అడ్మిన్ పరిశీలన & అధికారిక వెరిఫైడ్ బ్యాడ్జ్!';
 
   @override
   String get verificationGuidelinesAgreement =>
-      'I have read and understood the verification guidelines. I agree to submit required business documents and shop video for admin review.';
+      'నేను ధృవీకరణ మార్గదర్శకాలను చదివాను మరియు అంగీకరిస్తున్నాను.';
 
   @override
   String payAndContinueVerification(String price) {
-    return 'Pay ₹$price & Continue';
+    return '₹$price చెల్లించి కొనసాగించండి';
   }
 
   @override
-  String get unverifiedBadge => 'Unverified';
+  String get unverifiedBadge => 'ధృవీకరించబడలేదు';
 
   @override
-  String get upgradePlan => 'UPGRADE PLAN ⚡';
+  String get upgradePlan => 'ప్లాన్ అప్‌గ్రేడ్ చేయండి ⚡';
 
   @override
-  String get checkoutOrder => 'Checkout Order';
+  String get checkoutOrder => 'చెక్‌అవుట్ ఆర్డర్';
 
   @override
-  String get selfPickup => 'Self-Pickup 🏪';
+  String get selfPickup => 'సెల్ఫ్-పికప్ 🏪';
 
   @override
   String get selfPickupSelectedSub =>
-      'Self-Pickup Selected: Visit store directly to collect your order. No delivery fee! 🏪';
+      'సెల్ఫ్-పికప్ ఎంచుకోబడింది: ఆర్డర్ సేకరించడానికి నేరుగా స్టోర్‌ను సందర్శించండి. డెలివరీ ఛార్జీ లేదు! 🏪';
 
   @override
-  String get confirmAndPlaceOrder => 'CONFIRM & PLACE ORDER 🚗💨';
+  String get confirmAndPlaceOrder => 'ఆర్డర్‌ను నిర్ధారించండి & నిలపండి 🚗💨';
 
   @override
-  String get placePickupOrder => 'PLACE PICKUP ORDER 🏪';
+  String get placePickupOrder => 'పికప్ ఆర్డర్ ఇవ్వండి 🏪';
 
   @override
-  String get createNewReceiptAndOrder => 'Create New Receipt & Order';
+  String get createNewReceiptAndOrder => 'కొత్త రసీదు & ఆర్డర్ సృష్టించండి';
 
   @override
-  String get orderItems => 'Order Items';
+  String get orderItems => 'ఆర్డర్ ఐటెమ్‌లు';
 
   @override
-  String get deliveryAddressLabel => 'Delivery Address:';
+  String get deliveryAddressLabel => 'డెలివరీ చిరునామా:';
 
   @override
-  String get maps => 'MAPS';
+  String get maps => 'మ్యాప్స్';
 
   @override
-  String get acceptOrder => 'Accept Order 🟢';
+  String get acceptOrder => 'ఆర్డర్ అంగీకరించు 🟢';
 
   @override
-  String get rejectOrder => 'Reject Order 🔴';
+  String get rejectOrder => 'ఆర్డర్ తిరస్కరించు 🔴';
 
   @override
-  String get confirmPayment => 'Confirm Payment 🟢';
+  String get confirmPayment => 'చెల్లింపు నిర్ధారించు 🟢';
 
   @override
-  String get cancelOrder => 'Cancel Order 🔴';
+  String get cancelOrder => 'ఆర్డర్ రద్దు చేయి 🔴';
 
   @override
-  String get markReady => 'Mark Ready 🟢';
+  String get markReady => 'రెడీగా మార్క్ చేయి 🟢';
 
   @override
-  String get confirmParcelReceived =>
-      'Confirm Parcel Received / Mark Delivered ✅';
+  String get confirmParcelReceived => 'పార్శిల్ అందింది అని నిర్ధారించు ✅';
 
   @override
   String get noQrCodeOrUpiUploaded =>
-      'No QR code or UPI ID uploaded by shop yet.\nPlease pay directly using UPI ID or in person.';
+      'షాప్ వారు ఇంకా QR కోడ్ లేదా UPI ID అప్‌లోడ్ చేయలేదు.\nదయచేసి నేరుగా చెల్లించండి.';
 
   @override
   String get scanAndPayWithUpiApps =>
-      'Scan & Pay with any UPI app (GPay, PhonePe, Paytm, BHIM)';
+      'ఏదైనా UPI యాప్ ద్వారా స్కాన్ చేసి చెల్లించండి (GPay, PhonePe, Paytm, BHIM)';
 
   @override
-  String get amountQr => 'Amount QR';
+  String get amountQr => 'అమౌంట్ QR';
 
   @override
   String get pleaseUpdateUpiDetailsFirst =>
-      'Please update your UPI ID payment details first before generating custom amount QR codes.';
+      'కస్టమ్ అమౌంట్ QR సృష్టించే ముందు దయచేసి మీ UPI వివరాలను అప్‌డేట్ చేయండి.';
 
   @override
-  String get updateUpi => 'Update UPI';
+  String get updateUpi => 'UPI అప్‌డేట్ చేయి';
 
   @override
-  String get generateAmountQr => 'Generate Amount QR';
+  String get generateAmountQr => 'అమౌంట్ QR సృష్టించు';
 
   @override
   String get enterCustomPayableAmount =>
-      'Enter custom payable amount (₹). Scanning this QR will auto-populate the exact amount in customer\'s UPI app.';
+      'చెల్లించాల్సిన మొత్తం (₹) నమోదు చేయండి. దీని ద్వారా కస్టమర్ UPI యాప్‌లో మొత్తం ఆటో-పాప్యులేట్ అవుతుంది.';
 
   @override
-  String get payableAmountRupees => 'Payable Amount (₹)';
+  String get payableAmountRupees => 'చెల్లించాల్సిన మొత్తం (₹)';
 
   @override
-  String get generateQrCode => 'Generate QR Code';
+  String get generateQrCode => 'QR కోడ్ సృష్టించు';
 
   @override
   String deleteSelectedMessagesConfirm(Object count) {
-    return 'Are you sure you want to delete $count selected message(s)?';
+    return 'ఎంచుకున్న $count సందేశాలను ఖచ్చితంగా తొలగించాలనుకుంటున్నారా?';
   }
 
   @override
   String deletedMessagesSuccess(Object count) {
-    return 'Deleted $count message(s) successfully!';
+    return '$count సందేశాలు విజయవంతంగా తొలగించబడ్డాయి!';
   }
 
   @override
   String selectedCount(Object count) {
-    return '$count Selected';
+    return '$count ఎంచుకోబడ్డాయి';
   }
 
   @override
-  String get copySelectedMessages => 'Copy Selected Messages';
+  String get copySelectedMessages => 'ఎంచుకున్న సందేశాలను కాపీ చేయండి';
 
   @override
-  String get deleteSelectedMessages => 'Delete Selected Messages';
+  String get deleteSelectedMessages => 'ఎంచుకున్న సందేశాలను తొలగించండి';
 
   @override
-  String get selectMessages => 'Select Messages';
+  String get selectMessages => 'సందేశాలను ఎంచుకోండి';
+
+  @override
+  String get statusUpdate => 'స్టేటస్ అప్‌డేట్';
+
+  @override
+  String customPaymentAmount(String amount) {
+    return 'కస్టమ్ చెల్లింపు • ₹$amount';
+  }
+
+  @override
+  String get deleteShop => 'షాప్‌ను తొలగించు';
+
+  @override
+  String get subtotal => 'సబ్‌టోటల్';
+
+  @override
+  String get deliveryFee => 'డెలివరీ రుసుము';
+
+  @override
+  String get billedTo => 'బిల్‌ను పంపినవారు';
+
+  @override
+  String get priceHeader => 'ధర';
+
+  @override
+  String get totalHeader => 'మొత్తం';
+
+  @override
+  String get qtyHeader => 'పరిమాణం';
+
+  @override
+  String get receiptNo => 'రసీదు సంఖ్య:';
+
+  @override
+  String get fulfillmentLabel => 'నెరవేర్పు:';
+
+  @override
+  String get notesLabel => 'గమనికలు:';
+
+  @override
+  String get dynamicGeneratedQrPreview => 'డైనమిక్‌గా సృష్టించబడిన QR ప్రివ్యూ';
+
+  @override
+  String get pleaseEnterValidUpiFirst =>
+      'దయచేసి ముందుగా చెల్లుబాటు అయ్యే UPI IDని నమోదు చేయండి.';
+
+  @override
+  String get refreshQrCode => 'QR కోడ్‌ను రిఫ్రెష్ చేయండి';
+
+  @override
+  String get gotIt => 'అర్థమైంది';
+
+  @override
+  String get openingTime => 'తెరిచే సమయం';
+
+  @override
+  String get closingTime => 'మూసివేసే సమయం';
+
+  @override
+  String get acceptingCustomerOrders => 'కస్టమర్ ఆర్డర్‌లను స్వీకరిస్తోంది';
+
+  @override
+  String get turnOnAcceptOrdersSub =>
+      'యాప్ ద్వారా ఆర్డర్‌లను స్వీకరించడానికి ఆన్ చేయండి.';
+
+  @override
+  String get autoOperationalStatus => 'ఆటో కార్యాచరణ స్థితి';
+
+  @override
+  String get openNow => 'ఇప్పుడు తెరిచి ఉంది';
+
+  @override
+  String get visitStorefront => 'స్టోర్‌ఫ్రంట్‌ను సందర్శించండి';
+
+  @override
+  String get removeLogo => 'లోగోను తీసివేయండి';
+
+  @override
+  String get stockAvailabilityStatus => 'స్టాక్ లభ్యత స్థితి';
+
+  @override
+  String get qualityTier => 'క్వాలిటీ టైర్';
+
+  @override
+  String get displayBadge => 'డిస్‌ప్లే బ్యాడ్జ్';
+
+  @override
+  String get suggestionTag => 'సలహా ట్యాగ్';
+
+  @override
+  String get customDurationClock => 'కస్టమ్ వ్యవధి గడియారం';
+
+  @override
+  String get setDuration => 'వ్యవధిని సెట్ చేయండి';
+
+  @override
+  String get setCustomTimeRequired => 'ఈ సేవకు అవసరమైన సమయాన్ని సెట్ చేయండి:';
+
+  @override
+  String get deleteStatusTitle => 'స్టేటస్‌ను తొలగించాలా?';
+
+  @override
+  String get deleteStatusConfirm =>
+      'మీరు మీ లైవ్ స్టేటస్‌ను ఖచ్చితంగా తీసివేయాలనుకుంటున్నారా?';
+
+  @override
+  String get dailyStatusRemoved => 'రోజువారీ స్టేటస్ తీసివేయబడింది';
+
+  @override
+  String get applyTextToCanvas => 'క్యాన్వాస్‌కు వచనాన్ని వర్తించండి';
+
+  @override
+  String get fontStyle => 'ఫాంట్ శైలి:';
+
+  @override
+  String get textColor => 'వచనం రంగు:';
+
+  @override
+  String get textBackgroundTag => 'వచనం నేపథ్య ట్యాగ్:';
+
+  @override
+  String get pleaseEnterStatusOrPhoto =>
+      'దయచేసి స్టేటస్ వచనాన్ని నమోదు చేయండి లేదా ఫోటోను జోడించండి';
+
+  @override
+  String get dailyStatusPublished =>
+      'రోజువారీ స్టేటస్ ప్రచురించబడింది! యానిమేటెడ్ రింగ్ యాక్టివేట్ చేయబడింది.';
 }

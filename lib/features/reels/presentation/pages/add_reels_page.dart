@@ -56,13 +56,19 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
       final parsed = Reel.fromJson(widget.initialData!);
       _editingReelId = (parsed.id != null && parsed.id!.isNotEmpty)
           ? parsed.id
-          : (widget.initialData!['reelId'] ?? widget.initialData!['id'])?.toString();
+          : (widget.initialData!['reelId'] ?? widget.initialData!['id'])
+              ?.toString();
       _initialBusinessId = parsed.businessId;
 
       _titleController.text = parsed.title ?? parsed.caption ?? '';
       _descController.text = parsed.description ?? '';
-      _videoUrl = (parsed.videoUrl != null && parsed.videoUrl!.isNotEmpty) ? parsed.videoUrl : null;
-      _thumbnailUrl = (parsed.thumbnailUrl != null && parsed.thumbnailUrl!.isNotEmpty) ? parsed.thumbnailUrl : null;
+      _videoUrl = (parsed.videoUrl != null && parsed.videoUrl!.isNotEmpty)
+          ? parsed.videoUrl
+          : null;
+      _thumbnailUrl =
+          (parsed.thumbnailUrl != null && parsed.thumbnailUrl!.isNotEmpty)
+              ? parsed.thumbnailUrl
+              : null;
       _originalVideoUrl = _videoUrl;
       _originalThumbnailUrl = _thumbnailUrl;
       _ratings = parsed.ratings;
@@ -111,14 +117,16 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
       rawBytes,
       shape: CropShape.reelCover,
       title: 'Adjust Reel Cover (9:16)',
-      subtitle: 'Position vertical cover inside the 9:16 frame for reel preview.',
+      subtitle:
+          'Position vertical cover inside the 9:16 frame for reel preview.',
     );
     if (croppedBytes == null || !mounted) return;
 
     final fileName = 'reel_thumb_${DateTime.now().millisecondsSinceEpoch}.png';
     XFile xfileToUpload;
     if (kIsWeb) {
-      xfileToUpload = XFile.fromData(croppedBytes, name: fileName, mimeType: 'image/png');
+      xfileToUpload =
+          XFile.fromData(croppedBytes, name: fileName, mimeType: 'image/png');
     } else {
       final tempDir = await getTemporaryDirectory();
       final file = File('${tempDir.path}/$fileName');
@@ -133,17 +141,18 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
     setState(() => _isUploadingThumbnail = true);
     try {
       final res = await ref.read(mediaServiceProvider).uploadXFile(
-        xFile,
-        folder: 'reels',
-        isVideo: false,
-      );
+            xFile,
+            folder: 'reels',
+            isVideo: false,
+          );
       if (res != null && mounted) {
         setState(() => _thumbnailUrl = res.url);
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(ErrorTranslator.translate(context, e.toString()))),
+          SnackBar(
+              content: Text(ErrorTranslator.translate(context, e.toString()))),
         );
       }
     } finally {
@@ -155,17 +164,18 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
     setState(() => _isUploadingVideo = true);
     try {
       final res = await ref.read(mediaServiceProvider).uploadXFile(
-        XFile(media.path, name: media.fileName),
-        folder: 'reels',
-        isVideo: true,
-      );
+            XFile(media.path, name: media.fileName),
+            folder: 'reels',
+            isVideo: true,
+          );
       if (res != null && mounted) {
         setState(() => _videoUrl = res.url);
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(ErrorTranslator.translate(context, e.toString()))),
+          SnackBar(
+              content: Text(ErrorTranslator.translate(context, e.toString()))),
         );
       }
     } finally {
@@ -220,9 +230,13 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
     setState(() => _isSaving = true);
     try {
       if (_isEditMode) {
-        await ref.read(reelsRepositoryProvider).updateReel(_editingReelId!, payload);
+        await ref
+            .read(reelsRepositoryProvider)
+            .updateReel(_editingReelId!, payload);
       } else {
-        await ref.read(reelsRepositoryProvider).createReel(currentBusinessId, payload);
+        await ref
+            .read(reelsRepositoryProvider)
+            .createReel(currentBusinessId, payload);
       }
 
       // Clean up replaced media from R2 after successful save
@@ -230,7 +244,8 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
       if (_originalVideoUrl != null && _originalVideoUrl != _videoUrl) {
         mediaService.deleteMedia(_originalVideoUrl!);
       }
-      if (_originalThumbnailUrl != null && _originalThumbnailUrl != _thumbnailUrl) {
+      if (_originalThumbnailUrl != null &&
+          _originalThumbnailUrl != _thumbnailUrl) {
         mediaService.deleteMedia(_originalThumbnailUrl!);
       }
 
@@ -239,7 +254,10 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
       if (mounted) {
         final container = ProviderScope.containerOf(context, listen: false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_isEditMode ? 'Reel updated successfully' : 'Reel published successfully')),
+          SnackBar(
+              content: Text(_isEditMode
+                  ? 'Reel updated successfully'
+                  : 'Reel published successfully')),
         );
         Navigator.pop(context);
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -261,7 +279,8 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${context.l10n.failedToPostReel}: ${ErrorTranslator.translate(context, errText)}'),
+            content: Text(
+                '${context.l10n.failedToPostReel}: ${ErrorTranslator.translate(context, errText)}'),
             backgroundColor: isLimitError ? Colors.amber.shade900 : null,
             action: isLimitError
                 ? SnackBarAction(
@@ -306,7 +325,9 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Reel Video *', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                        const Text('Reel Video *',
+                            style: TextStyle(
+                                fontSize: 14, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 8),
                         InkWell(
                           onTap: _isUploadingVideo ? null : _pickVideo,
@@ -314,23 +335,35 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
                           child: Container(
                             height: 170,
                             decoration: BoxDecoration(
-                              color: isDark ? Colors.grey[900] : Colors.grey[100],
+                              color:
+                                  isDark ? Colors.grey[900] : Colors.grey[100],
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
+                              border: Border.all(
+                                  color: Colors.grey.withValues(alpha: 0.3)),
                             ),
                             child: _isUploadingVideo
-                                ? const Center(child: CircularProgressIndicator())
+                                ? const Center(
+                                    child: CircularProgressIndicator())
                                 : (_videoUrl != null && _videoUrl!.isNotEmpty)
                                     ? Stack(
                                         fit: StackFit.expand,
                                         children: [
                                           const Center(
                                             child: Column(
-                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
                                               children: [
-                                                Icon(Icons.video_collection_rounded, size: 42, color: Colors.green),
+                                                Icon(
+                                                    Icons
+                                                        .video_collection_rounded,
+                                                    size: 42,
+                                                    color: Colors.green),
                                                 SizedBox(height: 8),
-                                                Text('Video Ready', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.green)),
+                                                Text('Video Ready',
+                                                    style: TextStyle(
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                        color: Colors.green)),
                                               ],
                                             ),
                                           ),
@@ -338,22 +371,33 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
                                             top: 6,
                                             right: 6,
                                             child: InkWell(
-                                              onTap: () => setState(() => _videoUrl = null),
+                                              onTap: () => setState(
+                                                  () => _videoUrl = null),
                                               child: const CircleAvatar(
                                                 radius: 13,
                                                 backgroundColor: Colors.black54,
-                                                child: Icon(Icons.close, size: 14, color: Colors.white),
+                                                child: Icon(Icons.close,
+                                                    size: 14,
+                                                    color: Colors.white),
                                               ),
                                             ),
                                           ),
                                         ],
                                       )
                                     : Column(
-                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
                                         children: [
-                                          Icon(Icons.video_call_outlined, size: 38, color: theme.colorScheme.primary),
+                                          Icon(Icons.video_call_outlined,
+                                              size: 38,
+                                              color: theme.colorScheme.primary),
                                           const SizedBox(height: 8),
-                                          Text('Upload Video *', style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.bold, fontSize: 13)),
+                                          Text('Upload Video *',
+                                              style: TextStyle(
+                                                  color:
+                                                      theme.colorScheme.primary,
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 13)),
                                         ],
                                       ),
                           ),
@@ -366,7 +410,9 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Cover (9:16) *', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                        const Text('Cover (9:16) *',
+                            style: TextStyle(
+                                fontSize: 14, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 8),
                         InkWell(
                           onTap: _isUploadingThumbnail ? null : _pickThumbnail,
@@ -374,38 +420,57 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
                           child: Container(
                             height: 170,
                             decoration: BoxDecoration(
-                              color: isDark ? Colors.grey[900] : Colors.grey[100],
+                              color:
+                                  isDark ? Colors.grey[900] : Colors.grey[100],
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
+                              border: Border.all(
+                                  color: Colors.grey.withValues(alpha: 0.3)),
                             ),
                             clipBehavior: Clip.antiAlias,
                             child: _isUploadingThumbnail
-                                ? const Center(child: CircularProgressIndicator())
-                                : (_thumbnailUrl != null && _thumbnailUrl!.isNotEmpty)
+                                ? const Center(
+                                    child: CircularProgressIndicator())
+                                : (_thumbnailUrl != null &&
+                                        _thumbnailUrl!.isNotEmpty)
                                     ? Stack(
                                         fit: StackFit.expand,
                                         children: [
-                                          CommonNetworkImage(imageUrl: _thumbnailUrl, fit: BoxFit.cover),
+                                          CommonNetworkImage(
+                                              imageUrl: _thumbnailUrl,
+                                              fit: BoxFit.cover),
                                           Positioned(
                                             top: 6,
                                             right: 6,
                                             child: InkWell(
-                                              onTap: () => setState(() => _thumbnailUrl = null),
+                                              onTap: () => setState(
+                                                  () => _thumbnailUrl = null),
                                               child: const CircleAvatar(
                                                 radius: 13,
                                                 backgroundColor: Colors.black54,
-                                                child: Icon(Icons.close, size: 14, color: Colors.white),
+                                                child: Icon(Icons.close,
+                                                    size: 14,
+                                                    color: Colors.white),
                                               ),
                                             ),
                                           ),
                                         ],
                                       )
                                     : Column(
-                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
                                         children: [
-                                          Icon(Icons.add_photo_alternate_outlined, size: 36, color: theme.colorScheme.primary),
+                                          Icon(
+                                              Icons
+                                                  .add_photo_alternate_outlined,
+                                              size: 36,
+                                              color: theme.colorScheme.primary),
                                           const SizedBox(height: 8),
-                                          Text('Upload Cover *', style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.bold, fontSize: 13)),
+                                          Text('Upload Cover *',
+                                              style: TextStyle(
+                                                  color:
+                                                      theme.colorScheme.primary,
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 13)),
                                         ],
                                       ),
                           ),
@@ -421,9 +486,12 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
                 maxLength: 150,
                 decoration: InputDecoration(
                   labelText: 'Reel Title *',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12)),
                 ),
-                validator: (v) => (v == null || v.trim().length < 2) ? 'Reel title must be at least 2 characters' : null,
+                validator: (v) => (v == null || v.trim().length < 2)
+                    ? 'Reel title must be at least 2 characters'
+                    : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -431,16 +499,23 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
                 maxLines: 3,
                 decoration: InputDecoration(
                   labelText: 'Description / Caption *',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12)),
                 ),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Description is required' : null,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Description is required'
+                    : null,
               ),
               const SizedBox(height: 24),
               ElevatedButton(
-                onPressed: (_isSaving || _isUploadingVideo || _isUploadingThumbnail) ? null : _submit,
+                onPressed:
+                    (_isSaving || _isUploadingVideo || _isUploadingThumbnail)
+                        ? null
+                        : _submit,
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
                 ),
                 child: _isSaving
                     ? const SizedBox(
@@ -450,7 +525,8 @@ class _AddReelsPageState extends ConsumerState<AddReelsPage> {
                       )
                     : Text(
                         _isEditMode ? 'Update Reel' : 'Publish Reel',
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 16),
                       ),
               ),
             ],

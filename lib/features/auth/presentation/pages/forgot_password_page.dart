@@ -260,7 +260,6 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                             ),
                           ),
                           const SizedBox(height: 32),
-
                           if (_step == 1) ...[
                             _buildTextField(
                               _emailController,
@@ -269,7 +268,8 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                               keyboardType: TextInputType.emailAddress,
                               validator: (value) {
                                 final v = (value ?? '').trim();
-                                if (v.isEmpty) return l10n.required.toUpperCase();
+                                if (v.isEmpty)
+                                  return l10n.required.toUpperCase();
                                 if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                                     .hasMatch(v)) {
                                   return l10n.invalid.toUpperCase();
@@ -291,7 +291,8 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                               keyboardType: TextInputType.number,
                               validator: (value) {
                                 final v = (value ?? '').trim();
-                                if (v.isEmpty) return l10n.required.toUpperCase();
+                                if (v.isEmpty)
+                                  return l10n.required.toUpperCase();
                                 if (v.length != 6) {
                                   return l10n.otpExact6Digits.toUpperCase();
                                 }
@@ -364,7 +365,6 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                               color: const Color(0xFF2E7D32),
                             ),
                           ],
-
                           const SizedBox(height: 20),
                           TextButton(
                             onPressed: () {

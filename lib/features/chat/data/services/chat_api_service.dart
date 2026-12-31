@@ -15,7 +15,8 @@ class ChatApiService {
   ChatApiService(this._dio);
 
   /// Matches Java Backend ConversationController GET /api/chat/conversations/user/{userId}
-  Future<List<Conversation>> getConversations(String userId, {String? email}) async {
+  Future<List<Conversation>> getConversations(String userId,
+      {String? email}) async {
     if (userId.isEmpty || userId == 'null') return [];
 
     final response = await _dio.get('/api/chat/conversations/user/$userId');
@@ -31,7 +32,8 @@ class ChatApiService {
   }
 
   /// Matches Java Backend MessageController GET /api/chat/conversations/{conversationId}/messages
-  Future<List<ChatMessage>> getMessages(String conversationId, {int page = 0, int size = 50}) async {
+  Future<List<ChatMessage>> getMessages(String conversationId,
+      {int page = 0, int size = 50}) async {
     if (conversationId.isEmpty || conversationId == 'null') return [];
 
     final response = await _dio.get(
@@ -43,7 +45,9 @@ class ChatApiService {
     );
 
     final List data = _extractList(response.data);
-    return data.map((e) => ChatMessage.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+    return data
+        .map((e) => ChatMessage.fromJson(Map<String, dynamic>.from(e as Map)))
+        .toList();
   }
 
   /// Matches Java Backend MessageController POST /api/chat/messages
@@ -57,7 +61,8 @@ class ChatApiService {
   }
 
   /// Matches Java Backend ConversationController DELETE /api/chat/conversations/{conversationId}
-  Future<void> deleteConversation(String conversationId, {String? otherUserId, String? currentUserId}) async {
+  Future<void> deleteConversation(String conversationId,
+      {String? otherUserId, String? currentUserId}) async {
     if (conversationId.isEmpty || conversationId == 'null') return;
     try {
       await _dio.delete('/api/chat/conversations/$conversationId');

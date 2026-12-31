@@ -9,10 +9,12 @@ class DetailRecommendationStrip extends ConsumerStatefulWidget {
   const DetailRecommendationStrip({super.key, required this.currentId});
 
   @override
-  ConsumerState<DetailRecommendationStrip> createState() => _DetailRecommendationStripState();
+  ConsumerState<DetailRecommendationStrip> createState() =>
+      _DetailRecommendationStripState();
 }
 
-class _DetailRecommendationStripState extends ConsumerState<DetailRecommendationStrip> {
+class _DetailRecommendationStripState
+    extends ConsumerState<DetailRecommendationStrip> {
   String _selected = 'all';
 
   @override
@@ -24,18 +26,21 @@ class _DetailRecommendationStripState extends ConsumerState<DetailRecommendation
 
     if (_selected == 'all' || _selected == 'products') {
       pAsync.whenData((l) => cards.addAll(l
-          .where((p) => (p['id'] ?? p['productId'] ?? '').toString() != widget.currentId)
+          .where((p) =>
+              (p['id'] ?? p['productId'] ?? '').toString() != widget.currentId)
           .take(3)
           .map((p) => DiscoveryProductCard(product: p))));
     }
     if (_selected == 'all' || _selected == 'services') {
       sAsync.whenData((l) => cards.addAll(l
-          .where((s) => (s['id'] ?? s['serviceId'] ?? '').toString() != widget.currentId)
+          .where((s) =>
+              (s['id'] ?? s['serviceId'] ?? '').toString() != widget.currentId)
           .take(2)
           .map((s) => DiscoveryServiceCard(service: s))));
     }
     if (_selected == 'all' || _selected == 'reels') {
-      rAsync.whenData((l) => cards.addAll(l.take(3).map((r) => DiscoveryReelCard(reel: r))));
+      rAsync.whenData((l) =>
+          cards.addAll(l.take(3).map((r) => DiscoveryReelCard(reel: r))));
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

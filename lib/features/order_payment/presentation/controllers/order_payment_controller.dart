@@ -33,10 +33,8 @@ class OrderPaymentState {
   }
 }
 
-final orderPaymentControllerProvider = NotifierProvider.family<
-    OrderPaymentController,
-    OrderPaymentState,
-    String>(
+final orderPaymentControllerProvider =
+    NotifierProvider.family<OrderPaymentController, OrderPaymentState, String>(
   (shopId) => OrderPaymentController(shopId),
 );
 

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:locato/core/l10n/l10n_extension.dart';
+import 'package:locato/features/shell/presentation/special/avatar/customer_avatar_widget.dart';
 
+/// Receipt Customer Info Component: Renders Billed Customer Details with Customer Avatar
 class ReceiptCustomerInfo extends StatelessWidget {
   final String shortOrderId;
   final String formattedDate;
@@ -27,8 +30,8 @@ class ReceiptCustomerInfo extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('RECEIPT NO:',
-                    style: TextStyle(
+                Text(context.l10n.receiptNo.toUpperCase(),
+                    style: const TextStyle(
                         fontSize: 10,
                         color: Colors.black54,
                         fontWeight: FontWeight.bold)),
@@ -69,21 +72,37 @@ class ReceiptCustomerInfo extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('BILLED TO',
-                  style: TextStyle(
+              Text(context.l10n.billedTo.toUpperCase(),
+                  style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.5,
                       color: Colors.black54)),
               const SizedBox(height: 6),
-              if (customerName.isNotEmpty)
-                Text(customerName,
-                    style: const TextStyle(
+              Row(
+                children: [
+                  const CustomerAvatarWidget(
+                    radius: 12,
+                    showName: false,
+                    showBadge: true,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      customerName.isNotEmpty ? customerName : 'Customer',
+                      style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black)),
+                        color: Colors.black,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
               if (customerPhone.isNotEmpty) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 Text('Ph: $customerPhone',
                     style: const TextStyle(
                         fontSize: 13,
@@ -94,9 +113,7 @@ class ReceiptCustomerInfo extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(customerAddress,
                     style: const TextStyle(
-                        fontSize: 12,
-                        height: 1.3,
-                        color: Colors.black87)),
+                        fontSize: 12, height: 1.3, color: Colors.black87)),
               ],
             ],
           ),

@@ -40,7 +40,9 @@ class _ShellPageState extends ConsumerState<ShellPage> {
     // Detect double tap on Explore (index 0)
     if (index == 0 && widget.navigationShell.currentIndex == 0) {
       final now = DateTime.now();
-      if (_lastExploreClick != null && now.difference(_lastExploreClick!) < const Duration(milliseconds: 500)) {
+      if (_lastExploreClick != null &&
+          now.difference(_lastExploreClick!) <
+              const Duration(milliseconds: 500)) {
         _refreshExploreFeed();
       }
       _lastExploreClick = now;

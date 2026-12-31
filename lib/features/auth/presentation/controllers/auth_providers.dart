@@ -9,7 +9,8 @@ class IsLoggedIn extends Notifier<bool> {
   void setLoggedIn(bool value) => state = value;
 }
 
-final authControllerProvider = AsyncNotifierProvider<AuthController, User?>(AuthController.new);
+final authControllerProvider =
+    AsyncNotifierProvider<AuthController, User?>(AuthController.new);
 
 class AuthController extends AsyncNotifier<User?> {
   @override

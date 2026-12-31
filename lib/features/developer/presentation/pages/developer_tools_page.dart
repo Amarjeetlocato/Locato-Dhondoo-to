@@ -20,7 +20,8 @@ class DeveloperToolsPage extends StatelessWidget {
             context,
             icon: Icons.my_location_outlined,
             title: '5-Tier Location Waterfall Test',
-            subtitle: 'Real device info, coordinates & reverse address (0% demo data)',
+            subtitle:
+                'Real device info, coordinates & reverse address (0% demo data)',
             route: AppRoutes.devLocationTest,
           ),
           _buildTile(
@@ -62,7 +63,8 @@ class DeveloperToolsPage extends StatelessWidget {
             context,
             icon: Icons.auto_awesome_outlined,
             title: 'Story & Poster Editor Test',
-            subtitle: 'Test image/video/text overlay editing (WhatsApp, Grounded & Frosted themes)',
+            subtitle:
+                'Test image/video/text overlay editing (WhatsApp, Grounded & Frosted themes)',
             route: AppRoutes.devStoryEditorTest,
           ),
           _buildTile(

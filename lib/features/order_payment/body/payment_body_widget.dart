@@ -50,7 +50,8 @@ class PaymentBodyWidget extends StatelessWidget {
             ),
             child: Column(
               children: [
-                const Icon(Icons.qr_code_scanner_rounded, size: 64, color: Colors.grey),
+                const Icon(Icons.qr_code_scanner_rounded,
+                    size: 64, color: Colors.grey),
                 const SizedBox(height: 12),
                 Text(
                   l10n.noQrCodeOrUpiUploaded,
@@ -60,12 +61,12 @@ class PaymentBodyWidget extends StatelessWidget {
               ],
             ),
           ),
-
         const SizedBox(height: 16),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.verified_user_outlined, size: 16, color: Colors.green),
+            const Icon(Icons.verified_user_outlined,
+                size: 16, color: Colors.green),
             const SizedBox(width: 6),
             Flexible(
               child: Text(

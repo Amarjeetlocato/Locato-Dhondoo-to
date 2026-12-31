@@ -22,10 +22,13 @@ class PageResponse<T> {
     required this.last,
   });
 
-  factory PageResponse.fromJson(Map<String, dynamic> json, T Function(Map<String, dynamic>) fromJsonT) {
+  factory PageResponse.fromJson(
+      Map<String, dynamic> json, T Function(Map<String, dynamic>) fromJsonT) {
     final List contentList = json['content'] ?? [];
     return PageResponse<T>(
-      content: contentList.map((e) => fromJsonT(Map<String, dynamic>.from(e as Map))).toList(),
+      content: contentList
+          .map((e) => fromJsonT(Map<String, dynamic>.from(e as Map)))
+          .toList(),
       number: (json['number'] ?? 0).toInt(),
       size: (json['size'] ?? 20).toInt(),
       totalElements: (json['totalElements'] ?? 0).toInt(),
@@ -56,11 +59,13 @@ class PageResponse<T> {
   }
 }
 
-final publicShopProvider = FutureProvider.family<Shop, String>((ref, slug) async {
+final publicShopProvider =
+    FutureProvider.family<Shop, String>((ref, slug) async {
   return ref.watch(publicShopRepositoryProvider).getPublicShop(slug);
 });
 
-class PaginatedNotifier extends AsyncNotifier<PageResponse<Map<String, dynamic>>> {
+class PaginatedNotifier
+    extends AsyncNotifier<PageResponse<Map<String, dynamic>>> {
   final (String, String) arg;
   PaginatedNotifier(this.arg);
 
@@ -75,7 +80,8 @@ class PaginatedNotifier extends AsyncNotifier<PageResponse<Map<String, dynamic>>
     return _fetch(slug, type, 0);
   }
 
-  Future<PageResponse<Map<String, dynamic>>> _fetch(String slug, String type, int page) async {
+  Future<PageResponse<Map<String, dynamic>>> _fetch(
+      String slug, String type, int page) async {
     final repo = ref.read(publicShopRepositoryProvider);
     if (type == 'products') {
       final res = await repo.getPublicProducts(slug, page: page);
@@ -131,14 +137,14 @@ class PaginatedNotifier extends AsyncNotifier<PageResponse<Map<String, dynamic>>
   Future<void> loadMore() async {
     final val = state.value;
     if (_isLoadingMore || val == null || val.last) return;
-    
+
     _isLoadingMore = true;
     try {
       final slug = arg.$1;
       final type = arg.$2;
       final nextPage = _currentPage + 1;
       final response = await _fetch(slug, type, nextPage);
-      
+
       state = AsyncValue.data(val.copyWith(
         content: [...val.content, ...response.content],
         last: response.last,
@@ -156,15 +162,19 @@ class PaginatedNotifier extends AsyncNotifier<PageResponse<Map<String, dynamic>>
   }
 }
 
-final publicProductsProvider = AsyncNotifierProvider.family<PaginatedNotifier, PageResponse<Map<String, dynamic>>, (String, String)>(
+final publicProductsProvider = AsyncNotifierProvider.family<PaginatedNotifier,
+    PageResponse<Map<String, dynamic>>, (String, String)>(
   (arg) => PaginatedNotifier(arg),
 );
-final publicServicesProvider = AsyncNotifierProvider.family<PaginatedNotifier, PageResponse<Map<String, dynamic>>, (String, String)>(
+final publicServicesProvider = AsyncNotifierProvider.family<PaginatedNotifier,
+    PageResponse<Map<String, dynamic>>, (String, String)>(
   (arg) => PaginatedNotifier(arg),
 );
-final publicReelsProvider = AsyncNotifierProvider.family<PaginatedNotifier, PageResponse<Map<String, dynamic>>, (String, String)>(
+final publicReelsProvider = AsyncNotifierProvider.family<PaginatedNotifier,
+    PageResponse<Map<String, dynamic>>, (String, String)>(
   (arg) => PaginatedNotifier(arg),
 );
-final publicReviewsProvider = AsyncNotifierProvider.family<PaginatedNotifier, PageResponse<Map<String, dynamic>>, (String, String)>(
+final publicReviewsProvider = AsyncNotifierProvider.family<PaginatedNotifier,
+    PageResponse<Map<String, dynamic>>, (String, String)>(
   (arg) => PaginatedNotifier(arg),
 );

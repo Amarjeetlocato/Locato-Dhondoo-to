@@ -55,26 +55,28 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     }
 
     final service = ref.read(cameraServiceProvider);
-    
+
     return Scaffold(
       backgroundColor: Colors.black,
       body: CameraAwesomeBuilder.awesome(
-        saveConfig: widget.initialMode == CameraMode.photo 
+        saveConfig: widget.initialMode == CameraMode.photo
             ? SaveConfig.photo(
                 pathBuilder: (sensors) async {
                   final extDir = await getTemporaryDirectory();
                   final testPath = p.join(extDir.path, 'captures');
                   await Directory(testPath).create(recursive: true);
-                  final String filePath = p.join(testPath, '${DateTime.now().millisecondsSinceEpoch}.jpg');
+                  final String filePath = p.join(
+                      testPath, '${DateTime.now().millisecondsSinceEpoch}.jpg');
                   return SingleCaptureRequest(filePath, sensors.first);
                 },
-              ) 
+              )
             : SaveConfig.video(
                 pathBuilder: (sensors) async {
                   final extDir = await getTemporaryDirectory();
                   final testPath = p.join(extDir.path, 'captures');
                   await Directory(testPath).create(recursive: true);
-                  final String filePath = p.join(testPath, '${DateTime.now().millisecondsSinceEpoch}.mp4');
+                  final String filePath = p.join(
+                      testPath, '${DateTime.now().millisecondsSinceEpoch}.mp4');
                   return SingleCaptureRequest(filePath, sensors.first);
                 },
               ),
@@ -82,9 +84,11 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
           state: state,
           children: [
             AwesomeFlashButton(state: state),
-            if (state is PhotoCameraState) AwesomeAspectRatioButton(state: state),
+            if (state is PhotoCameraState)
+              AwesomeAspectRatioButton(state: state),
             IconButton(
-              icon: const Icon(Icons.close_rounded, color: Colors.white, size: 28),
+              icon: const Icon(Icons.close_rounded,
+                  color: Colors.white, size: 28),
               onPressed: () {
                 if (Navigator.of(context).canPop()) {
                   Navigator.of(context).pop();
@@ -107,7 +111,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                 _handled = true;
                 final result = await service.processCapturedMedia(
                   file.path,
-                  widget.initialMode == CameraMode.photo ? MediaType.image : MediaType.video,
+                  widget.initialMode == CameraMode.photo
+                      ? MediaType.image
+                      : MediaType.video,
                 );
                 widget.onMediaCaptured(result);
               }
@@ -126,7 +132,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                   _handled = true;
                   final result = await service.processCapturedMedia(
                     file.path,
-                    widget.initialMode == CameraMode.photo ? MediaType.image : MediaType.video,
+                    widget.initialMode == CameraMode.photo
+                        ? MediaType.image
+                        : MediaType.video,
                   );
                   widget.onMediaCaptured(result);
                 }
@@ -138,7 +146,10 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
         sensorConfig: SensorConfig.single(
           sensor: Sensor.position(SensorPosition.back),
           flashMode: FlashMode.none,
-          aspectRatio: widget.aspectRatio ?? (widget.initialMode == CameraMode.video ? CameraAspectRatios.ratio_16_9 : CameraAspectRatios.ratio_4_3),
+          aspectRatio: widget.aspectRatio ??
+              (widget.initialMode == CameraMode.video
+                  ? CameraAspectRatios.ratio_16_9
+                  : CameraAspectRatios.ratio_4_3),
         ),
         previewFit: CameraPreviewFit.fitWidth,
       ),

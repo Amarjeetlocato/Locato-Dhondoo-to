@@ -13,7 +13,8 @@ abstract class SubscriptionRepository {
   });
 
   /// GET /api/billing/subscriptions/customer/{customerId}
-  Future<List<SubscriptionModel>> getSubscriptionsByCustomerId(String customerId);
+  Future<List<SubscriptionModel>> getSubscriptionsByCustomerId(
+      String customerId);
 
   /// PUT /api/billing/subscriptions/{subscriptionId}/pause
   Future<SubscriptionModel> pauseSubscription(String subscriptionId);

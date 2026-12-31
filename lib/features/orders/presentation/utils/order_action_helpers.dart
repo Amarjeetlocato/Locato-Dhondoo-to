@@ -15,7 +15,8 @@ class OrderActionHelpers {
       final uri = Uri.tryParse(trackingUrl.trim());
       if (uri != null) {
         try {
-          final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+          final launched =
+              await launchUrl(uri, mode: LaunchMode.externalApplication);
           if (launched) return;
         } catch (e) {
           debugPrint('⚠️ [ORDERS] Failed to launch tracking URL: $e');
@@ -23,7 +24,8 @@ class OrderActionHelpers {
       }
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.couldNotOpenTrackingUrl(trackingUrl))),
+          SnackBar(
+              content: Text(context.l10n.couldNotOpenTrackingUrl(trackingUrl))),
         );
       }
     } else {
@@ -35,28 +37,26 @@ class OrderActionHelpers {
     }
   }
 
-  static void navigateToChat(
-    BuildContext context,
-    WidgetRef ref,
-    String id,
-    String name,
-    Order order
-  ) {
+  static void navigateToChat(BuildContext context, WidgetRef ref, String id,
+      String name, Order order) {
     final l10n = context.l10n;
     final targetId = (name == l10n.shop) ? (order.sellerUserId ?? id) : id;
     final isShop = (name == l10n.shop);
 
     ref.read(chatNavigationProvider).navigateToChat(
-      context: context,
-      shopId: isShop ? order.shopId : '', // We don't necessarily have shopId for the customer
-      sellerUserId: targetId,
-      displayName: isShop ? l10n.seller : l10n.customer,
-      displayImage: '',
-      prefilledItem: order.toJson(),
-    );
+          context: context,
+          shopId: isShop
+              ? order.shopId
+              : '', // We don't necessarily have shopId for the customer
+          sellerUserId: targetId,
+          displayName: isShop ? l10n.seller : l10n.customer,
+          displayImage: '',
+          prefilledItem: order.toJson(),
+        );
   }
 
-  static void showCancelCourierDialog(BuildContext context, WidgetRef ref, Order order) {
+  static void showCancelCourierDialog(
+      BuildContext context, WidgetRef ref, Order order) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -92,7 +92,9 @@ class OrderActionHelpers {
               } catch (e) {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(context.l10n.failedToCancelCourier(e.toString()))),
+                    SnackBar(
+                        content: Text(
+                            context.l10n.failedToCancelCourier(e.toString()))),
                   );
                 }
               }

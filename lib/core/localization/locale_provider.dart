@@ -5,7 +5,8 @@ import 'package:geolocator/geolocator.dart';
 import 'package:locato/core/localization/indian_state_language_map.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-final localeProvider = NotifierProvider<LocaleNotifier, Locale>(LocaleNotifier.new);
+final localeProvider =
+    NotifierProvider<LocaleNotifier, Locale>(LocaleNotifier.new);
 
 class LocaleNotifier extends Notifier<Locale> {
   static const _prefKey = 'selected_language_code';
@@ -89,7 +90,8 @@ class LocaleNotifier extends Notifier<Locale> {
 
           for (final field in fieldsToTry) {
             if (field != null && field.toString().trim().isNotEmpty) {
-              final code = IndianStateLanguageMap.detectLanguageFromStateName(field.toString());
+              final code = IndianStateLanguageMap.detectLanguageFromStateName(
+                  field.toString());
               if (code != null) {
                 detectedLangCode = code;
                 matchedLocationName = field.toString();
@@ -105,13 +107,15 @@ class LocaleNotifier extends Notifier<Locale> {
 
     // 2. Fallback to precise GPS Coordinate Bounding Box lookup if geocoding yielded no match
     if (detectedLangCode == null) {
-      detectedLangCode = IndianStateLanguageMap.detectLanguageFromCoordinates(lat, lng);
+      detectedLangCode =
+          IndianStateLanguageMap.detectLanguageFromCoordinates(lat, lng);
       matchedLocationName = 'GPS Coordinates ($lat, $lng)';
     }
 
     // 3. Update active locale if detected language differs from current
     if (detectedLangCode != null && detectedLangCode != state.languageCode) {
-      debugPrint('🌐 [L10N AUTO-DETECT] Successfully mapped location ($matchedLocationName) -> Regional Language: "$detectedLangCode"');
+      debugPrint(
+          '🌐 [L10N AUTO-DETECT] Successfully mapped location ($matchedLocationName) -> Regional Language: "$detectedLangCode"');
       setLocale(Locale(detectedLangCode), isManualSelection: false);
       return detectedLangCode;
     }

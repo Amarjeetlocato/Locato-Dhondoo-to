@@ -17,7 +17,8 @@ class PrivacyPolicyPage extends ConsumerWidget {
     final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final currentLocale = ref.watch(localeProvider);
-    final sections = LegalContentRepository.getPrivacySections(currentLocale.languageCode);
+    final sections =
+        LegalContentRepository.getPrivacySections(currentLocale.languageCode);
 
     return Scaffold(
       appBar: AppBar(
@@ -55,10 +56,14 @@ class PrivacyPolicyPage extends ConsumerWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+                  color: isDark
+                      ? const Color(0xFF1E293B)
+                      : const Color(0xFFF1F5F9),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: isDark ? Colors.blueGrey.shade800 : Colors.blueGrey.shade200,
+                    color: isDark
+                        ? Colors.blueGrey.shade800
+                        : Colors.blueGrey.shade200,
                   ),
                 ),
                 child: Column(
@@ -72,7 +77,8 @@ class PrivacyPolicyPage extends ConsumerWidget {
                             color: Colors.green.withValues(alpha: 0.15),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.privacy_tip_rounded, color: Colors.green, size: 24),
+                          child: const Icon(Icons.privacy_tip_rounded,
+                              color: Colors.green, size: 24),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -81,14 +87,16 @@ class PrivacyPolicyPage extends ConsumerWidget {
                             children: [
                               Text(
                                 'Dhondoo To — ${l10n.privacyPolicy}',
-                                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w900, fontSize: 16),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 l10n.dpdpaCompliantBadge,
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
+                                  color: theme.colorScheme.onSurface
+                                      .withValues(alpha: 0.65),
                                 ),
                               ),
                             ],
@@ -101,9 +109,15 @@ class PrivacyPolicyPage extends ConsumerWidget {
                       spacing: 16,
                       runSpacing: 6,
                       children: [
-                        Text(l10n.effectiveDateLabel, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
-                        Text(l10n.lastUpdatedLabel, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
-                        Text(l10n.jurisdictionLabel, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+                        Text(l10n.effectiveDateLabel,
+                            style: const TextStyle(
+                                fontSize: 11, fontWeight: FontWeight.w600)),
+                        Text(l10n.lastUpdatedLabel,
+                            style: const TextStyle(
+                                fontSize: 11, fontWeight: FontWeight.w600)),
+                        Text(l10n.jurisdictionLabel,
+                            style: const TextStyle(
+                                fontSize: 11, fontWeight: FontWeight.w600)),
                       ],
                     ),
                   ],
@@ -131,8 +145,10 @@ class PrivacyPolicyPage extends ConsumerWidget {
                       icon: const Icon(Icons.gavel_rounded, size: 18),
                       label: Text(l10n.viewTermsOfService),
                       style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 24, vertical: 12),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -145,8 +161,10 @@ class PrivacyPolicyPage extends ConsumerWidget {
                         }
                       },
                       style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 32, vertical: 12),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
                       ),
                       child: Text(l10n.acknowledgeAndClose),
                     ),
@@ -155,7 +173,8 @@ class PrivacyPolicyPage extends ConsumerWidget {
                       l10n.allRightsReservedFooter,
                       style: TextStyle(
                         fontSize: 11,
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                        color:
+                            theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       ),
                     ),
                   ],

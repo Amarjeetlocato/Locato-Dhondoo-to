@@ -23,7 +23,8 @@ class SubscriptionPlansPage extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<SubscriptionPlansPage> createState() => _SubscriptionPlansPageState();
+  ConsumerState<SubscriptionPlansPage> createState() =>
+      _SubscriptionPlansPageState();
 }
 
 class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
@@ -35,22 +36,26 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
   }
 
   String get _businessId {
-    final dashboard = ref.watch(shopkeeperDashboardControllerProvider).value ?? widget.dashboard;
+    final dashboard = ref.watch(shopkeeperDashboardControllerProvider).value ??
+        widget.dashboard;
     return _clean(dashboard['businessId']) ?? '';
   }
 
   String get _businessName {
-    final dashboard = ref.watch(shopkeeperDashboardControllerProvider).value ?? widget.dashboard;
+    final dashboard = ref.watch(shopkeeperDashboardControllerProvider).value ??
+        widget.dashboard;
     return _clean(dashboard['businessName']) ?? '';
   }
 
   bool get _isVerified {
-    final dashboard = ref.watch(shopkeeperDashboardControllerProvider).value ?? widget.dashboard;
+    final dashboard = ref.watch(shopkeeperDashboardControllerProvider).value ??
+        widget.dashboard;
     return dashboard['verified'] == true || dashboard['isVerified'] == true;
   }
 
   String? get _logoUrl {
-    final dashboard = ref.watch(shopkeeperDashboardControllerProvider).value ?? widget.dashboard;
+    final dashboard = ref.watch(shopkeeperDashboardControllerProvider).value ??
+        widget.dashboard;
     return _clean(dashboard['logoUrl']);
   }
 
@@ -83,7 +88,8 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
     if (activeBusinessId.isEmpty) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(l10n.merchantSubscriptions, style: const TextStyle(fontWeight: FontWeight.bold)),
+          title: Text(l10n.merchantSubscriptions,
+              style: const TextStyle(fontWeight: FontWeight.bold)),
           centerTitle: true,
         ),
         body: Center(
@@ -98,29 +104,36 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                     color: Colors.amber.shade50,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(Icons.storefront_rounded, size: 56, color: Colors.amber.shade900),
+                  child: Icon(Icons.storefront_rounded,
+                      size: 56, color: Colors.amber.shade900),
                 ),
                 const SizedBox(height: 20),
                 Text(
                   l10n.merchantFeatureOnly,
-                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                      fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 10),
                 Text(
                   l10n.merchantFeatureOnlySub,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.grey, fontSize: 13, height: 1.4),
+                  style: const TextStyle(
+                      color: Colors.grey, fontSize: 13, height: 1.4),
                 ),
                 const SizedBox(height: 24),
                 ElevatedButton.icon(
-                  onPressed: () => context.push('${AppRoutes.account}/${AppRoutes.createShop}'),
+                  onPressed: () => context
+                      .push('${AppRoutes.account}/${AppRoutes.createShop}'),
                   icon: const Icon(Icons.add_business_rounded),
-                  label: Text(l10n.createBusinessRegisterShop, style: const TextStyle(fontWeight: FontWeight.bold)),
+                  label: Text(l10n.createBusinessRegisterShop,
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.black,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 14),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
               ],
@@ -132,10 +145,13 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
 
     // ⚡ Single GET fetch for server plan prices (No retries or hardcoded fallbacks)
     final pricesAsync = ref.watch(billingPlanPricesProvider);
-    final subscriptionsAsync = ref.watch(customerSubscriptionsProvider(_customerId));
-    final activeSub = _findActiveSubscription(subscriptionsAsync.value ?? const []);
+    final subscriptionsAsync =
+        ref.watch(customerSubscriptionsProvider(_customerId));
+    final activeSub =
+        _findActiveSubscription(subscriptionsAsync.value ?? const []);
     final hasActiveSubscription = activeSub != null;
-    final paymentState = ref.watch(businessVerificationControllerProvider(_businessId));
+    final paymentState =
+        ref.watch(businessVerificationControllerProvider(_businessId));
 
     ref.listen<BusinessVerificationPaymentState>(
       businessVerificationControllerProvider(_businessId),
@@ -194,7 +210,8 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.unlimitedSubscriptionPlans, style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(l10n.unlimitedSubscriptionPlans,
+            style: const TextStyle(fontWeight: FontWeight.bold)),
         centerTitle: true,
       ),
       body: SafeArea(
@@ -206,12 +223,14 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.info_outline, color: Colors.orange, size: 52),
+                  const Icon(Icons.info_outline,
+                      color: Colors.orange, size: 52),
                   const SizedBox(height: 14),
                   Text(
                     l10n.unableToFetchPlanPrices,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, height: 1.4),
+                    style: const TextStyle(
+                        fontSize: 14, fontWeight: FontWeight.bold, height: 1.4),
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton.icon(
@@ -236,7 +255,9 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF2C2C2C) : Colors.indigo.shade50,
+                      color: isDark
+                          ? const Color(0xFF2C2C2C)
+                          : Colors.indigo.shade50,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: Colors.indigo.shade200),
                     ),
@@ -255,12 +276,14 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                             children: [
                               Text(
                                 _businessName,
-                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                style: const TextStyle(
+                                    fontSize: 16, fontWeight: FontWeight.bold),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 'Business ID: $_businessId',
-                                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                                style: TextStyle(
+                                    fontSize: 12, color: Colors.grey.shade600),
                               ),
                             ],
                           ),
@@ -275,15 +298,21 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: _isVerified ? Colors.green.shade50 : Colors.blue.shade50,
+                      color: _isVerified
+                          ? Colors.green.shade50
+                          : Colors.blue.shade50,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: _isVerified ? Colors.green.shade300 : Colors.blue.shade300),
+                      border: Border.all(
+                          color: _isVerified
+                              ? Colors.green.shade300
+                              : Colors.blue.shade300),
                     ),
                     child: Row(
                       children: [
                         Icon(
                           _isVerified ? Icons.verified : Icons.info_outline,
-                          color: _isVerified ? Colors.green : Colors.blue.shade800,
+                          color:
+                              _isVerified ? Colors.green : Colors.blue.shade800,
                           size: 20,
                         ),
                         const SizedBox(width: 8),
@@ -295,7 +324,9 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
-                              color: _isVerified ? Colors.green.shade900 : Colors.blue.shade900,
+                              color: _isVerified
+                                  ? Colors.green.shade900
+                                  : Colors.blue.shade900,
                             ),
                           ),
                         ),
@@ -343,7 +374,8 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(12),
@@ -357,13 +389,17 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                                 ),
                               ),
                             ),
-                            const Icon(Icons.flash_on, color: Colors.white, size: 28),
+                            const Icon(Icons.flash_on,
+                                color: Colors.white, size: 28),
                           ],
                         ),
                         const SizedBox(height: 10),
                         Text(
                           l10n.dailyAccessPass,
-                          style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 4),
                         Row(
@@ -381,7 +417,8 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                             const SizedBox(width: 4),
                             Text(
                               l10n.perDay,
-                              style: const TextStyle(color: Colors.white70, fontSize: 14),
+                              style: const TextStyle(
+                                  color: Colors.white70, fontSize: 14),
                             ),
                           ],
                         ),
@@ -393,36 +430,50 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                         SizedBox(
                           width: double.infinity,
                           child: ElevatedButton.icon(
-                            onPressed: (paymentState.isLoading || hasActiveSubscription)
+                            onPressed: (paymentState.isLoading ||
+                                    hasActiveSubscription)
                                 ? null
                                 : () {
                                     ref
-                                        .read(businessVerificationControllerProvider(_businessId).notifier)
+                                        .read(
+                                            businessVerificationControllerProvider(
+                                                    _businessId)
+                                                .notifier)
                                         .initiateSubscriptionPlanPayment(
                                           businessId: _businessId,
                                           dashboard: widget.dashboard,
                                           amount: dailyPrice,
-                                          planName: 'Daily Pass (₹${dailyPrice.toStringAsFixed(0)}/day)',
+                                          planName:
+                                              'Daily Pass (₹${dailyPrice.toStringAsFixed(0)}/day)',
                                           purpose: 'DAILY_PASS',
                                         );
                                   },
                             icon: Icon(
-                              hasActiveSubscription ? Icons.check_circle : Icons.payment,
-                              color: hasActiveSubscription ? Colors.grey : Colors.deepOrange,
+                              hasActiveSubscription
+                                  ? Icons.check_circle
+                                  : Icons.payment,
+                              color: hasActiveSubscription
+                                  ? Colors.grey
+                                  : Colors.deepOrange,
                             ),
                             label: Text(
                               hasActiveSubscription
-                                  ? l10n.subscriptionActiveUntil(activeSub.endDate ?? '')
-                                  : l10n.payAndActivateDailyPass(dailyPrice.toStringAsFixed(2)),
+                                  ? l10n.subscriptionActiveUntil(
+                                      activeSub.endDate ?? '')
+                                  : l10n.payAndActivateDailyPass(
+                                      dailyPrice.toStringAsFixed(2)),
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
-                                color: hasActiveSubscription ? Colors.grey : Colors.deepOrange,
+                                color: hasActiveSubscription
+                                    ? Colors.grey
+                                    : Colors.deepOrange,
                               ),
                             ),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12)),
                             ),
                           ),
                         ),
@@ -457,7 +508,8 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(
                                 color: Colors.amber,
                                 borderRadius: BorderRadius.circular(12),
@@ -471,13 +523,17 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                                 ),
                               ),
                             ),
-                            const Icon(Icons.workspace_premium, color: Colors.amber, size: 28),
+                            const Icon(Icons.workspace_premium,
+                                color: Colors.amber, size: 28),
                           ],
                         ),
                         const SizedBox(height: 10),
                         Text(
                           l10n.monthlySubscription,
-                          style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 4),
                         Row(
@@ -495,7 +551,8 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                             const SizedBox(width: 4),
                             Text(
                               l10n.perMonth,
-                              style: const TextStyle(color: Colors.white70, fontSize: 14),
+                              style: const TextStyle(
+                                  color: Colors.white70, fontSize: 14),
                             ),
                           ],
                         ),
@@ -511,33 +568,46 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                             label: 'subscribe_299_button',
                             isButton: true,
                             child: ElevatedButton.icon(
-                              onPressed: (paymentState.isLoading || hasActiveSubscription)
+                              onPressed: (paymentState.isLoading ||
+                                      hasActiveSubscription)
                                   ? null
                                   : () {
                                       ref
-                                          .read(businessVerificationControllerProvider(_businessId).notifier)
+                                          .read(
+                                              businessVerificationControllerProvider(
+                                                      _businessId)
+                                                  .notifier)
                                           .initiateSubscriptionPlanPayment(
                                             businessId: _businessId,
                                             dashboard: widget.dashboard,
                                             amount: monthlyPrice,
-                                            planName: 'Monthly Subscription (₹${monthlyPrice.toStringAsFixed(0)}/mo)',
+                                            planName:
+                                                'Monthly Subscription (₹${monthlyPrice.toStringAsFixed(0)}/mo)',
                                             purpose: 'MONTHLY_SUBSCRIPTION',
                                           );
                                     },
                               icon: Icon(
-                                hasActiveSubscription ? Icons.check_circle : Icons.payment,
+                                hasActiveSubscription
+                                    ? Icons.check_circle
+                                    : Icons.payment,
                                 color: Colors.black87,
                               ),
                               label: Text(
                                 hasActiveSubscription
-                                    ? l10n.subscriptionActiveUntil(activeSub.endDate ?? '')
-                                    : l10n.payAndSubscribeMonthly(monthlyPrice.toStringAsFixed(2)),
-                                style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black87),
+                                    ? l10n.subscriptionActiveUntil(
+                                        activeSub.endDate ?? '')
+                                    : l10n.payAndSubscribeMonthly(
+                                        monthlyPrice.toStringAsFixed(2)),
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.black87),
                               ),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.amber,
-                                padding: const EdgeInsets.symmetric(vertical: 14),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 14),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12)),
                               ),
                             ),
                           ),
@@ -570,7 +640,9 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
               text,
               style: TextStyle(
                 fontSize: 12,
-                color: isDark ? Colors.white70 : Colors.white.withValues(alpha: 0.9),
+                color: isDark
+                    ? Colors.white70
+                    : Colors.white.withValues(alpha: 0.9),
               ),
             ),
           ),
@@ -583,7 +655,9 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF252525) : Colors.amber.shade50.withValues(alpha: 0.6),
+        color: isDark
+            ? const Color(0xFF252525)
+            : Colors.amber.shade50.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.amber.shade400, width: 1.5),
         boxShadow: [
@@ -605,7 +679,8 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
                   color: Colors.amber,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.workspace_premium, color: Colors.black87, size: 20),
+                child: const Icon(Icons.workspace_premium,
+                    color: Colors.black87, size: 20),
               ),
               const SizedBox(width: 10),
               Text(
@@ -703,7 +778,8 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage> {
 
 /// Helper Modal Class for Backward Compatibility
 class SubscriptionPlansModal {
-  static void show(BuildContext context, {required Map<String, dynamic> dashboard}) {
+  static void show(BuildContext context,
+      {required Map<String, dynamic> dashboard}) {
     context.pushNamed(
       'subscription-plans',
       extra: dashboard,
