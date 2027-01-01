@@ -51,9 +51,9 @@ class CustomerAvatarWidget extends ConsumerWidget {
         Stack(
           children: [
             CommonCircleAvatar(
-              backendLogoUrl, // Renders backend network photo if present, else assets/images/default_user.png
+              backendLogoUrl, // Renders backend network photo if present, else assets/images/default_logo.png
               radius: radius,
-              placeholderAsset: 'assets/images/default_user.png',
+              placeholderAsset: 'assets/images/default_logo.png',
             ),
             if (showBadge && user?.verified == true)
               Positioned(

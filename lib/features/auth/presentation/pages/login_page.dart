@@ -23,6 +23,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   bool _isLoading = false;
   bool _isGoogleLoading = false;
   bool _obscurePassword = true;
+  String? _errorMessage;
 
   @override
   void dispose() {
@@ -31,9 +32,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     super.dispose();
   }
 
-  void _handleLogin() async {
+  void _handleLogin([StateSetter? setModalState]) async {
+    if (_isLoading || _isGoogleLoading) return;
+
     if (_formKey.currentState!.validate()) {
-      setState(() => _isLoading = true);
+      setState(() {
+        _isLoading = true;
+        _errorMessage = null;
+      });
+      setModalState?.call(() {});
 
       try {
         final error = await ref.read(isLoggedInProvider.notifier).login(
@@ -47,21 +54,45 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           Navigator.of(context, rootNavigator: true).maybePop();
           context.go('/explore');
         } else {
-          setState(() => _isLoading = false);
+          final translated = ErrorTranslator.translate(context, error);
+          setState(() {
+            _isLoading = false;
+            _errorMessage = translated;
+          });
+          setModalState?.call(() {});
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(ErrorTranslator.translate(context, error))),
+            SnackBar(
+              content: Text(translated),
+              backgroundColor: Colors.redAccent,
+            ),
           );
         }
       } catch (e) {
         if (mounted) {
-          setState(() => _isLoading = false);
+          final translated = ErrorTranslator.translate(context, e.toString());
+          setState(() {
+            _isLoading = false;
+            _errorMessage = translated;
+          });
+          setModalState?.call(() {});
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(translated),
+              backgroundColor: Colors.redAccent,
+            ),
+          );
         }
       }
     }
   }
 
   void _handleGoogleSignIn() async {
-    setState(() => _isGoogleLoading = true);
+    if (_isLoading || _isGoogleLoading) return;
+
+    setState(() {
+      _isGoogleLoading = true;
+      _errorMessage = null;
+    });
     try {
       final error =
           await ref.read(isLoggedInProvider.notifier).continueWithGoogle();
@@ -69,14 +100,31 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       if (error == null) {
         context.go('/explore');
       } else {
-        setState(() => _isGoogleLoading = false);
+        final translated = ErrorTranslator.translate(context, error);
+        setState(() {
+          _isGoogleLoading = false;
+          _errorMessage = translated;
+        });
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(ErrorTranslator.translate(context, error))),
+          SnackBar(
+            content: Text(translated),
+            backgroundColor: Colors.redAccent,
+          ),
         );
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _isGoogleLoading = false);
+        final translated = ErrorTranslator.translate(context, e.toString());
+        setState(() {
+          _isGoogleLoading = false;
+          _errorMessage = translated;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(translated),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
       }
     }
   }
@@ -254,26 +302,76 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           ),
                           const SizedBox(height: 16),
 
+                          // Inline Error Alert Box
+                          if (_errorMessage != null &&
+                              _errorMessage!.isNotEmpty) ...[
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: Colors.red.withValues(alpha: 0.18),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                    color: Colors.redAccent, width: 1.2),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.error_outline_rounded,
+                                      color: Colors.redAccent, size: 20),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      _errorMessage!,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                          ],
+
                           // Login Submit Button
                           SizedBox(
                             height: 48,
                             child: ElevatedButton(
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.orange.shade800,
+                                disabledBackgroundColor: Colors.grey.shade800,
                                 foregroundColor: Colors.white,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),
                                 ),
                               ),
-                              onPressed: _isLoading ? null : _handleLogin,
+                              onPressed: (_isLoading || _isGoogleLoading)
+                                  ? null
+                                  : () => _handleLogin(setModalState),
                               child: _isLoading
-                                  ? const SizedBox(
-                                      width: 20,
-                                      height: 20,
-                                      child: CircularProgressIndicator(
-                                        color: Colors.white,
-                                        strokeWidth: 2,
-                                      ),
+                                  ? const Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        SizedBox(
+                                          width: 18,
+                                          height: 18,
+                                          child: CircularProgressIndicator(
+                                            color: Colors.white,
+                                            strokeWidth: 2,
+                                          ),
+                                        ),
+                                        SizedBox(width: 10),
+                                        Text(
+                                          'LOGGING IN...',
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.bold,
+                                            letterSpacing: 1.5,
+                                          ),
+                                        ),
+                                      ],
                                     )
                                   : const Text(
                                       'LOG IN NOW',
@@ -532,7 +630,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                       borderRadius: BorderRadius.circular(14),
                                     ),
                                   ),
-                                  onPressed: () => context.go('/register'),
+                                  onPressed: (_isLoading || _isGoogleLoading)
+                                      ? null
+                                      : () => context.go('/register'),
                                   icon: const Icon(Icons.person_add_outlined,
                                       size: 18),
                                   label: const Text(

@@ -72,8 +72,8 @@ class QuickStatusComposerModal {
                     onPressed: () async {
                       try {
                         final picker = ImagePicker();
-                        final picked = await picker.pickImage(
-                            source: ImageSource.gallery);
+                        final picked =
+                            await picker.pickImage(source: ImageSource.gallery);
                         if (picked != null) {
                           final bytes = await picked.readAsBytes();
                           setModalState(() {

@@ -9,7 +9,7 @@ class VersionCheckListener extends ConsumerWidget {
   const VersionCheckListener({super.key, required this.child});
 
   /// Feature toggle: Set to `true` to re-enable version check banner in production
-  static const bool isEnabled = true;
+  static const bool isEnabled = false;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

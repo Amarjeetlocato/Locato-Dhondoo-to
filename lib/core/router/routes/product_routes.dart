@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:locato/core/router/app_router.dart';
 import 'package:locato/core/router/route_names.dart';
+import 'package:locato/features/customer_profile/presentation/pages/edit_customer_profile_screen.dart';
 import 'package:locato/features/forms/common/creator_studio_screen.dart';
 import 'package:locato/features/forms/product/product_form_screen.dart';
 import 'package:locato/features/products/presentation/controllers/product_controller.dart';
@@ -32,6 +33,12 @@ final List<RouteBase> productRoutes = [
           ? state.extra as TargetFormMode
           : TargetFormMode.product,
     ),
+  ),
+  GoRoute(
+    path: '${AppRoutes.account}/${AppRoutes.editCustomerProfile}',
+    name: 'edit-customer-profile',
+    parentNavigatorKey: rootNavigatorKey,
+    builder: (context, state) => const EditCustomerProfileScreen(),
   ),
   GoRoute(
     path: '${AppRoutes.account}/${AppRoutes.addProduct}',
