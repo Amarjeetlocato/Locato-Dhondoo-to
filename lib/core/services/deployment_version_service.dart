@@ -45,15 +45,18 @@ class DeploymentVersionState {
   });
 
   String get shortCurrentCommit {
-    if (currentCommit == 'unknown' || currentCommit.isEmpty) return 'Unknown';
-    if (currentCommit.length > 7) return currentCommit.substring(0, 7);
-    return currentCommit;
+    return 'v$currentAppVersion (b$currentBuildNumber)';
   }
 
   String get shortServerCommit {
+    if (serverVersion != null && serverVersion!.isNotEmpty) {
+      return 'v$serverVersion (b${serverBuildNumber ?? '1'})';
+    }
     if (serverCommit == null ||
         serverCommit!.isEmpty ||
-        serverCommit == 'unknown') return 'Unknown';
+        serverCommit == 'unknown') {
+      return 'v$currentAppVersion';
+    }
     if (serverCommit!.length > 7) return serverCommit!.substring(0, 7);
     return serverCommit!;
   }
@@ -127,55 +130,61 @@ class DeploymentVersionNotifier extends Notifier<DeploymentVersionState> {
       final dio = Dio();
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       final cdn = EnvironmentConfig.mediaCdnUrl.replaceAll(RegExp(r'/+$'), '');
-      final url = kIsWeb
+
+      final primaryUrl = '$cdn/android/updates/latest.json?t=$timestamp';
+      final fallbackUrl = kIsWeb
           ? '/version.json?t=$timestamp'
           : '$cdn/apk/version.json?t=$timestamp';
 
-      final response = await dio.get(
-        url,
-        options: Options(
-          responseType: ResponseType.json,
-          headers: {'Cache-Control': 'no-cache, no-store, must-revalidate'},
-        ),
-      );
+      Response response;
+      try {
+        response = await dio.get(
+          primaryUrl,
+          options: Options(
+            responseType: ResponseType.json,
+            headers: {'Cache-Control': 'no-cache, no-store, must-revalidate'},
+          ),
+        );
+      } catch (_) {
+        response = await dio.get(
+          fallbackUrl,
+          options: Options(
+            responseType: ResponseType.json,
+            headers: {'Cache-Control': 'no-cache, no-store, must-revalidate'},
+          ),
+        );
+      }
 
       if (response.statusCode == 200 && response.data is Map) {
         final Map data = response.data;
-        final serverCommit = data['gitCommit']?.toString();
-        final serverBuild = data['buildNumber']?.toString();
         final serverVer = data['version']?.toString();
-        final serverDate = data['buildDate']?.toString();
+        final serverBuild =
+            (data['versionCode'] ?? data['buildNumber'])?.toString();
+        final rawCommit = (data['sha256'] ?? data['gitCommit'])?.toString();
+
+        final displayCommit = serverVer != null && serverVer.isNotEmpty
+            ? 'v$serverVer'
+            : (rawCommit != null && rawCommit.length > 7
+                ? rawCommit.substring(0, 7)
+                : 'v1.0.1');
 
         final prefs = await SharedPreferences.getInstance();
         final dismissedBuild = prefs.getString('dismissed_build_number');
-        final dismissedCommit = prefs.getString('dismissed_git_commit');
+
+        final currentBuildInt = int.tryParse(state.currentBuildNumber) ?? 1;
+        final serverBuildInt = int.tryParse(serverBuild ?? '') ?? 0;
 
         bool hasUpdate = false;
-
-        if (serverCommit != null &&
-            serverCommit.isNotEmpty &&
-            serverCommit != 'unknown' &&
-            state.currentCommit != 'unknown' &&
-            serverCommit != state.currentCommit &&
-            serverCommit != dismissedCommit) {
-          hasUpdate = true;
-        } else if (serverBuild != null &&
-            serverBuild.isNotEmpty &&
-            serverBuild != state.currentBuildNumber &&
-            serverBuild != dismissedBuild) {
-          hasUpdate = true;
-        } else if (serverVer != null &&
-            serverVer.isNotEmpty &&
-            serverVer != state.currentAppVersion &&
-            serverBuild != dismissedBuild) {
+        if (serverBuildInt > currentBuildInt && serverBuild != dismissedBuild) {
           hasUpdate = true;
         }
 
         state = state.copyWith(
-          serverCommit: serverCommit,
-          serverBuildNumber: serverBuild,
-          serverVersion: serverVer,
-          serverBuildDate: serverDate,
+          serverCommit: displayCommit,
+          serverBuildNumber: serverBuild ?? '1',
+          serverVersion: serverVer ?? '1.0.0',
+          serverBuildDate:
+              data['releaseDate']?.toString() ?? data['buildDate']?.toString(),
           hasNewDeployment: hasUpdate,
           isChecking: false,
           lastChecked: DateTime.now(),

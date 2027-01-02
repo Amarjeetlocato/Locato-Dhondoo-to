@@ -5,13 +5,17 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'firebase_options.dart';
+import 'core/config/environment_config.dart';
 import 'core/router/app_router.dart';
 import 'core/utils/auto_semantics.dart';
 import 'core/widgets/auth_expiration_listener.dart';
 import 'core/widgets/server_status_banner.dart';
+import 'features/forms/common/form_storage_cleaner_service.dart';
 import 'features/notifications/notification/presentation/widgets/notification_initializer.dart';
 import 'features/notifications/services/firebase_notification_service.dart';
+import 'features/shop/data/repositories/shop_repository_impl.dart';
 import 'core/services/crash_reporter.dart';
 import 'core/widgets/crash_recovery_wrapper.dart';
 import 'core/media/services/media_picker_service.dart';
@@ -26,6 +30,22 @@ void main() async {
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
     MediaPickerService.configure();
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedVersion = prefs.getString('last_run_version');
+      const currentVersion = EnvironmentConfig.appVersion;
+
+      if (savedVersion != currentVersion) {
+        debugPrint(
+            '🚀 [APP UPDATE] Version $currentVersion Installed! Wiping stale caches...');
+        ShopRepositoryImpl.clearAllCaches();
+        await FormStorageCleanerService.clearAllFormDrafts();
+        await prefs.setString('last_run_version', currentVersion);
+      }
+    } catch (e) {
+      debugPrint('⚠️ [APP UPDATE] Version cache check error: $e');
+    }
 
     if (AutoSemantics.isEnabled) {
       SemanticsBinding.instance.ensureSemantics();

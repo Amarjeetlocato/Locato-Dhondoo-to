@@ -11,6 +11,8 @@
 .svn/
 .swiftpm/
 migrate_working_dir/
+scripts/*.env
+scripts/*.ps1.env
 
 # IntelliJ related
 *.iml

@@ -56,8 +56,9 @@ android {
                 storePassword = storePasswordParam
                 keyAlias = keyAliasParam
                 keyPassword = keyPasswordParam
+                println("🔑 [GRADLE SIGNING] Configured with Official Release Keystore: ${storeFile?.absolutePath}")
             } else {
-                // Fallback to debug signing if release keystore is not provided
+                println("⚠️ [GRADLE SIGNING WARNING] Official Keystore not found at '$storeFilePath'. Falling back to Debug signing. (Google Auth & Razorpay Payments will require official Keystore signing).")
                 storeFile = signingConfigs.getByName("debug").storeFile
                 storePassword = signingConfigs.getByName("debug").storePassword
                 keyAlias = signingConfigs.getByName("debug").keyAlias

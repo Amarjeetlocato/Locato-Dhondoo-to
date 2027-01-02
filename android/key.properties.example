@@ -1,0 +1,8 @@
+# Android Official Release Keystore Configuration
+# Copy this file to android/key.properties on your Windows PC and fill in your real keystore details.
+# NOTE: android/key.properties is listed in .gitignore to protect your release passwords.
+
+storeFile=C:/Users/abhi7/upload-keystore.jks
+storePassword=YOUR_KEYSTORE_PASSWORD
+keyAlias=YOUR_KEY_ALIAS
+keyPassword=YOUR_KEY_PASSWORD

@@ -78,6 +78,22 @@ class FormStorageCleanerService {
     }
   }
 
+  /// Clears all local form draft keys across all form types on app version update.
+  static Future<void> clearAllFormDrafts() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final keys = prefs.getKeys();
+      for (final key in keys) {
+        if (key.startsWith(_draftPrefix) || key.startsWith(_r2TrackerPrefix)) {
+          await prefs.remove(key);
+        }
+      }
+      debugPrint('🧹 [FormSaver] Cleared all local form draft keys');
+    } catch (e) {
+      debugPrint('⚠️ [FormSaver] Error clearing form drafts: $e');
+    }
+  }
+
   // ---------------------------------------------------------------------------
   // 🧹 2. R2 / CLOUDINARY REMOTE FILE CLEANER
   // ---------------------------------------------------------------------------

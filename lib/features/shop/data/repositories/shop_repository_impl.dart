@@ -60,6 +60,13 @@ class ShopRepositoryImpl implements ShopRepository {
     _userShopCache.clear();
   }
 
+  static void clearAllCaches() {
+    _shopDetailCache.clear();
+    _publicShopCache.clear();
+    _userShopCache.clear();
+    _accessStateCache.clear();
+  }
+
   static void cacheShopData(String id, Map<String, dynamic> data) {
     _shopDetailCache[id] = _CacheEntry(Map<String, dynamic>.from(data));
   }
