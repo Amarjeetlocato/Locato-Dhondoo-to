@@ -558,19 +558,31 @@ class _ChatDetailPageState extends ConsumerState<ChatDetailPage> {
     final resolvedAsync = ref.watch(resolvedProfileProvider(rId));
     final cachedShop = ref.watch(resolvedShopProfileProvider(rId)).value;
 
-    final displayName = resolvedAsync.value?['name'] ?? widget.name;
+    final isShop = (resolvedAsync.value?['isShop'] == true) ||
+        (cachedShop?['logoUrl'] != null && cachedShop!['logoUrl']!.isNotEmpty);
+
+    final rawName = resolvedAsync.value?['name'] ?? widget.name;
+    final cleanName = (rawName != null &&
+            rawName.toString().trim().isNotEmpty &&
+            rawName != 'null' &&
+            rawName != 'undefined')
+        ? rawName.toString().trim()
+        : null;
+
+    final displayName = cleanName ?? (isShop ? l10n.shop : '');
+
     final rawImg = resolvedAsync.value?['image']?.toString();
     final displayImage =
         (rawImg != null && rawImg.isNotEmpty && rawImg != 'null')
             ? rawImg
             : (cachedShop?['businessLogoUrl']?.toString() ??
                 cachedShop?['logoUrl']?.toString() ??
-                widget.imageUrl);
+                (widget.imageUrl.isNotEmpty && widget.imageUrl != 'null'
+                    ? widget.imageUrl
+                    : 'assets/images/default_logo.png'));
 
     final isOnline = ref.watch(onlineStatusProvider(widget.conversationId));
     final isSelf = resolvedAsync.value?['isSelf'] ?? false;
-    final isShop = (resolvedAsync.value?['isShop'] == true) ||
-        (cachedShop?['logoUrl'] != null && cachedShop!['logoUrl']!.isNotEmpty);
     final user = ref.watch(authControllerProvider).value;
 
     return PopScope(

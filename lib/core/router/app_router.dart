@@ -35,6 +35,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     navigatorKey: _activeRootNavigatorKey,
     initialLocation: AppRoutes.splash,
+    restorationScopeId: 'dhondoo_router_scope',
     refreshListenable: notifier,
     redirect: (context, state) {
       // 🔑 Token Handoff (QR Code Mobile Scan Auto-Login)

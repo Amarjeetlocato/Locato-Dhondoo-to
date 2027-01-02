@@ -512,14 +512,15 @@ class OSStyleNotificationCard extends ConsumerWidget {
   }
 
   String _formatTime(BuildContext context, DateTime date) {
+    final localDate = date.toLocal();
     final now = DateTime.now();
-    final diff = now.difference(date);
+    final diff = now.difference(localDate);
     final l10n = context.l10n;
-    if (diff.inMinutes < 1) return l10n.justNow;
+    if (diff.isNegative || diff.inMinutes < 1) return l10n.justNow;
     if (diff.inMinutes < 60) return l10n.mAgo(diff.inMinutes);
     if (diff.inHours < 24) return l10n.hAgo(diff.inHours);
     return DateFormat('MMM d', Localizations.localeOf(context).toString())
-        .format(date)
+        .format(localDate)
         .toUpperCase();
   }
 }

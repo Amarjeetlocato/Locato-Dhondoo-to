@@ -82,6 +82,7 @@ class LocatoApp extends ConsumerWidget {
 
     return MaterialApp.router(
       title: 'Dhondoo To',
+      restorationScopeId: 'dhondoo_to_root',
       debugShowCheckedModeBanner: false,
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,

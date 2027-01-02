@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:locato/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:locato/features/auth/presentation/widgets/auth_widgets.dart';
 import 'package:locato/l10n/app_localizations.dart';
@@ -38,6 +39,50 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       ..onTap = () => context.push(AppRoutes.terms);
     _privacyRecognizer = TapGestureRecognizer()
       ..onTap = () => context.push(AppRoutes.privacy);
+    _restorePendingRegistrationState();
+  }
+
+  Future<void> _savePendingRegistrationState() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('pending_otp_email', _emailCtrl.text.trim());
+      await prefs.setString('pending_otp_name', _fullNameCtrl.text.trim());
+      await prefs.setBool('pending_otp_sent', true);
+    } catch (_) {}
+  }
+
+  Future<void> _restorePendingRegistrationState() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final isPending = prefs.getBool('pending_otp_sent') ?? false;
+      final savedEmail = prefs.getString('pending_otp_email');
+      final savedName = prefs.getString('pending_otp_name');
+
+      if (isPending && savedEmail != null && savedEmail.isNotEmpty) {
+        if (mounted) {
+          setState(() {
+            _emailCtrl.text = savedEmail;
+            if (savedName != null) _fullNameCtrl.text = savedName;
+            _otpSent = true;
+          });
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Resumed pending OTP verification step'),
+              duration: Duration(seconds: 3),
+            ),
+          );
+        }
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _clearPendingRegistrationState() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('pending_otp_email');
+      await prefs.remove('pending_otp_name');
+      await prefs.remove('pending_otp_sent');
+    } catch (_) {}
   }
 
   @override
@@ -104,6 +149,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
           _loading = false;
           if (err == null) {
             _otpSent = true;
+            _savePendingRegistrationState();
           } else {
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                 content: Text(ErrorTranslator.translate(context, err))));
@@ -122,13 +168,17 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     if (mounted) {
       setState(() => _loading = false);
       if (err == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.accountVerifiedSuccess),
-            backgroundColor: const Color(0xFF2E7D32),
-          ),
-        );
-        context.go('/login');
+        await _clearPendingRegistrationState();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content:
+                  Text(AppLocalizations.of(context)!.accountVerifiedSuccess),
+              backgroundColor: const Color(0xFF2E7D32),
+            ),
+          );
+          context.go('/login');
+        }
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(ErrorTranslator.translate(context, err))),

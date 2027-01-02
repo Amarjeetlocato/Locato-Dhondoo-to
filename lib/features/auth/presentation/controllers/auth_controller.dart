@@ -477,7 +477,24 @@ class IsLoggedIn extends Notifier<bool> {
 
       final dynamic data = response.data;
 
-      if (data['success'] == true) {
+      if (data is Map && data['success'] == true) {
+        // Revoke Google OAuth Token & Delete Firebase User
+        try {
+          final GoogleSignIn googleSignIn =
+              GoogleSignIn(scopes: ['email', 'profile']);
+          if (await googleSignIn.isSignedIn()) {
+            await googleSignIn.disconnect();
+          }
+        } catch (e) {
+          debugPrint('⚠️ [AUTH] Error during Google disconnect: $e');
+        }
+
+        try {
+          await fb.FirebaseAuth.instance.currentUser?.delete();
+        } catch (e) {
+          debugPrint('⚠️ [AUTH] Error during FirebaseAuth delete: $e');
+        }
+
         await logout();
         return null;
       }

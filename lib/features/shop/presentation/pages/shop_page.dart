@@ -872,7 +872,15 @@ class _ShopPageState extends ConsumerState<ShopPage>
 
   Widget _buildProductsTab(Map<String, dynamic> data, bool isOwner) {
     final l10n = AppLocalizations.of(context)!;
-    final products = data['products'] as List? ?? [];
+    final rawProducts = data['products'] as List? ?? [];
+    final products = isOwner
+        ? rawProducts
+        : rawProducts.where((p) {
+            final vis = (p['visibility'] ?? p['productVisibility'] ?? 'PUBLIC')
+                .toString()
+                .toUpperCase();
+            return vis == 'PUBLIC';
+          }).toList();
     final currentShopId =
         (widget.shopId ?? data['shopId'] ?? data['businessId'])?.toString();
 
@@ -916,7 +924,15 @@ class _ShopPageState extends ConsumerState<ShopPage>
 
   Widget _buildServicesTab(Map<String, dynamic> data, bool isOwner) {
     final l10n = AppLocalizations.of(context)!;
-    final services = data['services'] as List? ?? [];
+    final rawServices = data['services'] as List? ?? [];
+    final services = isOwner
+        ? rawServices
+        : rawServices.where((s) {
+            final vis = (s['visibility'] ?? s['serviceVisibility'] ?? 'PUBLIC')
+                .toString()
+                .toUpperCase();
+            return vis == 'PUBLIC';
+          }).toList();
     final currentShopId =
         (widget.shopId ?? data['shopId'] ?? data['businessId'])?.toString();
 

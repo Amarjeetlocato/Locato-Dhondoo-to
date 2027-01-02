@@ -74,13 +74,26 @@ class NotificationEntity {
       deepLink: json['deepLink']?.toString(),
       isRead: json['isRead'] == true || json['read'] == true,
       isDeleted: json['isDeleted'] == true || json['deleted'] == true,
-      createdAt: json['createdAt'] != null
-          ? DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now()
-          : DateTime.now(),
-      updatedAt: json['updatedAt'] != null
-          ? DateTime.tryParse(json['updatedAt'].toString()) ?? DateTime.now()
-          : DateTime.now(),
+      createdAt: parseUtcDateTime(json['createdAt']),
+      updatedAt: parseUtcDateTime(json['updatedAt']),
     );
+  }
+
+  static DateTime parseUtcDateTime(dynamic raw) {
+    if (raw == null) return DateTime.now();
+    final str = raw.toString().trim();
+    if (str.isEmpty || str == 'null') return DateTime.now();
+
+    String iso = str;
+    if (!iso.endsWith('Z') &&
+        !iso.contains('+') &&
+        !RegExp(r'T\d{2}:\d{2}:\d{2}-\d{2}').hasMatch(iso)) {
+      iso = '${iso}Z';
+    }
+
+    final parsed = DateTime.tryParse(iso);
+    if (parsed == null) return DateTime.now();
+    return parsed.toLocal();
   }
 
   NotificationEntity copyWith({

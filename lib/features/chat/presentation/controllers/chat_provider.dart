@@ -853,8 +853,9 @@ class ChatNavigationHandler {
     context.pushNamed('chat-detail', pathParameters: {
       'id': targetId
     }, extra: {
-      'name': displayName ?? 'Seller',
-      'image': displayImage ?? '',
+      if (displayName != null && displayName.isNotEmpty) 'name': displayName,
+      if (displayImage != null && displayImage.isNotEmpty)
+        'image': displayImage,
       if (itemKey != null) itemKey: prefilledItem,
       if (itemKey == null && prefilledItem != null) 'extra': prefilledItem,
     });

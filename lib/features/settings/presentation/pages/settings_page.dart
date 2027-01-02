@@ -541,22 +541,54 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   void _showDeleteAccountDialog(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final dashboard = ref.read(shopkeeperDashboardControllerProvider).value;
+    final hasShop = dashboard != null &&
+        (dashboard['shopId'] != null ||
+            dashboard['businessId'] != null ||
+            dashboard['id'] != null);
+    final shopName =
+        dashboard?['businessName'] ?? dashboard?['shopName'] ?? 'Your Shop';
+    final shopId =
+        (dashboard?['shopId'] ?? dashboard?['businessId'] ?? dashboard?['id'])
+            ?.toString();
+
+    final warningContent = hasShop
+        ? '⚠️ WARNING: You own an active shop ("$shopName"). Deleting your account will also permanently close your shop and remove all your products, reels, and services from Dhondoo To.\n\nAre you sure you want to proceed?'
+        : l10n.confirmDeleteAccount;
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title:
-            Text(l10n.deleteAccount, style: const TextStyle(color: Colors.red)),
-        content: Text(l10n.confirmDeleteAccount),
+        title: Text(
+          hasShop ? 'Delete Account & Close Shop?' : l10n.deleteAccount,
+          style:
+              const TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+        ),
+        content: Text(warningContent),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(l10n.cancel)),
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.cancel),
+          ),
           ElevatedButton(
             onPressed: () async {
+              Navigator.pop(context);
+
+              // 1. If user owns a shop, delete/close shop in shop-service first
+              if (hasShop && shopId != null && shopId.isNotEmpty) {
+                try {
+                  await ref
+                      .read(shopManagementControllerProvider.notifier)
+                      .deleteShop(shopId);
+                } catch (e) {
+                  debugPrint('⚠️ [DELETE ACCOUNT] Error closing shop: $e');
+                }
+              }
+
+              // 2. Delete user account in userRegistry & revoke Google Auth
               final error =
                   await ref.read(isLoggedInProvider.notifier).deleteAccount();
               if (context.mounted) {
-                Navigator.pop(context);
                 if (error != null) {
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       content:
@@ -567,8 +599,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               }
             },
             style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red, foregroundColor: Colors.white),
-            child: Text(l10n.delete),
+              backgroundColor: Colors.red.shade800,
+              foregroundColor: Colors.white,
+            ),
+            child: Text(hasShop ? 'Delete & Close Shop' : l10n.delete),
           ),
         ],
       ),

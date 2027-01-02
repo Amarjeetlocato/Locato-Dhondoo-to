@@ -20,7 +20,7 @@ final List<RouteBase> chatRoutes = [
         child: ChatDetailPage(
           conversationId: id,
           receiverId: extra?['receiverId'],
-          name: extra?['name'] ?? id.split('@')[0],
+          name: extra?['name'] ?? '',
           imageUrl: extra?['image'] ?? '',
           prefilledItem: extra?['product'] ??
               extra?['service'] ??

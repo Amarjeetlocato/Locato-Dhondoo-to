@@ -8,11 +8,13 @@ import 'package:locato/features/shell/presentation/profile/pages/profile_page.da
 import 'package:locato/features/shop/presentation/pages/explore_feed_page.dart';
 
 final RouteBase shellRoutes = StatefulShellRoute.indexedStack(
+  restorationScopeId: 'shell_routes_scope',
   builder: (context, state, navShell) {
     return ShellPage(navigationShell: navShell);
   },
   branches: [
     StatefulShellBranch(
+      restorationScopeId: 'branch_explore',
       routes: [
         GoRoute(
           path: AppRoutes.explore,
@@ -22,6 +24,7 @@ final RouteBase shellRoutes = StatefulShellRoute.indexedStack(
       ],
     ),
     StatefulShellBranch(
+      restorationScopeId: 'branch_reels',
       routes: [
         GoRoute(
           path: AppRoutes.reels,
@@ -49,6 +52,7 @@ final RouteBase shellRoutes = StatefulShellRoute.indexedStack(
       ],
     ),
     StatefulShellBranch(
+      restorationScopeId: 'branch_chat',
       routes: [
         GoRoute(
           path: AppRoutes.chat,
@@ -58,6 +62,7 @@ final RouteBase shellRoutes = StatefulShellRoute.indexedStack(
       ],
     ),
     StatefulShellBranch(
+      restorationScopeId: 'branch_account',
       routes: [
         GoRoute(
           path: AppRoutes.account,
